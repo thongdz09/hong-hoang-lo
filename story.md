@@ -467,13 +467,658 @@ Không nên cho phép người chơi chọn lại tất cả kết cục trong m
 - [ ] Mã hóa năm điều kiện độc lập của Nhân Gian Tự Đạo.
 - [ ] Kiểm tra các kết thúc khi thiếu một hoặc nhiều điều kiện để bảo đảm lựa chọn còn ý nghĩa.
 
+# PHẦN MỞ RỘNG V14 – HỒ SƠ NĂM TUYẾN NHÂN VẬT
+
+> Phần này mở rộng và cụ thể hóa năm tuyến nhân vật của V13. Những diễn biến nền đã được V13 xác lập vẫn là canon ưu tiên. Tiểu sử gia đình, nhiệm vụ cá nhân, lời thoại và cảnh cao trào dưới đây là phần bổ sung V14 đã được duyệt. Năm nhân vật luôn là một đội cố định; “nhiệm vụ cá nhân” chỉ có nghĩa một nhân vật giữ trọng tâm cảm xúc và mục tiêu, không có nghĩa người đó rời đội.
+
+## 16. Quy tắc áp dụng cho năm tuyến
+
+### 16.1. Đội hình và góc nhìn
+
+Hàn Phong, Liễu Nguyệt, Thạch Cương, Diệm Linh và Tạ Vân Chi xuất phát cùng nhau từ Thanh Khâu và đồng hành trong toàn bộ bảy hồi. Không có nhánh lựa chọn nào tuyển thêm, loại bỏ, thay thế hoặc khiến một thành viên rời đội vĩnh viễn. Trong nhiệm vụ cá nhân, cả năm vẫn tham gia cùng một hành trình; người có tuyến được tập trung sẽ dẫn dắt mục tiêu, còn bốn người kia có hành động và phản ứng cụ thể.
+
+Việc chọn nhân vật chính chỉ thay đổi góc nhìn, lời dẫn, một số hồi ức được tiếp cận sớm và cách người chơi cảm nhận nội tâm. Không thay đổi thứ tự bảy mảnh, các biến cố chính hoặc sự hiện diện của năm thành viên.
+
+### 16.2. Cấu trúc bắt buộc của một nhiệm vụ cá nhân
+
+Mỗi nhiệm vụ phải có đủ: lý do đội nhận nhiệm vụ; mục tiêu cụ thể; dấu vết đã được gieo trước; trở ngại; lựa chọn hoặc sai lầm; hậu quả kéo dài; kết quả có thể quan sát; và thay đổi trong quan hệ nhân vật. Không dùng nhiệm vụ chỉ để nhân vật đứng nghe kể lore.
+
+### 16.3. Trục thời gian thống nhất
+
+Các mốc được tính tương đối với ngày khởi hành từ Thanh Khâu để không tạo ra năm tháng tuyệt đối chưa có trong V13:
+
+1. **Thời kỳ trước cốt truyện:** Họ Giữ Danh hoạt động; Hàn Phong từ bỏ Ô Trống và cắt đường truy vết. Biến cố này xảy ra trước khi đội khởi hành.
+2. **Thời kỳ trước cốt truyện:** Biến cố Trạm Trấn Nhạc; Từ Mặc ở lại, Thạch Cương lập lời thề. Lời thề trở thành một phần phong ấn.
+3. **Thời kỳ trước cốt truyện:** Diệm Linh cải tiến công thức tuần hoàn lò luyện. Cô không biết công thức sẽ bị dùng để đọc và hút ký ức.
+4. **Hồi I:** Cả năm cùng rời Thanh Khâu; Chuông Khai Mạch đánh thức mảnh Khai Danh.
+5. **Hồi II:** Ở Hàn Uyên Băng Cốc, Liễu Nguyệt và Diệm Linh phát hiện cấu trúc hút ký ức có liên hệ với công thức lò.
+6. **Hồi III:** Tại Xích Viêm Hỏa Vực, nguyên mẫu Linh Hỏa Tân Nguyên được thử nghiệm và thất bại; nó chưa phải giải pháp vận hành được.
+7. **Hồi IV:** Ở Vạn Cốt Hoang Nguyên, hồ sơ Mặc Thư làm rõ Họ Giữ Danh, Từ Mặc và thân phận kiến trúc sư của Tạ Huyền.
+8. **Hồi V:** Sau khi lấy mảnh Hồi Âm thứ năm, Vạn Giới Tịch Danh tự động kích hoạt. Đội trở về Trấn Mộc Tê và chứng kiến Lục Nương không còn nhớ Lâm Dư.
+9. **Hồi VI:** Sau mảnh Giới Hạn thứ sáu, đội có thể thực hiện Nghi Thức Phản Danh đúng một lần, với chi phí theo cách xử lý mảnh.
+10. **Hồi VII:** Cả năm cùng mở mảnh Cân Bằng ở Tâm Trận Táng Tiên và đưa ra quyết định cuối cùng.
+
+Thứ tự này không cho phép đưa Nghi Thức Phản Danh lên trước mốc sáu mảnh, không cho phép Vạn Giới Tịch Danh xảy ra trước mảnh thứ năm, và không cho phép Linh Hỏa Tân Nguyên trở thành giải pháp chắc chắn từ Hồi III.
+
+### 16.4. Quy tắc về bí mật và gieo mầm
+
+Mỗi bí mật lớn phải đi qua ba lớp: **dấu hiệu ban đầu → bằng chứng một phần → xác nhận có căn cứ**. Không được để nhân vật phụ xuất hiện đột ngột để giải thích toàn bộ câu chuyện.
+
+- Họ Giữ Danh: gieo qua cách khắc thẻ, thói quen Hàn Phong sửa đồ vật và phản ứng của cậu trước danh chứng; xác nhận bằng hồ sơ Mặc Thư và phần hồi âm còn sót.
+- Từ Mặc: gieo qua mười ba dấu khắc, con số mười ba trong lời thề và tiếng gọi Liễu Nguyệt nghe thấy; xác nhận bằng hồ sơ Trạm Trấn Nhạc.
+- Liễu An: gieo qua bình hồi âm, các ký ức không thuộc riêng cô và việc các linh hồn khác nhận ra giọng nói; xác nhận khi biết cô đã giữ hồi âm cho nhiều người.
+- Công thức Diệm Linh: gieo qua ký hiệu lò và phản ứng kỹ thuật của cô; xác nhận bằng bản thiết kế gốc ở Lò Tro Đỏ và dữ liệu Cửu Đăng.
+- Tạ Huyền: gieo qua nét kiến trúc, gia phả và Thiên Đồ; xác nhận bằng hồ sơ Tầng Lõi và cuộc gặp ý thức của ông.
+- Thiên Khắc: tiếp tục được gieo qua dấu ấn ở từng mảnh, giao thức tự động và các lời nhắn; không đợi đến Hồi VII mới xuất hiện.
+
+## 17. Hồ sơ nhân vật chi tiết
+
+### 17.1. Hàn Phong – Dấu Kiếm Vô Danh
+
+**Thông tin nền:** Xuất thân Họ Giữ Danh ở Thanh Khâu; vai trò trong đội là người mở đường chứng thực, từng giữ Ô Trống; vật phẩm gắn bó là thanh kiếm cũ không tên và thẻ danh chứng đã nứt; chủ đề là danh tính, ký ức gia đình và quyền sở hữu sự thật.
+
+**Gia đình và tuổi thơ**
+
+Cha Hàn Phong là **Hàn Trạch**, người bảo quản danh chứng. Ông ít nói, nghiêm khắc với công việc nhưng không xem danh chứng là tài sản của gia tộc. Ông dạy con rằng tên của một người thuộc về chính người đó, còn người lưu giữ chỉ có trách nhiệm bảo vệ bằng chứng.
+
+Mẹ cậu là **Tống Nhược Lan**, người ghi lại lời kể của gia đình có người bị Xóa Sử. Bà thường hỏi Hàn Phong không chỉ nhớ tên mà còn nhớ người mang tên ấy đã thích điều gì, sợ điều gì và từng mong muốn điều gì.
+
+Em gái cậu là **Hàn Tiểu Vũ**. Khi còn nhỏ, cô bé thường hỏi tại sao nhà mình cất nhiều thẻ gỗ mang tên người lạ. Hàn Phong từng trả lời: “Để khi không ai còn nhớ họ, vẫn có thứ chứng minh họ từng ở đây.” Câu nói ấy trở thành mầm cho lựa chọn cuối của cậu.
+
+Hàn Phong lớn lên giữa thẻ gỗ, sổ ghi chép và những câu chuyện về người bị lãng quên. Cậu quen quan sát hơn là nói, quen giữ bí mật hơn là nhờ giúp đỡ. Thanh kiếm cũ không tên là vật cậu luyện tập cùng cha; nó không có sức mạnh đặc biệt và không phải chìa khóa bí mật, nhưng là vật gợi lại nếp sống gia đình.
+
+**Biến cố hình thành nhân cách**
+
+Họ Giữ Danh phát hiện danh chứng của gia tộc bị Tầng Lõi dùng làm dữ liệu cho đường hồi danh. Hàn Phong hiểu rằng những thứ gia đình lưu giữ để bảo vệ người bị xóa đang bị biến thành công cụ tìm kiếm họ. Cậu từ bỏ Ô Trống và cắt liên kết giữa vị trí thứ tám với mạng truy vết. Hành động đó ngắt quá trình truy tìm những người đang bị rút ký ức, nhưng khiến Hàn Phong mất ký ức về gia đình và nguồn gốc; danh chứng gia tộc bị phân tán. Đây là hành động trong quá khứ, không phải một nhiệm vụ có thể lặp lại.
+
+**Tính cách và xung đột**
+
+- Ưu điểm: Điềm tĩnh, kiên định, quan sát tốt, có thể nhận ra mâu thuẫn giữa hồ sơ và thực tại.
+- Khuyết điểm: Giấu cảm xúc, tự nhận trách nhiệm và dễ quyết định thay người khác.
+- Nỗi sợ: Một người biến mất mà không còn ai biết họ từng tồn tại.
+- Mong muốn sâu kín: Biết gia đình mình từng là ai, nhưng không muốn lấy một ký ức giả để lấp chỗ trống.
+- Niềm tin sai lầm: “Nếu mình chịu mất tất cả thì người khác sẽ được an toàn.”
+- Mục tiêu bên ngoài: Tìm lại danh chứng của Họ Giữ Danh, ngăn Tầng Lõi mở lại đường truy vết.
+- Mâu thuẫn nội tâm: Muốn biết mình là ai nhưng sợ sự thật sẽ khiến cậu lại tự nhận toàn bộ trách nhiệm.
+
+**Bốn nhiệm vụ cá nhân**
+
+**HP-01 – Thẻ Gỗ Không Tên (Hồi I).** Đội tìm thấy một thẻ gỗ bị cạo mất tên gần dấu tích Chuông Khai Mạch. Hàn Phong nhận ra kỹ thuật khắc của gia tộc dù không nhớ nguồn gốc. Liễu Nguyệt nghe một hồi âm yếu; Tạ Vân Chi nhận ra nét khắc trùng với một nhánh trong Thiên Đồ. Đội lần theo dấu thẻ đến một kho lưu trữ bỏ trống. Kết quả: xác nhận Họ Giữ Danh từng bảo quản danh chứng, nhưng chưa biết chuyện gì đã xảy ra với từng thành viên. Hàn Phong nhớ lại câu dạy của cha về quyền sở hữu tên tuổi.
+
+**HP-02 – Căn Nhà Không Có Người (Hồi II).** Đội tìm được căn nhà cũ của Họ Giữ Danh. Đồ vật vẫn được sắp xếp như người trong nhà chỉ vừa rời đi: bàn ghi chép, giá kiếm, ghế nhỏ và những thẻ gỗ đã mất chữ. Hàn Phong tự ý kích hoạt một thẻ để ép ký ức trở lại. Thao tác làm đường hồi danh phát hiện vị trí đội. Hậu quả: đội bị truy vết ở khu vực kế tiếp, phải đổi kế hoạch và chịu một cuộc đối đầu không cần thiết. Thạch Cương yêu cầu Hàn Phong không được tự quyết định cái giá thay cả nhóm. Kết quả: đội tìm được chứng cứ gia tộc đã bị dùng làm nguồn dữ liệu truy vết; Hàn Phong nhận lỗi thay vì giấu hậu quả.
+
+**HP-03 – Người Đứng Ngoài Ô Trống (Hồi IV–VI).** Hồ sơ Mặc Thư và mảnh danh chứng xác nhận Hàn Phong từng rời Ô Trống để cắt đường hồi danh. Diệm Linh giải thích công thức đọc danh chứng; Tạ Vân Chi dựng lại cấu trúc; Liễu Nguyệt nghe hồi âm còn sót. Hàn Phong biết hành động cũ đã cứu những người đang bị truy vết nhưng không thể phục hồi toàn bộ ký ức của họ. Kết quả: cậu phân biệt được “cứu khỏi bị xóa tiếp” với “khôi phục người đã mất”.
+
+**HP-04 – Người Làm Chứng Cuối Cùng (Hồi VII).** Đội phải mở đường chứng thực cho Linh Hỏa. Hàn Phong có cơ hội giữ quyền điều phối Ô Trống, nhưng điều đó sẽ đặt danh chứng dưới quyền một người. Bốn đồng đội chỉ ra những giới hạn của cách làm cũ. Kết quả: lựa chọn Nhân Gian Tự Đạo chỉ mở khi Hàn Phong đồng ý làm nhân chứng tạm thời, sau đó phân tán quyền chứng thực cho các điểm neo tự nguyện.
+
+**Diễn biến trong bảy hồi**
+
+| Hồi | Diễn biến bắt buộc |
+|---|---|
+| I – Thanh Khâu | Nhận ra kỹ thuật khắc của Họ Giữ Danh trên thẻ cũ; chưa nhớ gia đình. |
+| II – Hàn Uyên | Tìm căn nhà cũ, kích hoạt thẻ sai cách và khiến đội bị truy vết. |
+| III – Xích Viêm | Phát hiện công thức lò có khả năng đọc danh chứng của Họ Giữ Danh; phối hợp với Diệm Linh gỡ nhánh đọc dữ liệu. |
+| IV – Vạn Cốt | Hồ sơ Mặc Thư xác nhận vai trò gia tộc và dấu vết việc Hàn Phong từ bỏ Ô Trống. |
+| V – U Minh | Cảm nhận đường hồi danh mở lại khi Vạn Giới Tịch Danh xảy ra; muốn tự đóng nó nhưng học cách hỏi đồng đội. |
+| VI – Cửu Thiên | Thực hành mở đường chứng thực có giới hạn; hiểu cái giá của Nghi Thức Phản Danh. |
+| VII – Táng Tiên | Góp phần mở Cân Bằng và chọn Ô Trống là nhân chứng tạm thời hay quyền lực tập trung. |
+
+**Cao trào và lựa chọn cuối**
+
+Hàn Phong đứng trước ba cách xử lý: giữ Ô Trống và tự chịu trách nhiệm; giao quyền điều phối cho một hệ thống tập trung; hoặc chỉ mở đường chứng thực trong lúc khởi động rồi phân tán quyền xác nhận. Lựa chọn thứ ba phù hợp với Nhân Gian Tự Đạo và không có nghĩa cậu lấy lại toàn bộ ký ức gia đình.
+
+**Kết thúc cá nhân**
+
+- **Thiên Đạo Vĩnh Tồn:** Hàn Phong trở thành người bảo quản danh chứng dưới hệ thống điều phối tập trung. Cậu bảo vệ được nhiều hồ sơ hơn nhưng luôn phải đấu tranh để quyền lực không vượt khỏi giới hạn.
+- **Vạn Giới Phá Trận:** Cậu phân tán danh chứng về cho các cộng đồng và mất khả năng sử dụng Ô Trống như trước. Người dân tự lưu giữ sự thật về nhau, nhưng nhiều ký ức gia đình vẫn không thể phục hồi.
+- **Nhân Gian Tự Đạo:** Cậu mở đường chứng thực trong một lần khởi động rồi từ chối sở hữu Ô Trống. Cậu chấp nhận không thể biết lại toàn bộ quá khứ, nhưng không còn xem việc tự hy sinh là cách duy nhất để bảo vệ người khác.
+
+### 17.2. Liễu Nguyệt – Hồi Âm Liễu An
+
+**Thông tin nền:** Xuất thân từ gia đình chăm sóc từ đường và lưu giữ lời kể về người đã khuất hoặc mất tích; vai trò trong đội là người nghe hồi âm ký ức; vật phẩm gắn bó là bình hồi âm của Liễu An; chủ đề là tình thân, lòng trắc ẩn và quyền được lựa chọn.
+
+**Gia đình và tuổi thơ**
+
+Cha Liễu Nguyệt là **Liễu Thành**, người trông coi một khu từ đường nhỏ. Ông dạy hai con phân biệt giữa tưởng nhớ người đã khuất và giữ họ lại bằng mọi giá. Mẹ cô là **Trần Tú**, người ghi lời kể của các gia đình có người mất tích. Bà tin rằng những câu chuyện đời thường cũng là một dạng danh chứng.
+
+Chị gái **Liễu An** luôn bảo vệ Liễu Nguyệt. Khi em còn nhỏ sợ tiếng chuông ban đêm, Liễu An thường ngồi bên cửa sổ kể chuyện cho đến khi em ngủ. Liễu An có khả năng nghe hồi âm của những người bị xóa khỏi hồ sơ. Trong lúc tìm cách giúp họ, cô bị cuốn vào cấu trúc hút ký ức và trở thành một phần của mạng hồi âm.
+
+Liễu Nguyệt lớn lên dịu dàng, biết lắng nghe, nhưng có xu hướng đặt nhu cầu của người khác lên trước bản thân. Khi Liễu An mất tích, lòng trắc ẩn của cô dần biến thành sự cố chấp: cô tin rằng chỉ cần cứu được chị thì những tổn thất khác có thể giải quyết sau.
+
+**Biến cố, tính cách và xung đột**
+
+- Ưu điểm: Nhạy cảm với cảm xúc, kiên nhẫn, có lòng trắc ẩn.
+- Khuyết điểm: Dễ tự nhận trách nhiệm cứu tất cả, có thể cố chấp khi liên quan đến Liễu An.
+- Nỗi sợ: Nghe thấy giọng chị nhưng không còn cách nào giúp chị tự lựa chọn.
+- Niềm tin sai lầm: “Chỉ cần cứu được chị, mọi chuyện khác đều có thể giải quyết sau.”
+- Mục tiêu bên ngoài: Tìm Liễu An và giải phóng những linh hồn đang bị giữ trong hệ thống hồi âm.
+- Mâu thuẫn nội tâm: Muốn khôi phục chị nguyên vẹn nhưng phải tôn trọng ký ức, sự tự nguyện và quyền tồn tại của những linh hồn khác.
+
+**Bốn nhiệm vụ cá nhân**
+
+**LN-01 – Tiếng Gọi Trong Bình (Hồi I).** Bình hồi âm phát ra một giọng nói bị đứt đoạn. Liễu Nguyệt nhận ra giọng Liễu An nhưng không thể định vị. Đội tìm được dấu hồi âm đầu tiên tại vùng phụ cận Thanh Khâu. Kết quả: bình trở thành vật dẫn, đồng thời xác nhận Liễu An chưa thể được giải cứu bằng một thao tác đơn giản.
+
+**LN-02 – Một Ký Ức, Hai Người Giữ (Hồi II).** Tại Hàn Uyên, đội gặp một linh hồn đang giữ một phần ký ức của Liễu An. Liễu Nguyệt tự ý rút hồi âm để lấy phần ký ức ấy. Hậu quả: linh hồn kia mất dấu một người thân và bình hồi âm bị nhiễu. Đội phải tìm lại danh chứng bị rơi khỏi cấu trúc; Diệm Linh chứng minh rằng rút ký ức không đúng điểm có thể làm tổn thương cả hai phía. Kết quả: Liễu Nguyệt hiểu rằng cứu người mà không có đồng thuận vẫn có thể gây hại.
+
+**LN-03 – Những Người Không Có Tên (Hồi V–VI).** Sau Vạn Giới Tịch Danh, Liễu Nguyệt nghe hàng loạt hồi âm đứt đoạn. Đội phát hiện Liễu An đã giữ một phần ký ức của nhiều linh hồn để họ không bị xóa hoàn toàn. Nếu kéo riêng Liễu An ra bằng cách rút hết phần ký ức đó, các linh hồn khác sẽ mất dấu vết. Kết quả: mục tiêu nhiệm vụ chuyển từ “đưa chị về bằng mọi giá” thành “tìm cách để từng linh hồn có quyền nhận lại ký ức của mình”.
+
+**LN-04 – Mạng Lưới Hồi Âm (Hồi VI–VII).** Liễu Nguyệt cùng Diệm Linh xây dựng các điểm neo tự nguyện. Mỗi linh hồn chỉ nhận lại phần ký ức của chính mình; không ai bị dùng làm kho chứa cho người khác. Cao trào là lúc Liễu Nguyệt nghe được hồi âm của Liễu An nhưng phải chấp nhận chị có thể trở về với những khoảng trống. Kết quả: mạng hồi âm trở thành điều kiện thứ hai của Linh Hỏa Tân Nguyên.
+
+**Diễn biến trong bảy hồi**
+
+| Hồi | Diễn biến bắt buộc |
+|---|---|
+| I – Thanh Khâu | Nghe tiếng Liễu An trong bình hồi âm và quyết định tìm chị. |
+| II – Hàn Uyên | Phát hiện cấu trúc hút ký ức; mắc lỗi rút hồi âm không có đồng thuận và phải khắc phục hậu quả. |
+| III – Xích Viêm | Cùng Diệm Linh tìm bản thiết kế lò gốc, xác định cách tách nguồn hút khỏi lõi lưu trữ. |
+| IV – Vạn Cốt | Tìm thấy hồ sơ về hồi âm và các danh chứng của người bị xóa; nhận ra Liễu An không phải trường hợp duy nhất. |
+| V – U Minh | Vạn Giới Tịch Danh làm nhiều hồi âm đứt đoạn; phát hiện Liễu An đã giữ ký ức của nhiều linh hồn. |
+| VI – Cửu Thiên | Xây dựng mạng hồi âm tự nguyện; chấp nhận giới hạn của Nghi Thức Phản Danh. |
+| VII – Táng Tiên | Chọn phương án thứ ba và trao quyền nhận lại ký ức cho từng linh hồn. |
+
+**Cao trào và lựa chọn cuối**
+
+- Cứu riêng Liễu An bằng cách rút phần ký ức cô đang giữ: có thể giúp chị phục hồi nhiều hơn nhưng làm tổn thất hồi âm của người khác.
+- Để toàn bộ hồi âm tan đi: chấm dứt việc lưu giữ cưỡng ép nhưng mất cơ hội phục hồi.
+- Phân phối hồi âm tự nguyện: mỗi linh hồn tự nhận phần ký ức của mình; Liễu An có thể trở về không hoàn chỉnh.
+
+**Kết thúc cá nhân**
+
+- **Thiên Đạo Vĩnh Tồn:** Liễu Nguyệt quản lý kho hồi âm trong hệ thống tập trung. Liễu An được lưu giữ nhưng không chắc phục hồi hoàn toàn; Liễu Nguyệt phải bảo vệ quyền của các linh hồn trong một cơ chế chưa chấm dứt.
+- **Vạn Giới Phá Trận:** Cô giải phóng hồi âm khỏi Tầng Lõi. Một số linh hồn tự tìm lại được ký ức, số khác không thể phục hồi. Liễu An được tự do nhưng không có lời hứa về một sự trở về nguyên vẹn.
+- **Nhân Gian Tự Đạo:** Cô hoàn thành mạng hồi âm tự nguyện. Liễu An có thể trở về với những khoảng trống ký ức và được tự quyết định cuộc sống của mình.
+
+### 17.3. Thạch Cương – Mười Ba Dấu Chân
+
+**Thông tin nền:** Xuất thân từ gia đình canh giữ cổng thành ở Trấn Nhạc; vai trò trong đội là người giữ lời thề và xây dựng cơ chế đồng thuận; vật phẩm gắn bó là phù văn có mười ba dấu khắc; chủ đề là trách nhiệm, lời hứa và quyền được rút lui.
+
+**Gia đình và tuổi thơ**
+
+Cha Thạch Cương là **Thạch Nghiêm**, người lính canh cổng thành. Ông tin lời thề giúp con người đứng vững khi mọi thứ sụp đổ. Mẹ ông là **Lâm Tố**, người chữa thương cho binh sĩ; bà dạy rằng bảo vệ một người không chỉ là đứng chắn trước họ mà còn phải để họ tự quyết định.
+
+Thạch Cương lớn lên trong môi trường kỷ luật, được dạy giữ lời và không bỏ vị trí. Ông từng có người bạn thân là **Từ Mặc**. Cả hai cùng bảo vệ Trạm Trấn Nhạc và hiểu rõ những rủi ro của phong ấn.
+
+Khi phong ấn sắp vỡ, mười hai người được lệnh rút lui. Từ Mặc tự nguyện ở lại giữ cổng để mười hai người kia thoát. Thạch Cương hứa không quên bạn. Lời thề được khắc vào trận pháp và trở thành một phần phong ấn; mỗi lần ông cố nhớ tên Từ Mặc, ký ức bị chuyển thành năng lượng giữ cổng.
+
+**Tính cách và xung đột**
+
+- Ưu điểm: Thẳng thắn, thực tế, đáng tin, có tinh thần bảo vệ cộng đồng.
+- Khuyết điểm: Cứng nhắc, khó buông lời hứa và dễ nhầm trách nhiệm với nghĩa vụ bất biến.
+- Nỗi sợ: Một lời hứa mình đã đưa ra lại trở thành nguyên nhân trói buộc người khác.
+- Niềm tin sai lầm: “Một khi đã thề, dù phải trả giá thế nào cũng không được rút lại.”
+- Mục tiêu bên ngoài: Tìm ra người thứ mười ba và giải phóng lời thề đã trở thành xiềng xích.
+- Mâu thuẫn nội tâm: Giữ lời với Từ Mặc nhưng không tiếp tục dùng lời thề để giam giữ điều mà Từ Mặc không mong muốn.
+
+**Bốn nhiệm vụ cá nhân**
+
+**TC-01 – Mười Ba Vết Khắc (Hồi I).** Đội phát hiện phù văn có mười ba vết trong khi hồ sơ chỉ ghi mười hai người. Thạch Cương nhận ra nét khắc trên dấu cuối là cách khắc của Trạm Trấn Nhạc. Kết quả: mở được một đoạn hồi ức về nghi thức rút lui, nhưng danh tính người thứ mười ba vẫn chưa rõ.
+
+**TC-02 – Lời Thề Không Có Người Nhận (Hồi III).** Một phong ấn cũ phản ứng với lời thề của Thạch Cương. Ông tự kích hoạt lại nó để che chắn cho cả đội, không biết phong ấn tiếp tục hút ký ức của mình. Hậu quả: ông tạm thời mất thêm một phần ký ức về Trấn Nhạc, khiến tiến trình giải mã bị gián đoạn; đội phải dùng phù văn và hồi âm để khôi phục mạch sự kiện, không phải khôi phục ký ức bằng phép màu. Kết quả: Thạch Cương thừa nhận mình đã cố giữ lời thề bằng mọi giá.
+
+**TC-03 – Người Thứ Mười Ba (Hồi IV–V).** Hồ sơ Mặc Thư xác nhận Từ Mặc là người giữ cổng đã tự nguyện ở lại. Liễu Nguyệt nghe được hồi âm; Hàn Phong tìm được danh chứng; Thạch Cương biết Từ Mặc không muốn một người khác bị đưa vào vị trí của mình. Kết quả: tên Từ Mặc được xác nhận, nhưng ông không tự động trở lại như chưa từng mất tích.
+
+**TC-04 – Lời Thề Mở (Hồi VI–VII).** Thạch Cương cùng đội thiết kế cơ chế bảo vệ cho phép người tham gia đồng thuận, từ chối và rút lui. Ông phải giải phóng lời thề cũ dù nó từng là thứ duy nhất giữ ông tiếp tục sống. Kết quả: Lời Thề Mở trở thành thành quả thứ ba cần có cho Linh Hỏa Tân Nguyên.
+
+**Diễn biến trong bảy hồi**
+
+| Hồi | Diễn biến bắt buộc |
+|---|---|
+| I – Thanh Khâu | Phát hiện mười ba dấu chân trong hồ sơ chỉ ghi mười hai người. |
+| II – Hàn Uyên | Nghe một tiếng gọi quen thuộc trong hồi âm nhưng chưa nhớ người gọi; giúp Liễu Nguyệt xác minh hồi âm. |
+| III – Xích Viêm | Kích hoạt sai phong ấn, bị rút thêm ký ức; nhận ra lời thề đã trở thành một phần hệ thống. |
+| IV – Vạn Cốt | Hồ sơ Mặc Thư xác nhận tên Từ Mặc và sự kiện ở Trạm Trấn Nhạc. |
+| V – U Minh | Biết Từ Mặc tự nguyện ở lại và không muốn người khác chịu thay; đối chiếu lời thề với hồi âm. |
+| VI – Cửu Thiên | Xây dựng Lời Thề Mở và xác định quyền rút lui là điều kiện bắt buộc. |
+| VII – Táng Tiên | Giải phóng lời thề cũ, góp cơ chế đồng thuận để mở Cân Bằng. |
+
+**Cao trào và lựa chọn cuối**
+
+- Giữ lời thề cũ: Trạm Trấn Nhạc tiếp tục được bảo vệ bằng cơ chế đã tồn tại, nhưng Từ Mặc tiếp tục bị ràng buộc.
+- Phá lời thề: giải phóng Từ Mặc khỏi cơ chế cưỡng ép, nhưng lớp bảo vệ cũ của Trấn Nhạc mất đi.
+- Lập Lời Thề Mở: cộng đồng tự nguyện cùng bảo vệ thành; mọi người biết rõ cái giá và có quyền rút lui.
+
+**Kết thúc cá nhân**
+
+- **Thiên Đạo Vĩnh Tồn:** Thạch Cương tiếp tục canh giữ Trạm Trấn Nhạc trong cơ chế cũ đã được giới hạn. Ông phải bảo đảm lời thề không biến thành xiềng xích mới.
+- **Vạn Giới Phá Trận:** Ông phá phong ấn cũ và cùng cư dân tự xây dựng cách bảo vệ thành. Danh hiệu cũ mất đi, trách nhiệm được chia sẻ.
+- **Nhân Gian Tự Đạo:** Ông lập Lời Thề Mở. Từ Mặc được ghi nhớ bằng danh chứng và sự thật, không bị dùng làm nhiên liệu cho lời thề.
+
+### 17.4. Diệm Linh – Cửu Đăng Tự Tắt
+
+**Thông tin nền:** Xuất thân từ gia đình thợ luyện khí tại Xích Viêm; vai trò trong đội là người hiểu cấu trúc lò luyện và thiết kế vòng tuần hoàn năng lượng; vật phẩm gắn bó là bản công thức lò đã được sửa nhiều lần; chủ đề là trách nhiệm, giới hạn kỹ thuật và quyền dừng.
+
+**Gia đình và tuổi thơ**
+
+Cha Diệm Linh là **Diệm Trường**, thợ sửa lò có tiếng nhưng luôn thận trọng với công trình vượt giới hạn an toàn. Mẹ cô là **Phùng Dao**, người ghi chép công thức và kiểm tra nguyên liệu. Bà dạy rằng một công trình tốt không phải công trình tạo ra nhiều năng lượng nhất, mà là công trình không bắt người khác trả giá cho sai sót của nó.
+
+Diệm Linh lớn lên trong xưởng luyện khí. Cô thích tháo lắp đồ vật, ghi lại kết quả và thử cách giảm thất thoát linh lực. Cô muốn chứng minh công thức của mình có thể cải tiến lò cũ mà không cần dùng thêm nguyên liệu quý.
+
+Cô đã tạo ra một bản cải tiến giúp lò nhận diện và luân chuyển năng lượng chính xác hơn. Cô không biết cải tiến ấy bị đưa vào một hệ thống cũ để nhận diện ký ức và danh chứng. Cô không chủ ý tạo ra cơ chế hiến tế, nhưng phải chịu trách nhiệm vì đã không lường trước nguy cơ và vì từng thử vận hành nguyên mẫu mà chưa có đủ cơ chế dừng.
+
+**Tính cách và xung đột**
+
+- Ưu điểm: Thông minh, thực tế, giỏi phân tích và sửa chữa.
+- Khuyết điểm: Dựa quá nhiều vào số liệu, khó thừa nhận sai lầm, có xu hướng tự sửa mọi thứ một mình.
+- Nỗi sợ: Công trình của mình gây hại cho người khác.
+- Niềm tin sai lầm: “Nếu công thức đúng về kỹ thuật thì mình không chịu trách nhiệm cho cách người khác sử dụng nó.”
+- Mục tiêu bên ngoài: Tìm bản thiết kế gốc, ngăn cơ chế hút ký ức và tạo hệ thống năng lượng có giới hạn an toàn.
+- Mâu thuẫn nội tâm: Muốn sửa sai nhưng không thể tiếp tục tự quyết định thay những người chịu ảnh hưởng.
+
+**Bốn nhiệm vụ cá nhân**
+
+**DL-01 – Bản Vẽ Bị Thiêu (Hồi I–II).** Đội tìm thấy một mảnh bản vẽ có ký hiệu giống công thức Diệm Linh cải tiến. Cô đối chiếu các nét kỹ thuật và phát hiện một nhánh công thức bị sửa. Kết quả: có chứng cứ ban đầu về quan hệ giữa công thức của cô và cấu trúc lò cũ; chưa đủ căn cứ kết luận cô biết mục đích thật.
+
+**DL-02 – Lò Tro Đỏ (Hồi III).** Đội đến Lò Tro Đỏ để tìm bản thiết kế gốc và cách dừng lò. Diệm Linh thử khởi động nguyên mẫu khi chưa có đủ điểm neo và cơ chế tự ngắt. Hậu quả: vòng tuần hoàn quá tải, làm một nhánh địa mạch suy yếu; cả đội phải dừng việc truy tìm để ổn định khu vực. Kết quả: cô thừa nhận Linh Hỏa Tân Nguyên chỉ là nguyên mẫu bất ổn, chưa thể dùng làm lời giải cuối.
+
+**DL-03 – Người Viết Công Thức (Hồi V).** Sau Vạn Giới Tịch Danh, dữ liệu cho thấy công thức cải tiến đã làm hệ thống đọc danh chứng hiệu quả hơn và che giấu dấu hiệu quá tải. Diệm Linh phải nói rõ trách nhiệm của mình trước đội. Kết quả: xác định năm thành quả cần thiết cho hệ thống mới; không được đổ toàn bộ lỗi cho một cá nhân, vì Thiên Khắc đã biến công thức thành một phần của cơ chế cưỡng ép.
+
+**DL-04 – Cửu Đăng Tự Tắt (Hồi VI–VII).** Đội đối chiếu bản thiết kế Cửu Đăng, mạng hồi âm của Liễu Nguyệt và Lời Thề Mở của Thạch Cương. Diệm Linh loại bỏ thiết kế hiệu suất cao nhưng không có quyền dừng. Kết quả: vòng tuần hoàn mới có giới hạn tải, tự ngắt và yêu cầu đồng thuận rõ ràng.
+
+**Diễn biến trong bảy hồi**
+
+| Hồi | Diễn biến bắt buộc |
+|---|---|
+| I – Thanh Khâu | Nhận ra một ký hiệu lạ trên di vật, nhưng chưa xác định được nguồn gốc. |
+| II – Hàn Uyên | Phát hiện cấu trúc hút ký ức có liên hệ với công thức mình cải tiến; tranh luận với Liễu Nguyệt. |
+| III – Xích Viêm | Thử nguyên mẫu Linh Hỏa, gây quá tải và phải chịu hậu quả; tìm thấy bản thiết kế gốc. |
+| IV – Vạn Cốt | Cùng Hàn Phong xác định nhánh đọc danh chứng; hiểu công thức bị lạm dụng ra sao. |
+| V – U Minh | Đối diện sự thật công thức góp phần vào hiệu suất truy vết của hệ thống; công khai nhận trách nhiệm. |
+| VI – Cửu Thiên | Hợp tác với Liễu Nguyệt, Thạch Cương và Vân Chi để thiết kế vòng tuần hoàn có cơ chế dừng. |
+| VII – Táng Tiên | Hoàn thiện điểm neo năng lượng, chấp nhận hiệu suất thấp hơn để bảo đảm quyền lựa chọn. |
+
+**Cao trào và lựa chọn cuối**
+
+- Tối ưu hiệu suất: hệ thống mạnh nhưng có thể tiếp tục hoạt động khi người tham gia không còn đồng thuận.
+- Duy trì hệ thống cũ: ổn định trước mắt nhưng không khắc phục việc cưỡng ép.
+- Chấp nhận hiệu suất thấp hơn để tạo vòng tuần hoàn có giới hạn tải, cơ chế tự ngắt và quyền dừng của người tham gia.
+
+**Kết thúc cá nhân**
+
+- **Thiên Đạo Vĩnh Tồn:** Diệm Linh trở thành người bảo trì lò trung tâm, đặt các giới hạn kỹ thuật trong khuôn khổ hệ thống tập trung. Cô phải tiếp tục đấu tranh để các giới hạn không bị xóa.
+- **Vạn Giới Phá Trận:** Cô tháo dỡ Cửu Đăng và giúp các vùng đất xây nguồn năng lượng riêng; việc phục hồi diễn ra chậm và không đồng đều.
+- **Nhân Gian Tự Đạo:** Cô hoàn thiện Linh Hỏa Tân Nguyên với giới hạn tải, quyền tự ngắt, vòng tuần hoàn và quyền dừng của người tham gia. Hệ thống có rủi ro thực tế, không phải giải pháp bảo đảm thành công.
+
+### 17.5. Tạ Vân Chi – Thiên Đồ Không Chủ
+
+**Thông tin nền:** Xuất thân là hậu duệ trực hệ của Tạ Huyền; vai trò trong đội là người nhìn thấy một số nhánh tương lai và xác định nhịp đồng thuận; vật phẩm gắn bó là Thiên Đồ gia truyền; chủ đề là định mệnh, sự thật và quyền lựa chọn.
+
+**Gia đình và tuổi thơ**
+
+Cha Tạ Vân Chi là **Tạ Minh**, người bảo quản bản đồ cổ. Mẹ cô là **Lạc Thanh**, người giải mã văn tự Tầng Lõi. Gia đình nghiên cứu thiên tượng nhưng tránh nói rõ về Tạ Huyền; trong gia phả, ông chỉ được ghi là kiến trúc sư của một công trình cổ.
+
+Từ nhỏ, Vân Chi có thể nhìn thấy một vài nhánh kết quả khi các điều kiện thay đổi. Khả năng ấy không hoàn chỉnh và không phải tiên tri tuyệt đối. Một lần cô dự đoán sai một sự kiện trong gia đình; người thân tin dự đoán và đưa ra quyết định khiến sự việc tệ hơn. Từ đó, cô sợ lời nói của mình biến thành mệnh lệnh.
+
+**Tính cách và xung đột**
+
+- Ưu điểm: Trầm tĩnh, suy nghĩ sâu, có khả năng so sánh nhiều phương án.
+- Khuyết điểm: Dễ giấu thông tin, sợ lựa chọn sai và có thể trở nên xa cách.
+- Nỗi sợ: Một tương lai xấu xảy ra vì cô đã nói hoặc không nói điều gì đó.
+- Niềm tin sai lầm: “Nếu mình nhìn thấy kết quả xấu, mình phải ngăn nó bằng mọi cách.”
+- Mục tiêu bên ngoài: Tìm hiểu thiết kế Tầng Lõi của Tạ Huyền và ngăn một người quyết định thay toàn bộ thế giới.
+- Mâu thuẫn nội tâm: Muốn bảo vệ đồng đội bằng dự đoán nhưng phải chấp nhận họ có quyền chọn một tương lai khác với điều cô nhìn thấy.
+
+**Bốn nhiệm vụ cá nhân**
+
+**VC-01 – Bản Đồ Không Có Điểm Đến (Hồi I).** Thiên Đồ phản ứng với Chuông Khai Mạch và xuất hiện một đường nét không có tọa độ. Đội lần theo dấu đến một di tích nhỏ. Kết quả: xác nhận Thiên Đồ có liên hệ với cấu trúc cổ ở Thanh Khâu, nhưng chưa tiết lộ thân phận Tạ Huyền.
+
+**VC-02 – Tương Lai Không Được Nói Ra (Hồi II).** Vân Chi nhìn thấy một nhánh trong đó Liễu An không thể trở về. Vì sợ khiến Liễu Nguyệt tuyệt vọng, cô giấu thông tin. Hậu quả: đội không chuẩn bị cho một khả năng đã có thể tính đến, khiến nhiệm vụ giải cứu bị kéo dài và Liễu Nguyệt mất niềm tin khi phát hiện sự thật. Kết quả: Vân Chi hiểu rằng im lặng cũng là lựa chọn có hậu quả; từ đây cô phải nói rõ mức độ chắc chắn của từng dự đoán.
+
+**VC-03 – Kiến Trúc Sư Không Phải Người Sáng Lập (Hồi IV–VI).** Đội tìm được nét kiến trúc trùng với gia phả và hồ sơ Mặc Thư xác nhận Tạ Huyền là kiến trúc sư Tầng Lõi được bảy người sáng lập mời. Vân Chi gặp ý thức Tạ Huyền ở Tầng Lõi. Ông thừa nhận thiết kế có lỗ hổng cho phép giao thức khẩn cấp bị kéo dài. Ông yêu cầu cô sửa thiết kế, không yêu cầu kế vị. Kết quả: Vân Chi biết mình là hậu duệ nhưng không có quyền sở hữu Tầng Lõi.
+
+**VC-04 – Thiên Đồ Không Chủ (Hồi VII).** Vân Chi phải thay cơ chế một người quyết định tương lai của toàn trận bằng các điểm đồng thuận độc lập. Cô dùng Thiên Đồ để đánh giá thời điểm và rủi ro, không dùng nó để ra lệnh. Kết quả: thành quả nhịp đồng thuận trở thành điểm neo thứ năm của Linh Hỏa Tân Nguyên.
+
+**Diễn biến trong bảy hồi**
+
+| Hồi | Diễn biến bắt buộc |
+|---|---|
+| I – Thanh Khâu | Thiên Đồ phản ứng với Chuông Khai Mạch; mở ra các nhánh đầu tiên nhưng không đưa đáp án. |
+| II – Hàn Uyên | Giấu dự đoán về Liễu An, khiến đội thiếu chuẩn bị và quan hệ với Liễu Nguyệt rạn nứt. |
+| III – Xích Viêm | Nhận ra ký hiệu lò luyện trùng với nét kiến trúc trong gia phả. |
+| IV – Vạn Cốt | Phát hiện Tạ Huyền là kiến trúc sư, không phải người sáng lập thứ tám. |
+| V – U Minh | Thấy nhiều tương lai đều có nguy cơ tái tạo quyền lực tập trung nếu một người quyết định thay tất cả. |
+| VI – Cửu Thiên | Gặp ý thức Tạ Huyền, nhận bản thiết kế còn thiếu và hiểu phải sửa nó. |
+| VII – Táng Tiên | Phá cơ chế một người quyết định thay toàn trận; dùng Thiên Đồ để đánh giá nhịp an toàn, không ép một nhánh tương lai. |
+
+**Cao trào và lựa chọn cuối**
+
+- Giữ Thiên Đồ nguyên trạng: dự đoán tập trung, dễ điều phối nhưng dễ biến thành quyền lực.
+- Phá hủy Thiên Đồ: không ai bị ràng buộc bởi dự đoán, nhưng đội mất công cụ đánh giá một số rủi ro.
+- Cải tiến Thiên Đồ: chỉ dùng để đánh giá nhánh và thời điểm; mọi điểm neo có quyền đồng thuận hoặc từ chối.
+
+**Kết thúc cá nhân**
+
+- **Thiên Đạo Vĩnh Tồn:** Vân Chi vận hành Thiên Đồ trong hệ thống tập trung. Cô phải đối diện áp lực dùng dự đoán để biện minh cho các quyết định của hệ thống.
+- **Vạn Giới Phá Trận:** Cô phá cơ chế điều khiển tương lai của Thiên Đồ và để các vùng đất tự lựa chọn con đường riêng; khả năng dự đoán giảm mạnh.
+- **Nhân Gian Tự Đạo:** Cô biến Thiên Đồ thành công cụ đánh giá rủi ro. Nó không quyết định thay ai; mỗi điểm neo có quyền đồng thuận hoặc từ chối.
+
+## 18. Hai mươi cảnh đối thoại giữa các thành viên
+
+Các đoạn dưới đây là những cảnh riêng theo cặp, được phân bố trong hành trình. Chúng không phải hai mươi cuộc gặp tách đội; cả năm vẫn ở cùng một đội và những cảnh này diễn ra trong lúc cùng di chuyển, điều tra, nghỉ chân hoặc chuẩn bị đối đầu.
+
+### 18.1. Hàn Phong với bốn đồng đội
+
+**Hàn Phong – Liễu Nguyệt (Hồi II, căn nhà Họ Giữ Danh)**
+
+Liễu Nguyệt: “Cậu luôn nhìn những căn nhà trống như thể đang chờ ai đó trở về.”
+
+Hàn Phong: “Có lẽ vì tôi không biết mình đang chờ ai.”
+
+Liễu Nguyệt: “Không nhớ một người không có nghĩa là người đó chưa từng tồn tại.”
+
+Hàn Phong: “Vậy hãy giúp tôi giữ lại sự thật ấy. Đừng giúp tôi tạo ra một ký ức giả.”
+
+**Hàn Phong – Thạch Cương (Hồi IV, sau khi đọc hồ sơ)**
+
+Thạch Cương: “Cậu đã tự quyết định cái giá mà không hỏi những người được cứu.”
+
+Hàn Phong: “Nếu khi ấy tôi chậm một bước, họ sẽ bị truy vết tiếp.”
+
+Thạch Cương: “Tôi không trách lựa chọn của cậu. Tôi trách việc cậu nghĩ mình có quyền lựa chọn thay tất cả.”
+
+Hàn Phong: “Có lẽ tôi đã nhầm giữa bảo vệ và quyết định thay.”
+
+**Hàn Phong – Diệm Linh (Hồi III, tại Lò Tro Đỏ)**
+
+Diệm Linh: “Công thức này có thể đọc được danh chứng của gia tộc cậu.”
+
+Hàn Phong: “Cô có biết nó đã được dùng để làm gì không?”
+
+Diệm Linh: “Không. Nhưng việc tôi không biết không khiến hậu quả biến mất.”
+
+Hàn Phong: “Vậy chúng ta cùng tìm cách sửa nó.”
+
+**Hàn Phong – Tạ Vân Chi (Hồi VII, trước Tâm Trận)**
+
+Tạ Vân Chi: “Có một nhánh tương lai cậu trở thành chủ nhân Ô Trống.”
+
+Hàn Phong: “Và chuyện gì xảy ra?”
+
+Tạ Vân Chi: “Mọi thứ được ghi lại, nhưng không ai còn quyền tự ghi tên mình.”
+
+Hàn Phong: “Vậy đó không phải tương lai tôi muốn.”
+
+### 18.2. Liễu Nguyệt với bốn đồng đội
+
+**Liễu Nguyệt – Hàn Phong (Hồi II)**
+
+Liễu Nguyệt: “Nếu một ngày cậu không còn nhớ gia đình, cậu có muốn ai đó nhắc lại không?”
+
+Hàn Phong: “Tôi muốn biết sự thật. Nhưng tôi không muốn ai tạo ra ký ức chỉ để an ủi tôi.”
+
+Liễu Nguyệt: “Vậy chúng ta sẽ giữ sự thật, kể cả khi nó đau.”
+
+**Liễu Nguyệt – Thạch Cương (Hồi V, khi nghe hồi âm Từ Mặc)**
+
+Thạch Cương: “Có những người không muốn được gọi trở lại.”
+
+Liễu Nguyệt: “Nhưng nếu không ai gọi tên họ, họ sẽ biến mất.”
+
+Thạch Cương: “Giữ lại tên họ không có nghĩa là ép họ quay về.”
+
+Liễu Nguyệt: “Tôi hiểu rồi. Tôi phải để họ tự chọn.”
+
+**Liễu Nguyệt – Diệm Linh (Hồi II, trước cấu trúc hút ký ức)**
+
+Diệm Linh: “Nếu ngắt đường dẫn ngay, những ký ức đang mắc kẹt có thể tan.”
+
+Liễu Nguyệt: “Còn nếu chờ quá lâu, họ sẽ bị hút cạn.”
+
+Diệm Linh: “Vậy chúng ta phải tìm cách thứ ba.”
+
+Liễu Nguyệt: “Lần này tôi sẽ không tự quyết định thay họ.”
+
+**Liễu Nguyệt – Tạ Vân Chi (Hồi II, sau khi biết dự đoán bị giấu)**
+
+Liễu Nguyệt: “Cậu đã thấy chị tôi không thể trở về, đúng không?”
+
+Tạ Vân Chi: “Tôi sợ nếu nói ra, cậu sẽ không tiếp tục được.”
+
+Liễu Nguyệt: “Cậu không thể chọn thay tôi điều tôi có thể chịu đựng.”
+
+Tạ Vân Chi: “Tôi xin lỗi. Lần sau tôi sẽ nói rõ điều mình thấy và để cậu tự quyết định.”
+
+### 18.3. Thạch Cương với bốn đồng đội
+
+**Thạch Cương – Hàn Phong (Hồi IV)**
+
+Thạch Cương: “Cậu cứ nghĩ chịu thiệt là cách bảo vệ tốt nhất.”
+
+Hàn Phong: “Có người phải làm điều đó.”
+
+Thạch Cương: “Không. Có người phải được hỏi trước khi chúng ta quyết định điều đó.”
+
+Hàn Phong: “Tôi sẽ nhớ.”
+
+**Thạch Cương – Liễu Nguyệt (Hồi V)**
+
+Liễu Nguyệt: “Tôi nghe thấy Từ Mặc. Ông ấy không muốn một người khác chịu thay mình.”
+
+Thạch Cương: “Ta đã hứa sẽ không quên ông ấy.”
+
+Liễu Nguyệt: “Vậy hãy nhớ điều ông ấy thực sự muốn, chứ không chỉ nhớ lời hứa của mình.”
+
+**Thạch Cương – Diệm Linh (Hồi VI, khi thiết kế Lời Thề Mở)**
+
+Diệm Linh: “Nếu lời thề trở thành một điểm neo năng lượng, tôi có thể dùng nó để ổn định hệ thống.”
+
+Thạch Cương: “Không được biến lời thề của người khác thành nhiên liệu.”
+
+Diệm Linh: “Tôi hiểu. Hệ thống mới phải có quyền từ chối.”
+
+Thạch Cương: “Không chỉ có quyền từ chối. Phải có cách dừng mà không bị trừng phạt.”
+
+**Thạch Cương – Tạ Vân Chi (Hồi VI)**
+
+Thạch Cương: “Có nhánh tương lai nào Từ Mặc được giải phóng không?”
+
+Tạ Vân Chi: “Có. Nhưng không nhánh nào giữ nguyên lời thề cũ.”
+
+Thạch Cương: “Vậy ta phải chấp nhận mất nó.”
+
+Tạ Vân Chi: “Đó là lựa chọn của ông, không phải của Thiên Đồ.”
+
+### 18.4. Diệm Linh với bốn đồng đội
+
+**Diệm Linh – Hàn Phong (Hồi III)**
+
+Hàn Phong: “Công thức này đọc được danh chứng của gia tộc tôi.”
+
+Diệm Linh: “Tôi từng nghĩ nó chỉ giúp lò nhận diện năng lượng chính xác hơn.”
+
+Hàn Phong: “Cô không biết nó sẽ bị dùng như vậy.”
+
+Diệm Linh: “Nhưng tôi phải chịu trách nhiệm tìm cách sửa.”
+
+**Diệm Linh – Liễu Nguyệt (Hồi II)**
+
+Liễu Nguyệt: “Cậu luôn nói phải tính toán trước khi hành động.”
+
+Diệm Linh: “Nếu không tính toán, chúng ta có thể làm mọi thứ tệ hơn.”
+
+Liễu Nguyệt: “Còn nếu chỉ tính toán mà không nghe người đang chịu đau thì sao?”
+
+Diệm Linh: “Tôi sẽ học cách không để số liệu thay thế con người.”
+
+**Diệm Linh – Thạch Cương (Hồi VI)**
+
+Thạch Cương: “Không được dùng lời thề làm nhiên liệu.”
+
+Diệm Linh: “Tôi đã hiểu. Hệ thống mới phải có quyền từ chối.”
+
+Thạch Cương: “Phải có cách dừng mà không bị trừng phạt.”
+
+Diệm Linh: “Tôi sẽ đưa điều đó vào thiết kế.”
+
+**Diệm Linh – Tạ Vân Chi (Hồi VI)**
+
+Tạ Vân Chi: “Tôi thấy một tương lai hệ thống của cô chạy rất ổn định.”
+
+Diệm Linh: “Vậy thì tốt.”
+
+Tạ Vân Chi: “Nhưng trong tương lai đó, không ai có thể tắt nó.”
+
+Diệm Linh: “Vậy nó không phải hệ thống an toàn. Nó chỉ là một cái lồng hoạt động hoàn hảo.”
+
+### 18.5. Tạ Vân Chi với bốn đồng đội
+
+**Tạ Vân Chi – Hàn Phong (Hồi VII)**
+
+Tạ Vân Chi: “Tôi đã thấy cậu trở thành chủ nhân Ô Trống.”
+
+Hàn Phong: “Cậu nói như thể tương lai đã được quyết định.”
+
+Tạ Vân Chi: “Tôi chỉ thấy một khả năng.”
+
+Hàn Phong: “Vậy đừng biến nó thành mệnh lệnh.”
+
+**Tạ Vân Chi – Liễu Nguyệt (Hồi II)**
+
+Liễu Nguyệt: “Cậu đã thấy chị tôi không thể trở về, đúng không?”
+
+Tạ Vân Chi: “Tôi sợ nếu nói ra, cậu sẽ tuyệt vọng.”
+
+Liễu Nguyệt: “Cậu không thể chọn thay tôi điều tôi có thể chịu đựng.”
+
+Tạ Vân Chi: “Tôi xin lỗi. Tôi sẽ không dùng im lặng để quyết định thay cậu nữa.”
+
+**Tạ Vân Chi – Thạch Cương (Hồi VI)**
+
+Thạch Cương: “Có nhánh tương lai nào Từ Mặc được giải phóng không?”
+
+Tạ Vân Chi: “Có. Nhưng lời thề cũ phải thay đổi.”
+
+Thạch Cương: “Vậy ta phải chấp nhận mất nó.”
+
+Tạ Vân Chi: “Đó là lựa chọn của ông, không phải của Thiên Đồ.”
+
+**Tạ Vân Chi – Diệm Linh (Hồi VI)**
+
+Diệm Linh: “Tôi cần biết thời điểm nào Linh Hỏa có thể vận hành.”
+
+Tạ Vân Chi: “Tôi có thể giúp xác định thời điểm ít rủi ro hơn.”
+
+Diệm Linh: “Còn nếu cô không nhìn thấy một nhánh an toàn?”
+
+Tạ Vân Chi: “Thì chúng ta phải quyết định cùng nhau, thay vì giả vờ rằng tôi có thể bảo đảm tương lai.”
+
+## 19. Quan hệ đan xen và phụ thuộc giữa năm tuyến
+
+Năm tuyến không phải năm câu chuyện đứng cạnh nhau. Mỗi tuyến tạo ra một điều kiện mà các tuyến khác không thể tự thay thế:
+
+1. **Hàn Phong ↔ Tạ Vân Chi:** Ô Trống và Thiên Đồ đều có nguy cơ trở thành quyền lực tập trung. Hàn Phong cung cấp đường chứng thực; Vân Chi giúp xác định thời điểm và nhánh rủi ro. Không ai được sở hữu quyền quyết định thay tất cả.
+2. **Liễu Nguyệt ↔ Diệm Linh:** Liễu Nguyệt hiểu hồi âm và quyền tự nhận ký ức; Diệm Linh hiểu cấu trúc năng lượng và đường ngắt. Một người không thể tự hoàn thành mạng hồi âm nếu thiếu người kia.
+3. **Thạch Cương ↔ Liễu Nguyệt:** Hồi âm của Liễu Nguyệt giúp xác định Từ Mặc; Lời Thề Mở của Thạch Cương bảo vệ quyền tự nguyện trong mạng hồi âm.
+4. **Thạch Cương ↔ Diệm Linh:** Lời Thề Mở đặt giới hạn đạo đức và cơ chế rút lui cho thiết kế năng lượng.
+5. **Hàn Phong ↔ Diệm Linh:** Đường đọc danh chứng trong công thức lò phải được gỡ bỏ; Diệm Linh không thể thiết kế an toàn nếu không biết dữ liệu của ai đang bị truy vết.
+6. **Tạ Vân Chi ↔ Liễu Nguyệt:** Việc Vân Chi giấu dự đoán tạo rạn nứt; quá trình làm lành đòi hỏi minh bạch về độ chắc chắn và quyền tự lựa chọn.
+7. **Tạ Vân Chi ↔ Thạch Cương:** Thiên Đồ cho thấy các nhánh tương lai có thể giữ Trấn Nhạc nhưng tiếp tục giam Từ Mặc; Thạch Cương phải tự quyết định có giải phóng lời thề.
+
+## 20. Bảng nhân vật phụ và danh xưng thống nhất
+
+| Tên | Quan hệ/vai trò | Quy tắc sử dụng |
+|---|---|---|
+| Hàn Trạch | Cha Hàn Phong, người bảo quản danh chứng | Không biến ông thành người sáng lập hoặc chủ Ô Trống. |
+| Tống Nhược Lan | Mẹ Hàn Phong, người ghi lời kể gia đình | Là nguồn gốc thói quen lưu giữ câu chuyện đời thường của Hàn Phong. |
+| Hàn Tiểu Vũ | Em gái Hàn Phong | Gắn với câu nói về việc giữ tên người bị lãng quên; không tự động cho xuất hiện sống ở hiện tại. |
+| Liễu Thành | Cha Liễu Nguyệt, người trông coi từ đường | Không tham gia trực tiếp vào việc vận hành Tầng Lõi. |
+| Trần Tú | Mẹ Liễu Nguyệt, người ghi lời kể người mất tích | Gieo nền cho quan niệm ký ức là danh chứng. |
+| Liễu An | Chị Liễu Nguyệt, người giữ một phần hồi âm cho nhiều linh hồn | Không được giải cứu hoàn chỉnh bằng một vật phẩm hoặc một lần thắng boss. |
+| Thạch Nghiêm | Cha Thạch Cương, lính canh cổng thành | Đại diện cho kỷ luật và lời thề truyền thống. |
+| Lâm Tố | Mẹ Thạch Cương, người chữa thương | Đại diện cho bảo vệ đi cùng quyền lựa chọn. |
+| Từ Mặc | Người thứ mười ba tại Trạm Trấn Nhạc | Đã tự nguyện ở lại; không biến thành người sáng lập hoặc boss. |
+| Diệm Trường | Cha Diệm Linh, thợ sửa lò | Gieo quan niệm giới hạn an toàn. |
+| Phùng Dao | Mẹ Diệm Linh, người ghi công thức | Gieo nền tảng kiểm chứng và trách nhiệm kỹ thuật. |
+| Tạ Minh | Cha Tạ Vân Chi, người bảo quản bản đồ | Không nắm quyền điều khiển Thiên Đồ. |
+| Lạc Thanh | Mẹ Tạ Vân Chi, người giải mã văn tự Tầng Lõi | Gieo manh mối văn tự trước khi gặp Tạ Huyền. |
+| Tạ Huyền | Tổ tiên của Tạ Vân Chi, kiến trúc sư Tầng Lõi | Được bảy người sáng lập mời; không phải người sáng lập thứ tám. |
+| Tàn Thanh | Người Giữ Nghi Lễ | Trông coi Cổ Chung Nguyên Thủy; chuông là tín hiệu, không phải mảnh. |
+| Cửu Đăng | Người Lưu Trữ | Giữ bản thiết kế lò gốc; từng tham gia vận hành nên không hoàn toàn vô can. |
+| Lục Nương | Người dân Trấn Mộc Tê | Sau mảnh thứ năm không còn nhớ Lâm Dư; thể hiện hậu quả đời thường của Vạn Giới Tịch Danh. |
+| Lâm Dư | Chồng Lục Nương | Danh chứng còn sót chứng minh ông từng tồn tại. |
+
+## 21. Vật phẩm và manh mối theo tuyến
+
+| Vật phẩm/dấu vết | Tuyến | Vai trò | Giới hạn |
+|---|---|---|---|
+| Thẻ gỗ bị cạo tên | Hàn Phong | Gieo mầm Họ Giữ Danh | Không tự khôi phục ký ức. |
+| Thanh kiếm cũ không tên | Hàn Phong | Gợi lại nếp sống gia đình | Không phải chìa khóa Ô Trống. |
+| Thẻ danh chứng nứt | Hàn Phong | Dẫn tới hồ sơ Họ Giữ Danh | Không hồi sinh người bị xóa. |
+| Bình hồi âm | Liễu Nguyệt | Dẫn tới hồi âm Liễu An | Không chứa toàn bộ ký ức Liễu An. |
+| Dải hồi âm phân tán | Liễu Nguyệt | Chứng minh Liễu An giữ ký ức cho nhiều linh hồn | Không được gom lại thành một kho cưỡng ép. |
+| Phù văn mười ba vết | Thạch Cương | Gieo dấu người thứ mười ba | Không tự giải lời thề. |
+| Hồ sơ Trạm Trấn Nhạc | Thạch Cương | Xác nhận Từ Mặc | Không làm Từ Mặc trở về nguyên vẹn. |
+| Bản công thức lò | Diệm Linh | Chứng minh mối liên hệ với hệ thống hút ký ức | Không phải bản thiết kế hoàn chỉnh của Linh Hỏa. |
+| Sơ đồ Cửu Đăng | Diệm Linh | Chỉ ra nhánh quá tải và cách dừng | Không có sẵn giải pháp an toàn. |
+| Thiên Đồ | Tạ Vân Chi | Hiển thị các nhánh có thể xảy ra | Không phải lời tiên tri chắc chắn, không ra lệnh thay con người. |
+| Gia phả và văn tự Tầng Lõi | Tạ Vân Chi | Gieo và xác nhận quan hệ với Tạ Huyền | Không biến Vân Chi thành người kế vị bắt buộc. |
+| Cổ Chung Nguyên Thủy | Cả đội | Tín hiệu đánh thức Khai Danh | Không phải mảnh Thiên Danh. |
+| Hồ sơ Mặc Thư | Hàn Phong, Thạch Cương, Vân Chi | Xác nhận Họ Giữ Danh, Từ Mặc, Tạ Huyền | Chỉ là bằng chứng, không thay thế diễn biến cảm xúc. |
+
+## 22. Ma trận gieo mầm – hé lộ – xác nhận
+
+| Bí mật | Gieo mầm | Hé lộ | Xác nhận |
+|---|---|---|---|
+| Họ Giữ Danh | Thẻ gỗ, cách khắc, phản ứng Hàn Phong | Căn nhà cũ và công thức đọc danh chứng | Hồ sơ Mặc Thư và hồi âm gia tộc |
+| Hàn Phong từ bỏ Ô Trống | Khoảng trống ký ức và phản ứng với dấu chứng | Dấu vết liên kết bị cắt | Hồ sơ xác nhận hành động cứu người khỏi truy vết |
+| Liễu An | Giọng nói trong bình | Hồi âm của linh hồn khác có cùng mạch ký ức | Liễu An giữ hồi âm cho nhiều người |
+| Từ Mặc | Mười ba vết khắc và con số mười ba | Hồi âm không rõ tên | Hồ sơ Trạm Trấn Nhạc xác nhận người thứ mười ba |
+| Sai lầm công thức Diệm Linh | Ký hiệu trên bản vẽ | Lò Hàn Uyên dùng nhánh công thức tương tự | Bản thiết kế gốc và dữ liệu Cửu Đăng |
+| Thân phận Tạ Huyền | Nét kiến trúc trong gia phả | Hồ sơ Tầng Lõi | Ý thức Tạ Huyền xác nhận vai trò kiến trúc sư |
+| Vai trò Thiên Khắc | Dấu ấn tại mảnh thứ nhất và lời nhắn | Giao thức được lặp lại, quan điểm của Bạch Tố Cầm | Lôi Quân Hạo và Tầng Lõi xác nhận giao thức khẩn cấp bị biến thành thường trực |
+| Vạn Giới Tịch Danh | Cảnh báo về đường hồi danh ở các hồi đầu | Dấu hiệu sau mảnh thứ năm | Trấn Mộc Tê: Lục Nương không còn nhớ Lâm Dư |
+| Linh Hỏa Tân Nguyên | Bản vẽ và nguyên mẫu bất ổn | Năm thành quả rời rạc | Thử nghiệm cuối cần đủ năm điểm neo, vẫn có rủi ro |
+
+## 23. Ma trận kết cục cá nhân theo ba kết cục thế giới
+
+Kết cục thế giới được xác định trước; sau đó kết cục riêng của từng nhân vật được tính theo nhiệm vụ cá nhân, lựa chọn, mức độ tin cậy và những việc đội đã làm. Không có màn hình cuối cho phép người chơi chọn lại toàn bộ kết quả mà không chịu hậu quả.
+
+| Nhân vật | Thiên Đạo Vĩnh Tồn | Vạn Giới Phá Trận | Nhân Gian Tự Đạo |
+|---|---|---|---|
+| Hàn Phong | Bảo quản danh chứng dưới điều phối tập trung; phải canh chừng quyền lực Ô Trống. | Phân tán danh chứng cho cộng đồng; mất khả năng dùng Ô Trống như cũ. | Làm nhân chứng tạm thời rồi phân tán quyền chứng thực; không sở hữu Ô Trống. |
+| Liễu Nguyệt | Quản lý kho hồi âm trong hệ thống tập trung; Liễu An chưa chắc trọn vẹn. | Giải phóng hồi âm; một số ký ức không thể phục hồi. | Hoàn thành mạng hồi âm tự nguyện; Liễu An có thể trở về không hoàn chỉnh. |
+| Thạch Cương | Canh giữ Trấn Nhạc trong cơ chế cũ đã giới hạn. | Phá phong ấn cũ và cùng cư dân tự bảo vệ thành. | Lập Lời Thề Mở, có quyền đồng thuận và rút lui. |
+| Diệm Linh | Bảo trì lò trung tâm và cố đặt giới hạn cho hệ thống tập trung. | Tháo dỡ Cửu Đăng, giúp các vùng đất xây nguồn năng lượng riêng. | Hoàn thiện Linh Hỏa có giới hạn tải, tự ngắt và quyền dừng. |
+| Tạ Vân Chi | Vận hành Thiên Đồ trong hệ thống tập trung, chịu áp lực từ dự đoán. | Phá cơ chế điều khiển tương lai, trao quyền lựa chọn cho các vùng đất. | Dùng Thiên Đồ để đánh giá rủi ro; mỗi điểm neo có quyền đồng thuận hoặc từ chối. |
+
+## 24. Những điều cấm làm sai khi triển khai nhiệm vụ và hội thoại
+
+1. Không biến Hàn Phong thành nhân vật duy nhất có khả năng giải quyết mọi bí mật; bốn thành viên còn lại có thành quả không thể thay thế.
+2. Không cho Liễu Nguyệt cứu Liễu An hoàn chỉnh bằng một vật phẩm hoặc một lần chiến thắng boss.
+3. Không để Thạch Cương chỉ làm nhân vật “trâu bò”; xung đột của ông phải xoay quanh trách nhiệm, lời thề và quyền rút lui.
+4. Không biến Diệm Linh thành phản diện vì công thức của cô bị lạm dụng; cô có trách nhiệm nhưng không phải người chủ ý tạo hệ thống hiến tế.
+5. Không biến Tạ Vân Chi thành người biết trước mọi thứ; Thiên Đồ chỉ cho thấy một số nhánh và có thể sai hoặc thiếu dữ liệu.
+6. Không để Tạ Huyền trở thành người sáng lập thứ tám, chủ Ô Trống hoặc người giải quyết toàn bộ xung đột thay năm nhân vật.
+7. Không để Từ Mặc tự nhiên sống lại chỉ vì gọi đúng tên; danh chứng và hồi âm không đồng nghĩa hồi sinh.
+8. Không thay đổi mốc Vạn Giới Tịch Danh: biến cố tự động xảy ra khi đội thu thập mảnh thứ năm.
+9. Không thực hiện Nghi Thức Phản Danh trước khi có sáu mảnh; nghi thức chỉ một lần, có chi phí rõ.
+10. Không cho Linh Hỏa Tân Nguyên vận hành an toàn nếu thiếu một trong năm thành quả của năm nhân vật.
+11. Không tách đội thành các tuyến chơi độc lập làm mất sự hiện diện của đồng đội. Nhiệm vụ cá nhân là trọng tâm nhân vật, không phải tách đội hình.
+12. Không tự ý thêm mảnh Thiên Danh thứ tám; Ô Trống là vị trí nhân chứng, không phải mảnh.
+
+## 25. Checklist triển khai V14 trong game
+
+- [ ] Gắn bốn nhiệm vụ cá nhân của Hàn Phong vào các hồi I, II, IV–VI và VII.
+- [ ] Gắn bốn nhiệm vụ cá nhân của Liễu Nguyệt vào các hồi I, II, V–VI và VII.
+- [ ] Gắn bốn nhiệm vụ cá nhân của Thạch Cương vào các hồi I, III, IV–V và VI–VII.
+- [ ] Gắn bốn nhiệm vụ cá nhân của Diệm Linh vào các hồi I–II, III, V và VI–VII.
+- [ ] Gắn bốn nhiệm vụ cá nhân của Tạ Vân Chi vào các hồi I, II, IV–VI và VII.
+- [ ] Bảo đảm cả năm hiện diện trong toàn bộ nhiệm vụ chính và nhiệm vụ cá nhân.
+- [ ] Viết đủ hai mươi cảnh đối thoại theo ma trận cặp nhân vật.
+- [ ] Gắn sai lầm và hậu quả vào nhiệm vụ kế tiếp, không xóa hậu quả ngay sau một câu xin lỗi.
+- [ ] Gắn ba kết cục thế giới với năm kết thúc cá nhân mà không cho chọn lại ở màn hình cuối.
+- [ ] Kiểm tra tên cha mẹ, anh chị em, vật phẩm, nhân vật phụ và danh xưng đúng bảng canon V14.
+- [ ] Kiểm tra mỗi bí mật có dấu hiệu gieo mầm trước khi xác nhận.
+- [ ] Kiểm tra điều kiện Linh Hỏa, Nghi Thức Phản Danh và mốc năm/sáu/bảy mảnh không mâu thuẫn V13.
+- [ ] Giữ nhánh main nguyên trạng; phát triển tiếp trên nhánh nội dung riêng cho đến khi được duyệt riêng việc tích hợp mã game.
+
 ## Nhật ký phiên bản
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
 | V12 | 2026-12-27 | Khung Thiên Danh Biến, năm nhân vật, bảy khu vực và ba kết thúc. |
 | V13 | 2026-12-27 | Tái cấu trúc sáu tuyến vấn đề lớn và bốn lỗ hổng: hoàn thiện tuyến Hàn Phong; đan tuyến đội hình; giải đáp Từ Mặc, Liễu An, Tạ Huyền; hậu quả giữa truyện; phản diện xuyên suốt; Linh Hỏa có rủi ro; làm rõ Nghi Thức Phản Danh và mảnh thứ bảy. |
+| V14 | 2026-12-28 | Mở rộng đầy đủ năm tiểu sử, gia đình, tuổi thơ, tính cách, mục tiêu, mâu thuẫn nội tâm; 20 nhiệm vụ cá nhân; diễn biến cả bảy hồi; 20 cảnh đối thoại; sai lầm và hậu quả; cao trào, lựa chọn cuối, 15 kết thúc cá nhân; thống nhất timeline, nhân vật phụ, vật phẩm, manh mối và quy tắc nhất quán. |
 
 ---
 
-**Hết hồ sơ cốt truyện – Thiên Danh Biến V13**
+**Hết hồ sơ cốt truyện – Thiên Danh Biến V14**
