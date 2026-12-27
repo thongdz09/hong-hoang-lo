@@ -10791,7 +10791,8 @@ beginChosenRun=function(){
  $('panel').hidden=true;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;$('start-screen').hidden=true;
  document.body.classList.add('game-started');
  newGame('Năm người cùng đặt chân vào Thanh Khâu Cổ Lâm. Người được chọn chỉ quyết định góc nhìn chính của hành trình.');
- S.v12=v12InitialState(V12_PROTAGONIST);
+ if(!S.v12)S.v12=v12InitialState(V12_PROTAGONIST);
+ else S.v12.protagonist=V12_PROTAGONIST;
  S.party=newParty();S.reserve=[];S.recruited=Object.fromEntries(HEROES.map(h=>[h.n,true]));
  rebuildPartyCards();paint();VFX.ensure();v12Hud();v9SaveHub();
 };
