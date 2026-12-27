@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hồng Hoang Lộ – V12 Thiên Danh Biến</title>
-<meta name="description" content="Hồng Hoang Lộ V11, hành trình chiêu mộ và truy tung qua bảy khu vực.">
+<meta name="description" content="Hồng Hoang Lộ V12 — Thiên Danh Biến, bảy khu vực và đội hình năm nhân vật.">
 
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#efe6d2;--panel:#e2d6bb;--ink:#2a2116;--acc:#9c2f22;--gold:#8a6a2c;--hp:#a8432e;--en:#b98b2e}
@@ -587,7 +587,7 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
   <div class="start-shell">
     <header class="start-heading">
       <div class="start-seal" aria-hidden="true">道</div>
-      <p class="start-kicker">HÀNH TRÌNH HỒNG HOANG · V11</p>
+      <p class="start-kicker">HÀNH TRÌNH HỒNG HOANG · V12</p>
       <h1 class="start-title">Hồng Hoang Lộ</h1>
       <p class="start-subtitle">Một niệm nhập đạo · Vạn kiếp khai lộ</p>
     </header>
@@ -7246,9 +7246,9 @@ function v9Continue(){
 }
 function v9RefreshStatus(){
   const d=v9GetSave(),label=d?
-    'Bản lưu V11 · Khu vực '+d.game.v9.chapter+'/7'.replace('Khu vực ','Khu vực '):
-    'Chưa có bản lưu V11 trên trình duyệt này.';
-  const text=d?'Bản lưu V11 · '+V9Core.chapters[d.game.v9.chapter]?.place+' · Tầng '+d.game.floor+'/49 · '+new Date(d.savedAt).toLocaleString('vi-VN'):label;
+    'Bản lưu V12 · Khu vực '+d.game.v9.chapter+'/7'.replace('Khu vực ','Khu vực '):
+    'Chưa có bản lưu V12 trên trình duyệt này.';
+  const text=d?'Bản lưu V12 · '+V9Core.chapters[d.game.v9.chapter]?.place+' · Tầng '+d.game.floor+'/49 · '+new Date(d.savedAt).toLocaleString('vi-VN'):label;
   if($('menu-save-status'))$('menu-save-status').textContent=text;
   if($('save-menu-status'))$('save-menu-status').textContent=text;
   if($('save-continue'))$('save-continue').disabled=!d;
@@ -7587,30 +7587,30 @@ function v9Home(){
 }
 function v9Export(){
   const run=v9GetSave();
-  if(!run){alert('Chưa có bản lưu V11 để xuất.');return;}
-  const blob=new Blob([JSON.stringify({format:'HHL11',run,chronicle:v9Meta},null,2)],{type:'application/json'});
+  if(!run){alert('Chưa có bản lưu V12 để xuất.');return;}
+  const blob=new Blob([JSON.stringify({format:'HHL12',run,chronicle:v9Meta},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=P_('a');
-  a.href=url;a.download='Hong_Hoang_Lo_V11_Save.json';a.click();
+  a.href=url;a.download='Hong_Hoang_Lo_V12_Save.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function v9Import(file){
   if(!file)return;
   try{
     const data=JSON.parse(await file.text()),d=data.run;
-    if(data.format!=='HHL11'||d?.version!==9||!d.game?.v9||!Array.isArray(d.game.g)||d.game.g.length!==41||
+    if(!['HHL11','HHL12'].includes(data.format)||d?.version!==9||!d.game?.v9||!Array.isArray(d.game.g)||d.game.g.length!==41||
       !Array.isArray(d.game.party)||(d.game.party.length<1||d.game.party.length>5)||
       !Number.isInteger(d.game.v9.chapter)||d.game.v9.chapter<0||d.game.v9.chapter>6||
       !Number.isInteger(d.game.v9.step)||d.game.v9.step<0||d.game.v9.step>6||
       !['hub','battle-start','battle-turn'].includes(d.phase)||
       (d.phase!=='hub'&&!Array.isArray(d.battle?.foes)))throw Error('Bản lưu không hợp lệ');
-    if(v9GetSave()&&!hhlConfirm('Nhập sẽ thay thế bản lưu V11 hiện tại. Tiếp tục?'))return;
+    if(v9GetSave()&&!hhlConfirm('Nhập sẽ thay thế bản lưu V12 hiện tại. Tiếp tục?'))return;
     if(data.chronicle?.version===9){
       for(const k of ['ach','rooms','lore','sites','secrets','endings'])
         if(Array.isArray(data.chronicle[k]))for(const x of data.chronicle[k])v9Unique(v9Meta[k],x);
       v9Meta.best=Math.max(v9Meta.best,Number(data.chronicle.best)||0);v9SaveMeta();
     }
-    v9Store(V9_SAVE,d);v9RefreshStatus();alert('Đã nhập bản lưu V11.');
-  }catch(e){alert('Không thể nhập bản lưu V11. Hãy chọn tệp JSON đã xuất từ V11.');}
+    v9Store(V9_SAVE,d);v9RefreshStatus();alert('Đã nhập bản lưu V12.');
+  }catch(e){alert('Không thể nhập bản lưu này. Hãy chọn tệp JSON đã xuất từ Hồng Hoang Lộ V11 hoặc V12.');}
 }
 function v9Library(tab='codex',fromSummary=false){
   const dialog=$('v9-library'),body=$('v9-library-body');
@@ -7629,7 +7629,7 @@ function v9Library(tab='codex',fromSummary=false){
     item('Đội hình','Có thể chiêu mộ tu sĩ còn thiếu tại Chợ Lữ Hành rồi đổi người qua mục Đội hình. Y Tu giúp đội duy trì sinh lực trong các trận dài.');
     item('Khám phá','Tàng thư và di tích cho dấu ấn. Dấu sự thật làm yếu thủ lĩnh, bản ghi và lời thề tăng thưởng, lòng trắc ẩn giúp hồi phục khi sang khu vực. Dấu sự thật và bản ghi còn mở lối đến thư khố ẩn.');
     item('Lưu và thua','Game tự lưu khi khám phá và ở đầu lượt chọn hành động. Nếu đóng giữa hoạt cảnh, bạn trở lại quyết định gần nhất. Khi cả đội gục ngã, bản lưu và sức mạnh của lượt đó bị xóa. Sổ, thành tựu và nhật ký vẫn được giữ.');
-    item('Bản lưu di động','Trong menu Bắt đầu, chọn Xuất bản lưu hoặc Nhập bản lưu để chuyển sang trình duyệt hay thiết bị khác. V11 dùng bản lưu riêng. Bản lưu V8 và V9 không tương thích.');
+    item('Bản lưu di động','Trong menu Bắt đầu, chọn Xuất bản lưu hoặc Nhập bản lưu để chuyển sang trình duyệt hay thiết bị khác. V12 mở rộng bản lưu V11 lên đội hình năm người; tệp V11 cũ vẫn có thể nhập. Bản lưu V8 và V9 đời đầu không tương thích.');
   }else if(tab==='codex'){
     body.appendChild(P_('p','Loại phòng đã gặp · '+v9Meta.rooms.length+'/'+(Object.keys(V9Core.rooms).length+1),'sm'));
     for(const [id,r] of Object.entries(V9Core.rooms)){
