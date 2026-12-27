@@ -10716,9 +10716,8 @@ v9Continue=function(){
  v9Store(V9_SAVE,d);
  v12ContinueBase();
  if(S){
-  S=v12NormalizeSavedRun({game:S,heroIndices:START_HERO_INDICES}).game;
-  S.v12.protagonist=V12_PROTAGONIST;S.reserve=[];
-  rebuildPartyCards();paint();v12Hud();v9SaveHub();
+  S.v12.protagonist=V12_PROTAGONIST;
+  if(!C){v12Hud();v9SaveHub();}
  }
 };
 const v12NextBase=nextFloor;
