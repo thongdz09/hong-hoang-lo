@@ -10302,7 +10302,9 @@ function v12ChooseFragment(mode){
  v12AfterFragment(chapter);
 }
 function v12AfterFragment(chapter){
- if(chapter===4){
+ if(chapter===0&&v12State().right_state==='dormant'){
+  v12RightRetry();
+ }else if(chapter===4){
   S.v9.pending={type:'v12-erasure'};v9SaveHub();
   openPanel('BIẾN CỐ · VẠN GIỚI TỊCH DANH',[
    P_('p','Năm mảnh Thiên Danh đã khiến tầng lõi tự vận hành. Không có ai ra lệnh, nhưng nhiều thành trì biến mất khỏi bản đồ; người thân quên người thân, còn những lời hứa chỉ để lại cảm giác chờ đợi.'),
@@ -10319,6 +10321,28 @@ function v12AfterFragment(chapter){
  }else{
   closePanel();v9SaveHub();
  }
+}
+function v12RightRetry(){
+ const v=v12State(),lead=v.protagonist;
+ const line=lead==='Hàn Phong'
+  ?'Hàn Phong nhìn vết tích cũ trong Ô Trống. Cậu từng tự từ bỏ quyền giữ chỗ; lần này, quyền được quyết định phải thuộc về chính cậu.'
+  :'Dấu Tạm Quyền vẫn đang ở trạng thái tạm hoãn. Ô Trống không ép người giữ chỗ phải nhận quyền; sau trận chiến đầu tiên, quyết định được trao lại một lần.';
+ S.v9.pending={type:'v12-right-retry'};v9SaveHub();
+ openPanel('Ô TRỐNG · QUYỀN ĐƯỢC CHỌN LẦN HAI',[
+  P_('p',line),
+  P_('p','Nhận quyền giữ chỗ không đồng nghĩa sở hữu Ô Trống. Nó chỉ cho phép người mang dấu nhìn thấy phần lịch sử bị xóa và can thiệp vào những quy luật vốn không thể thay đổi.','sm')
+ ],[
+  {l:'Nhận Dấu Tạm Quyền, nhưng giữ quyền tự quyết',f:()=>{
+   v.right_state='active';v.independent_will=true;S.v9.pending=null;
+   v12Record('Sau trận Tàn Danh, người giữ chỗ nhận Dấu Tạm Quyền theo ý chí của mình.');
+   closePanel();v9SaveHub();
+  }},
+  {l:'Từ chối quyền giữ chỗ và tiếp tục hành trình',f:()=>{
+   v.right_state='declined';v.independent_will=false;S.v9.pending=null;
+   v12Record('Người giữ chỗ từ chối Dấu Tạm Quyền; Ô Trống vẫn không thuộc về bất kỳ ai.');
+   closePanel();v9SaveHub();
+  }}
+ ]);
 }
 function v12CoreReveal(){
  const v=v12State();v.core_revealed=true;
@@ -10437,7 +10461,7 @@ function v12Story(x,y){
   if(choice.special==='van-fill')v.companion_choice['Tạ Vân Chi']='fill';
   if(choice.special==='van-destroy')v.companion_choice['Tạ Vân Chi']='destroy';
   if(choice.quest)v12Quest(choice.quest,choice.choice,choice.trust);
-  if(chapter===0&&index===2&&v.right_state==='dormant')v.right_state='active';
+  
   if(chapter===3&&index===0&&choice.special==='founder-archive')v.founder_archive=true;
   v9Ach('archive');v9Check();S.mats+=1;
   v12Record(entry.title+' · '+choice.label+'.');
@@ -10606,6 +10630,7 @@ v9OpenPending=function(){
  if(p?.type==='v10-climax'||p?.type==='v12-climax'){v12Climax();return;}
  if(p?.type==='v12-core'){v12CoreReveal();return;}
  if(p?.type==='v12-prologue'){v12Prologue();return;}
+ if(p?.type==='v12-right-retry'){v12RightRetry();return;}
  if(p?.type==='v12-chapter-intro'){v12ChapterIntro();return;}
  if(p?.type==='v12-erasure'){v12AfterFragment(4);return;}
  if(p?.type==='v12-final-fragment'){v12AfterFragment(6);return;}
@@ -10616,7 +10641,7 @@ v9OpenPending=function(){
  }
  return v12PendingBase();
 };
-const v12TileBase=v10TileBase;
+const v12TileBase=tile;
 tile=function(k,x,y){
  if(k==='E'){v12Story(x,y);return;}
  if(k==='R'){S.marks[y][x]=null;openPanel('NĂM NGƯỜI CÙNG ĐI',[P_('p','Cả năm nhân vật đã ở trong đội. Điểm chiêu mộ cũ chỉ còn là dấu vết của hành trình trước.')],[{l:'Tiếp tục',f:closePanel}]);return;}
