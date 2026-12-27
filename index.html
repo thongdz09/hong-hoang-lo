@@ -9634,6 +9634,10 @@ cutIn=async function(src,name,skill,col,ms,target,mode){
     :[[0,W/2,H/2,1,0],[.4,x+r*.1,y,1.18,-.03],[.56,X,Y,1.45,.05],[1,W/2,H/2,1,0]];
   const WARP=big?[[0,0],[.16,.1],[.4,.36],[.56,.62],[.7,.75],[.8,.77],[1,1]]:[[0,0],[.5,.55],[.62,.57],[1,1]];
   const I=big?.7:.55,dur=Math.max(big?1800:540,{basic:1200,skill:5000,ult:8200}[mode]/(globalThis.HHL9_SPEED||2));
+  // Audio is triggered by the original cutscene timeline; visuals remain untouched.
+  const cutAudio={intro:false,dash:false,impact:false,after:false};
+  const cutSound=key=>{if(MUTE)return;try{sfx(key);}catch(error){console.warn('Cutscene sound skipped:',error);}};
+
   // nhân vật: tóc sau bay, chớp mắt
   const paint=(pose,a,blink)=>{const[,dx,dy,rot]=pose;
     const layer=(im,sw)=>{if(!im.naturalWidth)return;ag.save();ag.translate(z+dx*z,z*1.3+dy*z);ag.rotate(rot*Math.PI/180*.42);ag.translate(0,-z*.5);ag.rotate(sw);ag.drawImage(im,-z/2,-z*.28,z,z);ag.restore();};
@@ -9646,6 +9650,11 @@ cutIn=async function(src,name,skill,col,ms,target,mode){
     root.onclick=end;addEventListener('keydown',esc,true);const tm=setTimeout(end,dur+900);
     const draw=now=>{
       if(over)return;const t=cl((now-t0)/dur);if(t>=1)return end();
+      // Layered cues: opening charge, attack movement, impact and optional ultimate tail.
+      if(!cutAudio.intro&&t>=.10){cutAudio.intro=true;if(ally)cutSound('heal');else if(mode==='ult')cutSound('alert');}
+      if(!cutAudio.dash&&t>=.40){cutAudio.dash=true;if(!ally)cutSound(mode==='basic'?'swing':'skill');}
+      if(!cutAudio.impact&&t>=I){cutAudio.impact=true;if(ally)cutSound('heal');else cutSound(mode==='ult'?'crit':mode==='skill'?'brk':'hit');}
+      if(!cutAudio.after&&mode==='ult'&&t>=Math.min(.96,I+.10)){cutAudio.after=true;if(!ally)cutSound('brk');}
       try{
       const[w0,w1,wq]=seg(t,WARP),a=mix(w0[1],w1[1],wq),pose=v11Pose(i,mode,a);
       const[c0,c1,cq]=seg(t,CAM),[,fx,fy,zm,roll]=c0.map((v,n)=>mix(v,c1[n],sm(cq)));
@@ -9811,65 +9820,7 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
 </style>
 
 
-<script id="v16-cutscene-audio">
-/* V16: đồng bộ hiệu ứng âm thanh với cutscene điện ảnh. */
-(()=>{
-  const base=cutIn;
-  let activeToken=0;
-  let scheduled=[];
-  const clearScheduled=()=>{
-    scheduled.forEach(id=>clearTimeout(id));
-    scheduled=[];
-  };
-  const queue=(fn,delay,token)=>{
-    const id=setTimeout(()=>{
-      scheduled=scheduled.filter(x=>x!==id);
-      if(token!==activeToken||MUTE)return;
-      try{fn();}catch(error){console.warn('Cutscene audio skipped:',error);}
-    },Math.max(0,delay));
-    scheduled.push(id);
-  };
-  cutIn=async function(src,name,skill,col,ms,target,mode){
-    const heroIndex=HEROES.findIndex(h=>h.n===name);
-    const chosenMode=['basic','skill','ult'].includes(mode)?mode:(ms>=1000?'ult':ms<=600?'basic':'skill');
-    if(heroIndex<0||!['basic','skill','ult'].includes(chosenMode)||
-       matchMedia('(prefers-reduced-motion: reduce)').matches){
-      return base.apply(this,arguments);
-    }
 
-    clearScheduled();
-    const token=++activeToken;
-    const actor=HEROES[heroIndex];
-    const action=chosenMode==='basic'?null:(chosenMode==='skill'?actor.sk:actor.ul);
-    const support=!!action&&['heal','healall','teamBuff','teamUlt','taunt'].includes(action.k);
-    const speed=Math.max(.25,Number(globalThis.HHL9_SPEED)||2);
-    const duration=Math.max(chosenMode==='basic'?540:1800,
-      ({basic:1200,skill:5000,ult:8200}[chosenMode])/speed);
-    const impactAt=duration*(chosenMode==='basic'?.55:.70);
-
-    if(!MUTE){
-      try{
-        if(support)sfx('heal');
-        else if(chosenMode==='basic')sfx('swing');
-        else sfx(chosenMode==='ult'?'ult':'skill');
-
-        if(!support&&chosenMode!=='basic'){
-          queue(()=>sfx('swing'),duration*.43,token);
-        }
-        if(!support){
-          queue(()=>sfx(chosenMode==='ult'?'crit':'brk'),impactAt,token);
-          if(chosenMode==='ult')queue(()=>sfx('brk'),impactAt+95,token);
-        }
-      }catch(error){console.warn('Không thể phát âm thanh cutscene:',error);}
-    }
-    try{
-      return await base.apply(this,arguments);
-    }finally{
-      if(token===activeToken)clearScheduled();
-    }
-  };
-})();
-</script>
 
 </body>
 
