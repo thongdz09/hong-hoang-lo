@@ -10211,20 +10211,24 @@ function v12InitialState(protagonist){
 }
 function v12State(){
  if(!S)return null;
- const old=S.v12||{},fresh=v12InitialState(old.protagonist||V12_PROTAGONIST);
- S.v12={...fresh,...old};
- S.v12.protagonist=S.v12.protagonist||V12_PROTAGONIST;
- S.v12.companion_trust={...fresh.companion_trust,...(old.companion_trust||{})};
- S.v12.companion_choice={...(old.companion_choice||{})};
- S.v12.companion_quest_done=Array.isArray(old.companion_quest_done)?old.companion_quest_done:[];
- S.v12.fragments=Array.isArray(old.fragments)?old.fragments:[];
- S.v12.absorbed=Array.isArray(old.absorbed)?old.absorbed:[];
- S.v12.restored=Array.isArray(old.restored)?old.restored:[];
- S.v12.sealed=Array.isArray(old.sealed)?old.sealed:[];
- S.v12.skills=Array.isArray(old.skills)?old.skills:[];
- S.v12.loreSeen=Array.isArray(old.loreSeen)?old.loreSeen:[];
- S.v9.flags={...S.v9.flags,investigation:S.v9.flags.investigation||0};
- return S.v12;
+ if(!S.v12)S.v12=v12InitialState(V12_PROTAGONIST);
+ const v=S.v12,defaults=v12InitialState(v.protagonist||V12_PROTAGONIST);
+ v.protagonist=v.protagonist||V12_PROTAGONIST;
+ for(const [key,value] of Object.entries(defaults)){
+  if(typeof v[key]==='undefined')v[key]=Array.isArray(value)?[]:(value&&typeof value==='object'?{}:value);
+ }
+ if(!v.companion_trust||typeof v.companion_trust!=='object')v.companion_trust={};
+ for(const [name,value] of Object.entries(defaults.companion_trust)){
+  if(!Number.isFinite(v.companion_trust[name]))v.companion_trust[name]=value;
+ }
+ if(!v.companion_choice||typeof v.companion_choice!=='object')v.companion_choice={};
+ for(const key of ['companion_quest_done','fragments','absorbed','restored','sealed','skills','loreSeen','epilogues']){
+  if(!Array.isArray(v[key]))v[key]=[];
+ }
+ if(!v.fragment_modes||typeof v.fragment_modes!=='object')v.fragment_modes={};
+ if(!S.v9.flags||typeof S.v9.flags!=='object')S.v9.flags={};
+ if(!Number.isFinite(S.v9.flags.investigation))S.v9.flags.investigation=0;
+ return v;
 }
 function v12Record(text){
  if(!S?.v9)return;
