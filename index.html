@@ -8975,7 +8975,7 @@ renderOpeningScreen=function(){
     b.innerHTML=`<span class="start-hero-mark">${selected?'✓':'+'}</span><span class="start-portrait"><img src="${SPRU['h'+i]}" alt="${h.n}"></span><span class="start-hero-copy"><b class="start-hero-name">${h.n}</b><small class="start-hero-role">${h.r}</small><span class="start-hero-path">${h.path}</span><span class="start-hero-style">${h.style}</span><span class="start-hero-stats"><i>HP ${h.hp}</i><i>CÔNG ${h.atk}</i><i>THỦ ${h.def}</i></span></span>`;
     b.onclick=()=>{openingRoster=new Set([i]);$('start-notice').textContent='Đã chọn '+h.n+'. Đồng đội sẽ xuất hiện trong hành trình.';renderOpeningScreen();};host.appendChild(b);
   });
-  $('start-count').textContent=openingRoster.size+'/1';$('start-begin').disabled=openingRoster.size!==1;
+  $('start-count').textContent=openingRoster.size+'/5';$('start-begin').disabled=openingRoster.size!==1;
   $('start-begin').setAttribute('aria-disabled',String(openingRoster.size!==1));
 };
 renderOpeningScreen();
