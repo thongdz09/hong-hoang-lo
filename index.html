@@ -9611,10 +9611,11 @@ const blank=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.ce
 const sil=(src,col,c=blank(src.width,src.height))=>{const q=c.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,c.width,c.height);q.drawImage(src,0,0);q.globalCompositeOperation='source-in';q.fillStyle=col;q.fillRect(0,0,c.width,c.height);return c;};
 
 const base=cutIn;
+window.__HHL_PRE_V12_CUT=base;
 cutIn=async function(src,name,skill,col,ms,target,mode){
   const i=HEROES.findIndex(h=>h.n===name),key='h'+i;
   if(i<0||!['basic','skill','ult'].includes(mode)||skill.includes('HỢP KÍCH')||!SPR[key])return base.apply(this,arguments);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // Keep cinematic skill cutscenes visible even when the OS prefers reduced motion.
   const h=HEROES[i],kind=mode==='basic'?'single':(mode==='skill'?h.sk:h.ul).k,ally=['heal','healall','teamBuff','teamUlt','taunt'].includes(kind);
   const list=(ally?(kind==='heal'?[target||S.party[0]]:kind==='taunt'?[S.party.find(u=>u.n===name)]:S.party.filter(alive)):(kind==='aoe'?C.foes.filter(alive):[target||C.foes.find(alive)])).filter(Boolean);
   document.getElementById('v11-cinema')?.remove();
@@ -9711,7 +9712,12 @@ cutIn=async function(src,name,skill,col,ms,target,mode){
         const cut=Math.max(1-Math.abs(t-.16)/.018,1-Math.abs(t-.4)/.018);if(cut>0){g.fillStyle='rgba(255,255,255,'+cut*.85+')';g.fillRect(0,0,W,H);}}
       title.style.opacity=big?cl((t-.17)*12)*cl((I-t)*12):cl(t*9)*cl((1-t)*8);
       frame=requestAnimationFrame(draw);
-      }catch(e){console.warn(e);end();}
+      }catch(e){
+        console.warn('Cutscene 2.5D gặp lỗi, chuyển sang cutscene dự phòng:',e);
+        end();
+        try{base.apply(null,[src,name,skill,col,ms,target,mode]);}
+        catch(fallbackError){console.error('Cutscene dự phòng cũng gặp lỗi:',fallbackError);}
+      }
     };
     frame=requestAnimationFrame(draw);
   });
@@ -9821,6 +9827,33 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
 
 
 
+
+
+<script id="v17-cutscene-visible-fallback">
+/* V17: do not silently lose a skill cutscene; use prior renderer if V12 setup fails. */
+(()=>{
+  const v12=cutIn;
+  cutIn=async function(...args){
+    try{return await v12.apply(this,args);}
+    catch(error){
+      console.error('Không khởi tạo được cutscene 2.5D; chuyển sang renderer dự phòng.',error);
+      document.getElementById('v11-cinema')?.remove();
+      const fallback=window.__HHL_PRE_V12_CUT;
+      if(typeof fallback==='function'){
+        try{return await fallback.apply(this,args);}
+        catch(fallbackError){console.error('Renderer dự phòng lỗi:',fallbackError);}
+      }
+      throw error;
+    }
+  };
+})();
+</script>
+<style id="v17-cutscene-visible-when-reduced-motion">
+/* The game's cutscene is an explicit gameplay feature; never CSS-hide it. */
+@media(prefers-reduced-motion:reduce){
+  #v11-cinema{display:block!important;visibility:visible!important;opacity:1!important}
+}
+</style>
 
 </body>
 
