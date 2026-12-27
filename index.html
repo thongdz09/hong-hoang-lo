@@ -10447,9 +10447,37 @@ function v12AvailableEndings(){
  if(v12CanHumanEnding(v12State()))list.push(V9Core.endings[2]);
  return list;
 }
+function v12RightTrial(){
+ const v=v12State(),lead=v.protagonist;
+ const line=lead==='Hàn Phong'
+  ?'Hàn Phong nhận ra vết tích cũ trong Ô Trống. Cậu từng tự nguyện từ bỏ quyền giữ chỗ và mất ký ức về gia tộc. Lần này, dấu vết không quyết định thay cậu.'
+  :'Ô Trống phản ứng với người được chọn làm nhân vật chính. Hàn Phong đứng bên cạnh, cảm nhận dấu vết cũ nhưng không giành quyền giữ chỗ. Người mang Dấu Tạm Quyền lần này là '+lead+'.';
+ S.v9.pending={type:'v12-right-trial'};v9SaveHub();
+ openPanel('THỬ NGHIỆM Ô TRỐNG',[
+  P_('p',line),
+  P_('p','Ô Trống không chọn người mạnh nhất. Nó tìm một người nhận ra khoảng trống mà không tùy tiện lấp nó. Giữ chỗ chỉ cho phép can thiệp; không trao quyền sở hữu hay điều khiển đại trận.','sm')
+ ],[
+  {l:'Nhận Dấu Tạm Quyền và giữ quyền tự quyết',f:()=>{
+   v.right_state='active';v.independent_will=true;S.v9.pending=null;
+   v12Record('Thử nghiệm Ô Trống · nhận Dấu Tạm Quyền nhưng không trao quyền quyết định cho đại trận.');
+   closePanel();v9SaveHub();v12Climax();
+  }},
+  {l:'Tạm hoãn nghi thức, cần biết thêm cái giá',f:()=>{
+   v.right_state='dormant';v.independent_will=true;S.v9.pending=null;
+   v12Record('Thử nghiệm Ô Trống · tạm hoãn quyết định; quyền sẽ được trao lại sau trận Tàn Danh.');
+   closePanel();v9SaveHub();v12Climax();
+  }},
+  {l:'Đưa tên mình ra để lấp khoảng trống',f:()=>{
+   v.right_state='unstable';v.independent_will=true;v.name_debt++;
+   S.v9.pending=null;v12Record('Thử nghiệm Ô Trống · tự nguyện đưa tên mình ra, khiến Dấu Tạm Quyền xuất hiện với vết nứt.');
+   closePanel();v9SaveHub();v12Climax();
+  }}
+ ]);
+}
 function v12Climax(){
  const v=v12State(),chapter=S.v9.chapter,info=V12_CHAPTERS[chapter];
  if(v.fragments.includes(chapter)){S.v9.pending=null;v12AfterFragment(chapter);return;}
+ if(chapter===0&&v.right_state==='unawakened'){v12RightTrial();return;}
  const title='MẢNH THIÊN DANH '+(chapter+1)+'/7 · '+V12_FRAGMENT_INFO[chapter].name;
  const nodes=[
   P_('p',V12_CLIMAXES[chapter]),
@@ -10693,6 +10721,7 @@ v9OpenPending=function(){
  if(p?.type==='v10-climax'||p?.type==='v12-climax'){v12Climax();return;}
  if(p?.type==='v12-core'){v12CoreReveal();return;}
  if(p?.type==='v12-prologue'){v12Prologue();return;}
+ if(p?.type==='v12-right-trial'){v12RightTrial();return;}
  if(p?.type==='v12-right-retry'){v12RightRetry();return;}
  if(p?.type==='v12-chapter-intro'){v12ChapterIntro();return;}
  if(p?.type==='v12-erasure'){v12AfterFragment(4);return;}
