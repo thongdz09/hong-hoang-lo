@@ -10254,15 +10254,61 @@ function v12ProtagonistLine(){
  };
  return lines[p]||lines['Hàn Phong'];
 }
+const V12_PROLOGUE_SCENES={
+ 'Hàn Phong':{
+  text:'Đêm trước khi tiếng chuông vang lên, Hàn Phong ngồi bên thanh kiếm cũ không gia huy. Cậu đã tìm nguồn gốc của thanh kiếm nhiều năm nhưng không có kết quả. Cậu tự hỏi: nếu một người quên cả nơi mình sinh ra, người đó còn có thể nói mình thuộc về đâu? Trong khoảnh khắc chạm vào chuôi kiếm, cậu nhìn thấy bảy chiếc ghế sáng rực và một vị trí hoàn toàn trống. Một giọng nói thì thầm: “Ngươi đã trả lại nó một lần.”',
+  choices:[
+   {id:'ask-past',label:'“Nếu ta từng làm vậy, ít nhất ta phải biết lý do.”',flag:'truth'},
+   {id:'choose-self',label:'“Quá khứ không quyết định thanh kiếm sẽ chém về đâu.”',flag:'pact'},
+   {id:'find-origin',label:'“Ta muốn tìm lại nguồn gốc của mình.”',flag:'records'}
+  ]
+ },
+ 'Liễu Nguyệt':{
+  text:'Liễu Nguyệt đang chữa trị cho một người đàn ông mất ký ức. Ông biết mình từng có người thân rất quan trọng, nhưng không thể nhớ mặt; điều còn lại chỉ là cảm giác đang chờ đợi. Liễu Nguyệt nhận ra ký ức không bị tổn thương như bệnh thông thường, mà giống như bị lấy đi có chủ đích.',
+  choices:[
+   {id:'heal-memory',label:'“Ta sẽ tìm cách giúp ông nhớ lại.”',flag:'mercy'},
+   {id:'comfort-patient',label:'“Nếu ký ức không thể trở về, ta sẽ giúp ông sống tiếp.”',flag:'pact'},
+   {id:'study-erasure',label:'“Ta muốn biết thứ gì có thể lấy ký ức mà không tổn thương tâm trí.”',flag:'truth'}
+  ]
+ },
+ 'Thạch Cương':{
+  text:'Thạch Cương đứng trước cổng thành cũ. Sổ sách chỉ ghi mười hai người từng bảo vệ thành, nhưng ông luôn khẳng định đội của mình có mười ba. Người lính trẻ cho rằng ông nhớ nhầm. Thạch Cương không cần hồ sơ xác nhận; ông nhớ người từng đứng bên cạnh mình.',
+  choices:[
+   {id:'find-thirteenth',label:'“Ta sẽ tìm ra người thứ mười ba.”',flag:'truth'},
+   {id:'correct-record',label:'“Nếu hồ sơ sai, hãy sửa hồ sơ.”',flag:'records'},
+   {id:'question-twelve',label:'“Ta muốn biết vì sao mọi người đều chấp nhận con số mười hai.”',flag:'pact'}
+  ]
+ },
+ 'Diệm Linh':{
+  text:'Diệm Linh đang sửa một lò luyện linh khí. Lò vẫn hoạt động nhưng sau mỗi chu kỳ lại thải bỏ một lượng linh lực rất lớn. Khi người thợ phụ bảo đó là giới hạn của trận pháp cũ, cô nhìn thấy những đường mạch sáng chạy ngược dưới lòng đất và tự hỏi liệu dòng linh khí có thể được dẫn quay trở lại hay không.',
+  choices:[
+   {id:'measure-loss',label:'“Ta sẽ đo chính xác lượng linh khí thất thoát.”',flag:'records'},
+   {id:'trace-flow',label:'“Ta muốn lần theo đường mạch đang chảy ngược.”',flag:'truth'},
+   {id:'reject-limit',label:'“Giới hạn không có nghĩa là không thể cải tiến.”',flag:'pact'}
+  ]
+ },
+ 'Tạ Vân Chi':{
+  text:'Tạ Vân Chi nhìn thấy ba kết quả khác nhau của cùng một biến cố: một người chết; người ấy sống nhưng thành trì biến mất; hoặc không ai chết nhưng tất cả đều quên người ấy. Cô hiểu rằng nhìn thấy một kết quả không có nghĩa mình có quyền bắt người khác sống theo nó.',
+  choices:[
+   {id:'record-futures',label:'“Ta sẽ ghi lại cả ba khả năng.”',flag:'records'},
+   {id:'question-future',label:'“Ta muốn biết vì sao các kết quả cùng tồn tại.”',flag:'truth'},
+   {id:'leave-choice',label:'“Ta sẽ không chọn thay người khác.”',flag:'pact'}
+  ]
+ }
+};
 function v12Prologue(){
- const v=v12State();
+ const v=v12State(),scene=V12_PROLOGUE_SCENES[v.protagonist]||V12_PROLOGUE_SCENES['Hàn Phong'];
  const lines=[
-  P_('p','Năm người cùng bị tiếng chuông kéo về Thanh Khâu Cổ Lâm. Họ đến từ những con đường khác nhau, nhưng mỗi người đều mang một dấu vết mà sử sách không thể giải thích. Từ đây, cả năm cùng đi và cùng chiến đấu; người được chọn chỉ là góc nhìn chính của câu chuyện.'),
-  P_('p',v12ProtagonistLine(),'item'),
-  P_('p','Ở Trấn Mộc Tê, một người phụ nữ đang cãi nhau với viên thư lại về người chồng không còn tên trong sổ hộ tịch. Tiếng chuông Khai Mạch sắp vang lên.','sm')
+  P_('p','Cả năm nhân vật cùng bị tiếng chuông kéo về Thanh Khâu Cổ Lâm. Họ đến từ những con đường khác nhau, nhưng mỗi người đều mang một dấu vết mà sử sách không thể giải thích. Người được chọn chỉ quyết định góc nhìn chính; cả năm đều cùng khởi hành và chiến đấu.'),
+  P_('p',scene.text,'item'),
+  P_('p','Khi mặt trời bắt đầu lặn, tiếng Chuông Khai Mạch vang lên từ đàn chuông Thanh Khâu. Chiếc bát trà thứ hai trong nhà Lục Nương rơi xuống đất; bà nhìn chiếc ghế trống và chợt không nhớ mình từng chờ ai. Một vệt sáng mỏng kéo dài về phía khu rừng.','sm')
  ];
  S.v9.pending={type:'v12-prologue'};v9SaveHub();
- openPanel('HỒI I · TIẾNG CHUÔNG KHAI MẠCH',lines,[{l:'Cùng nhau đến Trấn Mộc Tê',f:()=>{S.v9.pending=null;closePanel();v9SaveHub();}}]);
+ openPanel('HỒI I · TIẾNG CHUÔNG KHAI MẠCH',lines,scene.choices.map(choice=>({l:choice.label,f:()=>{
+  v.prologue_choice=choice.id;v12SetFlag(choice.flag);
+  v12Record(v.protagonist+' · Mở đầu: '+choice.label);
+  S.v9.pending=null;closePanel();v9SaveHub();
+ }})));
 }
 function v12ChapterIntro(){
  const ch=V12_CHAPTERS[S.v9.chapter];
@@ -10409,6 +10455,16 @@ function v12Climax(){
   P_('p',V12_CLIMAXES[chapter]),
   P_('p','Chọn cách xử lý mảnh '+V12_FRAGMENT_INFO[chapter].name+'. Hấp thụ cho sức mạnh và kỹ năng ngay; khôi phục mở ký ức và hỗ trợ điều tra; phong ấn tránh ảnh hưởng tức thời nhưng không có lợi ích trực tiếp.','sm')
  ];
+ if(chapter===0){
+  const dialogue={
+   'Hàn Phong':'Tàn Danh: “Ngươi đã từng từ bỏ. Vì sao còn quay lại?” Hàn Phong: “Ta không nhớ mình đã từ bỏ điều gì. Nhưng ta không cần biết mình sinh ra từ đâu mới biết mình đang bảo vệ thứ gì.”',
+   'Liễu Nguyệt':'Tàn Danh tạo ra hình ảnh một người bị xóa khỏi ký ức. Liễu Nguyệt: “Ngươi không phải bệnh nhân. Ngươi cũng không phải người đã chết.” Tàn Danh: “Vậy ngươi định cứu thứ gì?” Liễu Nguyệt: “Ta sẽ không giả vờ rằng nó chưa từng tồn tại.”',
+   'Thạch Cương':'Tàn Danh: “Ngươi đã giữ lời thề với những người không còn tồn tại.” Thạch Cương: “Lời thề của ta không cần hồ sơ chứng minh.”',
+   'Diệm Linh':'Diệm Linh: “Không phải năng lượng tự nhiên tạo ra thứ này. Nó đang thất thoát từ trận pháp!” Tàn Danh: “Ngươi nhìn thấy dòng chảy, nhưng không hiểu thứ đang bị lấy đi.” Diệm Linh: “Vậy ta sẽ tìm hiểu.”',
+   'Tạ Vân Chi':'Tạ Vân Chi: “Ta đã nhìn thấy ngươi ở ba kết quả khác nhau.” Tàn Danh: “Vậy ngươi biết kết quả nào sẽ xảy ra.” Tạ Vân Chi: “Ta chỉ biết có những thứ không nên được quyết định trước.”'
+  };
+  nodes.push(P_('p',dialogue[v.protagonist]||dialogue['Hàn Phong'],'item'));
+ }
  const buttons=[
   {l:'Hấp thụ · nhận '+V12_FRAGMENT_INFO[chapter].skill,f:()=>{S.v9.pending=null;v12ChooseFragment('absorb');}},
   {l:'Khôi phục · lấy lại ký ức và ghi chép',f:()=>{S.v9.pending=null;v12ChooseFragment('restore');}},
