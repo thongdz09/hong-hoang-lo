@@ -9763,6 +9763,53 @@ const draw25=now=>{
 drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}};
 })();
 </script>
+
+<style id="v15-minimap-corner">
+/* V15: giữ minimap ở góc trái trên trên cả desktop và mobile. */
+#v14-map-card{display:contents!important}
+#v14-map-card>strong,
+#v14-map-card>small,
+#v14-map-card>button{display:none!important}
+#v14-map-card #v10-mini:not([hidden]){
+  position:fixed!important;
+  top:12px!important;
+  left:12px!important;
+  width:128px!important;
+  height:128px!important;
+  max-width:calc(100vw - 24px);
+  aspect-ratio:1/1;
+  display:block!important;
+  z-index:12!important;
+  box-sizing:border-box;
+  border:2px solid #d6b36e!important;
+  border-radius:11px!important;
+  background:#100d09!important;
+  box-shadow:0 6px 22px rgba(0,0,0,.78),0 0 0 1px rgba(255,226,157,.22);
+  image-rendering:pixelated;
+  cursor:pointer;
+}
+#v14-map-card #v10-mini:not([hidden]):focus-visible{
+  outline:2px solid #ffe6a3;
+  outline-offset:3px;
+}
+@media(max-width:1049px){
+  .v9-active.game-started .wrap{padding-top:148px!important}
+  #v14-map-card #v10-mini:not([hidden]){
+    width:116px!important;
+    height:116px!important;
+  }
+}
+@media(max-width:480px){
+  .v9-active.game-started .wrap{padding-top:108px!important}
+  #v14-map-card #v10-mini:not([hidden]){
+    top:8px!important;
+    left:8px!important;
+    width:92px!important;
+    height:92px!important;
+  }
+}
+</style>
+
 </body>
 
 
