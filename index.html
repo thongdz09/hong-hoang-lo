@@ -10424,7 +10424,7 @@ function v12PerformReverseName(index){
  const v=v12State(),at=v.absorbed.findIndex(x=>x.index===index);if(at<0||v.reverse_name_attempted)return;
  const item=v.absorbed.splice(at,1)[0];
  closePanel();
- v.skills=v.skills.filter(x=>x!==item.skill);v12ApplyFragmentBonus(index,-1);
+ v.skills=v.skills.filter(x=>x!==item.skill);v12ApplyFragmentBonus(index,-1);v12Hud();
  if(!v.restored.includes(index))v.restored.push(index);
  v.fragment_modes[index]='reclaimed';v.reverse_name_done=true;v.reverse_name_attempted=true;
  if(v.absorbed.length>=3||v.fragments.filter(x=>v.fragment_modes[x]==='absorb').length>=4)v.autonomy_impaired=true;
@@ -10740,6 +10740,7 @@ function v12Library(tab='codex',fromSummary=false){
  }
  if(tab==='help'){
   itemV12('Đội hình','Cả năm nhân vật khởi hành và chiến đấu cùng nhau. Chọn một người làm nhân vật chính để quyết định góc nhìn, không loại ai khỏi đội.');
+  itemV12('Truy Danh','Khi hấp thụ mảnh Khởi Danh, dùng nút Truy Danh trên bản đồ để phát hiện một điểm ký ức chưa được nhìn thấy ở tầng hiện tại; tối đa một lần mỗi tầng.');
   itemV12('Thiên Danh','Mỗi khu vực có một mảnh. Hấp thụ tăng sức mạnh nhưng làm ký ức lẫn vào ý thức; khôi phục mở thông tin; phong ấn tránh ảnh hưởng tức thời.');
   itemV12('Kết thúc','Có hai kết thúc thế giới luôn có thể chọn. Nhân Gian Tự Đạo cần đủ bảy mảnh, hồ sơ gốc, Linh Hỏa Tân Nguyên và hoàn thành năm tuyến đồng hành theo lựa chọn tương ứng.');
  }
