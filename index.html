@@ -635,7 +635,7 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
         <div class="start-count" aria-live="polite"><strong id="start-count">1/5</strong><span>ĐÃ CHỌN</span></div>
       </div>
       <div id="start-heroes" class="start-heroes"></div>
-      <p id="start-notice" class="start-notice" aria-live="polite">Có thể bỏ chọn một nhân vật rồi chọn người thay thế.</p>
+      <p id="start-notice" class="start-notice" aria-live="polite">Chọn một nhân vật làm góc nhìn chính. Cả năm vẫn cùng khởi hành và chiến đấu.</p>
       <button id="start-begin" class="start-begin" type="button"><span>✧</span> Khai mở hành trình <span>✧</span></button>
       <button id="roster-back" class="start-back" type="button">Trở về</button>
       <p class="start-footnote">Bí cảnh Ác Mộng · Chiêu mộ đồng hành · Roguelike tu tiên</p>
@@ -6888,7 +6888,7 @@ try{MUTE=localStorage.getItem(SETTINGS_KEY)==='muted';}catch(e){}
 $('menu-start').addEventListener('click',()=>showStartView('start-save-menu'));
 $('menu-settings').addEventListener('click',()=>showStartView('start-settings'));
 $('save-new').addEventListener('click',()=>{
-  openingRoster=new Set(START_HERO_INDICES);
+  openingRoster=new Set([0]);
   $('start-notice').textContent='Có thể bỏ chọn một nhân vật rồi chọn người thay thế.';
   renderOpeningScreen();showStartView('start-selection');
 });
