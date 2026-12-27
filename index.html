@@ -10683,7 +10683,7 @@ renderOpeningScreen=function(){
   b.onclick=()=>{openingRoster=new Set([i]);$('start-notice').textContent=h.n+' là nhân vật chính. Cả năm nhân vật vẫn khởi hành và chiến đấu cùng nhau.';renderOpeningScreen();};
   host.appendChild(b);
  });
- $('start-count').textContent=openingRoster.size+'/1';
+ $('start-count').textContent=openingRoster.size+'/5';
  $('start-begin').disabled=openingRoster.size!==1;
  $('start-begin').setAttribute('aria-disabled',String(openingRoster.size!==1));
  const instruction=$('start-pick-title');if(instruction)instruction.textContent='Chọn nhân vật chính';
@@ -10828,7 +10828,7 @@ renderOpeningScreen();
 #start-selection .start-instruction{max-width:780px}
 #start-count{min-width:68px}
 #party{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-#party .card{flex:1 1 20%!important;width:20%!important}
+#party .card{min-width:0;width:100%!important;box-sizing:border-box}
 #party .card .rig{width:min(100%,clamp(58px,10.6vw,142px))!important;max-width:142px!important}
 #party .card .nm{font-size:clamp(8px,.83vw,11px)!important}
 #party .card .rl{font-size:8px!important}
