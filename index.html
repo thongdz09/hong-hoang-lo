@@ -10394,7 +10394,7 @@ function v12Story(x,y){
    'Diệm Linh':'Diệm Linh: “Giới hạn không có nghĩa là không thể cải tiến. Ta sẽ chịu trách nhiệm cho công thức mình tạo ra.”',
    'Tạ Vân Chi':'Tạ Vân Chi: “Nhìn thấy một kết quả không có nghĩa ta có quyền bắt người khác sống theo nó.”'
   };
-  scene.push(P_('p',lines[meta.quest],'item'));
+  scene.push(P_('p',lines[leadQuest.quest],'item'));
  }
  scene.push(P_('p','Lựa chọn này được ghi vào hành trình và có thể ảnh hưởng đến tuyến đồng hành.','sm'));
  const buttons=meta.choices.map(choice=>({l:choice.label,f:()=>{
@@ -10407,7 +10407,7 @@ function v12Story(x,y){
   if(choice.choice==='founders')v.suspect_founders=true;
   if(choice.special==='right-active'){v.right_state='active';v.independent_will=true;}
   if(choice.special==='right-dormant'){v.right_state='dormant';v.independent_will=true;}
-  if(choice.special==='right-unstable'){v.right_state='unstable';v.name_debt++;}
+  if(choice.special==='right-unstable'){v.right_state='unstable';v.independent_will=true;v.name_debt++;}
   if(choice.special==='new-system')v.linh_hoa_tan_nguyen=true;
   if(choice.special==='founder-archive')v.founder_archive=true;
   if(choice.special==='thach-voluntary')v.companion_choice['Thạch Cương']='voluntary';
@@ -10443,7 +10443,7 @@ V9Core.sites=[
  [['Lò Tro Đỏ','Cửu Đăng giữ công thức thất thoát và bản vẽ Linh Hỏa Tân Nguyên.','Đọc công thức','truth','gear','Cùng Diệm Linh kiểm tra','pact','mats'],['Bể Nhiệt Bỏ Hoang','Nhiệt lượng bị bỏ phí vẫn còn trong địa mạch.','Thu mẫu linh hỏa','records','mats','Dẫn nhiệt về dân cư','mercy','heal']],
  [['Kho Tên Thất Lạc','Mặc Thư lưu tên mà không xóa chủ nhân.','Phục hồi thẻ tên','records','mats','Trả tên cho gia đình','mercy','heal'],['Trạm Trấn Nhạc','Lời thề bảo vệ thành trì từng bị biến thành mệnh lệnh cưỡng ép.','Dựng trạm tự nguyện','pact','gear','Ghi tên người bị bỏ lại','records','mats']],
  [['Bến Đò Không Bờ','Tố Hà nghe được hồi âm của những linh hồn mắc kẹt.','Hứa đưa thư sang bờ','pact','gear','Đọc thư dưới đáy đò','truth','gold'],['Hải Đăng Lời Hứa','Một lời hứa bị cưỡng ép vẫn không thể thay thế sự đồng thuận.','Hoàn thành lời hứa tự nguyện','mercy','heal','Ghi lại lời thề cũ','records','mats']],
- [['Đài Đo Sấm','Lôi Quân Hạo ghi giới hạn cuối cùng cho bảy quy luật.','Khôi phục giới hạn','truth','gear','Ghi biểu đồ sấm','records','mats'],['Tầng Lõi','Tạ Huyền hòa ý thức vào kiến trúc để ngăn việc sửa Ô Trống.','Đọc bản khắc tám vị trí','records','mats','Hỏi về cái giá của quyền giữ chỗ','truth','gold']],
+ [['Đài Đo Sấm','Lôi Quân Hạo ghi giới hạn cuối cùng cho bảy quy luật.','Khôi phục giới hạn','truth','gear','Ghi biểu đồ sấm','records','mats'],['Bản Khắc Giới Hạn','Tạ Huyền để lại vết tích về giới hạn vận hành trước khi tự giam mình trong Tầng Lõi.','Đọc bản khắc tám vị trí','records','mats','Hỏi về cái giá của quyền giữ chỗ','truth','gold']],
  [['Thư Khố Trang Trắng','Các lựa chọn chưa thành vẫn để lại dấu vết.','Đọc dòng chữ cuối','truth','gear','Lưu một trang vào sổ','records','mats'],['Bàn Viết Thiên Mệnh','Bàn viết có năm chỗ cho năm người đồng hành và một vị trí không tên.','Mời mọi người cùng viết','pact','heal','Giữ ghế trống','mercy','gold']]
 ];
 V9Core.secrets=[
@@ -10546,7 +10546,7 @@ function v12FinishRun(ending){
  const v=v12State();
  v.world_ending=ending.id;v.epilogues=v12PersonalEpilogues(ending);
  const cost=ending.id==='human'?' Cái giá: nhân vật chính chịu Xóa Sử và Xóa Thế một phần. Đồng đội còn các mảnh ký ức riêng nhưng không thể ghép thành một thân phận hoàn chỉnh.':'';
- ending={...ending,desc:ending.desc+cost+' '+v.epilogues.join(' ')};
+ ending={...ending,desc:ending.desc+cost+(v.autonomy_impaired?' Nghi Thức Phản Danh đã khôi phục một phần ký ức, nhưng quyền tự quyết không thể trở lại hoàn toàn.':'')+' '+v.epilogues.join(' ')};
  v12Record('Kết thúc thế giới · '+ending.name+'.');
  v9Meta.endings=v9Meta.endings.filter(id=>['eternal','break','human'].includes(id));
  v12FinishBase(ending);
