@@ -6764,7 +6764,7 @@ startBattle = function(m) {
 bakeSprites();
 
 // Main menu, save slot and opening roster. The combat scene / character animation engine is untouched.
-let openingRoster=new Set(START_HERO_INDICES);
+let openingRoster=new Set([0]);
 function getStoredRun(){
   try{
     const raw=localStorage.getItem(SAVE_KEY);
@@ -10352,7 +10352,7 @@ function v12CanHumanEnding(v){
   ['Hàn Phong','Liễu Nguyệt','Thạch Cương','Diệm Linh','Tạ Vân Chi'].every(n=>(v.companion_trust[n]||0)>=1)&&
   v.companion_choice['Thạch Cương']==='voluntary'&&v.companion_choice['Liễu Nguyệt']==='third-way'&&
   v.companion_choice['Diệm Linh']==='new-system'&&v.companion_choice['Tạ Vân Chi']==='consent'&&
-  v.independent_will&&v.right_state!=='unstable';
+  v.independent_will&&(v.right_state!=='unstable'||v.reverse_name_done);
 }
 function v12AvailableEndings(){
  const list=[V9Core.endings[0],V9Core.endings[1]];
@@ -10385,7 +10385,8 @@ function v12Story(x,y){
  const scene=[];
  scene.push(P_('p',entry.text));
  const meta=entry;
- if(meta.quest&&meta.quest===v.protagonist){
+ const leadQuest=entry.choices.find(c=>c.quest===v.protagonist);
+ if(leadQuest){
   const lines={
    'Hàn Phong':'Hàn Phong: “Ta đã tự từ bỏ một lần. Lần này, ta sẽ tự quyết định, không phải vì ký ức còn sót lại hay vì ai bảo ta nên làm gì.”',
    'Liễu Nguyệt':'Liễu Nguyệt: “Ta không thể gọi một người trở về bằng cách lấy mất tên của hàng nghìn người khác.”',
@@ -10539,6 +10540,7 @@ function v12PersonalEpilogues(ending){
  else out.push('Tàn Thanh hoàn thành nghi lễ cuối rồi được trả lại tên. Cửu Đăng truyền lại công thức lò mới. Tạ Huyền trở thành một phần của kiến trúc mới, nhưng không còn bị buộc phải gánh toàn bộ đại trận.');
  return out;
 }
+const v12FinishBase=v11FinishBase;
 function v12FinishRun(ending){
  if(v9Finished)return;
  const v=v12State();
@@ -10546,6 +10548,7 @@ function v12FinishRun(ending){
  const cost=ending.id==='human'?' Cái giá: nhân vật chính chịu Xóa Sử và Xóa Thế một phần. Đồng đội còn các mảnh ký ức riêng nhưng không thể ghép thành một thân phận hoàn chỉnh.':'';
  ending={...ending,desc:ending.desc+cost+' '+v.epilogues.join(' ')};
  v12Record('Kết thúc thế giới · '+ending.name+'.');
+ v9Meta.endings=v9Meta.endings.filter(id=>['eternal','break','human'].includes(id));
  v12FinishBase(ending);
 }
 function v12Hud(){
