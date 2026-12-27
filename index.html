@@ -10643,10 +10643,17 @@ function v12FinishRun(ending){
  const v=v12State();
  v.world_ending=ending.id;v.epilogues=v12PersonalEpilogues(ending);
  const cost=ending.id==='human'?' Cái giá: nhân vật chính chịu Xóa Sử và Xóa Thế một phần. Đồng đội còn các mảnh ký ức riêng nhưng không thể ghép thành một thân phận hoàn chỉnh.':'';
- ending={...ending,desc:ending.desc+cost+(v.autonomy_impaired?' Nghi Thức Phản Danh đã khôi phục một phần ký ức, nhưng quyền tự quyết không thể trở lại hoàn toàn.':'')+' '+v.epilogues.join(' ')};
+ ending={...ending,desc:ending.desc+cost+(v.autonomy_impaired?' Nghi Thức Phản Danh đã khôi phục một phần ký ức, nhưng quyền tự quyết không thể trở lại hoàn toàn.':'')};
  v12Record('Kết thúc thế giới · '+ending.name+'.');
  v9Meta.endings=v9Meta.endings.filter(id=>['eternal','break','human'].includes(id));
  v12FinishBase(ending);
+ const history=v9Meta.history?.[0];
+ if(history){history.world_ending=ending.id;history.protagonist=v.protagonist;history.epilogues=[...v.epilogues];history.fragment_modes={...v.fragment_modes};v9SaveMeta();}
+ const body=$('pbody');
+ if(body&&Array.isArray(v.epilogues)){
+  body.appendChild(P_('h3','KẾT CỤC CÁ NHÂN'));
+  for(const line of v.epilogues)body.appendChild(P_('p',line,'item'));
+ }
 }
 function v12Hud(){
  let el=$('v12-story-hud');
