@@ -10713,15 +10713,27 @@ v9GetSave=function(){
 };
 function v12NormalizeSavedRun(d){
  if(!d?.game)return d;
- const g=d.game,owned=[...(g.party||[]),...(g.reserve||[])],map=new Map();
- for(const h of owned)if(h&&(h.heroId||h.n))map.set(h.heroId||h.n,h);
+ const g=d.game,oldParty=Array.isArray(g.party)?g.party.slice():[],oldReserve=Array.isArray(g.reserve)?g.reserve.slice():[];
+ const owned=[...oldParty,...oldReserve],byName=new Map();
+ for(const h of owned)if(h&&(h.heroId||h.n))byName.set(h.heroId||h.n,h);
  const avg=Math.max(1,Math.round((owned.reduce((n,h)=>n+(Number(h.lv)||1),0)||5)/Math.max(1,owned.length)));
- g.party=HEROES.map((hero,i)=>{
-  let h=map.get(hero.n)||makeHero(i,avg);
+ const nextParty=[],seen=new Set();
+ // Keep active-party indices stable so an in-progress saved turn still points at the same characters.
+ for(const h of owned){
+  const name=h.heroId||h.n;
+  if(!name||seen.has(name)||!HEROES.some(x=>x.n===name))continue;
+  seen.add(name);nextParty.push(h);
+ }
+ for(let i=0;i<HEROES.length;i++){
+  const hero=HEROES[i];
+  if(!seen.has(hero.n)){seen.add(hero.n);nextParty.push(makeHero(i,avg));}
+ }
+ g.party=nextParty.map(h=>{
+  const i=HEROES.findIndex(x=>x.n===(h.heroId||h.n)),hero=HEROES[i];
   h.heroId=hero.n;h.hero=true;h.spr='h'+i;
   h.base??={hp:hero.hp,atk:hero.atk,def:hero.def,spd:hero.spd};
   h.eq??={w:null,a:null,f:null};h.cult??={};
-  recalc(h);if(!Number.isFinite(h.cur))h.cur=h.max;
+  recalc(h);if(!Number.isFinite(h.cur))h.cur=h.max;else h.cur=Math.min(h.cur,h.max);
   return h;
  });
  g.reserve=[];
@@ -10729,6 +10741,11 @@ function v12NormalizeSavedRun(d){
  g.v12??=v12InitialState(d.protagonist||HEROES[d.heroIndices?.[0]??0]?.n||'Hàn Phong');
  g.v12.protagonist??=d.protagonist||HEROES[d.heroIndices?.[0]??0]?.n||'Hàn Phong';
  d.heroIndices=[0,1,2,3,4];
+ if(d.battle&&Array.isArray(d.battle.q)&&oldParty.length<5){
+  for(let i=oldParty.length;i<g.party.length;i++){
+   if(g.party[i]?.cur>0&&!d.battle.q.includes('h'+i))d.battle.q.push('h'+i);
+  }
+ }
  if(g.v9.pending?.type==='v11-recruit')g.v9.pending=null;
  return d;
 }
