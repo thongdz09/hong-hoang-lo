@@ -10477,6 +10477,7 @@ function v12RightTrial(){
 function v12Climax(){
  const v=v12State(),chapter=S.v9.chapter,info=V12_CHAPTERS[chapter];
  if(v.fragments.includes(chapter)){S.v9.pending=null;v12AfterFragment(chapter);return;}
+ S.v9.pending={type:'v12-climax'};v9SaveHub();
  if(chapter===0&&v.right_state==='unawakened'){v12RightTrial();return;}
  const title='MẢNH THIÊN DANH '+(chapter+1)+'/7 · '+V12_FRAGMENT_INFO[chapter].name;
  const nodes=[
