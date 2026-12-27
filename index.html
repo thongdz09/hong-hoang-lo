@@ -666,7 +666,7 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
       <div id="banner"></div>
     </div>
     <div id="battlefield">
-      <div class="arena-mist"></div><div class="arena-ridges"></div><div class="arena-ground"></div>
+      <div class="arena-mist"></div><div class="arena-ridges"></div><div class="arena-ground"></div><div class="arena-skyline"></div><div class="arena-atmosphere"></div>
       <div id="arena-allies" class="arena-team allies-team"><div class="lane-label">TIÊN TU · ĐỘI HÌNH</div></div>
       <div class="arena-emblem">道</div>
       <div id="arena-enemies" class="arena-team enemies-team"><div class="lane-label">YÊU TÀ · ĐỐI ĐỊCH</div><div class="boss-phase" id="boss-phase"></div><div class="row" id="foes"></div></div>
@@ -1610,7 +1610,7 @@ function startBattle(m){
   }
   C={foes:foeStates,sp:5,tac:2,dao:0,tacticUsed:false,mod,round:0,q:[],qi:0,cur:null,res:null,tres:null,tmode:false,over:false,inCombo:false,xp:Math.round(grp.reduce((sum,o)=>sum+(o.boss?(o.regionBoss?190:125):27),0)*(1+0.10*((S.week||1)-1)))};
   resetCultivationBattle();
-  const battleZone=zoneAt(S.floor);$('battle').style.setProperty('--battle-sky',battleZone.battle[0]);$('battle').style.setProperty('--battle-mid',battleZone.battle[1]);$('battle').style.setProperty('--battle-ground',battleZone.battle[2]);
+  const battleZone=zoneAt(S.floor);$('battle').style.setProperty('--battle-sky',battleZone.battle[0]);$('battle').style.setProperty('--battle-mid',battleZone.battle[1]);$('battle').style.setProperty('--battle-ground',battleZone.battle[2]);$('battlefield').dataset.biome=battleZone.terrain;
   $('battle-zone').textContent=battleZone.name.toUpperCase();$('battle-round-label').textContent=`GIAO CHIẾN · ${grp.length} ĐỐI THỦ · TUẦN ${S.week||1}`;$('battle-mod').hidden=!mod;$('battle-mod').textContent=mod?`DỊ BIẾN · ${mod.n}: ${mod.d}`:'';
   $('arena-allies').appendChild($('party'));
   $('foes').classList.toggle('pack',grp.length>=4);
@@ -3227,7 +3227,8 @@ function sfx(k){
     s.buffer=b;g.gain.value=v;s.connect(g);g.connect(AC.destination);s.start(t0+at);
   };
   const P={
-    step:()=>tone(180,0.04,'triangle',0.04),
+    step:()=>{const f=152+Math.random()*46;tone(f,0.065,'triangle',0.052,0,f*.72);tone(92,0.045,'sine',0.028,0.006);noise(0.045,0.025,0.002);},
+    ui:()=>{tone(760,0.055,'triangle',0.042,0,610);tone(1120,0.038,'sine',0.022,0.014,900);},
     swing:()=>{noise(0.12,0.08);tone(900,0.12,'sine',0.05,0,300);},
     hit:()=>{tone(140,0.2,'square',0.12,0,45);noise(0.1,0.2);},
     crit:()=>{tone(1000,0.25,'triangle',0.1,0,1800);tone(1500,0.2,'sine',0.06,0.04);noise(0.08,0.18);},
@@ -9854,6 +9855,239 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
   #v11-cinema{display:block!important;visibility:visible!important;opacity:1!important}
 }
 </style>
+
+
+<style id="v18-battle-biome-backdrops">
+/* V18: mỗi khu vực có đường chân trời, khí quyển và mặt chiến trường riêng. */
+#battlefield .arena-skyline{
+  position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.88;
+  background:radial-gradient(ellipse at 50% 60%,rgba(255,226,171,.10),transparent 58%);
+}
+#battlefield .arena-skyline:before,#battlefield .arena-skyline:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+}
+#battlefield .arena-skyline:before{
+  background:linear-gradient(180deg,transparent 48%,rgba(5,7,9,.20) 100%);
+}
+#battlefield .arena-skyline:after{opacity:.65}
+#battlefield .arena-atmosphere{
+  position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;
+  mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 75%,rgba(255,221,164,.12),transparent 56%);
+}
+#battlefield .arena-ground{transition:background .5s ease,filter .5s ease}
+#battlefield .arena-ridges{transition:background .5s ease,opacity .5s ease,filter .5s ease}
+#battlefield .arena-emblem{z-index:2}
+
+/* Thanh Khâu Cổ Lâm — tầng tán cây, thân cổ thụ và đom đóm. */
+#battlefield[data-biome="forest"] .arena-skyline{
+  background:
+    radial-gradient(ellipse at 18% 43%,rgba(142,197,105,.26),transparent 28%),
+    radial-gradient(ellipse at 80% 37%,rgba(83,145,97,.23),transparent 31%),
+    linear-gradient(180deg,rgba(8,25,22,.12),rgba(10,27,18,.45));
+}
+#battlefield[data-biome="forest"] .arena-skyline:after{
+  opacity:.9;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 8.5%,rgba(8,22,17,.72) 8.7% 9.4%,transparent 9.7% 15%),
+    radial-gradient(ellipse at 18% 21%,rgba(14,35,23,.92) 0 13%,transparent 13.5%),
+    radial-gradient(ellipse at 79% 18%,rgba(13,32,22,.9) 0 16%,transparent 16.5%);
+}
+#battlefield[data-biome="forest"] .arena-ground{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(151,190,93,.34),transparent 44%),
+    repeating-linear-gradient(168deg,transparent 0 26px,rgba(134,180,97,.10) 27px 29px,transparent 30px 54px),
+    linear-gradient(180deg,#30472b,#101d16 76%);
+}
+#battlefield[data-biome="forest"] .arena-atmosphere{
+  background:
+    radial-gradient(circle at 18% 49%,#d4e88d 0 1px,transparent 3px),
+    radial-gradient(circle at 30% 68%,#a5d879 0 1px,transparent 3px),
+    radial-gradient(circle at 72% 42%,#d1e58c 0 1px,transparent 3px),
+    radial-gradient(circle at 85% 62%,#9ad477 0 1px,transparent 3px),
+    radial-gradient(ellipse at 50% 42%,rgba(126,197,119,.18),transparent 58%);
+}
+
+/* Hàn Uyên Băng Cốc — vách băng sắc cạnh, tuyết và ánh cực quang. */
+#battlefield[data-biome="ice"] .arena-skyline{
+  background:
+    radial-gradient(ellipse at 76% 21%,rgba(200,243,255,.35),transparent 22%),
+    linear-gradient(155deg,transparent 0 42%,rgba(178,231,247,.18) 42.2% 43%,transparent 43.2%),
+    linear-gradient(180deg,rgba(112,180,205,.14),rgba(13,36,55,.48));
+}
+#battlefield[data-biome="ice"] .arena-skyline:after{
+  background:
+    linear-gradient(128deg,transparent 0 28%,rgba(192,239,255,.48) 28.2% 29%,transparent 29.2% 100%),
+    linear-gradient(52deg,transparent 0 42%,rgba(163,222,245,.42) 42.2% 43%,transparent 43.2% 100%),
+    repeating-linear-gradient(110deg,transparent 0 15%,rgba(204,244,255,.10) 15.2% 15.6%,transparent 16% 24%);
+}
+#battlefield[data-biome="ice"] .arena-ground{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(160,226,248,.36),transparent 48%),
+    repeating-linear-gradient(165deg,transparent 0 31px,rgba(195,238,255,.12) 32px 34px,transparent 35px 62px),
+    linear-gradient(180deg,#416f83,#101d2b 78%);
+  filter:saturate(1.15);
+}
+#battlefield[data-biome="ice"] .arena-atmosphere{
+  background:
+    radial-gradient(ellipse at 20% 25%,rgba(151,225,255,.24),transparent 30%),
+    radial-gradient(ellipse at 78% 40%,rgba(196,243,255,.18),transparent 26%),
+    repeating-linear-gradient(115deg,transparent 0 48px,rgba(218,248,255,.09) 49px 50px,transparent 51px 90px);
+}
+
+/* Xích Viêm Hỏa Vực — miệng núi lửa, dung nham nứt và tàn lửa. */
+#battlefield[data-biome="lava"] .arena-skyline{
+  background:
+    radial-gradient(ellipse at 50% 65%,rgba(255,105,35,.36),transparent 34%),
+    radial-gradient(ellipse at 85% 50%,rgba(242,64,25,.28),transparent 28%),
+    linear-gradient(180deg,rgba(65,17,12,.18),rgba(18,8,8,.68));
+}
+#battlefield[data-biome="lava"] .arena-skyline:after{
+  background:
+    linear-gradient(165deg,transparent 0 56%,rgba(14,9,9,.88) 56.3% 65%,transparent 65.3%),
+    linear-gradient(15deg,transparent 0 48%,rgba(16,9,8,.85) 48.3% 57%,transparent 57.3%),
+    radial-gradient(ellipse at 53% 67%,rgba(255,126,43,.65),transparent 34%);
+}
+#battlefield[data-biome="lava"] .arena-ground{
+  background:
+    radial-gradient(ellipse at 48% 0%,rgba(255,116,35,.65),transparent 34%),
+    repeating-linear-gradient(130deg,transparent 0 43px,rgba(255,105,39,.30) 44px 46px,transparent 47px 82px),
+    linear-gradient(180deg,#71301b,#180b0a 76%);
+  box-shadow:0 -22px 42px rgba(255,74,26,.22);
+}
+#battlefield[data-biome="lava"] .arena-atmosphere{
+  background:
+    radial-gradient(circle at 22% 62%,rgba(255,190,82,.8) 0 1px,transparent 4px),
+    radial-gradient(circle at 64% 40%,rgba(255,124,55,.8) 0 1px,transparent 4px),
+    radial-gradient(circle at 83% 68%,rgba(255,188,86,.7) 0 1px,transparent 4px),
+    radial-gradient(ellipse at 50% 60%,rgba(255,76,32,.20),transparent 60%);
+}
+
+/* Vạn Cốt Hoang Nguyên — tàn tích, cột đá gãy và bụi xám. */
+#battlefield[data-biome="ruins"] .arena-skyline{
+  background:
+    radial-gradient(ellipse at 51% 47%,rgba(215,191,147,.24),transparent 40%),
+    linear-gradient(180deg,rgba(76,66,56,.2),rgba(19,17,14,.6));
+}
+#battlefield[data-biome="ruins"] .arena-skyline:after{
+  opacity:.82;
+  background:
+    linear-gradient(90deg,transparent 0 10%,rgba(31,28,24,.8) 10.2% 13%,transparent 13.2% 19%,
+      rgba(30,27,23,.72) 19.2% 22%,transparent 22.2% 72%,rgba(29,26,23,.76) 72.2% 76%,transparent 76.2% 100%),
+    linear-gradient(180deg,transparent 0 33%,rgba(24,22,19,.85) 33.2% 36%,transparent 36.2% 100%);
+  clip-path:polygon(0 0,100% 0,100% 76%,88% 76%,88% 43%,81% 43%,81% 100%,18% 100%,18% 38%,13% 38%,13% 100%,0 100%);
+}
+#battlefield[data-biome="ruins"] .arena-ground{
+  background:
+    repeating-linear-gradient(0deg,transparent 0 37px,rgba(221,203,166,.10) 38px 40px,transparent 41px 76px),
+    repeating-linear-gradient(90deg,transparent 0 76px,rgba(18,17,15,.38) 77px 80px,transparent 81px 153px),
+    linear-gradient(180deg,#51483a,#171512 78%);
+}
+#battlefield[data-biome="ruins"] .arena-atmosphere{
+  background:
+    radial-gradient(ellipse at 24% 53%,rgba(215,192,151,.2),transparent 28%),
+    radial-gradient(ellipse at 73% 38%,rgba(177,162,137,.16),transparent 34%);
+}
+
+/* U Minh Huyết Hải — huyết nguyệt, huyết vụ và mặt đất đỏ sẫm. */
+#battlefield[data-biome="blood"] .arena-skyline{
+  background:
+    radial-gradient(circle at 76% 26%,rgba(235,91,105,.75) 0 7%,rgba(176,39,62,.36) 7.5% 12%,transparent 12.5%),
+    radial-gradient(ellipse at 78% 30%,rgba(147,34,55,.26),transparent 28%),
+    linear-gradient(180deg,rgba(40,10,27,.16),rgba(18,7,17,.72));
+}
+#battlefield[data-biome="blood"] .arena-skyline:after{
+  background:
+    linear-gradient(180deg,transparent 0 58%,rgba(20,8,16,.82) 58.2% 100%),
+    repeating-linear-gradient(170deg,transparent 0 38px,rgba(202,72,88,.10) 39px 42px,transparent 43px 72px);
+}
+#battlefield[data-biome="blood"] .arena-ground{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(174,43,65,.44),transparent 46%),
+    repeating-linear-gradient(174deg,transparent 0 34px,rgba(229,98,112,.12) 35px 37px,transparent 38px 70px),
+    linear-gradient(180deg,#592334,#160a12 78%);
+}
+#battlefield[data-biome="blood"] .arena-atmosphere{
+  background:
+    radial-gradient(ellipse at 20% 45%,rgba(188,46,74,.28),transparent 33%),
+    radial-gradient(ellipse at 82% 54%,rgba(224,68,86,.24),transparent 30%),
+    linear-gradient(180deg,transparent 35%,rgba(158,35,61,.14) 68%,transparent);
+}
+
+/* Cửu Thiên Lôi Trì — tầng mây tím, quầng điện và tia sét. */
+#battlefield[data-biome="storm"] .arena-skyline{
+  background:
+    radial-gradient(ellipse at 25% 22%,rgba(140,127,222,.35),transparent 29%),
+    radial-gradient(ellipse at 77% 28%,rgba(93,128,226,.28),transparent 30%),
+    linear-gradient(180deg,rgba(13,16,48,.15),rgba(12,12,29,.72));
+}
+#battlefield[data-biome="storm"] .arena-skyline:after{
+  background:
+    repeating-linear-gradient(165deg,transparent 0 22px,rgba(181,171,255,.08) 23px 25px,transparent 26px 47px),
+    radial-gradient(ellipse at 50% 48%,rgba(112,99,199,.24),transparent 45%);
+}
+#battlefield[data-biome="storm"] .arena-ground{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(126,116,218,.34),transparent 43%),
+    repeating-linear-gradient(155deg,transparent 0 46px,rgba(157,149,255,.14) 47px 49px,transparent 50px 92px),
+    linear-gradient(180deg,#3d3a67,#0c0d20 78%);
+}
+#battlefield[data-biome="storm"] .arena-atmosphere{
+  opacity:.72;
+  background:
+    linear-gradient(112deg,transparent 0 49%,rgba(203,219,255,.9) 49.2% 49.5%,transparent 49.8% 100%),
+    radial-gradient(ellipse at 48% 28%,rgba(159,157,255,.3),transparent 44%);
+  animation:arenaStormFlash 6.8s linear infinite;
+}
+@keyframes arenaStormFlash{
+  0%,89%,92%,96%,100%{opacity:.24}
+  90%,94%{opacity:.82}
+}
+
+/* Táng Tiên Cấm Địa — hư không, tinh vân và khe nứt đạo tắc. */
+#battlefield[data-biome="void"] .arena-skyline{
+  background:
+    radial-gradient(circle at 76% 28%,transparent 0 10%,rgba(193,143,255,.26) 10.2% 10.8%,transparent 11.2% 16%,rgba(134,95,204,.16) 16.2% 16.8%,transparent 17.2%),
+    radial-gradient(ellipse at 26% 40%,rgba(105,71,145,.28),transparent 33%),
+    linear-gradient(180deg,rgba(8,5,19,.1),rgba(4,4,13,.82));
+}
+#battlefield[data-biome="void"] .arena-skyline:after{
+  background:
+    radial-gradient(circle at 18% 22%,#f4e4ff 0 1px,transparent 2px),
+    radial-gradient(circle at 34% 39%,#bca0ed 0 1px,transparent 2px),
+    radial-gradient(circle at 59% 18%,#e0caff 0 1px,transparent 2px),
+    radial-gradient(circle at 88% 56%,#d7c4ff 0 1px,transparent 2px),
+    linear-gradient(125deg,transparent 0 48%,rgba(176,130,243,.3) 48.2% 48.5%,transparent 48.8% 100%);
+}
+#battlefield[data-biome="void"] .arena-ground{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(128,75,174,.34),transparent 40%),
+    repeating-radial-gradient(ellipse at 50% 0%,transparent 0 22px,rgba(157,118,210,.12) 23px 24px,transparent 25px 48px),
+    linear-gradient(180deg,#352340,#080711 78%);
+}
+#battlefield[data-biome="void"] .arena-atmosphere{
+  background:
+    radial-gradient(ellipse at 72% 30%,rgba(151,105,221,.27),transparent 30%),
+    radial-gradient(ellipse at 22% 62%,rgba(87,119,202,.18),transparent 26%);
+}
+@media(prefers-reduced-motion:reduce){
+  #battlefield .arena-mist,#battlefield .arena-ridges,#battlefield .arena-atmosphere{animation:none!important}
+}
+@media(max-width:700px){
+  #battlefield .arena-skyline{opacity:.7}
+  #battlefield .arena-atmosphere{opacity:.32}
+  #battlefield[data-biome="storm"] .arena-atmosphere{opacity:.4}
+}
+</style>
+<script id="v18-button-and-movement-audio">
+/* One light jade-like tick for every UI button; map movement uses the stronger footstep cue. */
+(()=>{
+  document.addEventListener('click',event=>{
+    const el=event.target instanceof Element?event.target.closest('button,[role="button"],a[href]'):null;
+    if(!el||el.disabled||el.matches('[data-d]')||el.closest('#v11-cinema'))return;
+    try{if(typeof sfx==='function')sfx('ui');}catch(error){console.debug('UI audio unavailable:',error);}
+  },true);
+})();
+</script>
 
 </body>
 
