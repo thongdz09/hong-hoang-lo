@@ -10255,13 +10255,19 @@ function v12ProtagonistLine(){
  return lines[p]||lines['Hàn Phong'];
 }
 function v12Prologue(){
- const v=v12State(),lead=v.protagonist;
+ const v=v12State();
  const lines=[
   P_('p','Năm người cùng bị tiếng chuông kéo về Thanh Khâu Cổ Lâm. Họ đến từ những con đường khác nhau, nhưng mỗi người đều mang một dấu vết mà sử sách không thể giải thích. Từ đây, cả năm cùng đi và cùng chiến đấu; người được chọn chỉ là góc nhìn chính của câu chuyện.'),
   P_('p',v12ProtagonistLine(),'item'),
   P_('p','Ở Trấn Mộc Tê, một người phụ nữ đang cãi nhau với viên thư lại về người chồng không còn tên trong sổ hộ tịch. Tiếng chuông Khai Mạch sắp vang lên.','sm')
  ];
- openPanel('HỒI I · TIẾNG CHUÔNG KHAI MẠCH',lines,[{l:'Cùng nhau đến Trấn Mộc Tê',f:closePanel}]);
+ S.v9.pending={type:'v12-prologue'};v9SaveHub();
+ openPanel('HỒI I · TIẾNG CHUÔNG KHAI MẠCH',lines,[{l:'Cùng nhau đến Trấn Mộc Tê',f:()=>{S.v9.pending=null;closePanel();v9SaveHub();}}]);
+}
+function v12ChapterIntro(){
+ const ch=V12_CHAPTERS[S.v9.chapter];
+ S.v9.pending={type:'v12-chapter-intro'};v9SaveHub();
+ openPanel(ch.name,[P_('p',ch.intro),P_('p',ch.boss,'sm')],[{l:'Tiếp tục đến '+ch.place,f:()=>{S.v9.pending=null;closePanel();v9SaveHub();}}]);
 }
 function v12ApplyFragmentBonus(fragment,mult){
  const info=V12_FRAGMENT_INFO[fragment];if(!info||!S?.party)return;
@@ -10269,6 +10275,7 @@ function v12ApplyFragmentBonus(fragment,mult){
   for(const k of ['hp','atk','def','spd'])if(info.bonus[k])h.base[k]+=info.bonus[k]*mult;
   recalc(h);
   if(info.bonus.hp&&mult>0)h.cur=Math.min(h.max,h.cur+info.bonus.hp);
+  else h.cur=Math.min(h.cur,h.max);
  }
 }
 function v12ChooseFragment(mode){
@@ -10295,23 +10302,26 @@ function v12ChooseFragment(mode){
 }
 function v12AfterFragment(chapter){
  if(chapter===4){
+  S.v9.pending={type:'v12-erasure'};v9SaveHub();
   openPanel('BIẾN CỐ · VẠN GIỚI TỊCH DANH',[
    P_('p','Năm mảnh Thiên Danh đã khiến tầng lõi tự vận hành. Không có ai ra lệnh, nhưng nhiều thành trì biến mất khỏi bản đồ; người thân quên người thân, còn những lời hứa chỉ để lại cảm giác chờ đợi.'),
    P_('p','Đại trận đang tự lấy tên để bù năng lượng thiếu hụt. Đây là biến cố thứ ba, không phải vật phẩm hay nghi thức riêng. Sáu mảnh mới cho phép can thiệp vào tầng lõi.','sm')
-  ],[{l:'Ghi nhận biến cố và tiếp tục',f:()=>{v12Record('Chứng kiến Vạn Giới Tịch Danh sau mảnh thứ năm.');closePanel();v9SaveHub();}}]);
+  ],[{l:'Ghi nhận biến cố và tiếp tục',f:()=>{v12Record('Chứng kiến Vạn Giới Tịch Danh sau mảnh thứ năm.');S.v9.pending=null;closePanel();v9SaveHub();}}]);
  }else if(chapter===5){
   v12CoreReveal();
  }else if(chapter===6){
+  S.v9.pending={type:'v12-final-fragment'};v9SaveHub();
   openPanel('MẢNH THIÊN DANH THỨ BẢY',[
    P_('p','Bảy chữ ký đã được tìm lại. Tầng Lõi mở hoàn toàn; quyền can thiệp đã hoàn tất. Nhưng quyền can thiệp không biến người giữ Ô Trống thành chủ nhân của nó.'),
    P_('p','Thiên Khắc từng cứu thế giới bằng lựa chọn cưỡng ép. Giờ đây, chính thiết kế thất thoát năng lượng của đại trận cũ đang đẩy thế giới đến bờ sụp đổ.','sm')
-  ],[{l:'Đối diện kết cục của Thiên Danh',f:()=>{closePanel();v9SaveHub();}}]);
+  ],[{l:'Đối diện kết cục của Thiên Danh',f:()=>{S.v9.pending=null;closePanel();v9SaveHub();}}]);
  }else{
   closePanel();v9SaveHub();
  }
 }
 function v12CoreReveal(){
  const v=v12State();v.core_revealed=true;
+ S.v9.pending={type:'v12-core'};v9SaveHub();
  const record=v.founder_archive;
  const ally=Object.values(v.companion_trust).some(n=>n>=1);
  const canReverse=record&&ally&&v.absorbed.length>0&&!v.reverse_name_attempted;
@@ -10320,7 +10330,7 @@ function v12CoreReveal(){
   P_('p','Tạ Huyền: “Sau khi biết toàn bộ sự thật, ngươi còn muốn tiếp tục đi con đường này không?”','item'),
   P_('p','Nghi Thức Phản Danh cần bản ghi gốc ở Vạn Cốt, một đồng đội hiểu cái giá và sự tự nguyện từ bỏ sức mạnh đã hấp thụ. Nghi thức chỉ thực hiện một lần.','sm')
  ];
- const buttons=[{l:'Hỏi Tạ Huyền về cấu trúc tám vị trí',f:()=>{v12Record('Đối thoại với Tạ Huyền về bảy quy luật và Ô Trống.');closePanel();v9SaveHub();}}];
+ const buttons=[{l:'Hỏi Tạ Huyền về cấu trúc tám vị trí',f:()=>{v12Record('Đối thoại với Tạ Huyền về bảy quy luật và Ô Trống.');S.v9.pending=null;closePanel();v9SaveHub();}}];
  if(canReverse)buttons.unshift({l:'Thực hiện Nghi Thức Phản Danh',f:v12OpenReverseName});
  else buttons.push({l:'Chưa đủ điều kiện Phản Danh',d:true,f:()=>{}});
  if(v.absorbed.length>=4)nodes.push(P_('p','Đã hấp thụ từ bốn mảnh trở lên: nghi thức vẫn khôi phục ký ức bị ảnh hưởng, nhưng không thể khôi phục hoàn toàn quyền tự quyết đã bị đại trận ăn sâu.','sm'));
@@ -10331,21 +10341,28 @@ function v12OpenReverseName(){
  if(v.reverse_name_attempted||!v.founder_archive||!Object.values(v.companion_trust).some(n=>n>=1)||!v.absorbed.length)return;
  const nodes=[P_('p','Chọn một mảnh đã hấp thụ để tự nguyện từ bỏ toàn bộ kỹ năng Thiên Danh gắn với mảnh đó. Đổi lại, nghi thức chuộc lại tối đa một mảnh và khôi phục một phần ký ức.')];
  const buttons=v.absorbed.map(a=>({l:'Từ bỏ '+a.skill+' · mảnh '+(a.index+1)+'/7',f:()=>v12PerformReverseName(a.index)}));
- buttons.push({l:'Không thực hiện nghi thức',f:()=>{v.reverse_name_attempted=true;v12Record('Từ chối Nghi Thức Phản Danh tại Cửu Thiên Lôi Trì.');closePanel();v9SaveHub();}});
+ buttons.push({l:'Không thực hiện nghi thức',f:()=>{v.reverse_name_attempted=true;v12Record('Từ chối Nghi Thức Phản Danh tại Cửu Thiên Lôi Trì.');S.v9.pending=null;closePanel();v9SaveHub();}});
  openPanel('NGHI THỨC PHẢN DANH',nodes,buttons);
 }
 function v12PerformReverseName(index){
  const v=v12State(),at=v.absorbed.findIndex(x=>x.index===index);if(at<0||v.reverse_name_attempted)return;
  const item=v.absorbed.splice(at,1)[0];
+ closePanel();
  v.skills=v.skills.filter(x=>x!==item.skill);v12ApplyFragmentBonus(index,-1);
  if(!v.restored.includes(index))v.restored.push(index);
  v.fragment_modes[index]='reclaimed';v.reverse_name_done=true;v.reverse_name_attempted=true;
  if(v.absorbed.length>=3||v.fragments.filter(x=>v.fragment_modes[x]==='absorb').length>=4)v.autonomy_impaired=true;
  v12Record('Nghi Thức Phản Danh: tự nguyện từ bỏ '+item.skill+'. Ký ức được khôi phục một phần; sức mạnh tương ứng đã mất.');
+ v.reverse_name_skill=item.skill;
+ S.v9.pending={type:'v12-reverse-result'};v9SaveHub();
+ v12ReverseResult(item.skill);
+}
+function v12ReverseResult(skill){
+ const v=v12State();
  openPanel('PHẢN DANH THÀNH CÔNG',[
-  P_('p','Một mảnh Thiên Danh được chuộc lại. Kỹ năng '+item.skill+' đã mất và căn cơ nhận từ mảnh ấy được hoàn trả.'),
+  P_('p','Một mảnh Thiên Danh được chuộc lại. Kỹ năng '+skill+' đã mất và căn cơ nhận từ mảnh ấy được hoàn trả.'),
   P_('p',v.autonomy_impaired?'Đại trận đã ăn sâu vào ý thức sau nhiều lần hấp thụ. Ký ức trở lại, nhưng quyền tự quyết không thể phục hồi hoàn toàn.':'Những ký ức từng bị lẫn vào ý thức bắt đầu tách ra. Đây không phải xóa sạch hậu quả, mà là một cái giá có thật.','sm')
- ],[{l:'Rời Tầng Lõi',f:()=>{closePanel();v9SaveHub();}}]);
+ ],[{l:'Rời Tầng Lõi',f:()=>{S.v9.pending=null;closePanel();v9SaveHub();}}]);
 }
 function v12CanHumanEnding(v){
  return v.fragments.length===7&&v.companion_quest_done.length===5&&v.linh_hoa_tan_nguyen&&v.founder_archive&&
@@ -10490,20 +10507,18 @@ function v12Next(){
  V9Core.record(S.v9,'Bước vào '+S.zone+' · Tầng '+S.floor+'.');
  paint();v9SaveHub();v10Wake();v12SaveProgress();
  if(S.floor===1){v12Prologue();return;}
- if(floorInWeek(S.floor)===1){
-  const ch=V12_CHAPTERS[S.v9.chapter];
-  openPanel(ch.name,[P_('p',ch.intro),P_('p',ch.boss,'sm')],[{l:'Tiếp tục đến '+ch.place,f:closePanel}]);
- }
+ if(floorInWeek(S.floor)===1)v12ChapterIntro();
 }
 function v12OpenEnding(){
  const v=v12State(),choices=v12AvailableEndings();
+ S.v9.pending={type:'v12-ending'};v9SaveHub();
  const nodes=[
   P_('p','Tạ Huyền nhìn vào Ô Trống. Thiên Khắc đã bị đánh bại, nhưng cấu trúc thế giới vẫn đang chờ quyết định.'),
   P_('p','Kết thúc thế giới được khóa trước. Sau đó, kết cục từng đồng đội sẽ được tính từ độ tin cậy, nhiệm vụ cá nhân và lựa chọn của họ trong hành trình; không có nút chọn lại ở đoạn cuối.','sm')
  ];
  for(const e of choices)nodes.push(P_('p',e.name+' · '+e.desc,'item'));
  if(!v12CanHumanEnding(v))nodes.push(P_('p','Nhân Gian Tự Đạo chưa khả dụng. Cần đủ 7 mảnh, hồ sơ gốc ở Vạn Cốt, Linh Hỏa Tân Nguyên và hoàn thành năm tuyến đồng hành bằng sự lựa chọn tương ứng.','sm'));
- openPanel('Ô TRỐNG CUỐI CÙNG',nodes,choices.map(e=>({l:e.name,f:()=>v12FinishRun(e)})));
+ openPanel('Ô TRỐNG CUỐI CÙNG',nodes,choices.map(e=>({l:e.name,f:()=>{S.v9.pending=null;v12FinishRun(e);}})));
 }
 function v12PersonalEpilogues(ending){
  const v=v12State(),names=['Hàn Phong','Liễu Nguyệt','Thạch Cương','Diệm Linh','Tạ Vân Chi'];
@@ -10543,6 +10558,7 @@ function v12PersonalEpilogues(ending){
 const v12FinishBase=v11FinishBase;
 function v12FinishRun(ending){
  if(v9Finished)return;
+ if(!ending){v12FinishBase(null);return;}
  const v=v12State();
  v.world_ending=ending.id;v.epilogues=v12PersonalEpilogues(ending);
  const cost=ending.id==='human'?' Cái giá: nhân vật chính chịu Xóa Sử và Xóa Thế một phần. Đồng đội còn các mảnh ký ức riêng nhưng không thể ghép thành một thân phận hoàn chỉnh.':'';
@@ -10588,6 +10604,12 @@ v9OpenPending=function(){
  const p=S?.v9?.pending;
  if(p?.type==='v10-climax'||p?.type==='v12-climax'){v12Climax();return;}
  if(p?.type==='v12-core'){v12CoreReveal();return;}
+ if(p?.type==='v12-prologue'){v12Prologue();return;}
+ if(p?.type==='v12-chapter-intro'){v12ChapterIntro();return;}
+ if(p?.type==='v12-erasure'){v12AfterFragment(4);return;}
+ if(p?.type==='v12-final-fragment'){v12AfterFragment(6);return;}
+ if(p?.type==='v12-reverse-result'){v12ReverseResult(S.v12?.reverse_name_skill||'Thiên Danh');return;}
+ if(p?.type==='v12-ending'){v12OpenEnding();return;}
  if(p?.type==='v11-recruit'){
   S.v9.pending=null;openPanel('ĐỘI HÌNH ĐÃ ĐẦY ĐỦ',[P_('p','Cả năm nhân vật đã cùng khởi hành. Không còn cơ chế tuyển thêm hay xếp người vào đội dự bị.')],[{l:'Tiếp tục',f:closePanel}]);return;
  }
@@ -10681,9 +10703,6 @@ function v12NormalizeSavedRun(d){
  g.v12??=v12InitialState(d.protagonist||HEROES[d.heroIndices?.[0]??0]?.n||'Hàn Phong');
  g.v12.protagonist??=d.protagonist||HEROES[d.heroIndices?.[0]??0]?.n||'Hàn Phong';
  d.heroIndices=[0,1,2,3,4];
- if(d.battle&&Array.isArray(d.battle.q)){
-  for(let i=0;i<5;i++)if(!d.battle.q.includes('h'+i))d.battle.q.push('h'+i);
- }
  if(g.v9.pending?.type==='v11-recruit')g.v9.pending=null;
  return d;
 }
