@@ -10348,6 +10348,7 @@ function v12ChooseFragment(mode){
  }
  if(chapter===4&&v.fragments.length>=5)v.van_gioi_tich_danh=true;
  if(S.open)closePanel();
+ if(mode==='absorb'&&chapter===0)v12Hud();
  v9Ach('archive');v9SaveHub();
  v12AfterFragment(chapter);
 }
@@ -10688,9 +10689,35 @@ function v12FinishRun(ending){
   for(const line of v.epilogues)body.appendChild(P_('p',line,'item'));
  }
 }
+function v12UseTruyDanh(){
+ if(!S||C||S.open||!S.v12?.skills?.includes('Truy Danh'))return;
+ const v=S.v12;
+ v.traceFloorUses??={};
+ if(v.traceFloorUses[S.floor]){msg('Truy Danh đã được dùng ở tầng này.');return;}
+ let target=null,best=Infinity;
+ for(let y=0;y<(S.marks||[]).length;y++)for(let x=0;x<(S.marks[y]||[]).length;x++){
+  if(S.marks[y][x]!=='E'||S.seen?.[y]?.[x])continue;
+  const d=Math.abs(x-S.p.x)+Math.abs(y-S.p.y);
+  if(d<best){best=d;target={x,y};}
+ }
+ if(!target){msg('Truy Danh không tìm thấy dấu tích bị che giấu ở tầng này.');return;}
+ v.traceFloorUses[S.floor]=true;
+ S.seen[target.y][target.x]=1;
+ msg('Truy Danh vang lên · phát hiện một điểm lưu giữ ký ức bị che giấu trên bản đồ.');
+ paint();v10Wake();v9SaveHub();
+}
 function v12Hud(){
  let el=$('v12-story-hud');
  if(!el){el=P_('div');el.id='v12-story-hud';$('worldline')?.after(el);}
+ const side=$('map-area')?.querySelector('.side');
+ let trace=$('v12-trace');
+ if(S?.v12?.skills?.includes('Truy Danh')){
+  if(!trace&&side){
+   trace=P_('button','✧ Truy Danh');trace.id='v12-trace';trace.type='button';
+   trace.addEventListener('click',v12UseTruyDanh);side.appendChild(trace);
+  }
+  if(trace)trace.hidden=false;
+ }else if(trace)trace.hidden=true;
  v12SaveProgress();
 }
 function v12Library(tab='codex',fromSummary=false){
