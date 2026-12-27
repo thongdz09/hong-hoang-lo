@@ -10297,6 +10297,7 @@ function v12ChooseFragment(mode){
   v12Record('Phong ấn mảnh '+(chapter+1)+'/7 · giữ nguyên trạng thái, chưa nhận sức mạnh hay ký ức.');
  }
  if(chapter===4&&v.fragments.length>=5)v.van_gioi_tich_danh=true;
+ if(S.open)closePanel();
  v9Ach('archive');v9SaveHub();
  v12AfterFragment(chapter);
 }
