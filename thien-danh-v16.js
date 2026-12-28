@@ -782,28 +782,27 @@ function v12NormalizeSavedRun(d){
  }
  const inferredIndex=Array.isArray(d.heroIndices)?d.heroIndices[0]:0;
  const protagonist=g.v12?.protagonist||d.protagonist||HEROES[inferredIndex]?.n||previous[0]?.n||'Hàn Phong';
- const hadProgressiveRoster=g.v12?.party_mode==='story_recruitment';
  g.v12??=v12InitialState(protagonist);
  g.v12.protagonist=protagonist;
  g.v12.party_mode='story_recruitment';
- g.v12.recruited??={};
- g.v12.recruitment??={};
+ const previousNames=new Set(previous.map(hero=>hero?.heroId||hero?.n).filter(Boolean));
+ const recorded=g.v12.recruited&&typeof g.v12.recruited==='object'?g.v12.recruited:{};
+ const phases=g.v12.recruitment&&typeof g.v12.recruitment==='object'?g.v12.recruitment:{};
+ const verifiedRecruits={ [protagonist]:true };
 
- // Old V16 saves may contain five forced characters but no recruit records.
- // Do not turn those forced additions into genuine story recruits.
- if(!hadProgressiveRoster){
-  g.v12.recruited={[protagonist]:true};
-  for(const name of (g.v12.companion_quest_done||[])){
-   if(HEROES.some(hero=>hero.n===name))g.v12.recruited[name]=true;
-  }
- }
- g.v12.recruited[protagonist]=true;
+ // A companion counts as genuinely recruited only when the save records the
+ // final invitation stage AND that character actually exists in the saved run.
+ // This filters out the old V16 build which silently inserted all five heroes.
  for(const hero of HEROES){
-  if(typeof g.v12.recruitment[hero.n]!=='number'){
-   g.v12.recruitment[hero.n]=g.v12.recruited[hero.n]?4:(hero.n===protagonist?4:0);
-  }
+  if(hero.n===protagonist)continue;
+  const invited=recorded[hero.n]===true&&Number(phases[hero.n])>=4;
+  if(invited&&previousNames.has(hero.n))verifiedRecruits[hero.n]=true;
  }
- const names=HEROES.filter(hero=>g.v12.recruited[hero.n]).map(hero=>hero.n);
+ g.v12.recruited=verifiedRecruits;
+ g.v12.recruitment=Object.fromEntries(HEROES.map(hero=>[
+  hero.n,hero.n===protagonist?4:(verifiedRecruits[hero.n]?4:Math.max(0,Math.min(3,Number(phases[hero.n])||0)))
+ ]));
+ const names=HEROES.filter(hero=>verifiedRecruits[hero.n]).map(hero=>hero.n);
  if(!names.includes(protagonist))names.unshift(protagonist);
  const averageLevel=Math.max(1,Math.round((previous.reduce((sum,hero)=>sum+(Number(hero?.lv)||1),0)||1)/Math.max(1,previous.length)));
  g.party=names.map(name=>{
