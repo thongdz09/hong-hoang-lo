@@ -1381,7 +1381,7 @@ function tile(k,x,y){
   else if(k==='M'){clear();S.mats++;msg('Đào được 1 vật liệu.');sfx('heal');}
   else if(k==='C'){clear();msg('Mở một rương gỗ cũ...');addItem(mkItem(rollRarity()));sfx('win');}
   else if(k==='F'){clear();S.party.forEach(h=>{if(h.cur>0)h.cur=Math.min(h.max,h.cur+Math.round(h.max*0.3));});msg('Lửa trại ấm áp, cả đội hồi 30% máu.');sfx('heal');}
-  else if(k==='E'){clear();openEvent(EV[rnd(EV.length)]);}
+  else if(k==='E'){clear();openAnomaly(false);}
   else if(k==='S')openShop();
 }
 
@@ -1397,7 +1397,38 @@ function closePanel(){
   if(S.routeReturnToChoice){finishRouteRoom();return;}
   S.open=false;$('panel').hidden=true;paint();syncBattleBag();
 }
-function openEvent(ev,fromRoute=false){
+function openRoguePuzzle(fromRoute=false){
+   const pool=Array.isArray(V9Core?.puzzles)?V9Core.puzzles:[];
+   if(!S||!pool.length){openEvent(EV[rnd(EV.length)],fromRoute);return;}
+   const q=pool[rnd(pool.length)];
+   if(fromRoute)S.routeReturnToChoice=true;
+   const buttons=q[1].map((answer,i)=>({l:answer,f:()=>{
+     if(!S)return;
+     const solved=i===q[2];
+     if(solved){
+       S.gold+=35;S.mats+=2;v9Ach('puzzle');
+       msg('Giải đúng Mê Trận Ký Tự: nhận 35 linh thạch và 2 vật liệu. '+q[3]);
+     }else{
+       S.party.filter(h=>h.cur>0).forEach(h=>h.cur=Math.max(1,Math.round(h.cur*.82)));
+       msg('Mê trận phản chấn: mỗi đồng đội còn sống mất 18% sinh lực hiện tại. Phản chấn không hạ gục tu sĩ.');
+     }
+     try{if(S.v9&&V9Core.record)V9Core.record(S.v9,solved?'Giải đúng Mê Trận Ký Tự. '+q[3]:'Mê Trận Ký Tự phản chấn.');}catch(e){}
+     if(fromRoute)finishRouteRoom();else{closePanel();paint();}
+     v9SaveHub();
+   }}));
+   buttons.push({l:'Bỏ qua mê trận',f:()=>{if(fromRoute)finishRouteRoom();else closePanel();}});
+   openPanel('MÊ TRẬN KÝ TỰ',[
+     P_('p',q[0]),
+     P_('p','Chọn một đáp án. Đúng: +35 linh thạch và +2 vật liệu. Sai: cả đội còn sống mất 18% sinh lực hiện tại (không thể tụt dưới 1). Bạn có thể bỏ qua.','sm')
+   ],buttons);
+ }
+ function openAnomaly(fromRoute=false){
+   if(V9Core?.puzzles?.length&&Math.random()<.16){
+     msg('Dị tượng hé lộ một Mê Trận Ký Tự.');
+     openRoguePuzzle(fromRoute);
+   }else openEvent(EV[rnd(EV.length)],fromRoute);
+ }
+ function openEvent(ev,fromRoute=false){
   const note=P_('p','','sm');
   if(fromRoute)S.routeReturnToChoice=true;
   openPanel(ev.t,[P_('p',ev.d),note],ev.o.map(o=>({l:o.l,f:()=>{if(S.gold<o.c){note.textContent='Không đủ linh thạch để chọn lựa này.';return;}S.gold-=o.c;msg(o.f());if(fromRoute)finishRouteRoom();else closePanel();}})));
@@ -1551,7 +1582,7 @@ function executeRouteChoice(index){
   }
   if(n.type==='mark'){
     if(n.mark==='E'){
-      S.marks[n.y][n.x]=null;msg('Dịch chuyển vào một dị tượng bí cảnh.');openEvent(EV[rnd(EV.length)],true);paint();return;
+      S.marks[n.y][n.x]=null;msg('Dịch chuyển vào một dị tượng bí cảnh.');openAnomaly(true);paint();return;
     }
     if(n.mark==='S'){
       S.marks[n.y][n.x]=null;msg('Dịch chuyển đến Tiệm Linh Bảo.');openShop(true);paint();return;
@@ -8767,6 +8798,7 @@ let v10Trail=[],v10Path=[],v10Last=0,v10Phase=0,v10Owner=null;
 const v10Layers={};
 for(const id of Object.keys(V9Core.rooms))if(!['battle','elite','cache','market','refuge','archive','site'].includes(id))delete V9Core.rooms[id];
 for(const id of ['relic','puzzle','secret'])delete V9Core.achievements[id];
+V9Core.achievements.puzzle=['Giải trận','Giải đúng một mê trận.'];
 V9Core.achievements.codex[1]='Khám phá 8 loại điểm và thử thách trên bản đồ.';
 const v10Endings=V9Core.availableEndings;
 V9Core.availableEndings=v=>{
@@ -9241,7 +9273,7 @@ function v11EliteChance(){return Math.min(.48,.06+S.party.length*.045+v11State()
 const v11BattleBase=startBattle;
 startBattle=function(m){
   const v=v11State();v11BattleBase(m);
-  const n=S.party.length,t=v.seconds,solo=Math.max(.62,1-(4-n)*.12),pressure=1+Math.min(.65,t/900);
+  const n=S.party.length,t=v.seconds,solo=Math.max(.62,1-(4-n)*.12),pressure=1+Math.min(.5,t/1200);
   for(const f of C.foes){
     f.hp=Math.max(1,Math.round(f.hp*solo*pressure));f.max=f.hp;
     f.atk=Math.max(1,Math.round(f.atk*Math.max(.65,1-(4-n)*.10)*pressure));
