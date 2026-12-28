@@ -7542,7 +7542,7 @@ function v9NewFloor(){
 function v9GetSave(){
   try{
     const d=JSON.parse(v9Memory[V9_SAVE]||localStorage.getItem(V9_SAVE)||'null');
-    if(!d||d.version!==9||!d.game?.v9||(!Array.isArray(d.game.party)||d.game.party.length<1||d.game.party.length>4)||
+    if(!d||d.version!==9||!d.game?.v9||(!Array.isArray(d.game.party)||d.game.party.length<1||d.game.party.length>5)||
       !['hub','battle-start','battle-turn'].includes(d.phase))return null;
     return d;
   }catch(e){
@@ -7976,7 +7976,7 @@ async function v9Import(file){
   try{
     const data=JSON.parse(await file.text()),d=data.run;
     if(data.format!=='HHL11'||d?.version!==9||!d.game?.v9||!Array.isArray(d.game.g)||d.game.g.length!==41||
-      !Array.isArray(d.game.party)||(d.game.party.length<1||d.game.party.length>4)||
+      !Array.isArray(d.game.party)||(d.game.party.length<1||d.game.party.length>5)||
       !Number.isInteger(d.game.v9.chapter)||d.game.v9.chapter<0||d.game.v9.chapter>6||
       !Number.isInteger(d.game.v9.step)||d.game.v9.step<0||d.game.v9.step>6||
       !['hub','battle-start','battle-turn'].includes(d.phase)||
@@ -9340,11 +9340,11 @@ openShop=function(){
 };
 openRosterMenu=function(){
   if(!S||C)return;const v=v11State();
-  const nodes=[P_('p','Đồng hành '+S.party.length+'/4 · Gặp người có dấu 招 trên bản đồ để mời họ gia nhập.','sm')];
+  const nodes=[P_('p','Đồng hành '+S.party.length+'/5 · Gặp người có dấu 招 trên bản đồ để mời họ gia nhập.','sm')];
   for(const h of [...S.party,...(S.reserve||[])])nodes.push(P_('p',h.n+' · '+h.r+' · '+V11_RECRUITS[HEROES.findIndex(a=>a.n===h.n)]?.place+' · Đồng hành '+(v.bonds[h.n]||0),'item'));
   const buttons=[];
   (S.reserve||[]).forEach((h,i)=>buttons.push({l:'Đưa '+h.n+' vào đội',f:()=>{
-    if(S.party.length<4){S.party.push(S.reserve.splice(i,1)[0]);rebuildPartyCards();closePanel();paint();}else openSwapSlot(i);
+    if(S.party.length<5){S.party.push(S.reserve.splice(i,1)[0]);rebuildPartyCards();closePanel();paint();}else openSwapSlot(i);
   }}));
   buttons.push({l:'Đóng',f:closePanel});openPanel('ĐỒNG HÀNH',nodes,buttons);
 };
