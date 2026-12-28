@@ -1,0 +1,292 @@
+/* HHL Dialogue UI — visual-novel style story and pickup conversations. */
+(()=>{
+  'use strict';
+  if(window.__HHL_DIALOGUE_UI__)return;
+  window.__HHL_DIALOGUE_UI__=true;
+
+  const $id=id=>document.getElementById(id);
+  let active=null,typingTimer=0;
+  const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
+
+  function splitSentences(text){
+    const s=clean(text);
+    if(!s)return [];
+    const parts=s.split(/(?<=[.!?])\s+/u).map(x=>x.trim()).filter(Boolean);
+    const out=[];
+    for(const part of (parts.length?parts:[s])){
+      if(part.length<=230){out.push(part);continue;}
+      let rest=part;
+      while(rest.length>230){
+        let cut=rest.lastIndexOf(' ',230);
+        if(cut<100)cut=230;
+        out.push(rest.slice(0,cut).trim());
+        rest=rest.slice(cut).trim();
+      }
+      if(rest)out.push(rest);
+    }
+    return out;
+  }
+
+  function pushText(lines,speaker,role,text){
+    const s=clean(text);
+    if(!s)return;
+    const quote=/([\p{L}][\p{L}\s·]{1,24}):\s*[“"]([^”"]+)[”"]/gu;
+    const matches=[...s.matchAll(quote)];
+    if(matches.length){
+      let cursor=0;
+      for(const m of matches){
+        const before=s.slice(cursor,m.index).replace(/[;,\s]+$/,'').trim();
+        if(before)splitSentences(before).forEach(t=>lines.push({speaker:'Người dẫn chuyện',role:'Dẫn chuyện',text:t}));
+        splitSentences(m[2]).forEach(t=>lines.push({speaker:clean(m[1]),role:'Đối thoại',text:t}));
+        cursor=m.index+m[0].length;
+      }
+      const tail=s.slice(cursor).trim();
+      if(tail)splitSentences(tail).forEach(t=>lines.push({speaker:'Người dẫn chuyện',role:'Dẫn chuyện',text:t}));
+      return;
+    }
+    splitSentences(s).forEach(t=>lines.push({speaker:speaker||'Người dẫn chuyện',role:role||'Dẫn chuyện',text:t}));
+  }
+
+  function extractLines(nodes,title){
+    const lines=[];
+    for(const node of (nodes||[])){
+      if(!node||!node.textContent)continue;
+      const dialogue=node.classList?.contains('v15-dialogue-line')?node:null;
+      if(dialogue){
+        const speaker=dialogue.querySelector('b')?.textContent||'Nhân vật';
+        const role=dialogue.querySelector('small')?.textContent||'Đồng hành';
+        const text=dialogue.querySelector('p')?.textContent||'';
+        pushText(lines,speaker,role,text);
+        continue;
+      }
+      const text=clean(node.textContent);
+      if(!text)continue;
+      if(node.classList?.contains('sm') && text.length<90 && text===text.toLocaleUpperCase('vi'))continue;
+      pushText(lines,'Người dẫn chuyện','Dẫn chuyện',text);
+    }
+    return lines;
+  }
+
+  function isStoryPanel(title,nodes){
+    const name=String(title||'');
+    if((nodes||[]).some(n=>n?.classList?.contains('v15-dialogue-line')))return true;
+    try{
+      if(typeof V12_ENTRY_DATA!=='undefined' && V12_ENTRY_DATA.some(ch=>ch.some(e=>e.title===name)))return true;
+      if(typeof V12_CHAPTERS!=='undefined' && V12_CHAPTERS.some(ch=>ch.name===name))return true;
+    }catch(_){}
+    return /MẢNH THIÊN DANH|CUỘC GẶP ĐẦU|LỜI KỂ CỦA NHÂN CHỨNG|VẬT CHỨNG ĐƯỢC XÁC MINH|LỜI MỜI ĐỒNG HÀNH|BIẾN CỐ|TÀNG THƯ|DI VẬT CỔ|BẢO KHỐ|THƯ KHỐ|KHE NỨT LINH MẠCH|DI TÍCH KHU VỰC|THỬ NGHIỆM Ô TRỐNG|TẦNG LÕI|HỒI [IVX0-9]/i.test(name);
+  }
+
+  function speakerStyle(speaker){
+    let hero=null;
+    try{hero=typeof HEROES!=='undefined'?HEROES.find(h=>h.n===speaker):null;}catch(_){}
+    const color=hero?.robe||'#b99a62';
+    const trim=hero?.trim||'#d9bd82';
+    const short=speaker==='Người dẫn chuyện'?'✧':Array.from(speaker||'').filter(c=>/\p{L}/u.test(c)).slice(0,2).join('');
+    return {color,trim,short:short||'✧'};
+  }
+
+  function removeOverlay(){
+    if(typingTimer){clearInterval(typingTimer);typingTimer=0;}
+    active=null;
+    $id('hhl-talk-overlay')?.remove();
+  }
+
+  function renderLine(){
+    if(!active)return;
+    const {lines,index,root}=active;
+    const line=lines[index];
+    if(!line){finishDialogue();return;}
+    const style=speakerStyle(line.speaker);
+    const portrait=root.querySelector('.hhl-talk-portrait');
+    portrait.style.setProperty('--talk-accent',style.color);
+    portrait.style.setProperty('--talk-trim',style.trim);
+    portrait.querySelector('.hhl-talk-glyph').textContent=style.short;
+    const name=root.querySelector('.hhl-talk-name');
+    const role=root.querySelector('.hhl-talk-role');
+    name.textContent=line.speaker;
+    role.textContent=line.role;
+    root.querySelector('.hhl-talk-count').textContent=(index+1)+' / '+lines.length;
+    root.querySelector('.hhl-talk-progress-fill').style.width=((index+1)/lines.length*100)+'%';
+    const textEl=root.querySelector('.hhl-talk-text');
+    const next=root.querySelector('.hhl-talk-next');
+    const choices=root.querySelector('.hhl-talk-choices');
+    choices.hidden=true;choices.replaceChildren();
+    next.hidden=false;next.textContent='Đang hiện lời thoại…';
+    textEl.textContent='';
+    let pos=0;
+    const text=line.text;
+    const speed=text.length>180?8:13;
+    if(typingTimer)clearInterval(typingTimer);
+    typingTimer=setInterval(()=>{
+      if(!active){clearInterval(typingTimer);typingTimer=0;return;}
+      pos=Math.min(text.length,pos+Math.max(1,Math.ceil(text.length/95)));
+      textEl.textContent=text.slice(0,pos);
+      if(pos>=text.length){
+        clearInterval(typingTimer);typingTimer=0;
+        next.textContent=index===lines.length-1?(active.buttons.length?'Xem lựa chọn':'Tiếp tục'):'Tiếp tục';
+      }
+    },speed);
+  }
+
+  function finishDialogue(){
+    if(!active)return;
+    const a=active;
+    removeOverlay();
+    if(a.onDone)a.onDone();
+    else if(typeof closePanel==='function')closePanel();
+  }
+
+  function showChoices(){
+    if(!active)return;
+    const a=active,choices=a.root.querySelector('.hhl-talk-choices');
+    const next=a.root.querySelector('.hhl-talk-next');
+    next.hidden=true;choices.hidden=false;choices.replaceChildren();
+    if(!a.buttons.length){
+      const b=document.createElement('button');b.className='hhl-talk-choice hhl-talk-choice-primary';b.textContent='Tiếp tục hành trình';
+      b.onclick=()=>finishDialogue();choices.appendChild(b);return;
+    }
+    a.buttons.forEach((choice,i)=>{
+      const b=document.createElement('button');
+      b.className='hhl-talk-choice'+(i===0?' hhl-talk-choice-primary':'');
+      b.textContent=choice.l||('Lựa chọn '+(i+1));
+      b.disabled=!!choice.d;
+      b.onclick=()=>{
+        if(b.disabled)return;
+        const fn=choice.f;
+        removeOverlay();
+        try{
+          if(typeof fn==='function')fn();
+        }catch(error){console.error('[HHL Dialogue] Lỗi khi xử lý lựa chọn:',error);}
+        if(typeof S!=='undefined'&&S?.open&&$id('panel')?.hidden&&!$id('hhl-talk-overlay')){
+          try{closePanel();}catch(_){S.open=false;}
+        }
+      };
+      choices.appendChild(b);
+    });
+  }
+
+  function advance(){
+    if(!active)return;
+    if(typingTimer){
+      clearInterval(typingTimer);typingTimer=0;
+      active.root.querySelector('.hhl-talk-text').textContent=active.lines[active.index].text;
+      active.root.querySelector('.hhl-talk-next').textContent=active.index===active.lines.length-1?(active.buttons.length?'Xem lựa chọn':'Tiếp tục'):'Tiếp tục';
+      return;
+    }
+    if(active.index>=active.lines.length-1){showChoices();return;}
+    active.index++;renderLine();
+  }
+
+  function show(title,lines,buttons,onDone){
+    if(!Array.isArray(lines)||!lines.length)lines=[{speaker:'Người dẫn chuyện',role:'Dẫn chuyện',text:String(title||'Bạn tiếp tục hành trình.')}];
+    removeOverlay();
+    if(typeof S!=='undefined'&&S)S.open=true;
+    const panel=$id('panel');if(panel)panel.hidden=true;
+
+    const root=document.createElement('div');
+    root.id='hhl-talk-overlay';root.className='hhl-talk-overlay';
+    root.innerHTML=
+      '<div class="hhl-talk-backdrop"></div>'+
+      '<section class="hhl-talk-frame" role="dialog" aria-modal="true" aria-label="Đối thoại trong game">'+
+        '<div class="hhl-talk-top"><span class="hhl-talk-scene"></span><span class="hhl-talk-count"></span></div>'+
+        '<div class="hhl-talk-progress"><i class="hhl-talk-progress-fill"></i></div>'+
+        '<div class="hhl-talk-main">'+
+          '<div class="hhl-talk-portrait"><div class="hhl-talk-orbit"></div><div class="hhl-talk-glyph">✧</div><div class="hhl-talk-sigil">道</div></div>'+
+          '<div class="hhl-talk-content">'+
+            '<div class="hhl-talk-speaker"><b class="hhl-talk-name"></b><small class="hhl-talk-role"></small></div>'+
+            '<p class="hhl-talk-text" aria-live="polite"></p>'+
+            '<div class="hhl-talk-footer"><span class="hhl-talk-hint">Chạm để hiện hết lời thoại / sang câu tiếp theo</span><button class="hhl-talk-next" type="button">Tiếp tục</button></div>'+
+            '<div class="hhl-talk-choices" hidden></div>'+
+          '</div>'+
+        '</div>'+
+      '</section>';
+    document.body.appendChild(root);
+    root.querySelector('.hhl-talk-scene').textContent=String(title||'ĐỐI THOẠI');
+    active={root,lines,index:0,buttons:buttons||[],onDone};
+    root.querySelector('.hhl-talk-next').onclick=e=>{e.stopPropagation();advance();};
+    root.querySelector('.hhl-talk-frame').addEventListener('click',e=>{
+      if(e.target.closest('button'))return;
+      if(active&&!active.root.querySelector('.hhl-talk-choices:not([hidden])'))advance();
+    });
+    root.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();advance();}
+    });
+    root.tabIndex=0;root.focus({preventScroll:true});
+    renderLine();
+  }
+
+  window.HHLTalk={
+    show,
+    quick:(title,speaker,role,text)=>show(title,[{speaker:speaker||'Người dẫn chuyện',role:role||'Nhặt được vật phẩm',text:text}],[]),
+    close:finishDialogue
+  };
+
+  const baseOpenPanel=openPanel;
+  openPanel=function(title,nodes,buttons){
+    if(S&&isStoryPanel(title,nodes)){
+      const lines=extractLines(nodes,title);
+      if(lines.length){show(title,lines,buttons||[]);return;}
+    }
+    return baseOpenPanel(title,nodes,buttons);
+  };
+
+  /* Ordinary map pickups also use a short, readable dialogue card instead of a log-only notice. */
+  const baseTile=tile;
+  tile=function(k,x,y){
+    const beforeGold=S?.gold||0,beforeMats=S?.mats||0,beforeInv=S?.inv?.length||0;
+    baseTile(k,x,y);
+    if(!S||C)return;
+    if(k==='L'){
+      const amount=Math.max(0,(S.gold||0)-beforeGold);
+      if(amount)show('LINH THẠCH THU NHẶT',[{speaker:'Người dẫn chuyện',role:'Thu hoạch',text:'Bạn nhặt được '+amount+' linh thạch. Linh lực trong túi tăng lên.'}],[]);
+    }else if(k==='M'){
+      const amount=Math.max(0,(S.mats||0)-beforeMats);
+      if(amount)show('VẬT LIỆU THU NHẶT',[{speaker:'Người dẫn chuyện',role:'Thu hoạch',text:'Bạn thu được '+amount+' vật liệu tinh luyện. Có thể dùng chúng để cường hóa trang bị.'}],[]);
+    }else if(k==='C'){
+      const item=S.inv?.length>beforeInv?S.inv[S.inv.length-1]:null;
+      if(item){
+        const details=[{speaker:'Người dẫn chuyện',role:'Mở rương',text:'Chiếc rương cũ bật mở. Bên trong là '+itName(item)+'.'}];
+        const stats=statText(item),aff=affText(item);
+        if(stats)details.push({speaker:'Người dẫn chuyện',role:'Thuộc tính trang bị',text:stats+'.'});
+        if(aff)details.push({speaker:'Người dẫn chuyện',role:'Dòng phụ',text:aff+'.'});
+        show('CHIẾN LỢI PHẨM ĐƯỢC PHÁT HIỆN',details,[]);
+      }else if((S.inv?.length||0)===beforeInv){
+        show('RƯƠNG GỖ CŨ',[{speaker:'Người dẫn chuyện',role:'Khám phá',text:'Chiếc rương đã mở, nhưng túi đồ đã đầy nên không thể giữ thêm trang bị.'}],[]);
+      }
+    }
+  };
+
+  const css=document.createElement('style');
+  css.id='hhl-dialogue-ui-style';
+  css.textContent=[
+    '.hhl-talk-overlay{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:flex-end;justify-content:center;padding:18px 16px max(20px,env(safe-area-inset-bottom));box-sizing:border-box;color:#f8ecd1}',
+    '.hhl-talk-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,11,.12),rgba(4,6,11,.72) 48%,rgba(4,6,11,.91));backdrop-filter:blur(2px)}',
+    '.hhl-talk-frame{position:relative;width:min(980px,100%);border:1px solid rgba(213,180,115,.72);border-radius:17px;background:linear-gradient(145deg,rgba(26,31,35,.98),rgba(12,17,22,.98) 64%,rgba(30,22,18,.99));box-shadow:0 22px 70px #000b,0 0 0 3px rgba(8,12,15,.72),inset 0 1px rgba(255,244,205,.12);overflow:hidden;animation:hhlTalkRise .25s ease-out}',
+    '.hhl-talk-top{display:flex;justify-content:space-between;align-items:center;padding:11px 17px 8px;color:#c5a66d;font-size:10px;letter-spacing:.16em;font-weight:800}',
+    '.hhl-talk-count{font-variant-numeric:tabular-nums;color:#8b9a9a;letter-spacing:.1em}',
+    '.hhl-talk-progress{height:2px;background:#ffffff12}.hhl-talk-progress-fill{display:block;height:100%;background:linear-gradient(90deg,#7eb6aa,#e6c27c);transition:width .2s}',
+    '.hhl-talk-main{display:grid;grid-template-columns:118px minmax(0,1fr);gap:17px;padding:18px 22px 19px}',
+    '.hhl-talk-portrait{position:relative;align-self:center;justify-self:center;width:104px;height:128px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--talk-accent,#b99a62) 65%,transparent);border-radius:52px 52px 24px 24px;background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--talk-accent,#b99a62) 33%,#18211f),#101519 68%);box-shadow:0 0 25px color-mix(in srgb,var(--talk-accent,#b99a62) 24%,transparent),inset 0 0 22px #0008;overflow:hidden}',
+    '.hhl-talk-orbit{position:absolute;width:86px;height:86px;border:1px solid color-mix(in srgb,var(--talk-trim,#d9bd82) 52%,transparent);border-radius:50%;transform:rotate(-24deg) scaleX(.75);box-shadow:0 0 16px color-mix(in srgb,var(--talk-accent,#b99a62) 35%,transparent)}',
+    '.hhl-talk-glyph{position:relative;color:var(--talk-trim,#f1d7a1);font-family:serif;font-size:37px;font-weight:800;text-shadow:0 0 18px var(--talk-accent,#b99a62);letter-spacing:.02em}',
+    '.hhl-talk-sigil{position:absolute;bottom:9px;right:10px;color:var(--talk-trim,#d9bd82);font:13px serif;opacity:.72}',
+    '.hhl-talk-content{min-width:0;display:flex;flex-direction:column;min-height:145px}',
+    '.hhl-talk-speaker{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;border-bottom:1px solid #d4b77c33;padding:0 0 8px}',
+    '.hhl-talk-name{font-family:Georgia,serif;font-size:18px;letter-spacing:.03em;color:#f2d69c}',
+    '.hhl-talk-role{font-size:10px;color:#91b9ad;letter-spacing:.09em}',
+    '.hhl-talk-text{margin:15px 0 17px;min-height:58px;color:#f5eee0;font-size:clamp(15px,1.7vw,18px);line-height:1.78;letter-spacing:.01em;white-space:normal;text-wrap:pretty}',
+    '.hhl-talk-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto}',
+    '.hhl-talk-hint{font-size:10px;color:#829092;line-height:1.4}',
+    '.hhl-talk-next,.hhl-talk-choice{border:1px solid #b99453;border-radius:8px;background:linear-gradient(180deg,#80633b,#4c3924);color:#fff1d0;padding:10px 18px;min-height:42px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:inset 0 1px #ffffff20}',
+    '.hhl-talk-next:hover,.hhl-talk-choice:hover{filter:brightness(1.16)}',
+    '.hhl-talk-choices{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}',
+    '.hhl-talk-choice{flex:1 1 220px;text-align:left;background:#202b2b;border-color:#66887e;color:#e2f0e8}',
+    '.hhl-talk-choice-primary{background:linear-gradient(180deg,#80633b,#4c3924);border-color:#c8a363;color:#fff1d0}',
+    '.hhl-talk-choice:disabled{opacity:.42;cursor:not-allowed}',
+    '@keyframes hhlTalkRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}',
+    '@media(max-width:620px){.hhl-talk-overlay{padding:10px 9px max(10px,env(safe-area-inset-bottom))}.hhl-talk-frame{border-radius:13px}.hhl-talk-main{grid-template-columns:1fr;gap:9px;padding:10px 13px 13px}.hhl-talk-portrait{width:60px;height:67px;border-radius:40px 40px 15px 15px;justify-self:start}.hhl-talk-orbit{width:48px;height:48px}.hhl-talk-glyph{font-size:24px}.hhl-talk-sigil{font-size:9px;bottom:4px;right:6px}.hhl-talk-content{min-height:0}.hhl-talk-name{font-size:16px}.hhl-talk-text{font-size:15px;line-height:1.65;min-height:48px;margin:10px 0 12px}.hhl-talk-footer{align-items:flex-end}.hhl-talk-hint{max-width:54%;font-size:9px}.hhl-talk-next,.hhl-talk-choice{min-height:40px;padding:9px 12px}.hhl-talk-choices{flex-direction:column}.hhl-talk-choice{flex:auto;width:100%}}',
+    '@media(prefers-reduced-motion:reduce){.hhl-talk-frame{animation:none}.hhl-talk-progress-fill{transition:none}}'
+  ].join('\n');
+  document.head.appendChild(css);
+})();
