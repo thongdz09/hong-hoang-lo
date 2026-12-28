@@ -258,7 +258,6 @@
     if(v15TaskDone('H3')&&v15TaskDone('T3'))v15QueueScene(6);
     if(task.id==='D3'&&v15TaskDone('L3')||task.id==='L3'&&v15TaskDone('D3'))v15QueueScene(8);
     if(task.id==='L4')v15QueueScene(9);
-    if(task.id==='H4')v15QueueScene(10);
     if(task.id==='T4')v15QueueScene(11);
     if(task.id==='V3')v15QueueScene(12);
     if(V15_HEROES.every(v15HeroDone))v15QueueScene(13);
@@ -374,6 +373,23 @@
     }
   };
 
+  const v15BaseChapterIntro=v12ChapterIntro;
+  v12ChapterIntro=function(){
+    v15BaseChapterIntro();
+    if(S?.v9?.chapter===5&&v15TaskDone('H3'))v15AppendSceneToCurrentPanel(10);
+  };
+  const v15BaseReverseName=v12OpenReverseName;
+  v12OpenReverseName=function(){
+    if(!v15State()?.reverseNameConsent){
+      openPanel('CHƯA ĐỦ ĐỒNG THUẬN',[
+        P_('p','Nghi Thức Phản Danh không thể chỉ dựa vào quyền truy cập Tầng Lõi. Ít nhất một đồng đội phải hiểu cái giá và tự nguyện đồng thuận.','item'),
+        P_('p','Hãy hoàn thành tuyến Hàn Phong hoặc Lời Thề Mở của Thạch Cương để ghi nhận sự đồng thuận.','sm')
+      ],[{l:'Trở lại điều tra',f:closePanel}]);
+      return;
+    }
+    return v15BaseReverseName();
+  };
+
   const v15BaseOpenEnding=v12OpenEnding;
   v12OpenEnding=function(){
     v15BaseOpenEnding();
@@ -426,13 +442,27 @@
     for(const name of V15_HEROES){
       const done=v15HeroProgress(name),items=V15_TASKS.filter(t=>t.hero===name);
       const copy=items.map(t=>(v15TaskDone(t.id)?'✓ ':'◇ ')+t.id+' · '+t.title).join('\n');
-      nodes.push(P_('section',P_('b',name+' · '+done+'/4 nhiệm vụ'),P_('p',copy,'sm')));
+      const section=document.createElement('section');section.className='v9-entry';
+      section.append(P_('b',name+' · '+done+'/4 nhiệm vụ'),P_('p',copy,'sm'));nodes.push(section);
     }
     const pending=V15_TASKS.filter(t=>!v15TaskDone(t.id));
     nodes.push(P_('p',pending.length?'Nhiệm vụ cá nhân tiếp theo: '+pending[0].hero+' · '+pending[0].title:'Đã hoàn thành cả 20 nhiệm vụ cá nhân.','item'));
     nodes.push(P_('p','Linh Hỏa Tân Nguyên: '+(v.linh_hoa_tan_nguyen?'đã hoàn thiện':'chưa hoàn thiện')+' · Hồ sơ bảy người sáng lập: '+(v.founder_archive?'đã phục hồi':'chưa phục hồi')+' · Nghi Thức Phản Danh: '+(v.reverse_name_done?'đã thực hiện':'chưa thực hiện'),'sm'));
     openPanel('BIÊN NIÊN THIÊN DANH',nodes,[{l:'Đóng biên niên',f:closePanel}]);
   }
+  const v15BaseBeginChosenRun=beginChosenRun;
+  beginChosenRun=function(){
+    v15BaseBeginChosenRun();
+    if(S&&!C){v15SeedCurrentMap();v15InstallUI();v15Save();}
+  };
+  // The original button captured the pre-V12 handler during initial page boot. Rebind it to the five-party start flow.
+  const oldStartButton=$('start-begin');
+  if(oldStartButton){
+    const freshStartButton=oldStartButton.cloneNode(true);
+    oldStartButton.replaceWith(freshStartButton);
+    freshStartButton.addEventListener('click',()=>beginChosenRun());
+  }
+
   function v15RenderHUD(){
     if(!S?.v12||!document.body.classList.contains('game-started'))return;
     let el=$('v12-story-hud');
