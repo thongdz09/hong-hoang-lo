@@ -421,7 +421,6 @@
 
     // Prefer a currently living party member; never assign the line to a fallen companion.
     const speaker=S.party?.find(h=>Number(h.cur)>0)?.n
-      ||S.v12?.protagonist
       ||'Người dẫn chuyện';
     const set=typeof GEAR_SETS!=='undefined'&&GEAR_SETS[item.setId]?GEAR_SETS[item.setId]:null;
     const lines=[
