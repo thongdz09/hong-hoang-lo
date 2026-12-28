@@ -9,58 +9,154 @@
   const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 
   const speechSupported=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
-  let voiceEnabled=true;
-  try{const saved=localStorage.getItem('hhl-dialogue-voice');if(saved!==null)voiceEnabled=saved==='on';}catch(_){}
+  let voiceEnabled=true,voiceMode='auto',speechRun=0;
+  try{
+    const saved=localStorage.getItem('hhl-dialogue-voice');
+    if(saved!==null)voiceEnabled=saved==='on';
+    voiceMode=localStorage.getItem('hhl-dialogue-voice-mode')||'auto';
+  }catch(_){}
+
+  const vietnameseVoices=()=>{
+    if(!speechSupported)return [];
+    try{return (speechSynthesis.getVoices()||[]).filter(v=>/^vi(?:[-_]|$)/i.test(v.lang||''));}
+    catch(_){return [];}
+  };
+  const namedVoice=(voices,name)=>voices.find(v=>new RegExp(name,'i').test(v.name||''))||null;
+
+  function chooseVietnameseVoice(line,voices){
+    if(!voices.length)return null;
+    if(voiceMode==='male')return namedVoice(voices,'NamMinh')||voices[0];
+    if(voiceMode==='female')return namedVoice(voices,'HoaiMy')||voices[0];
+    if(voiceMode.startsWith('voice:')){
+      const key=voiceMode.slice(6);
+      return voices.find(v=>(v.voiceURI||v.name)===key)||voices[0];
+    }
+    const female=['Liễu Nguyệt','Diệm Linh','Tạ Vân Chi'].includes(clean(line?.speaker));
+    const preferred=female?namedVoice(voices,'HoaiMy'):namedVoice(voices,'NamMinh');
+    return preferred||namedVoice(voices,female?'NamMinh':'HoaiMy')||voices[0];
+  }
 
   function stopVoice(){
+    speechRun++;
     if(!speechSupported)return;
-    try{window.speechSynthesis.cancel();}catch(_){}
+    try{speechSynthesis.cancel();}catch(_){}
   }
 
-  function speakerVoiceStyle(speaker,role){
+  function speakerRate(speaker,role){
     const name=clean(speaker);
-    const profiles={
-      'Người dẫn chuyện':{rate:.91,pitch:.88},
-      'Nhân vật chính':{rate:.96,pitch:1},
-      'Hàn Phong':{rate:.92,pitch:.82},
-      'Liễu Nguyệt':{rate:.96,pitch:1.12},
-      'Thạch Cương':{rate:.88,pitch:.78},
-      'Diệm Linh':{rate:.97,pitch:1.04},
-      'Tạ Vân Chi':{rate:.93,pitch:1.10}
-    };
-    if(profiles[name])return profiles[name];
-    if(/dẫn chuyện|nhân chứng|hồi âm|bản ghi/i.test(role||''))return profiles['Người dẫn chuyện'];
-    return {rate:.95,pitch:1};
+    if(name==='Thạch Cương')return .90;
+    if(name==='Hàn Phong')return .94;
+    if(name==='Người dẫn chuyện'||/dẫn chuyện|nhân chứng|hồi âm|bản ghi/i.test(role||''))return .93;
+    return .97;
   }
 
-  function speakLine(line){
-    stopVoice();
-    if(!voiceEnabled||!speechSupported||!line||!line.text)return;
-    try{
-      const utterance=new SpeechSynthesisUtterance(clean(line.text));
-      const voices=window.speechSynthesis.getVoices()||[];
-      const vietnamese=voices.find(v=>/^vi([_-]|$)/i.test(v.lang||''))||
-        voices.find(v=>/vietnamese|tiếng việt/i.test(v.name||''));
-      utterance.lang=vietnamese?.lang||'vi-VN';
-      if(vietnamese)utterance.voice=vietnamese;
-      const style=speakerVoiceStyle(line.speaker,line.role);
-      utterance.rate=style.rate;
-      utterance.pitch=style.pitch;
-      utterance.volume=.96;
-      window.speechSynthesis.resume();
-      window.speechSynthesis.speak(utterance);
-    }catch(error){console.warn('[HHL Dialogue] Không phát được giọng đọc:',error);}
+  function waitForVietnameseVoice(line,token){
+    const ready=chooseVietnameseVoice(line,vietnameseVoices());
+    if(ready)return Promise.resolve(ready);
+    if(!speechSupported)return Promise.resolve(null);
+    return new Promise(resolve=>{
+      let settled=false,interval=0,timeout=0;
+      const finish=voice=>{
+        if(settled)return;
+        settled=true;
+        if(interval)clearInterval(interval);
+        if(timeout)clearTimeout(timeout);
+        try{speechSynthesis.removeEventListener('voiceschanged',check);}catch(_){}
+        resolve(voice||null);
+      };
+      const check=()=>{
+        if(token!==speechRun)return finish(null);
+        const voice=chooseVietnameseVoice(line,vietnameseVoices());
+        if(voice)finish(voice);
+      };
+      try{speechSynthesis.addEventListener('voiceschanged',check);}catch(_){}
+      interval=setInterval(check,180);
+      timeout=setTimeout(()=>finish(chooseVietnameseVoice(line,vietnameseVoices())),3500);
+      try{speechSynthesis.getVoices();}catch(_){}
+    });
+  }
+
+  function setVoiceStatus(message){
+    const status=document.querySelector('#hhl-talk-overlay .hhl-talk-voice-status');
+    if(status)status.textContent=message;
   }
 
   function syncVoiceButton(root){
     const button=root?.querySelector('.hhl-talk-voice');
+    const select=root?.querySelector('.hhl-talk-voice-select');
+    const status=root?.querySelector('.hhl-talk-voice-status');
     if(!button)return;
+    const voices=vietnameseVoices();
     button.disabled=!speechSupported;
-    button.textContent=!speechSupported?'Giọng đọc không hỗ trợ':(voiceEnabled?'🔊 Lồng tiếng: Bật':'🔇 Lồng tiếng: Tắt');
+    button.textContent=!speechSupported?'Không hỗ trợ đọc thoại':(voiceEnabled?'🔊 Lồng tiếng: Bật':'🔇 Lồng tiếng: Tắt');
     button.setAttribute('aria-pressed',String(voiceEnabled));
-    button.title='Dùng giọng tiếng Việt có sẵn trên trình duyệt hoặc thiết bị. Nhịp và cao độ được tinh chỉnh theo nhân vật.';
+    button.title='Chỉ dùng giọng tiếng Việt vi-VN; game không tự chuyển sang giọng tiếng Anh.';
+    if(select){
+      const current=voiceMode;
+      const options=[['auto','Tự chọn theo nhân vật']];
+      if(namedVoice(voices,'NamMinh'))options.push(['male','Nam Minh · Nam']);
+      if(namedVoice(voices,'HoaiMy'))options.push(['female','Hoài Mỹ · Nữ']);
+      voices.forEach(v=>{
+        const key=v.voiceURI||v.name;
+        if(!options.some(o=>o[0]==='voice:'+key))options.push(['voice:'+key,v.name+' ('+v.lang+')']);
+      });
+      select.replaceChildren();
+      options.forEach(([value,label])=>{
+        const opt=document.createElement('option');
+        opt.value=value;
+        opt.textContent=label;
+        select.appendChild(opt);
+      });
+      select.value=options.some(o=>o[0]===current)?current:'auto';
+      select.disabled=!voices.length;
+    }
+    if(status){
+      if(!speechSupported)status.textContent='Trình duyệt này không hỗ trợ đọc thoại.';
+      else if(voices.length){
+        const male=namedVoice(voices,'NamMinh'),female=namedVoice(voices,'HoaiMy');
+        status.textContent=male&&female?'Đã tìm thấy giọng Việt Nam Minh và Hoài Mỹ.':'Đang dùng giọng tiếng Việt: '+voices[0].name+' ('+voices[0].lang+').';
+      }else{
+        status.textContent='Chưa tìm thấy giọng vi-VN. Hãy mở game bằng Microsoft Edge để thử giọng Nam Minh / Hoài Mỹ. Game sẽ không phát giọng tiếng Anh.';
+      }
+    }
   }
 
+  async function speakLine(line){
+    stopVoice();
+    const token=speechRun;
+    if(!voiceEnabled||!speechSupported||!line||!line.text)return;
+    try{
+      const voice=await waitForVietnameseVoice(line,token);
+      if(token!==speechRun||!active||active.lines[active.index]!==line)return;
+      if(!voice){
+        syncVoiceButton(active.root);
+        setVoiceStatus('Không có giọng tiếng Việt trên trình duyệt hiện tại. Mở game bằng Microsoft Edge để thử Nam Minh / Hoài Mỹ.');
+        return;
+      }
+      const utterance=new SpeechSynthesisUtterance(clean(line.text));
+      utterance.voice=voice;
+      utterance.lang=voice.lang||'vi-VN';
+      utterance.rate=speakerRate(line.speaker,line.role);
+      utterance.pitch=1;
+      utterance.volume=.96;
+      utterance.onstart=()=>{if(token===speechRun)setVoiceStatus('Đang đọc bằng '+voice.name+'.');};
+      utterance.onerror=event=>{
+        if(token===speechRun)setVoiceStatus('Giọng Việt không phát được ('+(event.error||'lỗi âm thanh')+'). Thử mở game bằng Microsoft Edge.');
+      };
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(utterance);
+    }catch(error){
+      console.warn('[HHL Dialogue] Không phát được giọng tiếng Việt:',error);
+      setVoiceStatus('Không thể phát giọng tiếng Việt trên trình duyệt này.');
+    }
+  }
+
+  if(speechSupported){
+    try{speechSynthesis.addEventListener('voiceschanged',()=>{
+      const root=document.getElementById('hhl-talk-overlay');
+      if(root)syncVoiceButton(root);
+    });}catch(_){}
+  }
 
   function splitSentences(text){
     const s=clean(text);
@@ -245,7 +341,8 @@
     root.innerHTML=
       '<div class="hhl-talk-backdrop"></div>'+
       '<section class="hhl-talk-frame" role="dialog" aria-modal="true" aria-label="Đối thoại trong game">'+
-        '<div class="hhl-talk-top"><span class="hhl-talk-scene"></span><div class="hhl-talk-top-actions"><button class="hhl-talk-voice" type="button" aria-pressed="true">🔊 Lồng tiếng: Bật</button><span class="hhl-talk-count"></span></div></div>'+
+        '<div class="hhl-talk-top"><span class="hhl-talk-scene"></span><div class="hhl-talk-top-actions"><button class="hhl-talk-voice" type="button" aria-pressed="true">🔊 Lồng tiếng: Bật</button><select class="hhl-talk-voice-select" aria-label="Chọn giọng Việt"><option value="auto">Tự chọn theo nhân vật</option></select><button class="hhl-talk-test" type="button">Nghe thử</button><span class="hhl-talk-count"></span></div></div>'+
+      '<div class="hhl-talk-voice-status" role="status">Đang tìm giọng đọc tiếng Việt…</div>'+
         '<div class="hhl-talk-progress"><i class="hhl-talk-progress-fill"></i></div>'+
         '<div class="hhl-talk-main">'+
           '<div class="hhl-talk-portrait"><div class="hhl-talk-orbit"></div><div class="hhl-talk-glyph">✧</div><div class="hhl-talk-sigil">道</div></div>'+
@@ -261,6 +358,8 @@
     root.querySelector('.hhl-talk-scene').textContent=String(title||'ĐỐI THOẠI');
     active={root,lines,index:0,buttons:buttons||[],onDone};
     const voiceButton=root.querySelector('.hhl-talk-voice');
+    const voiceSelect=root.querySelector('.hhl-talk-voice-select');
+    const testButton=root.querySelector('.hhl-talk-test');
     syncVoiceButton(root);
     voiceButton.onclick=e=>{
       e.stopPropagation();
@@ -270,6 +369,17 @@
       syncVoiceButton(root);
       if(voiceEnabled&&active)speakLine(active.lines[active.index]);
       else stopVoice();
+    };
+    voiceSelect.onchange=e=>{
+      e.stopPropagation();
+      voiceMode=voiceSelect.value||'auto';
+      try{localStorage.setItem('hhl-dialogue-voice-mode',voiceMode);}catch(_){}
+      if(active&&voiceEnabled)speakLine(active.lines[active.index]);
+    };
+    testButton.onclick=e=>{
+      e.stopPropagation();
+      const line=active?.lines?.[active.index]||{speaker:'Người dẫn chuyện',role:'Kiểm tra giọng đọc'};
+      speakLine({speaker:line.speaker,role:'Kiểm tra giọng Việt',text:'Xin chào. Đây là giọng đọc tiếng Việt trong Hồng Hoang Lộ.'});
     };
     root.querySelector('.hhl-talk-next').onclick=e=>{e.stopPropagation();advance();};
     root.querySelector('.hhl-talk-frame').addEventListener('click',e=>{
@@ -307,10 +417,13 @@
     '.hhl-talk-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,11,.12),rgba(4,6,11,.72) 48%,rgba(4,6,11,.91));backdrop-filter:blur(2px)}',
     '.hhl-talk-frame{position:relative;width:min(980px,100%);border:1px solid rgba(213,180,115,.72);border-radius:17px;background:linear-gradient(145deg,rgba(26,31,35,.98),rgba(12,17,22,.98) 64%,rgba(30,22,18,.99));box-shadow:0 22px 70px #000b,0 0 0 3px rgba(8,12,15,.72),inset 0 1px rgba(255,244,205,.12);overflow:hidden;animation:hhlTalkRise .25s ease-out}',
     '.hhl-talk-top{display:flex;justify-content:space-between;align-items:center;padding:11px 17px 8px;color:#c5a66d;font-size:10px;letter-spacing:.16em;font-weight:800}',
-    '.hhl-talk-top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}',
-    '.hhl-talk-voice{border:1px solid #638b7d;border-radius:7px;background:#172b28;color:#c9f3df;padding:6px 9px;font:700 10px/1.2 system-ui;letter-spacing:0;cursor:pointer}',
+    '.hhl-talk-top-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}',
+    '.hhl-talk-voice,.hhl-talk-test{border:1px solid #638b7d;border-radius:7px;background:#172b28;color:#c9f3df;padding:6px 9px;font:700 10px/1.2 system-ui;letter-spacing:0;cursor:pointer}',
     '.hhl-talk-voice[aria-pressed="false"]{border-color:#766d5c;background:#211f1a;color:#c6baa1}',
-    '.hhl-talk-voice:disabled{opacity:.55;cursor:not-allowed}',
+    '.hhl-talk-voice:disabled,.hhl-talk-voice-select:disabled{opacity:.55;cursor:not-allowed}',
+    '.hhl-talk-voice-select{max-width:145px;border:1px solid #638b7d;border-radius:7px;background:#14201f;color:#d6f1e5;padding:6px;font:600 10px system-ui}',
+    '.hhl-talk-test{border-color:#a88a55;background:#30271a;color:#f2dcae}',
+    '.hhl-talk-voice-status{position:relative;padding:0 17px 8px;text-align:right;color:#9bb9ad;font:10px/1.4 system-ui}',
     '.hhl-talk-count{font-variant-numeric:tabular-nums;color:#8b9a9a;letter-spacing:.1em}',
     '.hhl-talk-progress{height:2px;background:#ffffff12}.hhl-talk-progress-fill{display:block;height:100%;background:linear-gradient(90deg,#7eb6aa,#e6c27c);transition:width .2s}',
     '.hhl-talk-main{display:grid;grid-template-columns:118px minmax(0,1fr);gap:17px;padding:18px 22px 19px}',
