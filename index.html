@@ -893,9 +893,9 @@ const AFK=Object.keys(AFF);
 const BASE={w:['Kiếm','Đao','Trượng','Cung'],a:['Đạo Bào','Giáp Da','Y Phục'],f:['Ngọc Bội','Chuông Đồng','Phù Triện']};
 const SLOT={w:'Vũ khí',a:'Áo',f:'Phụ kiện'};
 const SUB_POOL={
-  w:['atkPct','atkFlat','crit','critDmg','lifesteal'],
+  w:['atkPct','lifesteal','crit','critDmg'],
   a:['defPct','defFlat','hpPct','hpFlat','spdPct','guard','thorns'],
-  f:['spdPct','spdFlat','energy','hpPct','crit','atkPct']
+  f:['spdPct','spdFlat','energy','hpPct']
 };
 const GEAR_SETS={
   lotus:{name:'Thanh Liên Kiếm Tông',owner:'Hàn Phong',pieces:{w:'Thanh Liên Kiếm',a:'Thanh Liên Đạo Bào',f:'Thanh Liên Kiếm Bội'},two:{atkPct:.08,crit:.08},twoText:'Công +8%, Tỷ lệ chí mạng +8%.',threeText:'Khi đánh chí mạng, gọi Kiếm Ảnh đánh bồi 35% Công (mỗi vòng tối đa một lần).'},
@@ -1594,7 +1594,7 @@ function bag(){
   if(C&&!(C.cur&&(typeof C.res==='function'||typeof C.tres==='function')))return;
   invPanel();
 }
-const PREF={'Hàn Phong':['atk','atkPct','crit','lifesteal','spd'],'Tạ Vân Chi':['spd','spdPct','energy','hpPct','defPct'],'Liễu Nguyệt':['spd','spdPct','energy','hp','hpPct'],'Thạch Cương':['def','defPct','hp','hpPct','guard','thorns'],'Diệm Linh':['atk','atkPct','energy','crit','spdPct']};
+const PREF={'Hàn Phong':['atk','atkPct','crit','critDmg','lifesteal','spd'],'Tạ Vân Chi':['spd','spdPct','energy','hpPct','defPct'],'Liễu Nguyệt':['spd','spdPct','energy','hp','hpPct'],'Thạch Cương':['def','defPct','hp','hpPct','guard','thorns'],'Diệm Linh':['atk','atkPct','crit','critDmg','energy','spdPct']};
 const TAG={atk:'Công',def:'Thủ',hp:'Máu',spd:'Tốc độ',atkPct:'Công %',defPct:'Thủ %',hpPct:'Máu %',spdPct:'Tốc %',crit:'Chí mạng',critDmg:'Sát thương chí mạng',lifesteal:'Hút máu',energy:'Năng lượng',guard:'Giảm đòn',thorns:'Phản đòn',atkFlat:'Công căn bản',defFlat:'Thủ căn bản',hpFlat:'Máu căn bản',spdFlat:'Tốc độ căn bản'};
 const AFD={atkPct:'tăng công theo phần trăm chỉ số hiện tại.',defPct:'tăng phòng ngự theo phần trăm chỉ số hiện tại.',hpPct:'tăng sinh lực tối đa theo phần trăm.',spdPct:'tăng tốc độ hành động theo phần trăm.',lifesteal:'hồi lại một phần sát thương đã gây ra.',crit:'tăng cơ hội đánh chí mạng.',critDmg:'tăng lượng sát thương của đòn chí mạng.',thorns:'phản lại một phần sát thương khi bị đánh.',energy:'hồi thêm năng lượng mỗi lượt.',guard:'giảm sát thương nhận vào.',atkFlat:'cộng trực tiếp Công căn bản.',defFlat:'cộng trực tiếp Phòng ngự căn bản.',hpFlat:'cộng trực tiếp Sinh lực tối đa.',spdFlat:'cộng trực tiếp Tốc độ.'};
 let filt='all',selI=null,mergeMainId=null,mergeSubId=null;
