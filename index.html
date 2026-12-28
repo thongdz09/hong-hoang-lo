@@ -10682,10 +10682,11 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     var d=initCult(h);
     if(d.swordAwakened||d.swordStacks<3)return;
     d.swordAwakened=true;d.swordPending=false;d.swordAwakenSerial=(d.swordAwakenSerial||0)+1;
-    // Không cộng lượt thưởng: các nhát chém chí mạng được xử lý trực tiếp
-    // trong chuỗi liên trảm của cùng một lần thi triển pháp thuật.
-    banner("KIẾM Ý THỨC TỈNH · TAM KIẾM HỘ THỂ");
-    msg("Kiếm Ý thức tỉnh: các nhát chí mạng sẽ nối tiếp ngay trong cùng lượt, không đẩy Hàn Phong sang một lượt mới.");
+    // Thức tỉnh đồng thời kéo Hàn Phong lên hành động kế tiếp.
+    // Chuỗi chí mạng của pháp thuật hiện tại vẫn chạy liền trong lần thi triển.
+    h._hanImmediateTurns=(h._hanImmediateTurns||0)+1;
+    banner("KIẾM Ý THỨC TỈNH · ĐOẠT TIÊN CƠ");
+    msg("Kiếm Ý thức tỉnh: Hàn Phong được ưu tiên hành động ngay sau chuỗi chém này, trước đồng đội và yêu thú.");
     sfx("ult");
     try{paint();}catch(e){}
     hanAwakeningCinematic(h);
@@ -10861,46 +10862,61 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
   var originalHeroTurn=heroTurn;
   heroTurn=async function(h){
     if(!h||h.n!=="Hàn Phong")return originalHeroTurn.apply(this,arguments);
-    // Luôn lấy chiêu thường từ khuôn gốc của Hàn Phong.
-    // Không dùng h.sk hiện tại làm bản gốc vì nó có thể còn sót cấu hình
-    // Nhất Kiếm Phá Không từ lượt thức tỉnh trước.
     var normalSkill=HEROES[0]&&HEROES[0].sk?HEROES[0].sk:{n:"Kiếm Khí Tam Trảm",k:"multi",m:0.5,d:"3 nhát chém đơn mục tiêu · mỗi nhát có thể tích Kiếm Ý"};
-    var baseSkill=Object.assign({},normalSkill);
-    h._hanImmediateTurns=0;
-    var st=initCult(h),tier=cultTier(h),awakenedAtTurnStart=!!st.swordAwakened&&((st.swordStacks||0)>0);
-    h.sk=Object.assign({},baseSkill);
-    h._swordEmpoweredAction=awakenedAtTurnStart;
-    h._swordBatchSkill=true;
-    h._swordFreeHitsRemaining=0;
-    h._swordBatchHits=[];
-    h._swordBatchWasSkill=false;
-    h._swordChainResolving=false;
+    var extraTurns=0;
+    h._hanImmediateTurns=h._hanImmediateTurns||0;
 
-    if(awakenedAtTurnStart){
-      if(tier>=2){
-        h.sk.k="multi";h.sk.m=0.66;h.sk.n="Kiếm Ý · Tam Liên Trảm";
-        h.sk.d="Ba nhát chắc chắn chí mạng; sau đó liên trảm ngay khi tiếp tục chí mạng";
-        h._swordFreeHitsRemaining=3;
-      }else{
-        h.sk.k="single";h.sk.m=1.8;h.sk.n="Kiếm Ý · Nhất Kiếm Phá Không";
-        h.sk.d="Một nhát chém cường hóa; chí mạng sẽ nối đòn cho đến khi hụt chí mạng";
-      }
-    }
-
-    try{
-      await originalHeroTurn.apply(this,arguments);
-      if(h._swordBatchWasSkill)await resolveHanSwordChains(h);
-    }finally{
-      // Khôi phục hẳn chiêu thường sau khi xong lượt, không để cấu hình
-      // thức tỉnh rò sang lần render hoặc trận kế tiếp.
+    // Hàn Phong giải quyết liên trảm trước; sau đó lượt thức tỉnh được
+    // thực hiện ngay tại đây, trước khi run() chuyển sang nhân vật/quái kế tiếp.
+    while(alive(h)&&C&&!C.over){
+      var st=initCult(h),tier=cultTier(h);
+      var awakenedAtTurnStart=!!st.swordAwakened&&((st.swordStacks||0)>0);
       h.sk=Object.assign({},normalSkill);
-      h._swordEmpoweredAction=false;h._swordBatchSkill=false;
-      h._swordForcedCrit=false;h._swordFreeHitsRemaining=0;
+      h._swordEmpoweredAction=awakenedAtTurnStart;
+      h._swordBatchSkill=true;
+      h._swordFreeHitsRemaining=0;
+      h._swordBatchHits=[];
+      h._swordBatchWasSkill=false;
       h._swordChainResolving=false;
-      // Awakening never inserts another hero turn. All follow-up hits above
-      // have already played inside this action.
-      h._hanImmediateTurns=0;
-      finishSwordSequence(h);
+
+      if(awakenedAtTurnStart){
+        if(tier>=2){
+          h.sk.k="multi";h.sk.m=0.66;h.sk.n="Kiếm Ý · Tam Liên Trảm";
+          h.sk.d="Ba nhát chắc chắn chí mạng; sau đó liên trảm ngay khi tiếp tục chí mạng";
+          h._swordFreeHitsRemaining=3;
+        }else{
+          h.sk.k="single";h.sk.m=1.8;h.sk.n="Kiếm Ý · Nhất Kiếm Phá Không";
+          h.sk.d="Một nhát chém cường hóa; chí mạng sẽ nối đòn cho đến khi hụt chí mạng";
+        }
+      }
+
+      try{
+        await originalHeroTurn.apply(this,arguments);
+        if(h._swordBatchWasSkill)await resolveHanSwordChains(h);
+      }finally{
+        h.sk=Object.assign({},normalSkill);
+        h._swordEmpoweredAction=false;h._swordBatchSkill=false;
+        h._swordForcedCrit=false;h._swordFreeHitsRemaining=0;
+        h._swordChainResolving=false;
+        finishSwordSequence(h);
+      }
+
+      if(result()){
+        h._hanImmediateTurns=0;
+        break;
+      }
+      if(h._hanImmediateTurns>0&&alive(h)&&extraTurns<12){
+        h._hanImmediateTurns--;
+        extraTurns++;
+        banner("KIẾM Ý · ĐOẠT LƯỢT");
+        msg("Hàn Phong tự đẩy lên đầu hàng hành động và ra tay ngay; không phải chờ lượt đồng đội hay yêu thú.");
+        continue;
+      }
+      if(extraTurns>=12&&h._hanImmediateTurns>0){
+        h._hanImmediateTurns=0;
+        msg("Đã chặn số lượt ưu tiên quá lớn để giữ ổn định trận chiến.");
+      }
+      break;
     }
   };
 
