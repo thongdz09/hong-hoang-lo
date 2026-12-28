@@ -6,24 +6,64 @@
 
   const V15_HEROES=['Hàn Phong','Liễu Nguyệt','Thạch Cương','Diệm Linh','Tạ Vân Chi'];
 
+  const V15_RECRUIT_ORDER=[
+    {name:'Hàn Phong',chapter:0,place:'Thanh Khâu Cổ Lâm'},
+    {name:'Liễu Nguyệt',chapter:1,place:'Hàn Uyên Băng Cốc'},
+    {name:'Diệm Linh',chapter:2,place:'Xích Viêm Hỏa Vực'},
+    {name:'Thạch Cương',chapter:3,place:'Vạn Cốt Hoang Nguyên'},
+    {name:'Tạ Vân Chi',chapter:5,place:'Cửu Thiên Lôi Trì'}
+  ];
+  const V15_RECRUIT_STORIES={
+    'Hàn Phong':{
+      intro:[['Tàn Thanh','Người Giữ Nghi Lễ','“Người đứng bên gốc chuông kia không phải khách qua đường bình thường. Cậu ấy từng giữ Ô Trống, rồi tự nguyện từ bỏ để cắt đường truy vết của Tầng Lõi. Từ đó, ký ức về gia tộc cũng biến mất.”'],['Hàn Phong','Kiếm tu · người lữ hành','“Ta không nhớ ngươi, cũng không nhớ vì sao thanh kiếm này có dấu khắc ấy. Ta đang tìm bằng chứng, không tìm một người hứa sẽ trả lại quá khứ.”'],['Nhân vật chính','Người vừa gặp Hàn Phong','“Ta không thể hứa sẽ khôi phục điều ngươi đã mất. Nhưng ta có thể cùng ngươi tìm ra chuyện gì đã xảy ra.”']],
+      witness:[['Lục Nương','Người dân Trấn Mộc Tê','“Cậu kiếm tu ấy đã giúp ta chép lại tên Lâm Dư. Cậu ấy không hỏi ta có thể trả ơn gì, chỉ bảo đừng để người khác tự điền tên chồng ta vào khoảng trắng.”'],['Hàn Phong','Kiếm tu','“Ta không nhớ mình từng làm vậy. Nhưng nếu bà còn nhớ, lời kể ấy đáng được ghi lại.”']],
+      proof:[['Tàn Thanh','Người Giữ Nghi Lễ','“Mảnh thẻ này thuộc về Họ Giữ Danh. Nó xác nhận Hàn Phong từng cắt đường hồi danh để ngăn Tầng Lõi truy vết những người vô tội. Nó không thể trả lại ký ức gia đình.”'],['Hàn Phong','Kiếm tu','“Vậy ta đã cứu họ, nhưng không thể nhớ họ. Ta muốn đi đến tận cùng để biết cái giá ấy đã rơi lên những ai.”']],
+      invitation:[['Hàn Phong','Kiếm tu','“Ta chưa lấy lại được ký ức. Nhưng ta đã thấy cách ngươi đối diện với Lục Nương: ngươi không tự bịa một cái tên để lấp chỗ trống. Ta muốn đi cùng để tìm sự thật, và để ngăn Ô Trống trở thành quyền lực của một người.”']]
+    },
+    'Liễu Nguyệt':{
+      intro:[['Liễu Nguyệt','Y tu · người giữ bình hồi âm','“Người trong bình là tiếng gọi cuối cùng của Liễu An. Ta đã tìm rất lâu, nhưng mỗi lần cố kéo tiếng gọi về, một hồi âm khác lại bị cuốn theo. Ta không thể tiếp tục nếu không hiểu dòng ký ức này đang giữ bao nhiêu người.”'],['Bạch Tố Cầm','Dấu tích người sáng lập','“Ký ức được lưu trong băng không đồng nghĩa linh hồn còn nguyên vẹn. Đừng gọi một mảnh âm thanh là toàn bộ một con người.”'],['Nhân vật chính','Người vừa gặp Liễu Nguyệt','“Ta sẽ giúp ngươi tìm hiểu đường dẫn. Nhưng ta sẽ không hứa cứu Liễu An bằng cách lấy mất ký ức của người khác.”']],
+      witness:[['Người Trú Đông','Người sống sót ở Hàn Uyên','“Ta từng nghe cô ấy chữa cho những người mất trí nhớ. Cô ấy luôn hỏi tên chúng ta trước khi chạm vào ký ức. Cô ấy sợ vô tình kéo nhầm một người khác khỏi dòng băng.”'],['Liễu Nguyệt','Y tu','“Ta đã thấy quá nhiều người bị gọi nhầm là vật chứa. Ta cần biết ai đang ở trong dòng hồi âm trước khi chọn.”']],
+      proof:[['Bạch Tố Cầm','Dấu tích người sáng lập','“Đây là mảnh ghi chép cho thấy chiếc bình không chỉ giữ Liễu An. Nó nối với nhiều linh hồn cùng bị hấp thụ. Nếu tách một tiếng gọi khỏi mạng lưới, những người còn lại có thể mất dấu.”'],['Liễu Nguyệt','Y tu','“Ta hiểu rồi. Ta muốn tìm con đường để từng linh hồn tự nhận lại hồi âm của mình.”']],
+      invitation:[['Liễu Nguyệt','Y tu','“Ta sẽ đi cùng. Không phải vì ngươi hứa đưa Liễu An về, mà vì ngươi chấp nhận rằng em ta không thể được cứu bằng cách biến người khác thành cái giá. Ta muốn tự tìm phương án thứ ba.”']]
+    },
+    'Diệm Linh':{
+      intro:[['Diệm Linh','Người nghiên cứu lò luyện','“Lò Tro Đỏ đang thất thoát linh lực. Ta từng cải tiến một phần công thức tuần hoàn, nhưng có người đã sửa đường dẫn để dùng ký ức làm nhiên liệu. Ta cần bản thiết kế gốc trước khi thử khởi động bất cứ thứ gì.”'],['Cửu Đăng','Người Lưu Trữ','“Ta giữ bản ghi cũ, nhưng không thể thay cô quyết định có công khai công thức hay không. Người tạo ra tri thức phải tự nhận phần trách nhiệm của mình.”'],['Nhân vật chính','Người vừa gặp Diệm Linh','“Ta sẽ giúp tìm bản thiết kế và đối chiếu lời kể. Nhưng trước khi thử nghiệm, phải có cách dừng lò.”']],
+      witness:[['Cửu Đăng','Người Lưu Trữ','“Lò cũ từng cứu thành trì trong mùa linh mạch khô cạn. Sau đó người ta không sửa đường hồi mà tăng lượng ký ức bị đốt. Diệm Linh không tạo ra toàn bộ hệ thống, nhưng công thức cải tiến của cô đã bị lợi dụng.”'],['Diệm Linh','Người nghiên cứu','“Ta không phủ nhận phần việc của mình. Ta cần biết chính xác phần nào đã bị sửa.”']],
+      proof:[['Người Giữ Lò','Nhân chứng xưởng luyện','“Đây là bản vẽ gốc và sổ ghi lượng hồi âm bị đưa vào lò. Có nét sửa sau ngày Diệm Linh rời xưởng. Bản ghi chứng minh ai đã đổi công dụng của công thức.”'],['Diệm Linh','Người nghiên cứu','“Ta sẽ công khai bản vẽ. Nếu muốn sửa sai, ta không thể tiếp tục giấu những gì mình đã tạo ra.”']],
+      invitation:[['Diệm Linh','Người nghiên cứu','“Ta sẽ đi cùng để xây dựng Linh Hỏa Tân Nguyên. Nhưng ta muốn mọi người biết thiết kế có giới hạn tải, cơ chế tự ngắt và quyền dừng. Ta không muốn lặp lại lò cũ dưới một cái tên đẹp hơn.”']]
+    },
+    'Thạch Cương':{
+      intro:[['Thạch Cương','Thể tu · người giữ lời thề','“Ta đang tìm người thứ mười ba trong hồ sơ Trấn Nhạc. Bản ghi chỉ có mười hai người bảo vệ thành, nhưng ta nhớ rõ có một người đứng ngoài cổng. Ta sẽ không rời nơi này khi chưa biết ai bị bỏ lại.”'],['Trưởng Đoàn Tị Nạn','Người sống sót','“Cổng đã đóng để giữ phong ấn. Người ngoài cổng không được hỏi họ có muốn ở lại hay không. Người giữ lời thề đã chịu trách nhiệm, nhưng điều đó không xóa hậu quả của chúng ta.”'],['Nhân vật chính','Người vừa gặp Thạch Cương','“Ta sẽ cùng ông tìm người thứ mười ba. Nhưng ta không đến đây để tuyên ông vô tội; sự thật phải được giữ nguyên.”']],
+      witness:[['Người Gác Trạm','Nhân chứng Trấn Nhạc','“Người thứ mười ba tên Từ Mặc. Ông ấy tự nguyện ở lại giữ cửa để đoàn người đi qua, nhưng không ai hỏi đoàn người ngoài cổng có đồng ý với quyết định ấy không.”'],['Thạch Cương','Thể tu','“Ta nhớ lời thề của mình, nhưng ta đã quên những người phải chịu hậu quả. Ta cần nghe cả hai phía.”']],
+      proof:[['Từ Mặc','Hồi âm của người thứ mười ba','“Ta tự nguyện ở lại. Nhưng lựa chọn của ta không biến sự im lặng của đoàn người thành đồng thuận. Đừng tìm người thay ta đứng ngoài cổng.”'],['Thạch Cương','Thể tu','“Ta sẽ ghi đúng điều ông nói. Ta không cần được tha thứ; ta cần sửa cách lời thề vận hành.”']],
+      invitation:[['Thạch Cương','Thể tu','“Ta sẽ đi cùng. Ta muốn tìm cách dựng lại Trạm Trấn Nhạc bằng Lời Thề Mở, để người bảo vệ có quyền đồng thuận và quyền rút lui. Ta không muốn ai phải gánh thay một lời thề của người khác.”']]
+    },
+    'Tạ Vân Chi':{
+      intro:[['Tạ Vân Chi','Người đọc Thiên Đồ','“Ta nhìn thấy ba nhánh tương lai của cùng một biến cố. Một nhánh cứu được thành trì nhưng khóa quyền lựa chọn; một nhánh giải phóng mọi người nhưng khiến địa mạch sụp đổ; nhánh cuối chưa có hình dạng.”'],['Tạ Huyền','Kiến trúc sư Tầng Lõi · bản ghi','“Thiên Đồ được tạo ra để đánh giá rủi ro, không phải để ra lệnh. Nếu người xem bản đồ tự chọn thay tất cả, nó sẽ trở thành một tầng khống chế khác.”'],['Nhân vật chính','Người vừa gặp Tạ Vân Chi','“Ta muốn nghe mọi khả năng, kể cả điều ngươi sợ phải nói. Nhưng quyết định cuối cùng phải thuộc về những người sẽ chịu hậu quả.”']],
+      witness:[['Người Chép Trận','Nhân chứng Lôi Trì','“Tạ Vân Chi từng giấu một nhánh tương lai vì sợ nó làm người khác đau. Cô ấy không bịa dự đoán; cô ấy đã chọn phần sự thật mà người khác được phép biết.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Ta hiểu rằng im lặng cũng có thể tước quyền lựa chọn. Lần này ta sẽ không giấu nhánh nào.”']],
+      proof:[['Tạ Huyền','Kiến trúc sư Tầng Lõi','“Đây là bản đồ gốc. Nó không chỉ một tương lai duy nhất; nó chỉ ra xác suất và cái giá. Người đọc bản đồ không có quyền bắt người khác đi theo đường ít rủi ro nhất.”'],['Tạ Vân Chi','Người giải mã','“Ta sẽ giữ Thiên Đồ như một công cụ cảnh báo, không biến nó thành mệnh lệnh.”']],
+      invitation:[['Tạ Vân Chi','Người đọc Thiên Đồ','“Ta sẽ đi cùng. Ta muốn sửa Thiên Đồ để nó cho thấy hậu quả, không chọn thay ai. Nếu đi tiếp, ta sẽ nói rõ điều mình thấy và chấp nhận để người khác không đồng ý với dự đoán của ta.”']]
+    }
+  };
+
   const V15_TASKS=[
     {id:'H1',hero:'Hàn Phong',chapter:0,local:1,title:'Thẻ Gỗ Không Tên',objective:'Tìm nguồn gốc tấm thẻ gỗ và xác định vì sao nó xuất hiện gần Chuông Khai Mạch.',
      opening:'Trong rễ cây cổ thụ có một thẻ gỗ đã bị cạo sạch tên. Hàn Phong nhận ra cách khắc thuộc về Họ Giữ Danh, nhưng không thể nhớ ai đã trao nó cho mình.',
      dialogue:[['Hàn Phong','Kiếm tu · người nhận ra nét khắc','“Ta đã nhìn thấy kiểu khắc này trong mơ. Nó thuộc về một nơi mà ta không nhớ nổi.”'],['Liễu Nguyệt','Người nghe hồi âm','“Trên thẻ vẫn còn một tiếng gọi rất yếu. Nó không phải ký ức của cậu, mà là lời nhắn của người từng giữ nó.”']],
      choices:[{id:'record',label:'Ghi lại vết khắc và nghe hồi âm trước',flag:'records',trust:2},{id:'private',label:'Giữ tấm thẻ bên mình, chưa để ai chạm vào',flag:'truth',trust:1}],reward:'Hàn Phong nhớ lại một câu dặn về việc lưu danh chứng, nhưng không khôi phục được ký ức gia đình.'},
-    {id:'L1',hero:'Liễu Nguyệt',chapter:0,local:2,title:'Tiếng Gọi Trong Bình',objective:'Xác định giọng nói trong chiếc bình hồi âm.',
+    {id:'L1',hero:'Liễu Nguyệt',chapter:1,local:6,title:'Tiếng Gọi Trong Bình',objective:'Xác định giọng nói trong chiếc bình hồi âm.',
      opening:'Chiếc bình Liễu Nguyệt mang theo khẽ rung. Từ đáy bình vang lên một tiếng gọi rất nhỏ, bị ngắt quãng như truyền qua nhiều lớp nước.',
      dialogue:[['Liễu Nguyệt','Y tu · người giữ bình hồi âm','“Đó là giọng Liễu An. Ta chắc chắn. Nhưng tiếng gọi không cho ta biết em đang ở đâu.”'],['Hàn Phong','Đồng đội','“Đừng ép chiếc bình trả lời. Có thể nó chỉ giữ được một phần âm thanh.”']],
      choices:[{id:'listen',label:'Lắng nghe và ghi lại từng âm tiết',flag:'records',trust:2},{id:'seal',label:'Niêm phong tạm thời để giữ tiếng gọi nguyên vẹn',flag:'pact',trust:1}],reward:'Bình hồi âm trở thành vật dẫn cho tuyến truyện của Liễu Nguyệt; chưa thể xác định vị trí Liễu An.'},
-    {id:'T1',hero:'Thạch Cương',chapter:0,local:3,title:'Mười Ba Vết Khắc',objective:'Xác định vì sao phù văn có mười ba dấu chân trong khi hồ sơ chỉ ghi mười hai người bảo vệ.',
+    {id:'T1',hero:'Thạch Cương',chapter:3,local:6,title:'Mười Ba Vết Khắc',objective:'Xác định vì sao phù văn có mười ba dấu chân trong khi hồ sơ chỉ ghi mười hai người bảo vệ.',
      opening:'Trên nền đá có mười ba dấu chân được khắc thành vòng. Bản ghi bên cạnh chỉ xác nhận mười hai người. Dấu cuối không có tên, nhưng Thạch Cương nhận ra vị trí của người đứng cạnh mình.',
      dialogue:[['Thạch Cương','Thể tu · người giữ lời thề','“Ta nhớ có người đứng bên trái. Hồ sơ nói không có ai. Ta không muốn tự bịa ra một cái tên để lấp chỗ trống.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Dấu thứ mười ba không phải nét thừa. Nó đã bị xóa khỏi bản ghi sau khi trận pháp khép lại.”']],
      choices:[{id:'trace',label:'Đối chiếu dấu chân với phù văn gốc',flag:'truth',trust:2},{id:'preserve',label:'Chép lại cả mười ba dấu, chưa kết luận danh tính',flag:'records',trust:1}],reward:'Thạch Cương nhớ lại mình từng tham gia một nghi thức tại Trấn Nhạc.'},
-    {id:'D1',hero:'Diệm Linh',chapter:0,local:4,title:'Bản Vẽ Bị Thiêu',objective:'Tìm nguồn gốc mảnh bản vẽ có ký hiệu giống công thức Diệm Linh từng nghiên cứu.',
+    {id:'D1',hero:'Diệm Linh',chapter:2,local:6,title:'Bản Vẽ Bị Thiêu',objective:'Tìm nguồn gốc mảnh bản vẽ có ký hiệu giống công thức Diệm Linh từng nghiên cứu.',
      opening:'Một mảnh bản vẽ cháy sém nằm dưới lớp rêu. Ký hiệu tuần hoàn trên đó giống một phần công thức Diệm Linh từng cải tiến, nhưng các đường dẫn năng lượng đã bị sửa theo hướng một chiều.',
      dialogue:[['Diệm Linh','Người nghiên cứu lò luyện','“Đây là nét vẽ của một hệ thống cũ. Ta từng cải tiến một phần cấu trúc tương tự, nhưng không biết nó được dùng để làm gì.”'],['Thạch Cương','Người đặt giới hạn','“Không biết mục đích không xóa được trách nhiệm. Ta cần biết công thức đã gây ra điều gì.”']],
      choices:[{id:'compare',label:'Công khai bản vẽ để cả đội kiểm chứng',flag:'records',trust:2},{id:'hold',label:'Giữ bản vẽ, tìm thêm chứng cứ trước khi kết luận',flag:'truth',trust:1}],reward:'Đội xác định công thức của Diệm Linh có liên hệ với một hệ thống cổ; chưa thể kết luận nó là thiết kế hoàn chỉnh.'},
-    {id:'V1',hero:'Tạ Vân Chi',chapter:0,local:5,title:'Bản Đồ Không Có Điểm Đến',objective:'Tìm lý do Thiên Đồ thay đổi khi Chuông Khai Mạch vang lên.',
+    {id:'V1',hero:'Tạ Vân Chi',chapter:5,local:6,title:'Bản Đồ Không Có Điểm Đến',objective:'Tìm lý do Thiên Đồ thay đổi khi Chuông Khai Mạch vang lên.',
      opening:'Thiên Đồ tự dịch chuyển các đường mực. Những con đường vốn không giao nhau bỗng cùng hướng về một khoảng trắng dưới Thanh Khâu.',
      dialogue:[['Tạ Vân Chi','Người nhìn thấy các nhánh tương lai','“Bản đồ không chỉ đường đến một nơi. Nó đang chỉ ra một cấu trúc mà lịch sử đã bỏ quên.”'],['Hàn Phong','Người mang dấu vết Ô Trống','“Nếu nó muốn ta đi theo, ta càng cần biết ai đã vẽ đường.”']],
      choices:[{id:'record',label:'Ghi lại mọi biến đổi của Thiên Đồ',flag:'records',trust:2},{id:'trace',label:'Lần theo điểm giao nhau trên bản đồ',flag:'truth',trust:1}],reward:'Vân Chi phát hiện Thiên Đồ có liên hệ với một cấu trúc cổ ở Thanh Khâu.'},
@@ -32,20 +72,20 @@
      opening:'Căn nhà không có người ở, nhưng đồ vật vẫn được sắp xếp như thể chủ nhân chỉ vừa rời đi. Hồ sơ trong ngăn bàn đều trống. Một vỏ kiếm cũ khớp với thanh kiếm Hàn Phong đang mang; cạnh đó là chiếc ghế nhỏ bị lệch.',
      dialogue:[['Hàn Phong','Kiếm tu','Hàn Phong vô thức sửa chiếc ghế. Cậu không nhớ nó thuộc về ai, nhưng bàn tay lại biết phải đặt chân ghế vào đâu.'],['Liễu Nguyệt','Y tu','“Đừng tự rút ký ức từ thẻ danh chứng. Nếu nó còn nối với Tầng Lõi, họ có thể lần theo dấu của chúng ta.”']],
      choices:[{id:'activate',label:'Kích hoạt thẻ danh chứng để lấy lại một mảnh ký ức',flag:'truth',trust:1,effect:'traceDebt'},{id:'compare',label:'Đối chiếu vỏ kiếm và hồ sơ mà không kích hoạt thẻ',flag:'records',trust:2}],reward:'Đội xác định gia tộc Hàn Phong từng lưu trữ dữ liệu danh chứng. Kích hoạt thẻ sẽ để lại dấu truy vết ở khu vực kế tiếp.'},
-    {id:'L2',hero:'Liễu Nguyệt',chapter:1,local:2,title:'Một Ký Ức, Hai Người Giữ',objective:'Tìm cách khôi phục ký ức của Liễu An mà không làm tan hồi âm của linh hồn khác.',
+    {id:'L2',hero:'Liễu Nguyệt',chapter:1,local:7,title:'Một Ký Ức, Hai Người Giữ',objective:'Tìm cách khôi phục ký ức của Liễu An mà không làm tan hồi âm của linh hồn khác.',
      opening:'Một linh hồn trong băng đang giữ mảnh ký ức có giọng nói của Liễu An. Diệm Linh muốn đo cấu trúc trước khi can thiệp; Liễu Nguyệt muốn kéo em gái ra ngay.',
      dialogue:[['Liễu Nguyệt','Y tu','“Nếu đó là ký ức của em ta, ta không thể đứng nhìn nó tan đi.”'],['Diệm Linh','Người nghiên cứu lò luyện','“Nếu rút sai đường dẫn, ký ức của một người khác cũng sẽ tan. Ta cần biết ai đang cùng giữ nó.”'],['Liễu Nguyệt','Lời cảnh tỉnh','“Tôi không thể để sự thận trọng biến thành cái cớ để chậm trễ mãi.”']],
      choices:[{id:'extract',label:'Rút ngay phần hồi âm để giữ dấu vết của Liễu An',flag:'mercy',trust:1,effect:'echoScar'},{id:'ask',label:'Hỏi linh hồn đang giữ ký ức trước khi chạm vào',flag:'pact',trust:2}],reward:'Nếu rút hồi âm khi chưa có đồng thuận, linh hồn kia mất vĩnh viễn khả năng nhớ một người thân. Đội chỉ giữ lại được dấu chứng.'},
-    {id:'V2',hero:'Tạ Vân Chi',chapter:1,local:4,title:'Tương Lai Không Được Nói Ra',objective:'Xác định nhánh tương lai về Liễu An có thể thay đổi hay không.',
+    {id:'V2',hero:'Tạ Vân Chi',chapter:5,local:7,title:'Tương Lai Không Được Nói Ra',objective:'Xác định nhánh tương lai về Liễu An có thể thay đổi hay không.',
      opening:'Thiên Đồ cho Vân Chi thấy một nhánh trong đó Liễu An không thể trở về. Cô sợ lời dự đoán sẽ khiến Liễu Nguyệt tuyệt vọng nên giữ kín.',
      dialogue:[['Tạ Vân Chi','Người nhìn thấy các nhánh tương lai','“Ta thấy một khả năng rất xấu. Ta đã không nói vì sợ nó trở thành điều duy nhất cậu nhìn thấy.”'],['Liễu Nguyệt','Người có quyền được biết','“Cô không thể chọn thay tôi điều tôi có thể chịu đựng. Im lặng cũng là một lựa chọn.”']],
      choices:[{id:'confess',label:'Nói rõ nhánh tương lai và cùng tìm cách thay đổi điều kiện',flag:'truth',trust:2},{id:'hide',label:'Tiếp tục giữ kín để tránh làm Liễu Nguyệt đau lòng',flag:'mercy',trust:0,effect:'withheldFuture'}],reward:'Vân Chi nhận ra im lặng cũng có hậu quả; nếu giấu sự thật, sự tin cậy giữa hai người bị tổn hại.'},
 
-    {id:'T2',hero:'Thạch Cương',chapter:2,local:2,title:'Lời Thề Không Có Người Nhận',objective:'Tìm nguồn gốc lời thề đã phản ứng với giọng nói của Thạch Cương.',
+    {id:'T2',hero:'Thạch Cương',chapter:3,local:7,title:'Lời Thề Không Có Người Nhận',objective:'Tìm nguồn gốc lời thề đã phản ứng với giọng nói của Thạch Cương.',
      opening:'Một phong ấn cũ nhận ra giọng Thạch Cương. Trận pháp đề nghị ông thay cả đội thề giữ phong ấn để bảo vệ họ, nhưng lời thề ấy sẽ trói mọi người vào một mệnh lệnh.',
      dialogue:[['Thạch Cương','Thể tu','“Ta có thể chịu trách nhiệm. Nhưng ta không thể lấy lời thề của mình làm lời thề của cả đội.”'],['Hàn Phong','Người từng tự trả giá','“Ta đã từng nghĩ chịu mất tất cả là cách bảo vệ tốt nhất. Ta không muốn cậu lặp lại điều đó.”']],
      choices:[{id:'bind',label:'Thề thay cả đội để giữ phong ấn ngay lập tức',flag:'pact',trust:1,effect:'forcedOath'},{id:'refuse',label:'Từ chối lời thề thay người khác, tìm cách gỡ phong ấn',flag:'truth',trust:2}],reward:'Nếu nhận lời thề cưỡng ép, để giải thoát đồng đội Thạch Cương phải từ bỏ cảm giác cuối cùng về người từng đứng cạnh mình.'},
-    {id:'D2',hero:'Diệm Linh',chapter:2,local:3,title:'Lò Tro Đỏ',objective:'Cùng Cửu Đăng tìm bản thiết kế gốc và cách dừng lò.',
+    {id:'D2',hero:'Diệm Linh',chapter:2,local:7,title:'Lò Tro Đỏ',objective:'Cùng Cửu Đăng tìm bản thiết kế gốc và cách dừng lò.',
      opening:'Lò luyện có cấu trúc gần giống công thức Diệm Linh từng cải tiến. Cửu Đăng giữ bản thiết kế cũ, nhưng nguyên mẫu tuần hoàn mới vẫn chưa có giới hạn tải hay cơ chế tự ngắt.',
      dialogue:[['Cửu Đăng','Người Lưu Trữ','“Hệ thống cũ từng cứu thành trì. Nhưng năng lượng thất thoát quá nhiều, và người ta đã lấy ký ức để bù vào.”'],['Diệm Linh','Người nghiên cứu','“Ta có thể thử khởi động vòng tuần hoàn mới. Nhưng nếu thiếu cơ chế dừng, nó có thể làm địa mạch suy yếu.”']],
      choices:[{id:'test',label:'Thử nghiệm nguyên mẫu ngay để đo giới hạn thật',flag:'truth',trust:1,effect:'prototypeOverload'},{id:'stabilize',label:'Tạm dừng, kiểm tra đường hồi và thiết kế cơ chế tự ngắt',flag:'records',trust:2}],reward:'Nếu thử nghiệm thiếu kiểm soát, nguyên mẫu quá tải và địa mạch suy yếu; đội phải khôi phục dòng năng lượng trước khi đi tiếp.'},
@@ -54,7 +94,7 @@
      opening:'Hồ sơ của Mặc Thư cho thấy Hàn Phong từng rời khỏi Ô Trống trong một biến cố. Cậu không dùng Ô Trống để xóa ai; cậu đã cắt đường dẫn cho phép Tầng Lõi truy vết.',
      dialogue:[['Tạ Vân Chi','Người giải thích cấu trúc','“Ô Trống là vị trí ngoại lệ, không phải quyền sở hữu. Cậu từng dùng nó để cắt đường truy vết.”'],['Thạch Cương','Người hỏi về cái giá','“Cậu có hỏi những người được cứu trước khi trả cái giá đó thay họ không?”'],['Liễu Nguyệt','Người nghe hồi âm','“Ta nghe thấy dấu vết của người thân cậu. Nhưng nó không đủ để dựng lại một ký ức hoàn chỉnh.”']],
      choices:[{id:'witness',label:'Chấp nhận vai trò nhân chứng, để quyền xác nhận được phân tán',flag:'pact',trust:2,effect:'reverseConsent',canonical:'witness'},{id:'claim',label:'Tìm cách giành lại quyền điều phối danh chứng',flag:'truth',trust:0,canonical:'owner'}],reward:'Hàn Phong biết mình từng cứu những người bị truy vết, nhưng không thể khôi phục toàn bộ ký ức gia đình.'},
-    {id:'T3',hero:'Thạch Cương',chapter:3,local:3,title:'Người Thứ Mười Ba',objective:'Tìm dấu vết Từ Mặc trong lời thề và xác định ai đã tự nguyện ở lại.',
+    {id:'T3',hero:'Thạch Cương',chapter:4,local:3,title:'Người Thứ Mười Ba',objective:'Tìm dấu vết Từ Mặc trong lời thề và xác định ai đã tự nguyện ở lại.',
      opening:'Hồ sơ của Mặc Thư xác nhận Từ Mặc là người thứ mười ba. Ông đã tự nguyện ở lại bên ngoài cổng Trạm Trấn Nhạc để che cho đoàn người, nhưng đoàn người ngoài cổng chưa từng được hỏi.',
      dialogue:[['Liễu Nguyệt','Người nghe hồi âm','“Từ Mặc không muốn ai khác chịu thay mình.”'],['Hàn Phong','Người giữ danh chứng','“Hồ sơ có thể giữ tên ông ấy, nhưng không thể quyết định thay ông ấy.”'],['Thạch Cương','Người từng đóng cổng','“Ta đã hứa không quên. Nhưng lời hứa của ta không được phép biến ông ấy thành một mệnh lệnh.”']],
      choices:[{id:'voluntary',label:'Ghi nhận lựa chọn tự nguyện của Từ Mặc và trả tên ông về hồ sơ',flag:'records',trust:2},{id:'replace',label:'Tìm người thay thế vị trí mà Từ Mặc từng giữ',flag:'truth',trust:0,effect:'replacementRisk'}],reward:'Thạch Cương hiểu Từ Mặc không muốn ai bị đưa vào vị trí của mình; trách nhiệm của ông là nhớ đúng sự thật.'},
@@ -63,7 +103,7 @@
      dialogue:[['Thạch Cương','Thể tu','“Bảo vệ không có nghĩa là một người phải gánh thay tất cả. Người tham gia phải được hỏi và được quyền rút lui.”'],['Diệm Linh','Người thiết kế hệ thống','“Ta sẽ thiết kế cơ chế tự ngắt. Không một lời thề nào được dùng làm nhiên liệu.”']],
      choices:[{id:'open',label:'Thiết lập Lời Thề Mở: đồng thuận, giới hạn và quyền rút lui',flag:'pact',trust:2,canonical:'voluntary'},{id:'old',label:'Giữ lời thề cũ để bảo đảm ổn định tuyệt đối',flag:'truth',trust:0,canonical:'old-seal'}],reward:'Lời Thề Mở trở thành một trong năm điều kiện của Linh Hỏa Tân Nguyên.'},
 
-    {id:'D3',hero:'Diệm Linh',chapter:4,local:3,title:'Người Viết Công Thức',objective:'Tìm cách vô hiệu hóa phần công thức bị lợi dụng và nói rõ mối liên hệ với Liễu An.',
+    {id:'D3',hero:'Diệm Linh',chapter:4,local:4,title:'Người Viết Công Thức',objective:'Tìm cách vô hiệu hóa phần công thức bị lợi dụng và nói rõ mối liên hệ với Liễu An.',
      opening:'Sau Vạn Giới Tịch Danh, Diệm Linh nhận ra công thức mình từng cải tiến đang giúp hệ thống tăng hiệu suất truy vết. Cô cũng nhận ra cấu trúc ấy đang giữ một phần hồi âm của Liễu An.',
      dialogue:[['Diệm Linh','Người nghiên cứu','“Công thức của tôi đang giữ một phần hồi âm của Liễu An. Ở băng cốc tôi đã thấy dấu hiệu, nhưng lúc đó chưa chắc.”'],['Liễu Nguyệt','Người bị tổn thương','“Tôi không hỏi cậu sẽ làm gì. Tôi hỏi vì sao cậu im.”'],['Diệm Linh','Người nhận trách nhiệm','“Tôi không thể sửa sai bằng cách giấu thêm sự thật. Tôi sẽ cùng mọi người tìm cách dừng nó.”']],
      choices:[{id:'confess',label:'Thú nhận toàn bộ và chấp nhận Liễu Nguyệt chưa thể tha thứ',flag:'truth',trust:2,effect:'formulaConfessed'},{id:'conceal',label:'Chỉ nói phần công thức có thể sửa, tiếp tục giữ kín phần còn lại',flag:'records',trust:0,effect:'formulaHidden'}],reward:'Đội biết công thức có liên quan trực tiếp đến việc giữ Liễu An; xung đột giữa Liễu Nguyệt và Diệm Linh chưa được hòa giải.'},
@@ -87,7 +127,7 @@
      dialogue:[['Cửu Đăng','Người Lưu Trữ','“Một lò luyện tốt không phải lò cháy mãi. Nó phải biết lúc nào cần dừng.”'],['Diệm Linh','Người chịu trách nhiệm','“Ta sẽ bỏ thiết kế hiệu suất cao nếu nó không cho người tham gia quyền dừng.”']],
      choices:[{id:'safe',label:'Hoàn thiện Linh Hỏa Tân Nguyên có giới hạn và tự ngắt',flag:'pact',trust:2,canonical:'new-system',effect:'newSystem'},{id:'efficient',label:'Chọn hiệu suất cao, giữ quyền điều phối tập trung',flag:'truth',trust:0,canonical:'central-system'}],reward:'Linh Hỏa Tân Nguyên chỉ hoàn thiện khi có cơ chế tự ngắt và quyền dừng; đây là điều kiện thứ tư.'},
 
-    {id:'V3',hero:'Tạ Vân Chi',chapter:5,local:5,title:'Kiến Trúc Sư Không Phải Người Sáng Lập',objective:'Tìm bản thiết kế gốc và xác nhận vai trò của Tạ Huyền.',
+    {id:'V3',hero:'Tạ Vân Chi',chapter:6,local:2,title:'Kiến Trúc Sư Không Phải Người Sáng Lập',objective:'Tìm bản thiết kế gốc và xác nhận vai trò của Tạ Huyền.',
      opening:'Bản ghi Tầng Lõi cho thấy Tạ Huyền được bảy người sáng lập mời thiết kế cấu trúc. Ông không phải người sáng lập thứ tám. Bản thiết kế có lỗ hổng cho phép giao thức khẩn cấp bị kéo dài vô hạn.',
      dialogue:[['Tạ Huyền','Kiến trúc sư Tầng Lõi','“Ta thiết kế cấu trúc, không sáng lập quy luật. Ta đã để một lỗ hổng khiến điều khẩn cấp có thể kéo dài mãi.”'],['Tạ Vân Chi','Hậu duệ của kiến trúc sư','“Nếu ông biết nó sai, vì sao không sửa?”'],['Tạ Huyền','Người nhận trách nhiệm','“Ta đã tự giam mình để ngăn Thiên Khắc sửa Ô Trống. Nhưng ta không thể chọn thay con đường của các con.”']],
      choices:[{id:'rebuild',label:'Yêu cầu bản thiết kế gốc và quyền sửa lỗ hổng',flag:'truth',trust:2,effect:'coreBlueprint'},{id:'inherit',label:'Giữ nguyên thiết kế để không làm bất ổn Tầng Lõi',flag:'records',trust:0,effect:'inheritCore'}],reward:'Vân Chi hiểu mình không phải người kế vị bắt buộc; Tạ Huyền chỉ là kiến trúc sư được mời.'},
@@ -182,6 +222,7 @@
     const v=S.v12;
     v.v15??={version:15,tasks:{},taskChoices:{},scenes:[],sceneQueue:[],activeScene:null,flags:{},trackingDebt:false,reverseNameConsent:false,echoScar:false,prototypeOverload:false};
     v.v15.tasks??={};v.v15.taskChoices??={};v.v15.scenes??=[];v.v15.sceneQueue??=[];v.v15.flags??={};
+    v.recruitment??={};v.recruited??={};for(const name of V15_HEROES){if(!Number.isInteger(v.recruitment[name]))v.recruitment[name]=name===v.protagonist?4:0;}v.recruited[v.protagonist]=true;
     if(v.v15.activeScene&&!v.v15.scenes.includes(v.v15.activeScene)){
       if(!v.v15.sceneQueue.includes(v.v15.activeScene))v.v15.sceneQueue.unshift(v.v15.activeScene);
       v.v15.activeScene=null;
@@ -194,11 +235,28 @@
   function v15TaskDone(id){return !!v15State()?.tasks?.[id];}
   function v15HeroDone(name){return V15_TASKS.filter(t=>t.hero===name).every(t=>v15TaskDone(t.id));}
   function v15HeroProgress(name){return V15_TASKS.filter(t=>t.hero===name&&v15TaskDone(t.id)).length;}
+  function v15PartyHasHero(name){
+    if(!S)return false;
+    return name===S.v12?.protagonist||!!S.v12?.recruited?.[name]&&(S.party||[]).some(h=>(h.heroId||h.n)===name);
+  }
   function v15TaskAtFloor(floor){
     const chapter=Math.floor((floor-1)/WEEK_FLOORS),local=floorInWeek(floor);
-    return V15_TASKS.find(t=>t.chapter===chapter&&t.local===local&&!v15TaskDone(t.id))||null;
+    return V15_TASKS.filter(t=>v15PartyHasHero(t.hero)&&!v15TaskDone(t.id)&&(t.chapter<chapter||(t.chapter===chapter&&t.local<=local)))
+      .sort((a,b)=>a.chapter-b.chapter||a.local-b.local)[0]||null;
   }
-  function v15PlaceTask(map,task){
+  function v15RecruitMarkerAtFloor(floor){
+    if(!S?.v12)return null;
+    const chapter=Math.floor((floor-1)/WEEK_FLOORS),local=floorInWeek(floor),v=S.v12;
+    for(const entry of V15_RECRUIT_ORDER){
+      if(entry.name===v.protagonist||v.recruited?.[entry.name])continue;
+      if(chapter<entry.chapter)continue;
+      const phase=Math.max(0,Math.min(3,v.recruitment?.[entry.name]||0));
+      const dueLocal=chapter===entry.chapter?2+phase:1;
+      if(local>=dueLocal)return {entry,phase,mark:phase===0||phase===3?'R':phase===1?'U':'V'};
+    }
+    return null;
+  }
+  function v15PlaceMark(map,key){
     if(!map?.marks||!map?.g||!map?.p)return false;
     let spots=typeof v11Free==='function'?v11Free(map,3,13):[];
     if(!spots.length){
@@ -208,20 +266,26 @@
     }
     if(!spots.length)return false;
     const pos=spots[Math.floor(Math.random()*spots.length)];
-    map.marks[pos.y][pos.x]='Q';
+    map.marks[pos.y][pos.x]=key;
     return true;
   }
+  function v15PlaceTask(map,task){return v15PlaceMark(map,'Q');}
   const v15GenFloorBase=genFloor;
   genFloor=function(floor){
     const map=v15GenFloorBase(floor);
-    try{const task=v15TaskAtFloor(floor);if(task)v15PlaceTask(map,task);}catch(e){console.warn('V15 map quest placement',e);}
+    try{
+      const task=v15TaskAtFloor(floor);if(task)v15PlaceTask(map,task);
+      const recruit=v15RecruitMarkerAtFloor(floor);if(recruit)v15PlaceMark(map,recruit.mark);
+    }catch(e){console.warn('V15 narrative placement',e);}
     return map;
   };
   function v15SeedCurrentMap(){
     if(!S?.marks||!S?.g)return;
-    if(S.marks.some(row=>row.includes('Q')))return;
-    const task=v15TaskAtFloor(S.floor||1);
-    if(task){const map={g:S.g,p:S.p,marks:S.marks,mons:S.mons};if(v15PlaceTask(map,task))paint();}
+    const map={g:S.g,p:S.p,marks:S.marks,mons:S.mons};
+    if(!S.marks.some(row=>row.includes('Q'))){const task=v15TaskAtFloor(S.floor||1);if(task)v15PlaceTask(map,task);}
+    if(!['R','U','V'].some(k=>S.marks.some(row=>row.includes(k)))){
+      const recruit=v15RecruitMarkerAtFloor(S.floor||1);if(recruit)v15PlaceMark(map,recruit.mark);
+    }
   }
 
   function v15DialogueNode(speaker,role,line){
