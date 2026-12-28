@@ -1091,10 +1091,10 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[
 function msg(t){S.log=[t,...S.log].slice(0,12);}
 
 function rollSubstats(count,s='w'){const pool=shuffle([...(SUB_POOL[s]||SUB_POOL.f)]);return pool.slice(0,Math.min(4,count)).map(k=>({k,lv:1}));}
-function mkItem(r,s){
+function mkItem(r,s,setId){
   s=s||['w','a','f'][rnd(3)];r=Math.max(0,Math.min(4,r));
-  const setId=GEAR_SET_IDS[rnd(GEAR_SET_IDS.length)];
-  return{id:IID++,s,r,setId,n:GEAR_SETS[setId].pieces[s],subs:rollSubstats(r,s)};
+  const sid=GEAR_SETS[setId]?setId:GEAR_SET_IDS[rnd(GEAR_SET_IDS.length)];
+  return{id:IID++,s,r,setId:sid,n:GEAR_SETS[sid].pieces[s],subs:rollSubstats(r,s)};
 }
 function addItem(it){
   if(S.inv.length>=80){msg('Túi đồ đầy (80/80), trang bị bị bỏ lại.');return;}
@@ -1180,6 +1180,7 @@ function loot(fs){
   const sc=1+0.10*((S.week||1)-1)+0.012*(S.floor-1);
   for(const f of fs){
     if(f.rewarded)continue;f.rewarded=true;
+    const targetSet=GEAR_SET_IDS[(Math.max(1,S.week||1)-1)%GEAR_SET_IDS.length];
     const g=Math.round((10+rnd(8))*sc*(1+boonRank('fortune')*.10)*(f.elite?1.45:1)*(C?.mod?.id==='bloodMoon'?1.18:1));S.gold+=g;S.killCount=(S.killCount||0)+1;
     msg(`Hạ ${f.n}${f.elite?' · Yêu Tướng':''}: nhận ${g} linh thạch.`);gainDao(f.elite?12:7,'hạ địch');
     if(Math.random()<(f.elite?.68:.38)){S.mats++;msg(`${f.n} rơi 1 vật liệu.`);}
@@ -1195,7 +1196,7 @@ function loot(fs){
     S.gearPity=drops?0:(S.gearPity||0)+1;
     for(let i=0;i<drops;i++){
       const rarity=Math.min(4,rollRarity()+(S.week>=5&&Math.random()<.18?1:0)+(f.boss&&i===0?1:0));
-      addItem(mkItem(rarity));
+      addItem(mkItem(rarity,f.boss?['w','a','f'][i]:undefined,targetSet));
     }
     if(drops>1)msg(`${f.n} rơi cùng lúc ${drops} trang bị!`);
     if(f.elite&&!f.boss){S.mats+=2;msg('Yêu Tướng rơi thêm 2 vật liệu tinh luyện.');}
@@ -1636,6 +1637,16 @@ function gearSetDetail(it,h){
   card.innerHTML=`<div class="gear-set-head"><b>✦ ${set.name}</b><span class="gear-set-state">${count}/3 món · ${set.owner}</span></div><div class="sm">Bộ 2 · ${count>=2?'ĐÃ KÍCH HOẠT':'CHƯA KÍCH HOẠT'}: ${set.twoText}</div><div class="sm">Bộ 3 · ${count>=3?'ĐÃ KÍCH HOẠT':'CẦN ĐỦ 3 MÓN'}: ${set.threeText}</div>`;
   return card;
 }
+function gearSetCodexPanel(h){
+  const nodes=[P_('p',`Thư viện có 8 bộ. Quái trong cùng một tuần ưu tiên rơi bộ tương ứng với tuần đó; thủ lĩnh bảo đảm ít nhất hai ô khác nhau.`,'sm')];
+  GEAR_SET_IDS.forEach(id=>{
+    const set=GEAR_SETS[id],equipped=gearSetCount(h.eq,id),bagCount=S.inv.filter(it=>ensureGearSet(it)===id).length;
+    const card=P_('section',undefined,'gear-set-card'+(equipped>=2?' active':''));
+    card.innerHTML=`<div class="gear-set-head"><b>${set.name}</b><span class="gear-set-state">${equipped}/3 ĐANG MẶC</span></div><div class="sm">Dành riêng theo chủ đề: ${set.owner} · Trong túi: ${bagCount} món</div><div class="sm">Bộ 2: ${set.twoText}</div><div class="sm">Bộ 3: ${set.threeText}</div>`;
+    nodes.push(card);
+  });
+  openPanel('THƯ VIỆN 8 BỘ TRANG BỊ',nodes,[{l:'Quay lại túi đồ',f:invPanel}]);
+}
 function equipTo(h,it){const own=S.party.find(x=>Object.values(x.eq).includes(it));if(own){own.eq[it.s]=null;recalc(own);}else S.inv=S.inv.filter(x=>x!==it);const old=h.eq[it.s];if(old)S.inv.push(old);h.eq[it.s]=it;recalc(h);msg(`${h.n} mặc ${itName(it)}.`);}
 function itemIcon(it){
   const key=it.s+it.r+ensureSubs(it).map(x=>x.k+x.lv).join('_')+it.n;
@@ -1755,6 +1766,7 @@ function invPanel(){
   nodes.push(P_('h3',`Túi đồ (${S.inv.length}/80)`),fb,grid);
   const tools=P_('div','','btns');
   tools.appendChild(BTN('📜 Chi tiết tu vi & Đạo nghiệp',()=>openCharacterDetails(h)));
+  tools.appendChild(BTN('📚 Thư viện 8 bộ trang bị',()=>gearSetCodexPanel(h)));
   tools.appendChild(BTN('⚒ Hợp luyện trang bị',()=>{mergeMainId=null;mergeSubId=null;mergePanel();}));
   nodes.push(tools);
   if(C)nodes.unshift(P_('p','Trận chiến tạm dừng trong lúc xem túi đồ. Bạn có thể dùng vật phẩm hỗ trợ. Mỗi lần sử dụng tiêu tốn lượt hiện tại.','sm'));
