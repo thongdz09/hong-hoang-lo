@@ -10280,8 +10280,40 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
  apply();window.addEventListener('pageshow',apply,{passive:true});
 })();
 </script>
-<script src="narrative.js"></script>
+<script src="thien-danh-v12.js"></script>
+<script src="thien-danh-expanded.js"></script>
 <script src="cutscene.js"></script>
+<style id="v12-five-party-story-ui">
+#start-pick-title{color:#f0d69c}
+#start-selection .start-instruction{max-width:780px}
+#start-count{min-width:68px}
+#party{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#party .card{min-width:0;width:100%!important;box-sizing:border-box}
+#party .card .rig{width:min(100%,clamp(58px,10.6vw,142px))!important;max-width:142px!important}
+#party .card .nm{font-size:clamp(8px,.83vw,11px)!important}
+#party .card .rl{font-size:8px!important}
+#arena-allies{left:1%;width:56%;height:84%}
+#arena-enemies{right:1%;width:42%;height:84%}
+#party .card:nth-child(5) .rig{animation-delay:1.4s}
+#v12-story-hud{display:block;padding:7px 10px;margin-top:-5px;border:1px solid rgba(201,164,92,.28);border-radius:7px;background:linear-gradient(90deg,rgba(22,18,14,.9),rgba(37,27,18,.8));color:#e9cb8e;font-size:10px;letter-spacing:.09em;text-align:center}
+body:has(#battle:not([hidden])) #v12-story-hud{display:none}
+.v9-active #party .card{min-width:0}
+@media(max-width:700px){
+ #party .card .rig{width:min(100%,clamp(42px,13vw,82px))!important;max-width:82px!important}
+ #party .card .nm{font-size:8px!important;white-space:nowrap}
+ #party .card .rl{font-size:7px!important}
+ #arena-allies{left:0;width:57%;height:85%}
+ #arena-enemies{right:0;width:41%;height:85%}
+ #battlefield{min-height:370px}
+}
+@media(max-width:390px){
+ #battlefield{height:360px;min-height:360px}
+ #party .card .rig{width:50px!important}
+ #party .card .nm{font-size:7px!important}
+ #party .card .rl{font-size:6px!important}
+ #party .card .bar{height:4px}
+}
+</style>
 </body>
 
 
