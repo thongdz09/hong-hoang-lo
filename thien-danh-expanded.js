@@ -693,7 +693,7 @@
     v15BaseBeginChosenRun();
     if(S&&!C){v15SeedCurrentMap();v15InstallUI();v15Save();}
   };
-  // The original button captured the pre-V12 handler during initial page boot. Rebind it to the five-party start flow.
+  // The original button captured the pre-V12 handler during initial page boot. Rebind it to the final progressive-party start flow.
   const oldStartButton=$('start-begin');
   if(oldStartButton){
     const freshStartButton=oldStartButton.cloneNode(true);
@@ -827,7 +827,7 @@
     }else if(title==='Ô TRỐNG CUỐI CÙNG'){
       dialogue=V15_BOSS_DIALOGUES[6];
     }else if(title==='BẢN ĐỒ KHÁM PHÁ'){
-      out.push(P_('p','S · Manh mối chính truyện / N · Nhiệm vụ đồng hành / Tím · Cổng sang tầng kế tiếp. Năm nhân vật đã là một đội cố định; hãy trò chuyện với NPC để hiểu thêm câu chuyện, không phải để chiêu mộ họ.','sm'));
+      out.push(P_('p','S · Manh mối chính truyện / N · Nhiệm vụ đồng hành / Tím · Cổng sang tầng kế tiếp. Chỉ nhân vật chính có mặt lúc khởi hành. Bốn người còn lại chỉ gia nhập sau khi hoàn thành các bước gặp gỡ, nhân chứng, vật chứng và lời mời trong tuyến truyện riêng.','sm'));
     }
     if(dialogue?.length){
       const blocks=dialogue.filter(l=>!V15_HEROES.includes(l[0])||v15PartyHasHero(l[0])).map(l=>v15DialogueNode(l[0],l[1],l[2]));
