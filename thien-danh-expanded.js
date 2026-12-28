@@ -288,6 +288,7 @@
     }
   }
 
+  function v15StoryTag(text){return P_('p',text,'sm');}
   function v15DialogueNode(speaker,role,line){
     if(line===undefined){line=role;role='Đồng hành';}
     const box=document.createElement('section');box.className='v15-dialogue-line';
@@ -392,8 +393,8 @@
     const title=stage==='intro'?'CUỘC GẶP ĐẦU':stage==='witness'?'LỜI KỂ CỦA NHÂN CHỨNG':stage==='proof'?'VẬT CHỨNG ĐƯỢC XÁC MINH':'LỜI MỜI ĐỒNG HÀNH';
     const tag=stage==='intro'?'GẶP GỠ · CHƯA PHẢI ĐỒNG ĐỘI':stage==='witness'?'ĐIỀU TRA · NHÂN CHỨNG':stage==='proof'?'ĐIỀU TRA · ĐỐI CHIẾU VẬT CHỨNG':'KẾT GIAO · QUYẾT ĐỊNH TỰ NGUYỆN';
     const lines=story[stage]||[];
-    const nodes=[hhlTag('HÀNH TRÌNH KẾT GIAO · '+name.toUpperCase()+' · '+(phase+1)+'/4'),
-      hhlTag(tag),
+    const nodes=[v15StoryTag('HÀNH TRÌNH KẾT GIAO · '+name.toUpperCase()+' · '+(phase+1)+'/4'),
+      v15StoryTag(tag),
       ...lines.map(d=>v15DialogueNode(d[0]==='Nhân vật chính'?(S.v12.protagonist||'Nhân vật chính'):d[0],d[1],d[2])),
       P_('p',stage==='intro'?'Cuộc gặp mới chỉ mở đầu câu chuyện. Hãy tìm nhân chứng ở khu vực tiếp theo; nhân vật chưa gia nhập đội.':
         stage==='witness'?'Lời kể chưa đủ. Cần một vật chứng độc lập để xác minh điều đã xảy ra.':
@@ -810,7 +811,7 @@
           detail:entries[i]?.title||('Manh mối '+(i+1))
         }));
       }
-      const recruit=V15_RECRUIT_ORDER.find(x=>x.chapter===chapter&&x.name!==S.v12.protagonist&&!S.v12.recruited?.[x.name]);
+      const recruit=V15_RECRUIT_ORDER.find(x=>x.chapter<=chapter&&x.name!==S.v12.protagonist&&!S.v12.recruited?.[x.name]);
       if(recruit){
         const phase=S.v12.recruitment?.[recruit.name]||0;
         const stages=['chưa gặp','chưa tìm nhân chứng','chưa xác minh vật chứng','chưa đưa ra lời mời'];
