@@ -366,12 +366,12 @@
       v.companion_quest_done??=[];
       if(!v.companion_quest_done.includes(task.hero))v.companion_quest_done.push(task.hero);
     }
-    if(S.marks?.[y])S.marks[y][x]=null;
+    if(Number.isInteger(x)&&Number.isInteger(y)&&S.marks?.[y])S.marks[y][x]=null;
     S.mats=(S.mats||0)+1;
     V9Core.record(S.v9,'Nhiệm vụ cá nhân · '+task.hero+' · '+task.title+' · '+choice.label+'.');
     v15QueueSceneConditions(task);
     v9Ach('archive');v9Check();
-    v15Save();closePanel();paint();
+    v15SeedCurrentMap();v15Save();closePanel();paint();
     setTimeout(v15PlayNextScene,100);
   }
 
@@ -404,7 +404,7 @@
         {l:'Ở lại tìm hiểu câu chuyện',f:()=>{
           v15ClearMapMark(x,y);S.v12.recruitment[name]=1;
           V9Core.record(S.v9,'Gặp '+name+' tại '+recruit.place+'; bắt đầu hành trình kết giao.');
-          v15Save();closePanel();paint();
+          v15SeedCurrentMap();v15Save();closePanel();paint();
         }},
         {l:'Tạm thời rời đi',f:closePanel}
       ]);
@@ -414,13 +414,13 @@
           v15ClearMapMark(x,y);S.v12.recruitment[name]=2;
           S.v12.v15.recruitWitness??={};S.v12.v15.recruitWitness[name]='help';
           V9Core.record(S.v9,'Nghe nhân chứng về '+name+'; quyết định giúp họ tìm bằng chứng.');
-          v15Save();closePanel();paint();
+          v15SeedCurrentMap();v15Save();closePanel();paint();
         }},
         {l:'Yêu cầu nhân chứng chỉ rõ nguồn tin',f:()=>{
           v15ClearMapMark(x,y);S.v12.recruitment[name]=2;
           S.v12.v15.recruitWitness??={};S.v12.v15.recruitWitness[name]='verify';
           V9Core.record(S.v9,'Đối chất nhân chứng trong tuyến '+name+'; yêu cầu nguồn tin có thể kiểm chứng.');
-          v15Save();closePanel();paint();
+          v15SeedCurrentMap();v15Save();closePanel();paint();
         }}
       ]);
     }else if(stage==='proof'){
@@ -429,13 +429,13 @@
           v15ClearMapMark(x,y);S.v12.recruitment[name]=3;
           S.v12.v15.recruitProof??={};S.v12.v15.recruitProof[name]='verified';
           V9Core.record(S.v9,'Xác minh vật chứng trong tuyến '+name+'.');
-          v15Save();closePanel();paint();
+          v15SeedCurrentMap();v15Save();closePanel();paint();
         }},
         {l:'Giữ vật chứng để kiểm tra thêm',f:()=>{
           v15ClearMapMark(x,y);S.v12.recruitment[name]=3;
           S.v12.v15.recruitProof??={};S.v12.v15.recruitProof[name]='careful';
           V9Core.record(S.v9,'Giữ lại vật chứng trong tuyến '+name+' để kiểm tra kỹ hơn.');
-          v15Save();closePanel();paint();
+          v15SeedCurrentMap();v15Save();closePanel();paint();
         }}
       ]);
     }else{
@@ -446,6 +446,7 @@
     }
   }
   function v15JoinCompanion(name,x,y){
+    v15State();
     const info=v15RecruitDisplay(name);if(!info||info.phase!==3)return;
     if((S.party||[]).length>=5)return;
     const idx=HEROES.findIndex(h=>h.n===name);if(idx<0)return;
@@ -463,6 +464,7 @@
     S.v12.recruitment[name]=4;S.v12.recruited??={};S.v12.recruited[name]=true;
     S.recruited??={};S.recruited[name]=true;
     S.v12.companion_trust??={};S.v12.companion_trust[name]=(S.v12.companion_trust[name]||0)+2;
+    S.v12.v15??={version:15,tasks:{},taskChoices:{},scenes:[],sceneQueue:[],activeScene:null,flags:{}};
     S.v12.v15.recruitChoices??={};
     S.v12.v15.recruitChoices[name]={
       witness:S.v12.v15.recruitWitness?.[name]||'help',
@@ -473,7 +475,7 @@
     V9Core.record(S.v9,name+' tự nguyện gia nhập đội sau khi hoàn thành ba bước gặp gỡ, nhân chứng và vật chứng.');
     v12Record('Đồng hành mới · '+name+' · Đội hình hiện có '+S.party.length+'/5.');
     if(name==='Diệm Linh'&&v15State().scenes.includes(3)===false)v15QueueScene(3);
-    v15Save();rebuildPartyCards();closePanel();paint();v12Hud();
+    v15SeedCurrentMap();v15Save();rebuildPartyCards();closePanel();paint();v12Hud();
     setTimeout(v15PlayNextScene,100);
   }
   function v15HandleRecruitMark(kind,x,y){
@@ -623,14 +625,16 @@
     const nodes=[P_('p','THIÊN DANH BIẾN · HỒ SƠ HÀNH TRÌNH','sm'),
       P_('p',(V12_CHAPTERS[chapter]?.name||'Hồi chưa xác định')+' · '+(V12_CHAPTERS[chapter]?.place||''),'item'),
       P_('p','Mảnh Thiên Danh: '+frag.length+'/7 · Ô Trống: '+(v.right_state||'chưa thức tỉnh')+' · Vạn Giới Tịch Danh: '+(v.van_gioi_tich_danh?'đã kích hoạt':'chưa kích hoạt'),'sm')];
+    nodes.push(P_('p','ĐỘI HIỆN TẠI · '+(S.party?.length||0)+'/5','item'));
     for(const name of V15_HEROES){
-      const done=v15HeroProgress(name),items=V15_TASKS.filter(t=>t.hero===name);
-      const copy=items.map(t=>(v15TaskDone(t.id)?'✓ ':'◇ ')+t.id+' · '+t.title).join('\n');
+      const joined=!!v.recruited?.[name],done=v15HeroProgress(name),items=V15_TASKS.filter(t=>t.hero===name);
+      const copy=joined?items.map(t=>(v15TaskDone(t.id)?'✓ ':'◇ ')+t.id+' · '+t.title).join('\n'):
+        'Chưa gia nhập · '+(V15_RECRUIT_ORDER.find(x=>x.name===name)?.place||'Chưa xác định')+' · Tiến độ kết giao '+(v.recruitment?.[name]||0)+'/4';
       const section=document.createElement('section');section.className='v9-entry';
-      section.append(P_('b',name+' · '+done+'/4 nhiệm vụ'),P_('p',copy,'sm'));nodes.push(section);
+      section.append(P_('b',name+(joined?' · '+done+'/4 nhiệm vụ':' · Chưa gia nhập')),P_('p',copy,'sm'));nodes.push(section);
     }
-    const pending=V15_TASKS.filter(t=>!v15TaskDone(t.id));
-    nodes.push(P_('p',pending.length?'Nhiệm vụ cá nhân tiếp theo: '+pending[0].hero+' · '+pending[0].title:'Đã hoàn thành cả 20 nhiệm vụ cá nhân.','item'));
+    const pending=V15_TASKS.filter(t=>v15PartyHasHero(t.hero)&&!v15TaskDone(t.id));
+    nodes.push(P_('p',pending.length?'Nhiệm vụ cá nhân tiếp theo: '+pending[0].hero+' · '+pending[0].title:'Đã hoàn thành các nhiệm vụ của những người đã gia nhập.','item'));
     nodes.push(P_('p','Linh Hỏa Tân Nguyên: '+(v.linh_hoa_tan_nguyen?'đã hoàn thiện':'chưa hoàn thiện')+' · Hồ sơ bảy người sáng lập: '+(v.founder_archive?'đã phục hồi':'chưa phục hồi')+' · Nghi Thức Phản Danh: '+(v.reverse_name_done?'đã thực hiện':'chưa thực hiện'),'sm'));
     openPanel('BIÊN NIÊN THIÊN DANH',nodes,[{l:'Đóng biên niên',f:closePanel}]);
   }
