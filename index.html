@@ -1335,8 +1335,8 @@ function worldTick(){
 function reveal(){for(let y=S.p.y-4;y<=S.p.y+4;y++)for(let x=S.p.x-4;x<=S.p.x+4;x++)if(x>=0&&y>=0&&x<COLS&&y<ROWS&&Math.hypot(x-S.p.x,y-S.p.y)<=4.2)S.seen[y][x]=1;}
 function newGame(note){
   S={floor:0,week:0,zone:'',gold:0,mats:0,inv:[],party:newParty(),reserve:[],recruited:{},log:[],killCount:0,gearPity:0,runBoons:[],boonDraftFloor:0,open:false,routeActive:false,routeChoosing:false,routeReturnToChoice:false,routeChoices:null};
-  // Build the four live party cards before nextFloor() paints the first map.
-  // This is the startup ordering used by V6.8; without it paint() has no card nodes to update.
+  // Build cards for the currently recruited party before nextFloor() paints the first map.
+  // The opening roster can contain only the selected protagonist.
   if(typeof rebuildPartyCards==='function')rebuildPartyCards();
   nextFloor();
   msg(note||'Bạn bước vào Thanh Khâu Cổ Lâm. Hãy tìm lối xoáy và tiến sâu vào Hồng Hoang.');
@@ -9135,8 +9135,12 @@ function v11Recruit(x,y){
     {l:'Mời '+h.n+' đồng hành',f:()=>{
       const lv=Math.max(1,Math.round(S.party.reduce((n,a)=>n+a.lv,0)/S.party.length));
       const hero=makeHero(i,lv);S.reserve??=[];
-      if(S.party.length<4)S.party.push(hero);else S.reserve.push(hero);
+      if(S.party.length<5)S.party.push(hero);else S.reserve.push(hero);
       S.marks[y][x]=null;S.v9.pending=null;S.recruited??={};S.recruited[h.n]=true;
+      if(S.v12?.party_mode==='story_recruitment'){
+        S.v12.recruited??={};S.v12.recruitment??={};
+        S.v12.recruited[h.n]=true;S.v12.recruitment[h.n]=4;
+      }
       const v=v11State();v.bonds[h.n]=1;
       const gift=[null,'heal','revive','fire','team'][i];if(gift)v.supplies[gift]=Math.min(9,(v.supplies[gift]||0)+1);else S.mats+=2;
       V9Core.record(S.v9,h.n+' gia nhập tại '+r.place+'.');rebuildPartyCards();closePanel();paint();v9SaveHub();
