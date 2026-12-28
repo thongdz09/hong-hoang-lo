@@ -54,6 +54,7 @@ Game lưu tiến trình bằng `localStorage` của trình duyệt. Bản lưu k
 | `cutscene.js` | Lớp hiệu ứng điện ảnh cho các cảnh chuyển tiếp |
 | `story-rules.js` | Các quy tắc nhất quán bổ sung theo hồ sơ cốt truyện |
 | `story.md` | Hồ sơ cốt truyện, thế giới, nhân vật và các kết thúc |
+| `cot-truyen.patch` | Patch gốc từ hồ sơ người dùng; dùng để đối chiếu, không áp lại trực tiếp vì hunk nhắm tới snapshot `index.html` cũ |
 
 ### Lưu ý về thứ tự tải script
 
