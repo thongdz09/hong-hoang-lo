@@ -409,6 +409,41 @@
     return baseOpenPanel(title,nodes,buttons);
   };
 
+  /* Only opening a real treasure chest uses the dialogue overlay.
+     Resource pickups (Linh Thạch / Vật Liệu) stay as unobtrusive map-log notices. */
+  const baseTile=tile;
+  tile=function(k,x,y){
+    const beforeInv=Array.isArray(S?.inv)?S.inv.length:0;
+    baseTile(k,x,y);
+    if(k!=='C'||!S||C)return;
+    const item=S.inv?.length>beforeInv?S.inv[S.inv.length-1]:null;
+    if(!item||typeof window.HHLTalk?.show!=='function')return;
+
+    // Prefer a currently living party member; never assign the line to a fallen companion.
+    const speaker=S.party?.find(h=>Number(h.cur)>0)?.n
+      ||S.v12?.protagonist
+      ||'Người dẫn chuyện';
+    const set=typeof GEAR_SETS!=='undefined'&&GEAR_SETS[item.setId]?GEAR_SETS[item.setId]:null;
+    const lines=[
+      {speaker:'Người dẫn chuyện',role:'Bảo khố phát hiện',text:'Nắp rương bật mở. Một luồng linh quang tràn ra, để lộ món pháp bảo được cất giữ bên trong.'},
+      {speaker,role:'Nhặt được trang bị',text:'Món này vẫn còn nguyên linh tính. Ta sẽ giữ lại, có lẽ nó sẽ hữu dụng trong những trận chiến phía trước.'},
+      {speaker:'Người dẫn chuyện',role:'Thuộc tính trang bị',text:(typeof statText==='function'?statText(item):'Trang bị mới')+'.'},
+      ...(set?[{speaker:'Người dẫn chuyện',role:'Bộ trang bị',text:'Thuộc bộ '+set.name+'. Thu thập đủ hai món để mở thuộc tính bộ, đủ ba món để khai mở cơ chế riêng.'}]:[]),
+      ...(typeof affText==='function'&&ensureSubs(item).length?[{speaker:'Người dẫn chuyện',role:'Dòng phụ',text:affText(item)+'.'}]:[])
+    ];
+
+    const routeRoom=!!S.routeActive;
+    window.HHLTalk.show('BẢO KHỐ CỔ · NHẬN ĐƯỢC PHÁP BẢO',lines,[],()=>{
+      if(routeRoom&&typeof finishRouteRoom==='function'){
+        finishRouteRoom();
+      }else{
+        if(S)S.open=false;
+        const panel=$id('panel');if(panel)panel.hidden=true;
+        try{paint();syncBattleBag();}catch(_){}
+      }
+    });
+  };
+
   /* Exploration pickups stay in the map log. Only authored story/dialogue panels use HHLTalk. */
 
   const css=document.createElement('style');
