@@ -313,7 +313,7 @@
   function hhlOpenJournal(){
     if(!S)return;
     const st=hhlState(),week=S.week||1,ch=V9Core.chapters[(week-1)]||V9Core.chapters[0];
-    const main=(ch.entries||[]).map((e,i)=>({title:e[0],done:(S.v9?.lore||[]).includes((week-1)+':'+i),desc:'Manh mối '+(i+1)+' · '+(S.v9?.lore||[]).includes((week-1)+':'+i)?'Đã tìm hiểu':'Còn nằm đâu đó trong khu vực'}));
+    const main=(ch.entries||[]).map((e,i)=>({title:e[0],done:(S.v9?.lore||[]).includes((week-1)+':'+i),desc:'Manh mối '+(i+1)+' · '+(((S.v9?.lore||[]).includes((week-1)+':'+i))?'Đã tìm hiểu':'Còn nằm đâu đó trong khu vực')}));
     const arc=HHL_HERO_ARCS[hhlHeroIndex()]||HHL_HERO_ARCS[0],hs=st.heroStory;
     const memories=arc.scenes.map((scene,i)=>({title:scene.title,done:(hs?.clues||[]).includes(i),desc:scene.role}));
     const nodes=[
