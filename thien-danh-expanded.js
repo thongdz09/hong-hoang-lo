@@ -225,10 +225,11 @@
   }
 
   function v15DialogueNode(speaker,role,line){
+    if(line===undefined){line=role;role='Đồng hành';}
     const box=document.createElement('section');box.className='v15-dialogue-line';
-    const b=document.createElement('b');b.textContent=speaker;
-    const small=document.createElement('small');small.textContent=role;
-    const p=document.createElement('p');p.textContent=line;
+    const b=document.createElement('b');b.textContent=speaker||'Nhân vật';
+    const small=document.createElement('small');small.textContent=role||'Đồng hành';
+    const p=document.createElement('p');p.textContent=line||'';
     box.append(b,small,p);return box;
   }
   function v15QueueScene(id){
