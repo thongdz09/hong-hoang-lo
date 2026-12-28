@@ -291,7 +291,7 @@
     }
     if(choice.canonical)v.companion_choice[task.hero]=choice.canonical;
     if(task.id==='H4'&&choice.canonical==='witness')st.reverseNameConsent=true;
-    if(task.id==='T4'&&choice.canonical==='voluntary')st.flags.openOath=true;
+    if(task.id==='T4'&&choice.canonical==='voluntary'){st.flags.openOath=true;st.reverseNameConsent=true;}
     if(task.id==='L4'&&choice.canonical==='third-way')st.flags.echoNetwork=true;
     if(task.id==='D4'&&choice.canonical==='new-system')v.linh_hoa_tan_nguyen=true;
     if(task.id==='V4'&&choice.canonical==='consent')st.flags.consentChart=true;
@@ -326,11 +326,11 @@
 
   function v15Glyph(baseGlyph){
     glyph=function(k,x,y,size){
-      if(k==='Q'){
+      if(k==='Q'||k==='E'){
         ctx.save();const r=size*.47;
         ctx.fillStyle='rgba(12,24,22,.96)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='#e7c47b';ctx.lineWidth=Math.max(1.6,size*.06);ctx.stroke();
-        ctx.fillStyle='#f1dba5';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(9,size*.62)+'px serif';ctx.fillText('N',x,y+size*.015);ctx.restore();return;
+        ctx.strokeStyle=k==='E'?'#79c8bc':'#e7c47b';ctx.lineWidth=Math.max(1.6,size*.06);ctx.stroke();
+        ctx.fillStyle=k==='E'?'#a8eee0':'#f1dba5';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(9,size*.62)+'px serif';ctx.fillText(k==='E'?'S':'N',x,y+size*.015);ctx.restore();return;
       }
       return baseGlyph(k,x,y,size);
     };
@@ -591,6 +591,8 @@
       dialogue=V15_BOSS_DIALOGUES[4];
     }else if(title==='Ô TRỐNG CUỐI CÙNG'){
       dialogue=V15_BOSS_DIALOGUES[6];
+    }else if(title==='BẢN ĐỒ KHÁM PHÁ'){
+      out.push(P_('p','S · Manh mối chính truyện / N · Nhiệm vụ đồng hành / Tím · Cổng sang tầng kế tiếp. Năm nhân vật đã là một đội cố định; hãy trò chuyện với NPC để hiểu thêm câu chuyện, không phải để chiêu mộ họ.','sm'));
     }
     if(dialogue?.length){
       const blocks=dialogue.map(l=>v15DialogueNode(l[0],l[1],l[2]));
