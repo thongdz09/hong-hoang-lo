@@ -388,6 +388,11 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
 
 <style>
 .cult-char-card{border:1px solid rgba(194,155,87,.42);border-radius:12px;padding:10px;margin:9px 0;background:linear-gradient(145deg,rgba(59,43,27,.78),rgba(22,18,15,.95));}
+.cult-crit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+.cult-crit-stat{min-width:0;padding:8px 10px;border:1px solid rgba(105,190,218,.34);border-radius:8px;background:linear-gradient(145deg,rgba(26,69,79,.34),rgba(13,22,28,.7))}
+.cult-crit-stat span{display:block;color:#9fcbd5;font-size:9px;font-weight:800;letter-spacing:.08em}
+.cult-crit-stat b{display:block;margin-top:3px;color:#e2f8ff;font-size:17px;font-variant-numeric:tabular-nums}
+.cult-crit-note{display:block;margin-top:5px;color:#9ec2c9;font-size:10px;line-height:1.4}
 .cult-char-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:7px;}
 .cult-char-head>div:first-child{min-width:0}.cult-char-head b{font-size:15px;color:#f4d894}.cult-realm{color:#e6c477;font-weight:700;margin-top:3px;font-size:13px}.cult-core{font-size:11px;color:#d1c2a4;text-align:right;line-height:1.55;white-space:nowrap}.cult-core b{color:#f2dcaa;font-size:12px}.cult-xp{height:8px;margin:6px 0 4px}.cult-milestones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}.cult-milestone{padding:8px;border:1px solid rgba(140,125,105,.28);border-radius:8px;background:rgba(0,0,0,.18);opacity:.65;min-width:0}.cult-milestone.unlocked{opacity:1;border-color:rgba(207,168,92,.55);background:linear-gradient(145deg,rgba(73,53,27,.62),rgba(25,22,17,.78));}.cult-ms-top{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin-bottom:4px;color:#e8d2a2;font-size:11px}.cult-ms-state{font-size:9px;color:#aaa08c;white-space:nowrap}.cult-milestone.unlocked .cult-ms-state{color:#8ed39b}.cult-ascend{margin-top:7px;padding:8px;border-radius:7px;background:rgba(93,69,120,.18);border:1px solid rgba(164,133,198,.35)}.cult-ascend>b{font-size:12px;color:#d5b7f2}
 @media(max-width:540px){.cult-milestones{grid-template-columns:1fr}.cult-char-head{flex-direction:column}.cult-core{text-align:left}}
@@ -1600,11 +1605,27 @@ function mergeEquipment(){
   msg(`Hợp luyện thành công: ${before} → ${RAR[main.r].n}. Món chủ giữ nguyên ${main.subs.length} dòng phụ; món phụ đã tiêu hao.`);
   sfx('win');invPanel();
 }
+function characterCritStatsMarkup(h){
+  // Công thức gốc: chí mạng lấy từ dòng phụ trang bị; sát thương chí mạng cơ bản là 150%.
+  var chance=Math.max(0,affv(h,"crit")),damage=1.5,note="";
+  if(h&&h.n==="Hàn Phong"){
+    var info=cultInfo(h.lv),state=initCult(h);
+    if(state.swordAwakened){
+      var stacks=Math.max(0,state.swordStacks||0),highTier=info.tier>=4;
+      chance+=(highTier?0.25:0.15)*stacks;
+      var overflow=highTier?Math.max(0,chance*100-100):0;
+      damage+=(highTier?0.70:0.50)*stacks;
+      if(highTier)damage+=overflow*0.05;
+      if(overflow>0)note='<small class="cult-crit-note">Phần tỷ lệ vượt 100% được chuyển thành sát thương chí mạng.</small>';
+    }
+  }
+  return '<div class="cult-crit-grid"><div class="cult-crit-stat"><span>TỶ LỆ CHÍ MẠNG</span><b>'+ (chance*100).toFixed(1)+'%</b></div><div class="cult-crit-stat"><span>SÁT THƯƠNG CHÍ MẠNG</span><b>'+ (damage*100).toFixed(0)+'%</b></div></div>'+note;
+}
 function openCharacterDetails(h){
   const info=cultInfo(h.lv),nodes=[];
   nodes.push(P_('p',`${h.n} · ${h.r} · ${h.path||'Đạo nghiệp chưa định'}`,'sm'));
   const stat=calcStats(h,h.eq);
-  const statCard=P_('div',undefined,'cult-char-card');statCard.innerHTML=`<b>${info.label}</b><br>Công ${stat.atk} · Thủ ${stat.def} · Máu ${h.cur}/${stat.hp} · Tốc ${stat.spd}<br>Linh thức ${h.xp}/${need(h.lv)} · ${info.phase}`;nodes.push(statCard);
+  const statCard=P_('div',undefined,'cult-char-card');statCard.innerHTML=`<b>${info.label}</b><br>Công ${stat.atk} · Thủ ${stat.def} · Máu ${h.cur}/${stat.hp} · Tốc ${stat.spd}<br>Linh thức ${h.xp}/${need(h.lv)} · ${info.phase}`+characterCritStatsMarkup(h);nodes.push(statCard);
   nodes.push(P_('p',`Sở trường: ${h.r==='Kiếm Tu'?'tập trung mục tiêu, tích Kiếm Ý và tự động khai kiếm trận.':h.r==='Pháp Tu'?'dùng kỹ năng nguyên tố đánh toàn bộ địch, tích Pháp Ấn và kích nổ chuỗi diện rộng.':h.r==='Thể Tu'?'tích Khí Huyết, đỡ đòn, phản chấn và phá chiêu.':h.r==='Trận Tu'?'buff toàn đội, tăng sát thương và tốc độ, tích Trận Văn để tạo đợt cộng hưởng; tuyệt kỹ cho phép chọn đồng đội nhận lượt.':'chọn đồng đội hồi phục, đẩy lượt và duy trì Phúc Ấn toàn đội.'}`,'sm'));
   const live=P_('section',undefined,'cult-milestone unlocked');
   const cs=initCult(h);
@@ -10780,7 +10801,7 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
       var stat=calcStats(h,h.eq),cs=initCult(h);
       nodes.push(P_("p",h.n+" · "+h.r+" · "+h.path,"sm"));
       var statCard=P_("div",undefined,"cult-char-card");
-      statCard.innerHTML="<b>"+info.label+"</b><br>Công "+stat.atk+" · Thủ "+stat.def+" · Máu "+h.cur+"/"+stat.hp+" · Tốc "+stat.spd+"<br>Linh thức "+h.xp+"/"+need(h.lv)+" · "+info.phase;
+      statCard.innerHTML="<b>"+info.label+"</b><br>Công "+stat.atk+" · Thủ "+stat.def+" · Máu "+h.cur+"/"+stat.hp+" · Tốc "+stat.spd+"<br>Linh thức "+h.xp+"/"+need(h.lv)+" · "+info.phase+characterCritStatsMarkup(h);
       nodes.push(statCard);
       nodes.push(P_("p","Sở trường: tích Kiếm Ý qua từng nhát chém, thức tỉnh với kiếm xanh sau lưng, nối chuỗi chí mạng và gọi Thiên Kiếm khi đột phá Đăng Thiên.","sm"));
       var live=P_("section",undefined,"cult-milestone unlocked");
