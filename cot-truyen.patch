@@ -22,7 +22,7 @@ index bae2b72..348ccb1 100644
  
 diff --git a/story-rules.js b/story-rules.js
 new file mode 100644
-index 0000000..dd1eaec 100644
+index 0000000..dd1eaec
 --- /dev/null
 +++ b/story-rules.js
 @@ -0,0 +1,36 @@
@@ -32,7 +32,7 @@ index 0000000..dd1eaec 100644
 +    // Mục 1: đồng hành chỉ vào đội qua chuỗi 4 bước, bỏ chiêu mộ cũ theo mốc tầng.
 +    v11Candidate=()=>-1;
 +    v11Recruit=(x,y)=>{if(S.marks?.[y])S.marks[y][x]=null;S.v9.pending=null;closePanel();paint();v9SaveHub();};
-
++
 +    // Mục 8: đồng minh của Phản Danh phải là người khác, không tính nhân vật chính.
 +    const needAlly=fn=>function(...args){
 +      const trust=S?.v12?.companion_trust,lead=S?.v12?.protagonist,keep=trust?.[lead];
@@ -42,7 +42,7 @@ index 0000000..dd1eaec 100644
 +    };
 +    v12CoreReveal=needAlly(v12CoreReveal);
 +    v12OpenReverseName=needAlly(v12OpenReverseName);
-
++
 +    // Mục 7: từ mảnh thứ năm, Vạn Giới Tịch Danh xóa dần bản đồ đã khám phá.
 +    const baseMove=move;
 +    move=function(dx,dy){
