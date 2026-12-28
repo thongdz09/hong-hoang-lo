@@ -1997,7 +1997,15 @@ async function heroTurn(h){
     await sleep(120);
   }else{
     const hits=act.k==='multi'?3:1,kind=SKK[act.n]||kindH(h);
-    for(let i=0;i<hits&&alive(tf);i++){await strike('h',hi,'f',C.foes.indexOf(tf),col,kind);hitFoe(tf,h,act.m);await sleep(140);}
+    let currentTarget=tf;
+    for(let i=0;i<hits;i++){
+      // Kiếm Khí Tam Trảm không mất nhát chỉ vì mục tiêu trước đó đã bị hạ.
+      if(!alive(currentTarget)&&h.n==='Hàn Phong')currentTarget=C.foes.find(alive);
+      if(!alive(currentTarget))break;
+      await strike('h',hi,'f',C.foes.indexOf(currentTarget),col,kind);
+      hitFoe(currentTarget,h,act.m);
+      await sleep(140);
+    }
   }
   h._cultAction=null;h._cultSkill=null;
   h.en=Math.min(100,h.en+(act.gain||0));
