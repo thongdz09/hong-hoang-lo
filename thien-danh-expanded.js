@@ -531,6 +531,21 @@
       P_('p','Lựa chọn này sẽ được lưu vào hồ sơ nhân vật và có thể ảnh hưởng đến điều kiện kết thúc.','sm')
     ];
     openPanel(task.title,nodes,task.choices.map(choice=>({l:choice.label,f:()=>v15CompleteTask(task,choice,x,y)})));
+    // Bind the story-choice buttons explicitly after rendering. This prevents stale
+    // handlers from an older openPanel layer from leaving the narrative modal inert.
+    const choiceButtons=Array.from($('pbtns')?.querySelectorAll('button')||[]);
+    choiceButtons.forEach((button,index)=>{
+      const selected=task.choices[index];
+      if(!selected)return;
+      button.type='button';
+      button.disabled=false;
+      button.onclick=null;
+      button.addEventListener('click',event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        v15CompleteTask(task,selected,x,y);
+      },{once:true});
+    }); 
   }
 
   function v15Glyph(baseGlyph){
