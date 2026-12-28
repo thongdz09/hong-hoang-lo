@@ -675,15 +675,11 @@ v9OpenPending=function(){
  if(p?.type==='v12-final-fragment'){v12AfterFragment(6);return;}
  if(p?.type==='v12-reverse-result'){v12ReverseResult(S.v12?.reverse_name_skill||'Thiên Danh');return;}
  if(p?.type==='v12-ending'){v12OpenEnding();return;}
- if(p?.type==='v11-recruit'){
-  S.v9.pending=null;openPanel('ĐỘI HÌNH ĐÃ ĐẦY ĐỦ',[P_('p','Cả năm nhân vật đã cùng khởi hành. Không còn cơ chế tuyển thêm hay xếp người vào đội dự bị.')],[{l:'Tiếp tục',f:closePanel}]);return;
- }
  return v12PendingBase();
 };
 const v12TileBase=tile;
 tile=function(k,x,y){
  if(k==='E'){v12Story(x,y);return;}
- if(k==='R'){S.marks[y][x]=null;openPanel('NĂM NGƯỜI CÙNG ĐI',[P_('p','Cả năm nhân vật đã ở trong đội. Điểm chiêu mộ cũ chỉ còn là dấu vết của hành trình trước.')],[{l:'Tiếp tục',f:closePanel}]);return;}
  return v12TileBase(k,x,y);
 };
 v10Story=function(x,y){v12Story(x,y);};
@@ -693,55 +689,79 @@ v9FinishRun=v12FinishRun;
 V9Core.availableEndings=v12AvailableEndings;
 V9Core.endings=V12_V9_ENDINGS;
 V9Core.chapters=V12_CHAPTERS.map(c=>({...c,entries:c.entries.map(e=>[e.title,e.text,e.choices[0].flag,e.choices[0].label,e.choices[1].flag,e.choices[1].label])}));
-V12_PROTAGONIST='Hàn Phong';
-START_HERO_INDICES=[0,1,2,3,4];
-newParty=function(){
- return V12_ALL_HEROES.map(i=>makeHero(i));
-};
-v11Candidate=function(){return -1;};
-v11Owned=function(){return new Set((S?.party||[]).map(h=>h.heroId||h.n));};
-v11Recruit=function(x,y){
- if(S?.marks?.[y])S.marks[y][x]=null;
- openPanel('NĂM NGƯỜI CÙNG ĐI',[P_('p','Năm nhân vật đã là một đội hoàn chỉnh. Các địa điểm này chỉ còn lưu lại ký ức về nơi từng gặp nhau.')],[{l:'Rời đi',f:closePanel}]);
-};
-openRosterMenu=function(){
- if(!S||C)return;
- const v=v12State(),nodes=[P_('p','Đội hình cố định · '+S.party.length+'/5. Cả năm đều tham gia chiến đấu; không có đội dự bị.','item')];
- for(const h of S.party){
-  const done=v.companion_quest_done.includes(h.n);
-  nodes.push(P_('p',h.n+' · '+h.path+' · Tin cậy '+(v.companion_trust[h.n]||0)+' · '+(done?'Quá khứ đã được giải quyết':'Quá khứ chưa được giải quyết'),'sm'));
+
+// Roster rules follow story.md and progressive-party.js:
+// one selected protagonist starts the journey; the other four join later.
+function v12SelectedStartIndex(){
+ const selected=Array.from(openingRoster||[])[0];
+ if(Number.isInteger(selected)&&HEROES[selected])return selected;
+ const byName=HEROES.findIndex(hero=>hero.n===V12_PROTAGONIST);
+ return byName>=0?byName:0;
+}
+V12_PROTAGONIST=HEROES[v12SelectedStartIndex()]?.n||'Hàn Phong';
+START_HERO_INDICES=[v12SelectedStartIndex()];
+newParty=function(){return [makeHero(v12SelectedStartIndex())].filter(Boolean);};
+
+// Recruit in the repository's canonical character order, with a gradual
+// floor gate. A character already selected as protagonist is skipped.
+v11Candidate=function(){
+ if(!S)return -1;
+ const order=['Hàn Phong','Liễu Nguyệt','Diệm Linh','Thạch Cương','Tạ Vân Chi'];
+ const owned=new Set([...(S.party||[]),...(S.reserve||[])].map(hero=>hero?.heroId||hero?.n).filter(Boolean));
+ const count=owned.size;
+ if(count>=5)return -1;
+ const gates=[0,2,4,6,8];
+ if(S.floor<(gates[count]??8))return -1;
+ for(const name of order){
+  if(owned.has(name))continue;
+  const index=HEROES.findIndex(hero=>hero.n===name);
+  if(index>=0)return index;
  }
- openPanel('NĂM ĐỒNG HÀNH',nodes,[{l:'Đóng',f:closePanel}]);
+ return -1;
 };
+v11Owned=function(){
+ return new Set([...(S?.party||[]),...(S?.reserve||[])].map(hero=>hero?.heroId||hero?.n).filter(Boolean));
+};
+
+// Keep the opening selection screen, but only allow one protagonist.
 renderOpeningScreen=function(){
  const host=$('start-heroes');if(!host)return;host.replaceChildren();
- HEROES.forEach((h,i)=>{
-  const selected=openingRoster.has(i),b=document.createElement('button');b.type='button';b.className='start-hero'+(selected?' selected':'');
-  b.setAttribute('aria-pressed',String(selected));
-  b.innerHTML='<span class="start-hero-mark">'+(selected?'★':'○')+'</span><span class="start-portrait"><img src="'+SPRU['h'+i]+'" alt="'+h.n+'"></span><span class="start-hero-copy"><b class="start-hero-name">'+h.n+'</b><small class="start-hero-role">'+h.r+'</small><span class="start-hero-path">'+h.path+'</span><span class="start-hero-style">'+h.style+'</span><span class="start-hero-stats"><i>HP '+h.hp+'</i><i>CÔNG '+h.atk+'</i><i>THỦ '+h.def+'</i><i>TỐC '+h.spd+'</i></span></span>';
-  b.onclick=()=>{openingRoster=new Set([i]);$('start-notice').textContent=h.n+' là nhân vật chính và là người duy nhất trong đội lúc bắt đầu. Bốn người còn lại sẽ xuất hiện ở các hồi sau và chỉ gia nhập sau câu chuyện riêng.';renderOpeningScreen();};
-  host.appendChild(b);
+ HEROES.forEach((hero,index)=>{
+  const selected=openingRoster.has(index),button=document.createElement('button');
+  button.type='button';button.className='start-hero'+(selected?' selected':'');
+  button.setAttribute('aria-pressed',String(selected));
+  button.innerHTML='<span class="start-hero-mark">'+(selected?'★':'○')+'</span><span class="start-portrait"><img src="'+SPRU['h'+index]+'" alt="'+hero.n+'"></span><span class="start-hero-copy"><b class="start-hero-name">'+hero.n+'</b><small class="start-hero-role">'+hero.r+'</small><span class="start-hero-path">'+hero.path+'</span><span class="start-hero-style">'+hero.style+'</span><span class="start-hero-stats"><i>HP '+hero.hp+'</i><i>CÔNG '+hero.atk+'</i><i>THỦ '+hero.def+'</i><i>TỐC '+hero.spd+'</i></span></span>';
+  button.onclick=()=>{
+   openingRoster=new Set([index]);
+   $('start-notice').textContent=hero.n+' là nhân vật chính duy nhất lúc khởi hành. Bốn người còn lại sẽ được gặp và kết giao trong các hồi sau.';
+   renderOpeningScreen();
+  };
+  host.appendChild(button);
  });
  $('start-count').textContent=openingRoster.size+'/1';
  $('start-begin').disabled=openingRoster.size!==1;
  $('start-begin').setAttribute('aria-disabled',String(openingRoster.size!==1));
  const instruction=$('start-pick-title');if(instruction)instruction.textContent='Chọn nhân vật chính';
- const note=$('start-notice');if(note&&!note.textContent)note.textContent='Chọn góc nhìn kể chuyện. Cả năm nhân vật luôn ở trong đội hình.';
+ const note=$('start-notice');
+ if(note&&!note.textContent)note.textContent='Bắt đầu với một nhân vật. Bốn người còn lại sẽ xuất hiện ở những vùng đất khác nhau và chỉ gia nhập sau câu chuyện riêng.';
 };
 beginChosenRun=function(){
  if(openingRoster.size!==1)return;
  if(v9GetSave()&&!hhlConfirm('Tạo hành trình mới sẽ thay thế bản lưu hiện tại. Tiếp tục?'))return;
- V12_PROTAGONIST=HEROES[[...openingRoster][0]]?.n||'Hàn Phong';
- START_HERO_INDICES=[0,1,2,3,4];
- C=null;
+ const index=v12SelectedStartIndex(),lead=HEROES[index].n;
+ V12_PROTAGONIST=lead;START_HERO_INDICES=[index];C=null;
  $('panel').hidden=true;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;$('start-screen').hidden=true;
  document.body.classList.add('game-started');
- newGame('Năm người cùng đặt chân vào Thanh Khâu Cổ Lâm. Người được chọn chỉ quyết định góc nhìn chính của hành trình.');
- if(!S.v12)S.v12=v12InitialState(V12_PROTAGONIST);
- else S.v12.protagonist=V12_PROTAGONIST;
- S.party=newParty();S.reserve=[];S.recruited=Object.fromEntries(HEROES.map(h=>[h.n,true]));
+ newGame(lead+' bắt đầu hành trình một mình tại Thanh Khâu Cổ Lâm. Bốn người còn lại chưa gia nhập; họ có những câu chuyện riêng ở các vùng đất phía trước.');
+ S.v12=v12InitialState(lead);
+ S.v12.party_mode='story_recruitment';
+ S.v12.recruited={[lead]:true};
+ S.v12.recruitment=Object.fromEntries(HEROES.map(hero=>[hero.n,hero.n===lead?4:0]));
+ S.party=[makeHero(index)];S.reserve=[];
+ S.recruited={[lead]:true};
  rebuildPartyCards();paint();VFX.ensure();v12Hud();v9SaveHub();
 };
+
 const v12GetSaveBase=v9GetSave;
 v9GetSave=function(){
  try{
@@ -753,40 +773,54 @@ v9GetSave=function(){
 };
 function v12NormalizeSavedRun(d){
  if(!d?.game)return d;
- const g=d.game,oldParty=Array.isArray(g.party)?g.party.slice():[],oldReserve=Array.isArray(g.reserve)?g.reserve.slice():[];
- const owned=[...oldParty,...oldReserve],byName=new Map();
- for(const h of owned)if(h&&(h.heroId||h.n))byName.set(h.heroId||h.n,h);
- const avg=Math.max(1,Math.round((owned.reduce((n,h)=>n+(Number(h.lv)||1),0)||5)/Math.max(1,owned.length)));
- const nextParty=[],seen=new Set();
- // Keep active-party indices stable so an in-progress saved turn still points at the same characters.
- for(const h of owned){
-  const name=h.heroId||h.n;
-  if(!name||seen.has(name)||!HEROES.some(x=>x.n===name))continue;
-  seen.add(name);nextParty.push(h);
+ const g=d.game;
+ const previous=[...(Array.isArray(g.party)?g.party:[]),...(Array.isArray(g.reserve)?g.reserve:[])];
+ const byName=new Map();
+ for(const hero of previous){
+  const name=hero?.heroId||hero?.n;
+  if(name)byName.set(name,hero);
  }
- for(let i=0;i<HEROES.length;i++){
-  const hero=HEROES[i];
-  if(!seen.has(hero.n)){seen.add(hero.n);nextParty.push(makeHero(i,avg));}
- }
- g.party=nextParty.map(h=>{
-  const i=HEROES.findIndex(x=>x.n===(h.heroId||h.n)),hero=HEROES[i];
-  h.heroId=hero.n;h.hero=true;h.spr='h'+i;
-  h.base??={hp:hero.hp,atk:hero.atk,def:hero.def,spd:hero.spd};
-  h.eq??={w:null,a:null,f:null};h.cult??={};
-  recalc(h);if(!Number.isFinite(h.cur))h.cur=h.max;else h.cur=Math.min(h.cur,h.max);
-  return h;
- });
- g.reserve=[];
- g.recruited=Object.fromEntries(HEROES.map(h=>[h.n,true]));
- g.v12??=v12InitialState(d.protagonist||HEROES[d.heroIndices?.[0]??0]?.n||'Hàn Phong');
- g.v12.protagonist??=d.protagonist||HEROES[d.heroIndices?.[0]??0]?.n||'Hàn Phong';
- d.heroIndices=[0,1,2,3,4];
- if(d.battle&&Array.isArray(d.battle.q)&&oldParty.length<5){
-  for(let i=oldParty.length;i<g.party.length;i++){
-   if(g.party[i]?.cur>0&&!d.battle.q.includes('h'+i))d.battle.q.push('h'+i);
+ const inferredIndex=Array.isArray(d.heroIndices)?d.heroIndices[0]:0;
+ const protagonist=g.v12?.protagonist||d.protagonist||HEROES[inferredIndex]?.n||previous[0]?.n||'Hàn Phong';
+ const hadProgressiveRoster=g.v12?.party_mode==='story_recruitment';
+ g.v12??=v12InitialState(protagonist);
+ g.v12.protagonist=protagonist;
+ g.v12.party_mode='story_recruitment';
+ g.v12.recruited??={};
+ g.v12.recruitment??={};
+
+ // Old V16 saves may contain five forced characters but no recruit records.
+ // Do not turn those forced additions into genuine story recruits.
+ if(!hadProgressiveRoster){
+  g.v12.recruited={[protagonist]:true};
+  for(const name of (g.v12.companion_quest_done||[])){
+   if(HEROES.some(hero=>hero.n===name))g.v12.recruited[name]=true;
   }
  }
- if(g.v9.pending?.type==='v11-recruit')g.v9.pending=null;
+ g.v12.recruited[protagonist]=true;
+ for(const hero of HEROES){
+  if(typeof g.v12.recruitment[hero.n]!=='number'){
+   g.v12.recruitment[hero.n]=g.v12.recruited[hero.n]?4:(hero.n===protagonist?4:0);
+  }
+ }
+ const names=HEROES.filter(hero=>g.v12.recruited[hero.n]).map(hero=>hero.n);
+ if(!names.includes(protagonist))names.unshift(protagonist);
+ const averageLevel=Math.max(1,Math.round((previous.reduce((sum,hero)=>sum+(Number(hero?.lv)||1),0)||1)/Math.max(1,previous.length)));
+ g.party=names.map(name=>{
+  const index=HEROES.findIndex(hero=>hero.n===name);
+  if(index<0)return null;
+  const hero=byName.get(name)||makeHero(index,averageLevel);
+  hero.heroId=name;hero.hero=true;hero.spr='h'+index;
+  hero.base??={hp:HEROES[index].hp,atk:HEROES[index].atk,def:HEROES[index].def,spd:HEROES[index].spd};
+  hero.eq??={w:null,a:null,f:null};hero.cult??={};
+  recalc(hero);
+  if(!Number.isFinite(hero.cur))hero.cur=hero.max;
+  else hero.cur=Math.min(hero.cur,hero.max);
+  return hero;
+ }).filter(Boolean);
+ g.reserve=[];
+ g.recruited=Object.fromEntries(names.map(name=>[name,true]));
+ d.heroIndices=names.map(name=>HEROES.findIndex(hero=>hero.n===name)).filter(index=>index>=0);
  return d;
 }
 const v12ContinueBase=v9Continue;
@@ -794,12 +828,12 @@ v9Continue=function(){
  let d=v9GetSave();if(!d)return;
  d=v12NormalizeSavedRun(d);
  V12_PROTAGONIST=d.game.v12.protagonist||'Hàn Phong';
- START_HERO_INDICES=[0,1,2,3,4];
+ START_HERO_INDICES=[...(d.heroIndices||[])];
  v9Store(V9_SAVE,d);
  v12ContinueBase();
  if(S){
   S.v12.protagonist=V12_PROTAGONIST;
-  if(!C){v12Hud();v9SaveHub();}
+  if(!C){START_HERO_INDICES=S.party.map(hero=>HEROES.findIndex(item=>item.n===(hero.heroId||hero.n))).filter(index=>index>=0);v12Hud();v9SaveHub();}
  }
 };
 const v12NextBase=nextFloor;
@@ -859,7 +893,7 @@ if(ZONES?.length>=7){
 }
 if($('start-pick-title'))$('start-pick-title').textContent='Chọn nhân vật chính';
 if($('start-count'))$('start-count').textContent='1/5';
-if($('start-notice'))$('start-notice').textContent='Chọn góc nhìn kể chuyện. Cả năm nhân vật luôn cùng khởi hành và chiến đấu.';
+if($('start-notice'))$('start-notice').textContent='Chọn một nhân vật chính. Bốn người còn lại sẽ gia nhập dần qua những câu chuyện riêng.';
 v12Hud();
 renderOpeningScreen();
 
