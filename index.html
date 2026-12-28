@@ -10683,10 +10683,10 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     var d=initCult(h);
     if(d.swordAwakened||d.swordStacks<3)return;
     d.swordAwakened=true;d.swordPending=false;d.swordAwakenSerial=(d.swordAwakenSerial||0)+1;
-    // Thưởng lượt nằm ngay trong heroTurn đang chạy; không phụ thuộc chèn C.q.
-    h._hanImmediateTurns=(h._hanImmediateTurns||0)+1;
+    // Không cộng lượt thưởng: các nhát chém chí mạng được xử lý trực tiếp
+    // trong chuỗi liên trảm của cùng một lần thi triển pháp thuật.
     banner("KIẾM Ý THỨC TỈNH · TAM KIẾM HỘ THỂ");
-    msg("Kiếm Ý thức tỉnh: Hàn Phong đoạt quyền hành động ngay. Sau nhát chém hiện tại, hắn tiếp tục lượt trước khi đồng đội hoặc yêu thú được hành động.");
+    msg("Kiếm Ý thức tỉnh: các nhát chí mạng sẽ nối tiếp ngay trong cùng lượt, không đẩy Hàn Phong sang một lượt mới.");
     sfx("ult");
     try{paint();}catch(e){}
     hanAwakeningCinematic(h);
@@ -10737,17 +10737,20 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     if(!h||h.n!=="Hàn Phong")return originalAfterCultHit.apply(this,arguments);
     var tier=cultTier(h),st=initCult(h),isCrit=cr>1;
     if(st.swordAwakened){
-      // Chỉ ba nhát Kim Đan được bảo đảm chí mạng đầu tiên là miễn tiêu hao.
+      // Ba nhát Tam Liên được bảo đảm chí mạng không tiêu hao kiếm.
+      // Những chí mạng tiếp nối sau đó tiêu hao từng tầng đang duy trì.
       if(isCrit&&!isFreeTrioHit){
         st.swordStacks=Math.max(0,(st.swordStacks||0)-1);
         if(st.swordStacks<=0){
           st.swordStacks=0;st.swordAwakened=false;st.swordPending=false;
-          msg("Kiếm ảnh cuối cùng tan biến. Hàn Phong tiếp tục chuỗi chém; chí mạng kế tiếp sẽ tích lại Kiếm Ý.");
+          msg("Ba tầng Kiếm Ý đã dùng hết. Chuỗi liên trảm vẫn tiếp tục nếu còn chí mạng; Kiếm Ý mới bắt đầu tích lại từ 0.");
         }
       }
     }else{
-      // Từ Trúc Cơ: chí mạng trước khi thức tỉnh tích ngay ba tầng.
-      var layers=(isCrit&&tier>=1)?3:1;
+      // Trong một chuỗi liên trảm, mỗi nhát tiếp theo chỉ tích 1 tầng mới.
+      // Khi kết thúc chuỗi, những lần thi triển bình thường vẫn dùng quy tắc
+      // tích tầng theo cảnh giới (chí mạng từ Trúc Cơ tích 3 tầng).
+      var layers=h._swordChainResolving?1:((isCrit&&tier>=1)?3:1);
       addSwordLayers(h,layers);
     }
   };
@@ -10797,8 +10800,10 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
       h._swordBatchWasSkill=true;
       if(!Array.isArray(h._swordBatchHits))h._swordBatchHits=[];
       h._swordBatchHits.push({
-        crit:isCrit,wasAwakened:wasAwakened,freeTrioHit:freeTrioHit,
-        freeTrioFinished:freeTrioFinished,target:f,mult:m
+        crit:isCrit,wasAwakened:wasAwakened,
+        awakenedAfterHit:!!initCult(h).swordAwakened,
+        freeTrioHit:freeTrioHit,freeTrioFinished:freeTrioFinished,
+        target:f,mult:m
       });
     }
     if(!h._swordChainResolving&&!(h._swordBatchSkill&&h._cultSkill==="skill"))finishSwordSequence(h);
@@ -10816,97 +10821,81 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
   };
   async function resolveHanSwordChains(h){
     var events=Array.isArray(h._swordBatchHits)?h._swordBatchHits:[];
-    // Mỗi đòn chí mạng trong trạng thái thức tỉnh mở một chuỗi.
-    // Riêng Kim Đan: ba đòn Tam Liên miễn tiêu hao; chỉ sau đòn miễn phí thứ ba mới nối chuỗi thường.
     var starters=events.filter(function(e){
-      return e.wasAwakened&&e.crit&&(!e.freeTrioHit||e.freeTrioFinished);
+      var awakenedDuringOrBeforeHit=e.wasAwakened||e.awakenedAfterHit;
+      return e.crit&&awakenedDuringOrBeforeHit&&(!e.freeTrioHit||e.freeTrioFinished);
     });
     if(!starters.length)return;
 
-    for(var si=0;si<starters.length;si++){
-      var event=starters[si],lastCrit=true,count=0,target=event.target;
-      while(lastCrit&&count<128&&C&&!C.over){
-        if(!target||!alive(target)){
-          target=C.foes.filter(alive).sort(function(a,b){return a.hp/a.max-b.hp/b.max;})[0]||null;
-        }
-        if(!target)break;
-        var hi=S.party.indexOf(h),fi=C.foes.indexOf(target);
-        if(hi<0||fi<0)break;
-
-        banner("KIẾM Ý · LIÊN TRẢM");
-        // Đòn nối dùng cùng hoạt ảnh chém thật, không gọi thẳng hàm trừ máu vô hình.
-        await strike("h",hi,"f",fi,EL[h.el]||"#64e6a5","melee");
-
-        var oldSkill=h._cultSkill,oldAction=h._cultAction;
-        h._swordChainResolving=true;
-        h._swordLastHitCrit=false;
-        h._cultSkill="skill";h._cultAction="single";
-        try{hitFoe(target,h,event.mult);}
-        finally{
-          h._cultSkill=oldSkill;h._cultAction=oldAction;
-          h._swordChainResolving=false;
-        }
-        lastCrit=!!h._swordLastHitCrit;
-        if(lastCrit)msg("Chí mạng tiếp tục kích hoạt một nhát liên trảm mới.");
-        target=alive(target)?target:null;
-        count++;
-        await sleep(65);
+    // The initial skill may contain several scripted slashes. Continue from
+    // its final critical slash once, rather than starting multiple turn-like
+    // sub-sequences for each hit in that same animation.
+    var event=starters[starters.length-1],lastCrit=true,count=0,target=event.target;
+    while(lastCrit&&count<256&&C&&!C.over){
+      if(!target||!alive(target)){
+        target=C.foes.filter(alive).sort(function(a,b){return a.hp/a.max-b.hp/b.max;})[0]||null;
       }
-      if(count>=128&&lastCrit)msg("Chuỗi liên trảm tạm dừng để giữ ổn định trận chiến.");
+      if(!target)break;
+      var hi=S.party.indexOf(h),fi=C.foes.indexOf(target);
+      if(hi<0||fi<0)break;
+
+      banner("KIẾM Ý · LIÊN TRẢM");
+      await strike("h",hi,"f",fi,EL[h.el]||"#64e6a5","melee");
+
+      var oldSkill=h._cultSkill,oldAction=h._cultAction;
+      h._swordChainResolving=true;
+      h._swordLastHitCrit=false;
+      h._cultSkill="skill";h._cultAction="single";
+      try{hitFoe(target,h,event.mult);}
+      finally{
+        h._cultSkill=oldSkill;h._cultAction=oldAction;
+        h._swordChainResolving=false;
+      }
+      lastCrit=!!h._swordLastHitCrit;
+      target=alive(target)?target:null;
+      count++;
+      await sleep(65);
     }
+    if(count>=256&&lastCrit)msg("Liên trảm đã chạm giới hạn an toàn của trận chiến; Kiếm Ý mới vẫn được giữ nguyên.");
   }
 
   var originalHeroTurn=heroTurn;
   heroTurn=async function(h){
     if(!h||h.n!=="Hàn Phong")return originalHeroTurn.apply(this,arguments);
-    var baseSkill=h.sk,extraTurns=0;
-    h._hanImmediateTurns=h._hanImmediateTurns||0;
-    while(alive(h)&&C&&!C.over){
-      var st=initCult(h),tier=cultTier(h),awakenedAtTurnStart=!!st.swordAwakened;
-      h.sk=Object.assign({},baseSkill);
-      h._swordEmpoweredAction=awakenedAtTurnStart;
-      h._swordBatchSkill=true;
-      h._swordFreeHitsRemaining=0;
-      h._swordBatchHits=[];
-      h._swordBatchWasSkill=false;
+    var baseSkill=h.sk;
+    h._hanImmediateTurns=0;
+    var st=initCult(h),tier=cultTier(h),awakenedAtTurnStart=!!st.swordAwakened;
+    h.sk=Object.assign({},baseSkill);
+    h._swordEmpoweredAction=awakenedAtTurnStart;
+    h._swordBatchSkill=true;
+    h._swordFreeHitsRemaining=0;
+    h._swordBatchHits=[];
+    h._swordBatchWasSkill=false;
+    h._swordChainResolving=false;
+
+    if(awakenedAtTurnStart){
+      if(tier>=2){
+        h.sk.k="multi";h.sk.m=0.66;h.sk.n="Kiếm Ý · Tam Liên Trảm";
+        h.sk.d="Ba nhát chắc chắn chí mạng; sau đó liên trảm ngay khi tiếp tục chí mạng";
+        h._swordFreeHitsRemaining=3;
+      }else{
+        h.sk.k="single";h.sk.m=1.8;h.sk.n="Kiếm Ý · Nhất Kiếm Phá Không";
+        h.sk.d="Một nhát chém cường hóa; chí mạng sẽ nối đòn cho đến khi hụt chí mạng";
+      }
+    }
+
+    try{
+      await originalHeroTurn.apply(this,arguments);
+      if(h._swordBatchWasSkill)await resolveHanSwordChains(h);
+    }finally{
+      h.sk=baseSkill;
+      h._swordEmpoweredAction=false;h._swordBatchSkill=false;
+      h._swordForcedCrit=false;h._swordFreeHitsRemaining=0;
       h._swordChainResolving=false;
-
-      if(awakenedAtTurnStart){
-        if(tier>=2){
-          h.sk.k="multi";h.sk.m=0.66;h.sk.n="Kiếm Ý · Tam Liên Trảm";
-          h.sk.d="Ba nhát chắc chắn chí mạng, không tiêu hao Kiếm Ý; sau đó tiếp tục chém nếu còn chí mạng";
-          h._swordFreeHitsRemaining=3;
-        }else{
-          h.sk.k="single";h.sk.m=1.8;h.sk.n="Kiếm Ý · Nhất Kiếm Phá Không";
-          h.sk.d="Một nhát chém cường hóa; nếu chí mạng, liên trảm cho đến khi hụt chí mạng";
-        }
-      }
-
-      try{
-        await originalHeroTurn.apply(this,arguments);
-        if(h._swordBatchWasSkill)await resolveHanSwordChains(h);
-      }finally{
-        h.sk=baseSkill;
-        h._swordEmpoweredAction=false;h._swordBatchSkill=false;
-        h._swordForcedCrit=false;h._swordFreeHitsRemaining=0;
-        h._swordChainResolving=false;
-        finishSwordSequence(h);
-      }
-
-      // Nếu trận đã kết thúc ở đòn vừa rồi thì hủy lượt thưởng còn treo.
-      if(result()){h._hanImmediateTurns=0;break;}
-      // Xử lý lượt thưởng ngay tại đây, trước khi heroTurn trả quyền cho run().
-      if(h._hanImmediateTurns>0&&alive(h)&&extraTurns<12){
-        h._hanImmediateTurns--;extraTurns++;
-        banner("KIẾM Ý · ĐOẠT LƯỢT");
-        msg("Hàn Phong tiếp tục hành động ngay; hàng lượt của đồng đội và yêu thú chưa được chạy.");
-        continue;
-      }
-      if(extraTurns>=12&&h._hanImmediateTurns>0){
-        h._hanImmediateTurns=0;
-        msg("Đã chặn chuỗi lượt thưởng quá dài để giữ ổn định trận chiến.");
-      }
-      break;
+      // Awakening never inserts another hero turn. All follow-up hits above
+      // have already played inside this action.
+      h._hanImmediateTurns=0;
+      finishSwordSequence(h);
     }
   };
 
