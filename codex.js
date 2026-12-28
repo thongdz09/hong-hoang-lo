@@ -202,7 +202,7 @@
     '.hhl-codex-note{margin:13px 0 0;padding:10px 12px;border-left:2px solid #8fb5a0;background:#15221f;color:#c9d8cb;font:12px/1.6 system-ui}',
     '.hhl-codex-done{display:block;margin:16px 0 0 auto;border:1px solid #967b4d;border-radius:8px;background:#3b3020;color:#f7e3b7;padding:9px 17px;font-weight:800;cursor:pointer}',
     '@media(max-width:560px){.hhl-codex-card{padding:15px}.hhl-codex-body{font-size:14px}.hhl-codex-index-list{grid-template-columns:1fr}}'
-  ].join('\\n');
+  ].join('\n');
   document.head.appendChild(style);
   console.info('HHL Codex ready: clickable story terms are enabled.');
 })();
