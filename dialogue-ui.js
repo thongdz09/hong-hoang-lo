@@ -227,7 +227,7 @@
 
   function isMenuOrBoardPanel(title){
     const name=String(title||'').trim();
-    return /^(BIÊN NIÊN|DI SẢN BẢY NGƯỜI SÁNG LẬP|KỶ TRẦM · CHẤP DANH SỨ|TUYẾN ẨN · NINH CHIÊU|CỔNG CHƯA CHẤP NHẬN|BẢN ĐỒ KHÁM PHÁ|ĐỘI HÌNH|QUẢN LÝ|MÊ TRẬN KÝ TỰ|ĐẠO ẤN CƠ DUYÊN|PHẦN THƯỞNG|CỬA HÀNG|TIỆM|QUẦY|ĐẠO LỆNH|DỒN HỎA LỰC|PHÁ TRẬN|HỒ SƠ TU VI|TÚI ĐỒ|HỢP NHẤT|ĐỘT PHÁ|BỘ TRANG BỊ|CHỌN )/i.test(name);
+    return /^(BIÊN NIÊN|DI SẢN BẢY NGƯỜI SÁNG LẬP|KỶ TRẦM · CHẤP DANH SỨ|TUYẾN ẨN · NINH CHIÊU|CỔNG CHƯA CHẤP NHẬN|BẢN ĐỒ KHÁM PHÁ|ĐỘI HÌNH|QUẢN LÝ|MÊ TRẬN KÝ TỰ|ĐẠO ẤN CƠ DUYÊN|BẢNG TƯƠNG KHẮC|PHẦN THƯỞNG|CỬA HÀNG|TIỆM|QUẦY|ĐẠO LỆNH|DỒN HỎA LỰC|PHÁ TRẬN|HỒ SƠ TU VI|TÚI ĐỒ|HỢP NHẤT|ĐỘT PHÁ|BỘ TRANG BỊ|CHỌN )/i.test(name);
   }
 
   function isStoryPanel(title,nodes){

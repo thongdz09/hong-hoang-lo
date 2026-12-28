@@ -87,13 +87,14 @@ Một lượt chơi vận hành theo chu trình:
 | `codex.js` | Bách khoa thuật ngữ cốt truyện có thể bấm trực tiếp trong hội thoại và từ màn hình chính |
 | `cutscene.js` | Lớp hiệu ứng điện ảnh cho các cảnh kỹ năng/tuyệt kỹ (đồng bộ theo tốc độ trận) |
 | `story-rules.js` | Các quy tắc nhất quán bổ sung theo `story.md` (mục 1, 6–8) |
+| `gameplay-update-v20.js` | Bản cập nhật V20: nhạc nền cổ phong động, Tự đánh thông minh & phím tắt `1–6`, La bàn Đạo Lộ BFS, dự báo Khắc chế/Phản ứng Tứ Tượng, túi đồ tự mặc tối ưu/phân giải nhanh và Toast thành tựu |
 | `narrative.js` | Tệp cốt truyện V1 đời cũ (không còn nạp trong `index.html` để tránh xung đột với V15/V16) |
 | `story.md` | Hồ sơ cốt truyện, thế giới, nhân vật và các kết thúc |
 | `cot-truyen.patch` | Patch gốc từ hồ sơ người dùng; dùng để đối chiếu |
 
 ### Lưu ý về thứ tự tải script
 
-Các script được nạp ở cuối `index.html` theo thứ tự phụ thuộc: `progressive-party.js` → `cutscene.js` → `thien-danh-v16.js` → `thien-danh-expanded.js` → `dialogue-ui.js` → `codex.js` → `story-rules.js`. `story-rules.js` phải nạp sau cùng vì nó bọc một số hàm của engine và hệ thống cốt truyện. Không nạp lại `narrative.js` (V1 cũ) vì sẽ xung đột dấu bản đồ và trạng thái mở thoại với V15/V16.
+Các script được nạp ở cuối `index.html` theo thứ tự phụ thuộc: `progressive-party.js` → `cutscene.js` → `thien-danh-v16.js` → `thien-danh-expanded.js` → `dialogue-ui.js` → `codex.js` → `story-rules.js` → `gameplay-update-v20.js`. Không nạp lại `narrative.js` (V1 cũ) vì sẽ xung đột dấu bản đồ và trạng thái mở thoại với V15/V16.
 
 ## Đóng góp và báo lỗi
 
