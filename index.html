@@ -614,6 +614,55 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
 @media(prefers-reduced-motion:reduce){.hhl-scene3d *{animation:none!important;transition:none!important}}
 
 </style>
+
+<style id="hhl-layout-centering-fix-v2">
+/* Desktop layout: slightly larger exploration viewport and a truly centered battle frame. */
+@media (orientation:landscape) and (min-width:760px) {
+  .v9-active.game-started #map-area canvas {
+    width: min(560px, 100%) !important;
+    max-width: 100% !important;
+    height: auto !important;
+    justify-self: center;
+  }
+}
+@media (orientation:landscape) and (min-width:1050px) {
+  body:has(#battle:not([hidden])) .wrap {
+    width: min(calc(100% - 40px), 1240px) !important;
+    max-width: 1240px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+  body:has(#battle:not([hidden])) #battle {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    align-self: stretch !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+  body:has(#battle:not([hidden])) #battlefield {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+@media (max-width:759px) {
+  .v9-active.game-started #map-area canvas {
+    width: min(100%, calc(100vw - 32px)) !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div id="fx"></div>
