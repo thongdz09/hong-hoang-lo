@@ -1552,7 +1552,7 @@ function executeRouteChoice(index){
     if(n.mark==='S'){
       S.marks[n.y][n.x]=null;msg('Dịch chuyển đến Tiệm Linh Bảo.');openShop(true);paint();return;
     }
-    tile(n.mark,n.x,n.y);paint();finishRouteRoom();return;
+    tile(n.mark,n.x,n.y);paint();if(n.mark!=='C')finishRouteRoom();return;
   }
 }
 
@@ -10498,7 +10498,7 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
 </script>
 <script src="progressive-party.js"></script>
 <script src="thien-danh-expanded.js"></script>
-<script src="dialogue-ui.js?v=e0db0def"></script>
+<script src="dialogue-ui.js?v=799c3b12"></script>
 <script src="cutscene.js"></script>
 <style id="v12-five-party-story-ui">
 #start-pick-title{color:#f0d69c}
