@@ -10619,6 +10619,14 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     paint();
   };
 
+  var originalCutIn=cutIn;
+  cutIn=function(src,name,skill,col,ms,target,mode){
+    var currentHan=S&&S.party?S.party.find(function(u){return u.n==="Hàn Phong"&&u._swordEmpoweredAction&&u._cultSkill==="skill";}):null;
+    if(name==="Hàn Phong"&&mode==="skill"&&currentHan&&cultTier(currentHan)<2){
+      return Promise.resolve();
+    }
+    return originalCutIn.apply(this,arguments);
+  };
   var originalHeroTurn=heroTurn;
   heroTurn=async function(h){
     if(!h||h.n!=="Hàn Phong")return originalHeroTurn.apply(this,arguments);
