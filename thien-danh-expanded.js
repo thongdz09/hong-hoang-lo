@@ -333,47 +333,81 @@
     if(V15_HEROES.every(v15HeroDone))v15QueueScene(13);
   }
   function v15CompleteTask(task,choice,x,y){
-    const v=v12State(),st=v15State();if(!v||!st||st.tasks[task.id])return;
-    st.tasks[task.id]=true;st.taskChoices[task.id]=choice.id;
-    if(choice.flag)v12SetFlag(choice.flag);
-    v.companion_trust[task.hero]=(v.companion_trust[task.hero]||0)+(choice.trust||0);
-    v.companion_choice_personal??={};v.companion_choice_personal[task.hero]=choice.canonical||choice.id;
-    if(choice.effect){
-      if(choice.effect==='traceDebt')st.trackingDebt=true;
-      if(choice.effect==='echoScar')st.echoScar=true;
-      if(choice.effect==='forcedOath')st.forcedOath=true;
-      if(choice.effect==='prototypeOverload')st.prototypeOverload=true;
-      if(choice.effect==='withheldFuture'){st.flags.futureHidden=true;v.companion_trust['Liễu Nguyệt']=Math.max(0,(v.companion_trust['Liễu Nguyệt']||0)-1);}
-      if(choice.effect==='formulaConfessed')st.flags.formulaConfessed=true;
-      if(choice.effect==='formulaHidden')st.flags.formulaHidden=true;
-      if(choice.effect==='echoNetwork')st.flags.echoNetwork=true;
-      if(choice.effect==='singleRescue')st.flags.singleRescue=true;
-      if(choice.effect==='replacementRisk')st.flags.replacementRisk=true;
-      if(choice.effect==='newSystem'){v.linh_hoa_tan_nguyen=true;st.flags.newSystem=true;}
-      if(choice.effect==='coreBlueprint'){st.flags.coreBlueprint=true;v.founder_archive=true;}
-      if(choice.effect==='inheritCore')st.flags.inheritCore=true;
-      if(choice.effect==='consentChart')st.flags.consentChart=true;
-      if(choice.effect==='reverseConsent')st.reverseNameConsent=true;
+    const v=v12State(),st=v15State();
+    const safe=(label,fn)=>{try{fn();return true;}catch(error){console.error('[HHL] '+label,error);return false;}};
+    if(!v||!st){
+      console.error('[HHL] Không thể ghi lựa chọn nhiệm vụ: thiếu trạng thái V12/V15.');
+      safe('đóng hộp thoại',()=>closePanel());
+      return;
     }
-    if(choice.canonical)v.companion_choice[task.hero]=choice.canonical;
-    if(task.id==='H4'&&choice.canonical==='witness')st.reverseNameConsent=true;
-    if(task.id==='T4'&&choice.canonical==='voluntary'){st.flags.openOath=true;st.reverseNameConsent=true;}
-    if(task.id==='L4'&&choice.canonical==='third-way')st.flags.echoNetwork=true;
-    if(task.id==='D4'&&choice.canonical==='new-system')v.linh_hoa_tan_nguyen=true;
-    if(task.id==='V4'&&choice.canonical==='consent')st.flags.consentChart=true;
-    if(task.reward){v12Record(task.title+' · '+task.reward);}
-    st.flags['task_'+task.id]=true;
-    if(v15HeroDone(task.hero)){
-      v.companion_quest_done??=[];
-      if(!v.companion_quest_done.includes(task.hero))v.companion_quest_done.push(task.hero);
+    // Bản lưu cũ có thể đã ghi nhận nhiệm vụ trước khi giao diện kịp đóng.
+    // Không được return im lặng trong trường hợp này, nếu không người chơi sẽ bị khóa ở hộp thoại.
+    if(st.tasks[task.id]){
+      safe('xóa dấu nhiệm vụ cũ',()=>v15ClearMapMark(x,y));
+      safe('lưu trạng thái nhiệm vụ đã hoàn tất',()=>v15Save());
+      safe('đóng hộp thoại nhiệm vụ đã hoàn tất',()=>closePanel());
+      safe('vẽ lại bản đồ sau nhiệm vụ cũ',()=>paint());
+      setTimeout(()=>safe('hiển thị cảnh truyện đang chờ',()=>v15PlayNextScene()),100);
+      return;
     }
-    if(Number.isInteger(x)&&Number.isInteger(y)&&S.marks?.[y])S.marks[y][x]=null;
-    S.mats=(S.mats||0)+1;
-    V9Core.record(S.v9,'Nhiệm vụ cá nhân · '+task.hero+' · '+task.title+' · '+choice.label+'.');
-    v15QueueSceneConditions(task);
-    v9Ach('archive');v9Check();
-    v15SeedCurrentMap();v15Save();closePanel();paint();
-    setTimeout(v15PlayNextScene,100);
+
+    // Ghi lựa chọn trước để tránh mất quyết định nếu trình duyệt gặp lỗi giữa các bước phụ.
+    st.tasks[task.id]=true;
+    st.taskChoices[task.id]=choice.id;
+    safe('cập nhật cờ lựa chọn',()=>{if(choice.flag)v12SetFlag(choice.flag);});
+    safe('cập nhật độ tin cậy',()=>{
+      v.companion_trust[task.hero]=(v.companion_trust[task.hero]||0)+(choice.trust||0);
+      v.companion_choice_personal??={};
+      v.companion_choice_personal[task.hero]=choice.canonical||choice.id;
+    });
+    safe('áp dụng hiệu ứng lựa chọn',()=>{
+      if(choice.effect){
+        if(choice.effect==='traceDebt')st.trackingDebt=true;
+        if(choice.effect==='echoScar')st.echoScar=true;
+        if(choice.effect==='forcedOath')st.forcedOath=true;
+        if(choice.effect==='prototypeOverload')st.prototypeOverload=true;
+        if(choice.effect==='withheldFuture'){st.flags.futureHidden=true;v.companion_trust['Liễu Nguyệt']=Math.max(0,(v.companion_trust['Liễu Nguyệt']||0)-1);}
+        if(choice.effect==='formulaConfessed')st.flags.formulaConfessed=true;
+        if(choice.effect==='formulaHidden')st.flags.formulaHidden=true;
+        if(choice.effect==='echoNetwork')st.flags.echoNetwork=true;
+        if(choice.effect==='singleRescue')st.flags.singleRescue=true;
+        if(choice.effect==='replacementRisk')st.flags.replacementRisk=true;
+        if(choice.effect==='newSystem'){v.linh_hoa_tan_nguyen=true;st.flags.newSystem=true;}
+        if(choice.effect==='coreBlueprint'){st.flags.coreBlueprint=true;v.founder_archive=true;}
+        if(choice.effect==='inheritCore')st.flags.inheritCore=true;
+        if(choice.effect==='consentChart')st.flags.consentChart=true;
+        if(choice.effect==='reverseConsent')st.reverseNameConsent=true;
+      }
+      if(choice.canonical)v.companion_choice[task.hero]=choice.canonical;
+      if(task.id==='H4'&&choice.canonical==='witness')st.reverseNameConsent=true;
+      if(task.id==='T4'&&choice.canonical==='voluntary'){st.flags.openOath=true;st.reverseNameConsent=true;}
+      if(task.id==='L4'&&choice.canonical==='third-way')st.flags.echoNetwork=true;
+      if(task.id==='D4'&&choice.canonical==='new-system')v.linh_hoa_tan_nguyen=true;
+      if(task.id==='V4'&&choice.canonical==='consent')st.flags.consentChart=true;
+      st.flags['task_'+task.id]=true;
+    });
+    safe('ghi phần thưởng nhiệm vụ',()=>{if(task.reward)v12Record(task.title+' · '+task.reward);});
+    safe('cập nhật tiến độ tuyến nhân vật',()=>{
+      if(v15HeroDone(task.hero)){
+        v.companion_quest_done??=[];
+        if(!v.companion_quest_done.includes(task.hero))v.companion_quest_done.push(task.hero);
+      }
+    });
+    safe('xóa dấu nhiệm vụ trên bản đồ',()=>v15ClearMapMark(x,y));
+    safe('nhận vật liệu nhiệm vụ',()=>{S.mats=(S.mats||0)+1;});
+    safe('ghi nhật ký hành trình',()=>V9Core.record(S.v9,'Nhiệm vụ cá nhân · '+task.hero+' · '+task.title+' · '+choice.label+'.'));
+    safe('xếp cảnh truyện tiếp theo',()=>v15QueueSceneConditions(task));
+    safe('cập nhật thành tựu',()=>{v9Ach('archive');v9Check();});
+    safe('đặt dấu nhiệm vụ tiếp theo',()=>v15SeedCurrentMap());
+    safe('lưu tiến trình sau lựa chọn',()=>v15Save());
+
+    // Luôn giải phóng modal và cập nhật giao diện kể cả khi một bước phụ bị lỗi.
+    safe('đóng hộp thoại sau lựa chọn',()=>{
+      closePanel();
+      if($('panel')?.hidden===false){$('panel').hidden=true;if(S)S.open=false;}
+    });
+    safe('vẽ lại sau lựa chọn',()=>paint());
+    setTimeout(()=>safe('hiển thị cảnh truyện đang chờ',()=>v15PlayNextScene()),100);
   }
 
   function v15ClearMapMark(x,y){
