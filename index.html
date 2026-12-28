@@ -10540,6 +10540,8 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
       var from=Math.floor(before/3),to=Math.floor(d.swordCollectedTotal/3);
       for(var group=from;group<to;group++)giantSwordStrike(h);
     }
+    // Thức tỉnh ngay tại ngưỡng 3 tầng, kể cả khi đang ở giữa chuỗi chí mạng nối đòn.
+    if(!d.swordAwakened&&d.swordStacks>=3)awakenSwordIntent(h);
   }
   function finishSwordSequence(h){
     if(!h||h.n!=="Hàn Phong")return;
