@@ -83,6 +83,21 @@
     S.recruited={[lead]:true};
     rebuildPartyCards();paint();VFX.ensure();v12Hud();v9SaveHub();
   };
+  const rebuildBase=rebuildPartyCards;
+  rebuildPartyCards=function(){
+    rebuildBase();
+    const host=$('party');
+    if(host)host.style.setProperty('--hhl-party-count',String(Math.max(1,S?.party?.length||1)));
+  };
+  const partyStyle=document.createElement('style');
+  partyStyle.id='hhl-progressive-party-layout';
+  partyStyle.textContent=[
+    '#party{grid-template-columns:repeat(var(--hhl-party-count,1),minmax(0,1fr))!important}',
+    '#party .card{max-width:100%;min-width:0}',
+    '@media(min-width:900px){#party .card{max-width:190px}}',
+    '@media(max-width:700px){#party{grid-template-columns:repeat(var(--hhl-party-count,1),minmax(0,1fr))!important}}'
+  ].join('\n');
+  document.head.append(partyStyle);
   const continueBase=v9Continue;
   v9Continue=function(){
     continueBase();
@@ -92,12 +107,19 @@
       C=null;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;
       S.open=false;
     }
+    const previous=[...(S.party||[]),...(S.reserve||[])],known=new Map();
+    for(const h of previous)if(h)known.set(h.heroId||h.n,h);
     const v=ensureRosterState();
-    const known=new Map();
-    for(const h of [...(S.party||[]),...(S.reserve||[])])if(h)known.set(h.heroId||h.n,h);
+    if(legacyPartyMode){
+      v.recruited={[v.protagonist]:true};
+      v.recruitment=Object.fromEntries(HEROES.map(h=>[h.n,h.n===v.protagonist?4:0]));
+      v.party_mode='story_recruitment';
+      v.v15??={version:15,tasks:{},taskChoices:{},scenes:[],sceneQueue:[],activeScene:null,flags:{}};
+      v.v15.tasks??={};v.v15.taskChoices??={};v.v15.scenes??=[];v.v15.sceneQueue??=[];v.v15.flags??={};
+    }
     const names=HEROES.filter(h=>v.recruited[h.n]).map(h=>h.n);
     if(!names.includes(v.protagonist))names.unshift(v.protagonist);
-    const avg=Math.max(1,Math.round((S.party||[]).reduce((n,h)=>n+(h.lv||1),0)/Math.max(1,S.party.length)));
+    const avg=Math.max(1,Math.round((previous.reduce((n,h)=>n+(Number(h.lv)||1),0)||1)/Math.max(1,previous.length)));
     S.party=names.filter((n,i)=>names.indexOf(n)===i).map(name=>{
       const i=indexOf(name),old=known.get(name);
       return old||createHero(i,avg);
