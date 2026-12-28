@@ -212,7 +212,7 @@ const V12_PROLOGUE_SCENES={
 function v12Prologue(){
  const v=v12State(),scene=V12_PROLOGUE_SCENES[v.protagonist]||V12_PROLOGUE_SCENES['Hàn Phong'];
  const lines=[
-  P_('p','Cả năm nhân vật cùng bị tiếng chuông kéo về Thanh Khâu Cổ Lâm. Họ đến từ những con đường khác nhau, nhưng mỗi người đều mang một dấu vết mà sử sách không thể giải thích. Người được chọn chỉ quyết định góc nhìn chính; cả năm đều cùng khởi hành và chiến đấu.'),
+  P_('p','Chỉ có nhân vật được chọn bước vào Thanh Khâu Cổ Lâm. Người ấy đến một mình, mang theo câu hỏi riêng về quá khứ. Bốn người còn lại vẫn ở những vùng đất khác nhau; họ chưa gặp nhau và chưa có lý do để lập thành một đội.'),
   P_('p',scene.text,'item'),
   P_('p','Khi mặt trời bắt đầu lặn, tiếng Chuông Khai Mạch vang lên từ đàn chuông Thanh Khâu. Chiếc bát trà thứ hai trong nhà Lục Nương rơi xuống đất; bà nhìn chiếc ghế trống và chợt không nhớ mình từng chờ ai. Một vệt sáng mỏng kéo dài về phía khu rừng.','sm')
  ];
@@ -648,7 +648,7 @@ function v12Library(tab='codex',fromSummary=false){
   itemV12('Tạ Huyền · Kiến Trúc Sư Đại Trận','Hòa ý thức vào Tầng Lõi để ngăn sửa đổi Ô Trống.');
  }
  if(tab==='help'){
-  itemV12('Đội hình','Cả năm nhân vật khởi hành và chiến đấu cùng nhau. Chọn một người làm nhân vật chính để quyết định góc nhìn, không loại ai khỏi đội.');
+  itemV12('Đội hình','Hành trình bắt đầu với một nhân vật chính duy nhất. Bốn người còn lại xuất hiện ở các hồi và khu vực khác nhau; phải hoàn thành câu chuyện, tìm nhân chứng, xác minh vật chứng và nhận lời đồng hành trước khi họ gia nhập đội.');
   itemV12('Truy Danh','Khi hấp thụ mảnh Khai Danh, dùng nút Truy Danh trên bản đồ để phát hiện một điểm ký ức chưa được nhìn thấy ở tầng hiện tại; tối đa một lần mỗi tầng.');
   itemV12('Thiên Danh','Mỗi khu vực có một mảnh. Hấp thụ tăng sức mạnh nhưng làm ký ức lẫn vào ý thức; khôi phục mở thông tin; phong ấn tránh ảnh hưởng tức thời.');
   itemV12('Kết thúc','Có hai kết thúc thế giới luôn có thể chọn. Nhân Gian Tự Đạo cần đủ bảy mảnh, hồ sơ gốc, Linh Hỏa Tân Nguyên và hoàn thành năm tuyến đồng hành theo lựa chọn tương ứng.');
