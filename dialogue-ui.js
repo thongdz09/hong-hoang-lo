@@ -239,14 +239,14 @@
     if(!S||C)return;
     if(k==='L'){
       const amount=Math.max(0,(S.gold||0)-beforeGold);
-      if(amount)show('LINH THẠCH THU NHẶT',[{speaker:'Người dẫn chuyện',role:'Thu hoạch',text:'Bạn nhặt được '+amount+' linh thạch. Linh lực trong túi tăng lên.'}],[]);
+      if(amount)show('LINH THẠCH THU NHẶT',[{speaker:'Người dẫn chuyện',role:'Phát hiện',text:'Một túi linh thạch còn sót lại giữa lối đi.'},{speaker:S.v12?.protagonist||S.party?.[0]?.n||'Nhân vật chính',role:'Nhặt được tài nguyên',text:'Thu nhặt được '+amount+' linh thạch. Có thể dùng chúng để chuẩn bị cho chặng tiếp theo.'}],[]);
     }else if(k==='M'){
       const amount=Math.max(0,(S.mats||0)-beforeMats);
-      if(amount)show('VẬT LIỆU THU NHẶT',[{speaker:'Người dẫn chuyện',role:'Thu hoạch',text:'Bạn thu được '+amount+' vật liệu tinh luyện. Có thể dùng chúng để cường hóa trang bị.'}],[]);
+      if(amount)show('VẬT LIỆU THU NHẶT',[{speaker:'Người dẫn chuyện',role:'Phát hiện',text:'Một mảnh vật liệu tinh luyện nằm khuất dưới lớp bụi.'},{speaker:S.v12?.protagonist||S.party?.[0]?.n||'Nhân vật chính',role:'Nhặt được tài nguyên',text:'Thu được '+amount+' vật liệu. Có thể mang chúng đến lò luyện để cường hóa trang bị.'}],[]);
     }else if(k==='C'){
       const item=S.inv?.length>beforeInv?S.inv[S.inv.length-1]:null;
       if(item){
-        const details=[{speaker:'Người dẫn chuyện',role:'Mở rương',text:'Chiếc rương cũ bật mở. Bên trong là '+itName(item)+'.'}];
+        const details=[{speaker:'Người dẫn chuyện',role:'Phát hiện',text:'Chiếc rương gỗ cũ bật mở, một luồng linh quang lóe lên từ bên trong.'},{speaker:S.v12?.protagonist||S.party?.[0]?.n||'Nhân vật chính',role:'Chiến lợi phẩm',text:'Ta tìm được '+itName(item)+'. Hãy xem những thuộc tính được khắc trên món đồ này.'}];
         const stats=statText(item),aff=affText(item);
         if(stats)details.push({speaker:'Người dẫn chuyện',role:'Thuộc tính trang bị',text:stats+'.'});
         if(aff)details.push({speaker:'Người dẫn chuyện',role:'Dòng phụ',text:aff+'.'});
