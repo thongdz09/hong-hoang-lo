@@ -1880,7 +1880,7 @@ Vì chủ đề của Hồng Hoang Lộ dựa trên ký ức, tên tuổi và l�
 
 # XI. CỜ TIẾN ĐỘ VÀ ĐIỀU KIỆN TRIỂN KHAI
 
-Phần này là đặc tả cho bước tích hợp sau, chưa phải mã đã triển khai.
+Các namespace và cờ dưới đây đã được triển khai trong `thien-danh-v16.js`. Dữ liệu V16 được lưu riêng dưới `S.v16`, không ghi đè trạng thái V12/V15.
 
 ## 1. Không ghi đè trạng thái cũ
 
@@ -1963,5 +1963,5 @@ Mà là:
 
 **“Khi một hệ thống từng cứu tất cả bắt đầu lựa chọn ai được quyền tồn tại, liệu những người còn sống có đủ can đảm để cùng nhau thay đổi nó?”**
 
-**Trạng thái V16: ĐỀ XUẤT MỞ RỘNG – CHƯA KHÓA CANON, CHƯA TÍCH HỢP MÃ GAME.**
+**Trạng thái V16: ĐÃ TÍCH HỢP VÀO GAME qua `thien-danh-v16.js`; nội dung vẫn là ĐỀ XUẤT MỞ RỘNG – CHƯA KHÓA CANON cho đến khi được duyệt cốt truyện.**
 
