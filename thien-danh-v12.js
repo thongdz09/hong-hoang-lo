@@ -714,10 +714,10 @@ renderOpeningScreen=function(){
   const selected=openingRoster.has(i),b=document.createElement('button');b.type='button';b.className='start-hero'+(selected?' selected':'');
   b.setAttribute('aria-pressed',String(selected));
   b.innerHTML='<span class="start-hero-mark">'+(selected?'★':'○')+'</span><span class="start-portrait"><img src="'+SPRU['h'+i]+'" alt="'+h.n+'"></span><span class="start-hero-copy"><b class="start-hero-name">'+h.n+'</b><small class="start-hero-role">'+h.r+'</small><span class="start-hero-path">'+h.path+'</span><span class="start-hero-style">'+h.style+'</span><span class="start-hero-stats"><i>HP '+h.hp+'</i><i>CÔNG '+h.atk+'</i><i>THỦ '+h.def+'</i><i>TỐC '+h.spd+'</i></span></span>';
-  b.onclick=()=>{openingRoster=new Set([i]);$('start-notice').textContent=h.n+' là nhân vật chính. Cả năm nhân vật vẫn khởi hành và chiến đấu cùng nhau.';renderOpeningScreen();};
+  b.onclick=()=>{openingRoster=new Set([i]);$('start-notice').textContent=h.n+' là nhân vật chính và là người duy nhất trong đội lúc bắt đầu. Bốn người còn lại sẽ xuất hiện ở các hồi sau và chỉ gia nhập sau câu chuyện riêng.';renderOpeningScreen();};
   host.appendChild(b);
  });
- $('start-count').textContent=openingRoster.size+'/5';
+ $('start-count').textContent=openingRoster.size+'/1';
  $('start-begin').disabled=openingRoster.size!==1;
  $('start-begin').setAttribute('aria-disabled',String(openingRoster.size!==1));
  const instruction=$('start-pick-title');if(instruction)instruction.textContent='Chọn nhân vật chính';
