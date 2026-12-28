@@ -8,6 +8,60 @@
   let active=null,typingTimer=0;
   const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 
+  const speechSupported=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+  let voiceEnabled=true;
+  try{const saved=localStorage.getItem('hhl-dialogue-voice');if(saved!==null)voiceEnabled=saved==='on';}catch(_){}
+
+  function stopVoice(){
+    if(!speechSupported)return;
+    try{window.speechSynthesis.cancel();}catch(_){}
+  }
+
+  function speakerVoiceStyle(speaker,role){
+    const name=clean(speaker);
+    const profiles={
+      'Người dẫn chuyện':{rate:.91,pitch:.88},
+      'Nhân vật chính':{rate:.96,pitch:1},
+      'Hàn Phong':{rate:.92,pitch:.82},
+      'Liễu Nguyệt':{rate:.96,pitch:1.12},
+      'Thạch Cương':{rate:.88,pitch:.78},
+      'Diệm Linh':{rate:.97,pitch:1.04},
+      'Tạ Vân Chi':{rate:.93,pitch:1.10}
+    };
+    if(profiles[name])return profiles[name];
+    if(/dẫn chuyện|nhân chứng|hồi âm|bản ghi/i.test(role||''))return profiles['Người dẫn chuyện'];
+    return {rate:.95,pitch:1};
+  }
+
+  function speakLine(line){
+    stopVoice();
+    if(!voiceEnabled||!speechSupported||!line||!line.text)return;
+    try{
+      const utterance=new SpeechSynthesisUtterance(clean(line.text));
+      const voices=window.speechSynthesis.getVoices()||[];
+      const vietnamese=voices.find(v=>/^vi([_-]|$)/i.test(v.lang||''))||
+        voices.find(v=>/vietnamese|tiếng việt/i.test(v.name||''));
+      utterance.lang=vietnamese?.lang||'vi-VN';
+      if(vietnamese)utterance.voice=vietnamese;
+      const style=speakerVoiceStyle(line.speaker,line.role);
+      utterance.rate=style.rate;
+      utterance.pitch=style.pitch;
+      utterance.volume=.96;
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(utterance);
+    }catch(error){console.warn('[HHL Dialogue] Không phát được giọng đọc:',error);}
+  }
+
+  function syncVoiceButton(root){
+    const button=root?.querySelector('.hhl-talk-voice');
+    if(!button)return;
+    button.disabled=!speechSupported;
+    button.textContent=!speechSupported?'Giọng đọc không hỗ trợ':(voiceEnabled?'🔊 Lồng tiếng: Bật':'🔇 Lồng tiếng: Tắt');
+    button.setAttribute('aria-pressed',String(voiceEnabled));
+    button.title='Dùng giọng tiếng Việt có sẵn trên trình duyệt hoặc thiết bị. Nhịp và cao độ được tinh chỉnh theo nhân vật.';
+  }
+
+
   function splitSentences(text){
     const s=clean(text);
     if(!s)return [];
@@ -88,6 +142,7 @@
 
   function removeOverlay(){
     if(typingTimer){clearInterval(typingTimer);typingTimer=0;}
+    stopVoice();
     active=null;
     $id('hhl-talk-overlay')?.remove();
   }
@@ -114,6 +169,7 @@
     choices.hidden=true;choices.replaceChildren();
     next.hidden=false;next.textContent='Đang hiện lời thoại…';
     textEl.textContent='';
+    speakLine(line);
     let pos=0;
     const text=line.text;
     const speed=text.length>180?8:13;
@@ -189,7 +245,7 @@
     root.innerHTML=
       '<div class="hhl-talk-backdrop"></div>'+
       '<section class="hhl-talk-frame" role="dialog" aria-modal="true" aria-label="Đối thoại trong game">'+
-        '<div class="hhl-talk-top"><span class="hhl-talk-scene"></span><span class="hhl-talk-count"></span></div>'+
+        '<div class="hhl-talk-top"><span class="hhl-talk-scene"></span><div class="hhl-talk-top-actions"><button class="hhl-talk-voice" type="button" aria-pressed="true">🔊 Lồng tiếng: Bật</button><span class="hhl-talk-count"></span></div></div>'+
         '<div class="hhl-talk-progress"><i class="hhl-talk-progress-fill"></i></div>'+
         '<div class="hhl-talk-main">'+
           '<div class="hhl-talk-portrait"><div class="hhl-talk-orbit"></div><div class="hhl-talk-glyph">✧</div><div class="hhl-talk-sigil">道</div></div>'+
@@ -204,6 +260,17 @@
     document.body.appendChild(root);
     root.querySelector('.hhl-talk-scene').textContent=String(title||'ĐỐI THOẠI');
     active={root,lines,index:0,buttons:buttons||[],onDone};
+    const voiceButton=root.querySelector('.hhl-talk-voice');
+    syncVoiceButton(root);
+    voiceButton.onclick=e=>{
+      e.stopPropagation();
+      if(!speechSupported)return;
+      voiceEnabled=!voiceEnabled;
+      try{localStorage.setItem('hhl-dialogue-voice',voiceEnabled?'on':'off');}catch(_){}
+      syncVoiceButton(root);
+      if(voiceEnabled&&active)speakLine(active.lines[active.index]);
+      else stopVoice();
+    };
     root.querySelector('.hhl-talk-next').onclick=e=>{e.stopPropagation();advance();};
     root.querySelector('.hhl-talk-frame').addEventListener('click',e=>{
       if(e.target.closest('button'))return;
@@ -264,6 +331,10 @@
     '.hhl-talk-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,11,.12),rgba(4,6,11,.72) 48%,rgba(4,6,11,.91));backdrop-filter:blur(2px)}',
     '.hhl-talk-frame{position:relative;width:min(980px,100%);border:1px solid rgba(213,180,115,.72);border-radius:17px;background:linear-gradient(145deg,rgba(26,31,35,.98),rgba(12,17,22,.98) 64%,rgba(30,22,18,.99));box-shadow:0 22px 70px #000b,0 0 0 3px rgba(8,12,15,.72),inset 0 1px rgba(255,244,205,.12);overflow:hidden;animation:hhlTalkRise .25s ease-out}',
     '.hhl-talk-top{display:flex;justify-content:space-between;align-items:center;padding:11px 17px 8px;color:#c5a66d;font-size:10px;letter-spacing:.16em;font-weight:800}',
+    '.hhl-talk-top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}',
+    '.hhl-talk-voice{border:1px solid #638b7d;border-radius:7px;background:#172b28;color:#c9f3df;padding:6px 9px;font:700 10px/1.2 system-ui;letter-spacing:0;cursor:pointer}',
+    '.hhl-talk-voice[aria-pressed="false"]{border-color:#766d5c;background:#211f1a;color:#c6baa1}',
+    '.hhl-talk-voice:disabled{opacity:.55;cursor:not-allowed}',
     '.hhl-talk-count{font-variant-numeric:tabular-nums;color:#8b9a9a;letter-spacing:.1em}',
     '.hhl-talk-progress{height:2px;background:#ffffff12}.hhl-talk-progress-fill{display:block;height:100%;background:linear-gradient(90deg,#7eb6aa,#e6c27c);transition:width .2s}',
     '.hhl-talk-main{display:grid;grid-template-columns:118px minmax(0,1fr);gap:17px;padding:18px 22px 19px}',
