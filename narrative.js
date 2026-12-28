@@ -165,7 +165,7 @@
         }
       }
       while(converted<remaining){
-        if(!hhlPlace(map,'Q',5,22))break;
+        if(!hhlPlace(map,'Q',5,16))break;
         converted++;
       }
       if(ch&&converted<remaining){
@@ -178,7 +178,7 @@
       const left=Math.max(0,3-(hs.clues||[]).length);
       let have=hhlCountMark(map,'H');
       while(have<left){
-        if(!hhlPlace(map,'H',5,23))break;
+        if(!hhlPlace(map,'H',5,16))break;
         have++;
       }
     }
@@ -190,11 +190,11 @@
     const existingR=hhlFindMark(map,'R');
     if(candidate>=0){
       map.recruitIndex=candidate;
-      if(!existingR)hhlPlace(map,'R',5,19);
+      if(!existingR)hhlPlace(map,'R',5,14);
       const active=st.recruitQuest;
       if(active&&!active.joined){
-        if(active.phase===1&&!hhlFindMark(map,'U'))hhlPlace(map,'U',6,19);
-        if(active.phase===2&&!hhlFindMark(map,'V'))hhlPlace(map,'V',6,19);
+        if(active.phase===1&&!hhlFindMark(map,'U'))hhlPlace(map,'U',6,16);
+        if(active.phase===2&&!hhlFindMark(map,'V'))hhlPlace(map,'V',6,16);
       }
     }
     st.storySeededFloors.push(seedKey);
@@ -416,9 +416,10 @@
       ]);
       return;
     }
-    const ch=V9Core.chapters[(S.week||1)-1];
+    const currentChapter=V9Core.chapters[(S.week||1)-1];
+    const destination=floorInWeek(S.floor)===WEEK_FLOORS?(V9Core.chapters[S.week]?.place||'vùng đất kế tiếp'):(currentChapter.place+' · tầng '+(S.floor+1));
     openPanel('CỔNG BÍ CẢNH · ĐÃ MỞ',[
-      hhlSpeakerCard('Tịch Lam','Sử quan đồng hành',['Ta đã hiểu vì sao cổng chỉ mở sau khi câu chuyện được kể trọn vẹn. Thủ lĩnh giữ con đường, nhưng ký ức mới cho biết chúng ta đang đi đâu.','Phía trước là '+(V9Core.chapters[S.week]?.place||'một vùng đất chưa biết')+'. Đừng chỉ tìm kẻ mạnh hơn; hãy lắng nghe những người sống ở nơi đó.'],'main'),
+      hhlSpeakerCard('Tịch Lam','Sử quan đồng hành',['Ta đã hiểu vì sao cổng chỉ mở sau khi câu chuyện được kể trọn vẹn. Thủ lĩnh giữ con đường, nhưng ký ức mới cho biết chúng ta đang đi đâu.','Phía trước là '+destination+'. Đừng chỉ tìm kẻ mạnh hơn; hãy lắng nghe những người sống ở nơi đó.'],'main'),
       hhlTag('ĐÃ HẠ THỦ LĨNH · ĐÃ THU THẬP MANH MỐI CẦN THIẾT')
     ],[
       {l:'Bước qua cổng',f:()=>{
@@ -445,7 +446,7 @@
       {l:'Ở lại tìm hiểu câu chuyện',f:()=>{
         st.recruitQuest={heroIndex:index,phase:1,trust:0,joined:false,origin:{x,y},startedFloor:S.floor,startedWeek:S.week,choices:[]};
         hhlLog('Bắt đầu hành trình kết giao với '+HEROES[index].n+'.');
-        const pos=hhlPlace(S,'U',5,18);
+        const pos=hhlPlace(S,'U',5,16);
         if(!pos)msg('Chưa tìm được vị trí cho nhân chứng. Hãy khám phá thêm một vùng đất.');
         hhlSave();closePanel();
       }},
@@ -506,7 +507,7 @@
     hhlClearMark(x,y);
     q.choices.push(choice);q.trust=(q.trust||0)+(choice==='trust'?1:0);
     q.phase=phase===1?2:3;
-    const pos=phase===1?hhlPlace(S,'V',5,18):null;
+    const pos=phase===1?hhlPlace(S,'V',5,16):null;
     if(phase===1&&!pos)msg('Vật chứng sẽ xuất hiện khi bạn sang khu vực mới.');
     hhlLog((HEROES[q.heroIndex]?.n||'Đồng hành')+' · '+(phase===1?'đã gặp nhân chứng':'đã xác minh vật chứng'));
     V9Core.record(S.v9,'Kết giao '+HEROES[q.heroIndex].n+' · '+(phase===1?'nghe nhân chứng':'xác minh vật chứng')+'.');
@@ -568,7 +569,7 @@
       ctx.strokeStyle=color;ctx.lineWidth=Math.max(1.5,size*.055);ctx.stroke();
       ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.font='bold '+Math.max(9,size*.62)+'px serif';
-      ctx.fillText(k==='Q'?'史':k==='H'?'憶':k==='R'?'…':k==='U'?'人':'證',x,y+size*.015);
+      ctx.fillText(k==='Q'?'S':k==='H'?'K':k==='R'?'G':k==='U'?'N':'V',x,y+size*.015);
       ctx.restore();return;
     }
     return hhlBaseGlyph(k,x,y,size);
@@ -581,7 +582,7 @@
   function hhlInstallTrack(){
     if(document.getElementById('hhl-story-track'))return;
     const track=document.createElement('section');track.id='hhl-story-track';track.hidden=true;
-    track.innerHTML='<div class="hhl-track-top"><div><small>HỒ SƠ TRUYỆN</small><strong class="hhl-track-title"></strong></div><button type="button" class="hhl-track-open">Nhật ký</button></div><div class="hhl-track-summary"></div><div class="hhl-track-hero"></div><div class="hhl-track-side"></div>';
+    track.innerHTML='<div class="hhl-track-top"><div><small>HỒ SƠ TRUYỆN</small><strong class="hhl-track-title"></strong></div><button type="button" class="hhl-track-open">Nhật ký</button></div><div class="hhl-track-summary"></div><div class="hhl-track-hero"></div><div class="hhl-track-side"></div><div class="hhl-track-legend">S · Chính truyện　 K · Ký ức　 G · Gặp đồng hành　 N · Nhân chứng　 V · Vật chứng</div>';
     track.querySelector('button').addEventListener('click',hhlOpenJournal);
     const hud=document.getElementById('v11-pressure');
     if(hud)hud.after(track);else document.querySelector('.wrap')?.insertBefore(track,document.getElementById('map-area'));
@@ -597,7 +598,7 @@
     '.hhl-track-title{display:block;color:#f0d89d;font-size:13px;letter-spacing:.04em}',
     '.hhl-track-open{min-height:32px;padding:4px 12px;font-size:11px;border-color:#8eaa8b;background:linear-gradient(180deg,#304639,#172b24);color:#e6f1d8}',
     '.hhl-track-summary,.hhl-track-hero,.hhl-track-side{font-size:11px;color:#d4d5bd;margin-top:4px;line-height:1.45}',
-    '.hhl-track-hero{color:#e8c98b}.hhl-track-side{color:#aac5b7}',
+    '.hhl-track-hero{color:#e8c98b}.hhl-track-side{color:#aac5b7}.hhl-track-legend{margin-top:5px;padding-top:5px;border-top:1px solid #d9bd7b22;color:#91a99a;font-size:9px;letter-spacing:.02em}',
     '.hhl-dialogue{border:1px solid rgba(206,177,119,.32);border-radius:11px;padding:12px;background:linear-gradient(140deg,rgba(48,42,29,.78),rgba(17,20,18,.96));box-shadow:inset 0 1px 0 #fff2}',
     '.hhl-dialogue-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}',
     '.hhl-dialogue-seal{width:38px;height:38px;display:grid;place-items:center;flex:none;border:1px solid #d5b675;border-radius:10px;background:radial-gradient(circle,#5d5034,#211d17);color:#f0d18d;font-size:21px}',
