@@ -718,6 +718,29 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
 }
 </style>
 
+
+<style id="hhl-boss-hud-v2">
+/* Dedicated boss health HUD: independent from the flex-sized enemy cards. */
+#boss-hud{
+  position:absolute;z-index:12;top:10px;left:50%;transform:translateX(-50%);
+  width:min( min(560px, 58%), calc(100% - 28px));padding:8px 14px 9px;
+  border:1px solid rgba(235,157,113,.78);border-radius:10px;
+  background:linear-gradient(180deg,rgba(37,17,16,.94),rgba(12,9,10,.91));
+  box-shadow:0 5px 18px #0009,inset 0 1px 0 rgba(255,220,190,.14),0 0 18px rgba(190,55,39,.18);
+  pointer-events:none;box-sizing:border-box;
+}
+#boss-hud[hidden]{display:none!important}
+#boss-hud .boss-hud-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+#boss-hud .boss-hud-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffe2c6;font-size:clamp(10px,1.2vw,14px);font-weight:800;letter-spacing:.08em;text-shadow:0 2px 5px #000}
+#boss-hud .boss-hud-value{flex:none;color:#ffc9a4;font:700 10px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#boss-hud .boss-hud-track{height:12px;overflow:hidden;border:1px solid rgba(255,211,178,.55);border-radius:8px;background:rgba(5,3,4,.96);box-shadow:inset 0 2px 4px #000}
+#boss-hud .boss-hud-fill{display:block;width:100%;height:100%;border-radius:7px;background:linear-gradient(90deg,#741a20 0%,#bd302d 48%,#ff7657 100%);box-shadow:0 0 10px rgba(255,79,58,.6);transition:width .2s ease}
+#battlefield:has(#boss-hud:not([hidden])) #arena-enemies .lane-label{opacity:.48}
+@media(max-width:700px){
+ #boss-hud{top:8px;width:calc(100% - 22px);padding:7px 10px}
+ #boss-hud .boss-hud-track{height:10px}
+}
+</style>
 </head>
 <body>
 <div id="fx"></div>
@@ -807,6 +830,10 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
       <div class="arena-mist"></div><div class="arena-ridges"></div><div class="arena-ground"></div><div class="arena-skyline"></div><div class="arena-atmosphere"></div>
       <div id="arena-allies" class="arena-team allies-team"><div class="lane-label">TIÊN TU · ĐỘI HÌNH</div></div>
       <div class="arena-emblem">道</div>
+      <div id="boss-hud" hidden aria-live="polite" aria-label="Sinh lực thủ lĩnh">
+        <div class="boss-hud-top"><span class="boss-hud-name" id="boss-hud-name">THỦ LĨNH</span><span class="boss-hud-value" id="boss-hud-value">0 / 0</span></div>
+        <div class="boss-hud-track" role="progressbar" aria-label="Sinh lực boss" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i class="boss-hud-fill" id="boss-hud-fill"></i></div>
+      </div>
       <div id="arena-enemies" class="arena-team enemies-team"><div class="lane-label">YÊU TÀ · ĐỐI ĐỊCH</div><div class="boss-phase" id="boss-phase"></div><div class="row" id="foes"></div></div>
       <div class="arena-bottom-glow"></div>
     </div>
@@ -2370,6 +2397,22 @@ function paint(){
   });
   if(C){
     renderTurns();
+    const bossHud=$('boss-hud');
+    const hudBoss=C.foes.find(f=>f.boss&&f.hp>0);
+    if(bossHud){
+      bossHud.hidden=!hudBoss;
+      if(hudBoss){
+        const hpMax=Math.max(1,Number(hudBoss.max)||1);
+        const hpNow=Math.max(0,Math.min(hpMax,Number(hudBoss.hp)||0));
+        const pct=Math.max(0,Math.min(100,hpNow/hpMax*100));
+        $('boss-hud-name').textContent=hudBoss.n||'THỦ LĨNH';
+        $('boss-hud-value').textContent=Math.round(hpNow).toLocaleString('vi-VN')+' / '+Math.round(hpMax).toLocaleString('vi-VN');
+        $('boss-hud-fill').style.width=pct+'%';
+        const track=bossHud.querySelector('.boss-hud-track');
+        track.setAttribute('aria-valuenow',String(Math.round(pct)));
+        track.setAttribute('aria-valuetext',Math.round(hpNow)+' / '+Math.round(hpMax));
+      }
+    }
     C.foes.forEach((f,i)=>{
       const c=$('foes').children[i];
       c.classList.toggle('dead',f.hp<=0);
