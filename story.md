@@ -12,14 +12,19 @@ Thiên Danh Đại Trận được bảy người sáng lập tạo ra để duy
 
 Câu chuyện đặt ra câu hỏi: liệu có thể cứu thế giới mà không tước đoạt quyền tồn tại của từng cá nhân?
 
-### Nguyên tắc đội hình
-Cả **năm nhân vật luôn cùng khởi hành và chiến đấu trong một đội**. Người chơi chỉ chọn một nhân vật làm nhân vật chính để quyết định góc nhìn kể chuyện. Không có tuyển người, loại thành viên hay đội dự bị.
+### Nguyên tắc đội hình và chiêu mộ
+Người chơi chọn **một nhân vật chính** ở màn hình bắt đầu. Hành trình mở ra với đúng một nhân vật trong đội; không có bốn đồng đội tự động đi theo.
 
-1. Hàn Phong
-2. Liễu Nguyệt
-3. Thạch Cương
-4. Diệm Linh
-5. Tạ Vân Chi
+Bốn nhân vật còn lại xuất hiện tại vùng đất gắn với câu chuyện của họ. Mỗi người chỉ gia nhập sau một chuỗi sự kiện riêng gồm bốn bước: **gặp lần đầu → nghe nhân chứng → xác minh vật chứng → trở lại và nhận lời đồng hành**. Chạm vào NPC hoặc nói một câu duy nhất không thể chiêu mộ họ.
+
+Thứ tự xuất hiện mặc định:
+1. **Hàn Phong – Hồi I, Thanh Khâu Cổ Lâm:** quá khứ Ô Trống và Họ Giữ Danh.
+2. **Liễu Nguyệt – Hồi II, Hàn Uyên Băng Cốc:** chiếc bình hồi âm và dấu vết Liễu An.
+3. **Diệm Linh – Hồi III, Xích Viêm Hỏa Vực:** công thức lò luyện và trách nhiệm với Linh Hỏa.
+4. **Thạch Cương – Hồi IV, Vạn Cốt Hoang Nguyên:** mười ba dấu chân, Từ Mặc và lời thề Trấn Nhạc.
+5. **Tạ Vân Chi – Hồi VI, Cửu Thiên Lôi Trì:** Thiên Đồ, các nhánh tương lai và quyền lựa chọn.
+
+Nếu người chơi chọn một trong năm người làm nhân vật chính, người đó có sẵn từ đầu và bỏ qua chuỗi chiêu mộ của chính mình. Bốn người còn lại vẫn phải gặp và kết giao theo hành trình. Đội hình tăng dần từ 1 lên tối đa 5 người; chỉ nhân vật đã gia nhập mới tham gia chiến đấu.
 
 ---
 
@@ -212,7 +217,7 @@ Cái giá:
 
 ## 11. Mở đầu theo nhân vật chính
 
-Cả năm người đều bị tiếng chuông kéo về Thanh Khâu Cổ Lâm. Chọn nhân vật chính chỉ đổi góc nhìn mở đầu, không đổi đội hình.
+Chỉ nhân vật được chọn bước vào Thanh Khâu Cổ Lâm ở đầu hành trình. Mỗi lựa chọn mở một góc nhìn và một động cơ riêng; bốn nhân vật còn lại chưa xuất hiện trong đội. Họ sẽ được gặp tại khu vực gắn với câu chuyện của mình và chỉ gia nhập sau chuỗi điều tra, nhân chứng, vật chứng và lời mời.
 
 - **Hàn Phong:** đêm trước tiếng chuông, cậu ngồi bên thanh kiếm cũ không gia huy. Khi chạm chuôi kiếm, cậu thấy bảy chiếc ghế sáng và một vị trí trống. Một giọng nói: “Ngươi đã trả lại nó một lần.”
 - **Liễu Nguyệt:** chữa trị cho người đàn ông mất ký ức về người thân; ông chỉ còn cảm giác đang chờ đợi. Cô nhận ra ký ức bị lấy đi có chủ đích.
@@ -238,7 +243,7 @@ Kết cục phải phản ánh hành trình, không nên có nút cho chọn l�
 
 1. Không biến Ô Trống thành vật phẩm.
 2. Không biến Hàn Phong thành người duy nhất có quyền sở hữu Ô Trống.
-3. Năm nhân vật luôn là một đội; chỉ chọn một nhân vật chính để đổi góc nhìn.
+3. Bắt đầu với một nhân vật chính; các đồng đội gia nhập dần qua những chuỗi kết giao riêng. Người chưa gia nhập không được tính là thành viên đội và không xuất hiện trong trận chiến.
 4. Vạn Giới Tịch Danh là biến cố ở mốc năm mảnh.
 5. Sáu mảnh mới mở quyền can thiệp Tầng Lõi.
 6. Nghi Thức Phản Danh chỉ một lần và phải có cái giá.
@@ -268,7 +273,7 @@ Kết cục phải phản ánh hành trình, không nên có nút cho chọn l�
 
 ---
 
-**Hết hồ sơ cốt truyện – Thiên Danh Biến V12**
+**Hết hồ sơ cốt truyện – Thiên Danh Biến V12 · cập nhật mô hình chiêu mộ theo hành trình**
 
 ---
 
@@ -281,23 +286,23 @@ Kết cục phải phản ánh hành trình, không nên có nút cho chọn l�
 - 7 hồi.
 - 20 nhiệm vụ cá nhân.
 - 12 cảnh điện ảnh quan trọng.
-- Không thay đổi đội hình cố định năm người.
+- Đội hình tăng dần từ một nhân vật chính lên tối đa năm thành viên qua các sự kiện kết giao.
 
 ## I. Quy tắc cốt truyện chung
 
-### 1. Đội hình cố định
+### 1. Đội hình phát triển theo hành trình
 
-Năm nhân vật là một đội xuyên suốt trò chơi:
+Năm nhân vật là đội hình cuối cùng, nhưng **không có mặt cùng lúc từ đầu**. Người chơi chỉ chọn một nhân vật chính; các nhân vật còn lại bắt đầu ở địa điểm riêng và được chiêu mộ theo tiến trình:
 
-| Nhân vật | Vai trò trong câu chuyện | Chủ đề cá nhân |
-|---|---|---|
-| Hàn Phong | Nhân chứng của Ô Trống | Danh tính và quyền sở hữu |
-| Liễu Nguyệt | Người nghe hồi âm ký ức | Tình thân và sự buông bỏ |
-| Thạch Cương | Người giữ lời thề | Trách nhiệm và quyền được lựa chọn |
-| Diệm Linh | Người cải tiến lò luyện | Trách nhiệm với sai lầm |
-| Tạ Vân Chi | Người nhìn thấy các nhánh tương lai | Tự do và định mệnh |
+| Nhân vật | Hồi / địa điểm gặp mặc định | Vai trò trong câu chuyện | Chủ đề cá nhân |
+|---|---|---|---|
+| Hàn Phong | I · Thanh Khâu Cổ Lâm | Nhân chứng của Ô Trống | Danh tính và quyền sở hữu |
+| Liễu Nguyệt | II · Hàn Uyên Băng Cốc | Người nghe hồi âm ký ức | Tình thân và sự buông bỏ |
+| Diệm Linh | III · Xích Viêm Hỏa Vực | Người cải tiến lò luyện | Trách nhiệm với sai lầm |
+| Thạch Cương | IV · Vạn Cốt Hoang Nguyên | Người giữ lời thề | Trách nhiệm và quyền được lựa chọn |
+| Tạ Vân Chi | VI · Cửu Thiên Lôi Trì | Người nhìn thấy các nhánh tương lai | Tự do và định mệnh |
 
-Không có nhiệm vụ nào khiến một nhân vật rời đội vĩnh viễn. Dù nhiệm vụ tập trung vào ai, bốn người còn lại vẫn tham gia, hỗ trợ, tranh luận hoặc chịu ảnh hưởng từ kết quả.
+Sau khi gia nhập, nhân vật trở thành thành viên chính thức và không bị loại khỏi đội vĩnh viễn. Trước thời điểm gia nhập, họ chỉ xuất hiện với tư cách NPC hoặc nhân vật của tuyến truyện riêng; không được viết lời thoại như thể họ đã là đồng đội.
 
 ### 2. Quy tắc thời gian
 
@@ -306,13 +311,13 @@ Không có nhiệm vụ nào khiến một nhân vật rời đội vĩnh viễn
 1. **Trước cốt truyện chính nhiều năm:** Biến cố Trạm Trấn Nhạc và sự hy sinh của Từ Mặc.
 2. **Trước cốt truyện chính nhiều năm:** Hàn Phong từ bỏ Ô Trống, cắt đường truy vết của Tầng Lõi.
 3. **Trước cốt truyện chính một thời gian:** Diệm Linh cải tiến công thức lò luyện, chưa biết nó bị sử dụng sai mục đích.
-4. **Hồi I:** Năm người cùng xuất phát từ Thanh Khâu.
-5. **Hồi II:** Liễu Nguyệt và Diệm Linh phát hiện mối liên hệ giữa hồi âm ký ức và công thức lò.
-6. **Hồi III:** Linh Hỏa Tân Nguyên xuất hiện dưới dạng nguyên mẫu bất ổn.
-7. **Hồi IV:** Bí mật Từ Mặc, Họ Giữ Danh và Tạ Huyền được mở rộng.
-8. **Hồi V:** Thu thập mảnh thứ năm, Vạn Giới Tịch Danh xảy ra. Đội trở về Trấn Mộc Tê và phát hiện Lục Nương không còn nhớ Lâm Dư.
-9. **Hồi VI:** Thu thập mảnh thứ sáu, thực hiện Nghi Thức Phản Danh một lần.
-10. **Hồi VII:** Cả năm mở mảnh Cân Bằng và quyết định kết cục thế giới.
+4. **Hồi I:** Nhân vật chính đến Thanh Khâu một mình. Nếu chưa chọn Hàn Phong làm nhân vật chính, người chơi gặp Hàn Phong tại Bến Chuông Vỡ và chỉ có thể mời cậu sau khi nghe nhân chứng, kiểm tra thẻ danh chứng và nói chuyện lại.
+5. **Hồi II:** Tại Hàn Uyên, người chơi gặp Liễu Nguyệt. Cô chỉ cân nhắc đồng hành sau khi người chơi hiểu chiếc bình hồi âm đang giữ tiếng gọi của Liễu An cùng dấu vết các linh hồn khác.
+6. **Hồi III:** Tại Xích Viêm, người chơi gặp Diệm Linh và Cửu Đăng. Việc chiêu mộ gắn với bản vẽ lò, sổ ghi thất thoát và trách nhiệm của người cải tiến công thức.
+7. **Hồi IV:** Tại Vạn Cốt, người chơi gặp Thạch Cương. Muốn ông gia nhập phải làm rõ mười ba dấu chân, nghe lời chứng của đoàn người và xác minh hồi âm Từ Mặc.
+8. **Hồi V:** Thu thập mảnh thứ năm, Vạn Giới Tịch Danh xảy ra. Những người đã gia nhập cùng trở về Trấn Mộc Tê và phát hiện Lục Nương không còn nhớ Lâm Dư.
+9. **Hồi VI:** Tại Cửu Thiên, người chơi gặp Tạ Vân Chi và Tạ Huyền. Muốn cô đồng hành phải công khai các nhánh tương lai và chứng minh Thiên Đồ không được dùng để quyết định thay người khác; sau đó thực hiện Nghi Thức Phản Danh một lần.
+10. **Hồi VII:** Khi đã quy tụ đủ năm nhân vật, cả đội mở mảnh Cân Bằng và quyết định kết cục thế giới.
 
 ### 3. Quy tắc về bí mật
 
