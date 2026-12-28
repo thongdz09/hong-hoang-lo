@@ -1,5 +1,7 @@
 
-/* V12 — Thiên Danh Biến. Five heroes travel and fight as one permanent party. */
+/* Hồng Hoang Lộ — Thiên Danh V16 (consolidated).
+   Includes the V12 campaign core and V16 narrative systems in one file.
+   V16 hooks boot after DOMContentLoaded so V15 and later UI wrappers are ready. */
 const V12_ALL_HEROES=[0,1,2,3,4];
 let V12_PROTAGONIST='Hàn Phong';
 const V12_FOUNDERS=[
