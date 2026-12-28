@@ -385,7 +385,7 @@
     if(S?.v12?.recruited?.[name]||phase>=4)return null;
     return {recruit,phase,story:V15_RECRUIT_STORIES[name]};
   }
-  function v15RecruitDialogue(name,kind){
+  function v15RecruitDialogue(name,kind,x,y){
     const info=v15RecruitDisplay(name);if(!info)return;
     const {recruit,phase,story}=info;
     const stage=kind==='R'?(phase===0?'intro':'invitation'):kind==='U'?'witness':'proof';
@@ -394,7 +394,7 @@
     const lines=story[stage]||[];
     const nodes=[hhlTag('HÀNH TRÌNH KẾT GIAO · '+name.toUpperCase()+' · '+(phase+1)+'/4'),
       hhlTag(tag),
-      ...lines.map(d=>v15DialogueNode(d[0],d[1],d[2])),
+      ...lines.map(d=>v15DialogueNode(d[0]==='Nhân vật chính'?(S.v12.protagonist||'Nhân vật chính'):d[0],d[1],d[2])),
       P_('p',stage==='intro'?'Cuộc gặp mới chỉ mở đầu câu chuyện. Hãy tìm nhân chứng ở khu vực tiếp theo; nhân vật chưa gia nhập đội.':
         stage==='witness'?'Lời kể chưa đủ. Cần một vật chứng độc lập để xác minh điều đã xảy ra.':
         stage==='proof'?'Vật chứng đã được kiểm tra. Hãy quay lại nói chuyện với nhân vật để nghe quyết định cuối cùng.':
@@ -551,8 +551,8 @@
     const body=$('pbody');
     if(body){
       const protagonist=S?.v12?.protagonist||'Nhân vật chính';
-      body.appendChild(P_('p',protagonist+' là người duy nhất bước vào Thanh Khâu lúc bắt đầu. Người ấy nghe tiếng chuông, gặp Tịch Lam và lần đầu nhìn thấy dấu vết dẫn đến Ô Trống. Bốn nhân vật còn lại đang sống ở những vùng đất khác; họ chưa biết nhau và chưa có lý do để lập thành một đội.','item'));
-      body.appendChild(P_('p','Muốn có thêm đồng đội, hãy làm quen với họ, lắng nghe người liên quan, kiểm chứng vật chứng và tôn trọng quyết định gia nhập của từng người.','sm'));
+      body.appendChild(P_('p',protagonist+' là người duy nhất bước vào Thanh Khâu lúc bắt đầu. Người ấy nghe tiếng chuông, gặp Tịch Lam và lần đầu nhìn thấy dấu vết dẫn đến Ô Trống. Bốn người còn lại đang sống ở những vùng đất khác; họ sẽ chỉ xuất hiện khi câu chuyện đưa hành trình đến nơi của họ.','item'));
+      body.appendChild(P_('p','Muốn có thêm đồng đội, hãy gặp họ tại vùng đất của họ, lắng nghe nhân chứng, kiểm chứng vật chứng rồi quay lại nghe quyết định của chính họ. Một cuộc gặp không tự động biến thành lời mời gia nhập.','sm'));
       const st=v15State();if(st&&!st.scenes.includes(1))st.scenes.push(1);
     }
   };
