@@ -7203,7 +7203,7 @@ function renderOpeningScreen(){
   const count=openingRoster.size;
   $('start-count').textContent=count+'/1';
   $('start-begin').disabled=count!==1;
-  $('start-begin').setAttribute('aria-disabled',count!==1?'false':'true');
+  $('start-begin').setAttribute('aria-disabled',count===1?'false':'true');
 }
 function beginChosenRun(){
   if(openingRoster.size!==1)return;
