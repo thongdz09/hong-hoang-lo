@@ -182,6 +182,10 @@
     const v=S.v12;
     v.v15??={version:15,tasks:{},taskChoices:{},scenes:[],sceneQueue:[],activeScene:null,flags:{},trackingDebt:false,reverseNameConsent:false,echoScar:false,prototypeOverload:false};
     v.v15.tasks??={};v.v15.taskChoices??={};v.v15.scenes??=[];v.v15.sceneQueue??=[];v.v15.flags??={};
+    if(v.v15.activeScene&&!v.v15.scenes.includes(v.v15.activeScene)){
+      if(!v.v15.sceneQueue.includes(v.v15.activeScene))v.v15.sceneQueue.unshift(v.v15.activeScene);
+      v.v15.activeScene=null;
+    }
     return v.v15;
   }
   function v15Save(){
@@ -326,7 +330,7 @@
         ctx.save();const r=size*.47;
         ctx.fillStyle='rgba(12,24,22,.96)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
         ctx.strokeStyle='#e7c47b';ctx.lineWidth=Math.max(1.6,size*.06);ctx.stroke();
-        ctx.fillStyle='#f1dba5';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(9,size*.62)+'px serif';ctx.fillText('緣',x,y+size*.015);ctx.restore();return;
+        ctx.fillStyle='#f1dba5';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(9,size*.62)+'px serif';ctx.fillText('N',x,y+size*.015);ctx.restore();return;
       }
       return baseGlyph(k,x,y,size);
     };
@@ -550,6 +554,22 @@
     [['Thiên Khắc','Ý Chí Cân Bằng','“Ta không phủ nhận những người đã mất. Ta chỉ không chấp nhận thế giới có thể sụp đổ lần nữa vì các ngươi muốn mọi người tự quyết.”'],['Hàn Phong','Kiếm tu','“Ô Trống không phải ngai vàng. Người giữ nó không được quyền sở hữu những người khác.”'],['Liễu Nguyệt','Y tu','“Người bị xóa tên không phải chi phí có thể gộp lại.”'],['Thạch Cương','Thể tu','“Một lời thề không có quyền rút lui chỉ là mệnh lệnh.”'],['Diệm Linh','Người nghiên cứu','“Một hệ thống không biết dừng sẽ lặp lại tai họa.”'],['Tạ Vân Chi','Người giải mã','“Tương lai không phải thứ một người được quyền viết thay tất cả.”']]
   ];
 
+  const V15_CHAPTER_INTROS=[
+    [['Tịch Lam','Sử quan đồng hành','“Thanh Khâu không chỉ mất một cái tên. Nó mất cả cách chứng minh người ấy từng sống. Chúng ta phải tìm lời chứng của người còn nhớ, người giữ nghi lễ và dấu tích của Ô Trống.”'],['Hàn Phong','Kiếm tu','“Ta sẽ không rời khu rừng trước khi biết vì sao dấu kiếm của mình xuất hiện ở đây.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Ba con đường đều dẫn về cùng một khoảng trắng. Ta nghĩ đó là nơi phải bắt đầu.”']],
+    [['Tịch Lam','Sử quan đồng hành','“Dấu khắc ở Thanh Khâu dẫn tới một trang án bị đóng băng. Có người đã sửa lịch sử rồi dùng băng giữ nguyên phần bị sửa.”'],['Liễu Nguyệt','Y tu','“Chiếc bình của ta vang lên rõ hơn ở nơi này. Nhưng ta sẽ không rút ký ức khi chưa biết nó đang giữ ai.”'],['Diệm Linh','Người nghiên cứu','“Đường dẫn bên ngoài đang hút năng lượng khỏi băng. Ta sẽ tìm điểm nối.”']],
+    [['Tịch Lam','Sử quan đồng hành','“Dấu mực đỏ ở Băng Cốc dẫn tới Xích Viêm. Ở đó có lò luyện từng được dùng để bù năng lượng cho đại trận.”'],['Diệm Linh','Người nghiên cứu','“Nếu công thức có nét của ta, ta sẽ không trốn tránh. Ta cần biết mình đã góp phần vào điều gì.”'],['Thạch Cương','Thể tu','“Không ai được đổi ký ức người khác lấy sự ổn định mà không hỏi.”']],
+    [['Tịch Lam','Sử quan đồng hành','“Tro của lò dẫn đến kho hồ sơ bị chôn dưới Vạn Cốt. Lần này, ta cần tên gốc và lời chứng, không chỉ một bản kể.”'],['Thạch Cương','Thể tu','“Ta nhận ra dấu chân ở đây. Có một người thứ mười ba trong ký ức của ta.”'],['Hàn Phong','Kiếm tu','“Đọc được một cái tên không có nghĩa ta có quyền gọi người ấy trở về.”']],
+    [['Tịch Lam','Sử quan đồng hành','“Năm mảnh sẽ khiến tầng lõi tự vận hành. Nếu hồ sơ Mặc Thư đúng, biến cố sắp tới không cần ai ra lệnh.”'],['Liễu Nguyệt','Y tu','“Ta nghe rất nhiều hồi âm. Ta sẽ không gom chúng thành một giọng, kể cả khi trong đó có Liễu An.”'],['Diệm Linh','Người nghiên cứu','“Ta cần nói rõ công thức lò có thể đang giữ các hồi âm trước khi chúng ta can thiệp.”']],
+    [['Tịch Lam','Sử quan đồng hành','“Sáu mảnh đã mở quyền chạm tới Tầng Lõi. Nhưng quyền can thiệp không phải quyền quyết định thay thế giới.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Ta sẽ trình bày mọi nhánh ta thấy. Không nhánh nào bị giấu để ép người khác chọn.”'],['Thạch Cương','Thể tu','“Ta phải giải phóng lời thề cũ trước khi nó thành xiềng xích cho người đi cùng.”']],
+    [['Tịch Lam','Sử quan đồng hành','“Mảnh thứ bảy không phải phần thưởng. Nó mở quyền tái cấu trúc và buộc chúng ta trả lời câu hỏi đã theo suốt bảy vùng đất.”'],['Hàn Phong','Kiếm tu','“Ta không muốn làm chủ Ô Trống. Nếu nó tồn tại, nó phải để người khác có quyền nói không.”'],['Tạ Huyền','Kiến trúc sư Tầng Lõi','“Thiên Khắc đang chờ. Hãy mang theo bằng chứng và những lựa chọn các con đã thật sự sống qua.”']]
+  ];
+  const V15_PROTAGONIST_REACTIONS={
+    'Hàn Phong':['Dấu kiếm ở Thanh Khâu giống nét khắc trên thanh kiếm của ta. Ta sẽ lần theo nó, nhưng không lấy một danh chứng làm quyền sở hữu người đã mất.','Băng giữ lại căn nhà trong ký ức. Ta nhận ra chiếc ghế nhỏ, nhưng sẽ không ép bản thân nhớ điều mà ký ức chưa trả lại.','Công thức trong tro có nét giống danh chứng. Ta hiểu vì sao dấu vết Họ Giữ Danh bị biến thành đường truy vết.','Hồ sơ Mặc Thư có thể chứng minh Từ Mặc và những người bị xóa từng tồn tại. Ta phải làm chứng thay vì tự quyết định thay họ.','Trong dòng hồi âm có dấu vết gia tộc ta. Ta sẽ không đổi nó lấy quyền điều phối người khác.','Ta từng cắt đường truy vết. Lần này ta sẽ nói rõ cái giá và hỏi bốn người còn lại.','Ô Trống không phải thanh kiếm mạnh nhất. Nó là trách nhiệm phải biết dừng trước khi biến ngoại lệ thành quyền lực.'],
+    'Liễu Nguyệt':['Ta nhận ra cảm giác mất mát của Lục Nương. Ta sẽ không tự ý điền vào chỗ trống của người khác.','Băng giữ được tiếng gọi của Liễu An, nhưng tiếng gọi không phải toàn bộ em ta. Ta cần biết ai đang cùng bị giữ.','Lò luyện đang đốt thứ ta nghe được trong hồi âm. Ta phải cứu người mà không biến linh hồn khác thành cái giá.','Hồ sơ có tên của nhiều người mất tích. Ta sẽ ghi từng người, không gộp họ thành con số.','Nếu Liễu An ở trong dòng sông cùng hàng nghìn linh hồn, ta sẽ tìm cách để từng người tự nhận lại hồi âm.','Ta cần biết giới hạn của nghi thức trước khi chạm vào ký ức. Lòng thương không cho ta quyền quyết định thay người khác.','Ta muốn đưa Liễu An về nhà, nhưng em phải có quyền chọn cuộc sống của mình.'],
+    'Thạch Cương':['Một cánh cổng chỉ được mở sau khi biết ai bị bỏ lại. Ta sẽ không gọi sự im lặng là đồng thuận.','Người giữ ký ức từng hy sinh trong tình thế khẩn cấp. Ta hiểu nỗi sợ mất thành trì, nhưng lời thề phải có quyền kết thúc.','Nếu lò luyện cần người đứng canh mãi mãi, đó không phải hệ thống an toàn. Ta sẽ yêu cầu giới hạn rõ ràng.','Mười ba dấu chân không thể bị rút xuống còn mười hai chỉ vì hồ sơ bị sửa. Ta sẽ ghi nhận cả người ở ngoài cổng.','Hải Hải giữ những lời thề cũ. Ta phải phân biệt lời hứa tự nguyện với mệnh lệnh được truyền lại.','Ta sẽ giải phóng lời thề cũ và lập lời thề mới có quyền đồng thuận, giới hạn và rút lui.','Không ai được buộc phải ở lại làm điểm neo. Người giữ chỗ phải tự nguyện chọn.'],
+    'Diệm Linh':['Dấu hiệu năng lượng ở Thanh Khâu không tự phát. Ta sẽ ghi hướng chảy trước khi kết luận.','Băng đang bị hút ký ức qua cấu trúc bên ngoài. Ta cần truy cơ chế chứ không chỉ phá lớp băng.','Ta phải thừa nhận công thức mình từng cải tiến có thể đã bị lợi dụng. Ta sẽ công khai bản vẽ và chịu trách nhiệm sửa nó.','Mặc Thư lưu tên mà không xóa chủ nhân. Ta sẽ dùng nguyên tắc ấy làm tiêu chuẩn thiết kế lò mới.','Công thức cũ đang gom hồi âm. Ta sẽ không thử nghiệm nếu chưa có cách chia tải và tự ngắt.','Linh Hỏa Tân Nguyên phải thu linh khí địa mạch, luân chuyển và tái sử dụng thất thoát; không lấy ký ức làm nhiên liệu thường xuyên.','Ta sẽ bỏ thiết kế không thể dừng. Hệ thống tốt phải có giới hạn tải và quyền ngắt từ người chịu ảnh hưởng.'],
+    'Tạ Vân Chi':['Ta thấy ba nhánh tương lai của cùng biến cố. Ta không được phép chọn một nhánh rồi giấu hai nhánh còn lại.','Băng lưu giữ những khả năng bị loại khỏi lịch sử. Ta cần phân biệt điều từng xảy ra và điều chỉ có thể xảy ra.','Dòng năng lượng có nhiều nhánh. Ta có thể chỉ ra nơi rủi ro thấp, nhưng quyết định thử nghiệm không thuộc về ta.','Hồ sơ gốc cho thấy lịch sử đã bị sửa. Ta sẽ không dùng tiên đoán thay thế lời chứng.','Ta từng giấu Liễu Nguyệt một nhánh tương lai. Ta phải nói rõ tất cả và để cô ấy quyết định.','Thiên Đồ chỉ nên đánh giá rủi ro. Mỗi điểm neo phải có quyền đồng thuận hoặc từ chối.','Ta không phải người kế vị Tạ Huyền. Ta chỉ có thể sửa thiết kế và trao quyền lựa chọn lại cho người sống.']
+  };
   const v15RichPanelBase=openPanel;
   openPanel=function(title,nodes,buttons){
     const out=[...(nodes||[])],chapter=Number.isInteger(S?.v9?.chapter)?S.v9.chapter:0;
@@ -560,7 +580,10 @@
       dialogue=V15_MAIN_DIALOGUES[chapter]?.[storyIndex]||null;
       insertAt=Math.max(1,out.length-1);
     }else if(title===V12_CHAPTERS[chapter]?.name){
-      dialogue=V15_MAIN_DIALOGUES[chapter]?.[0]||null;
+      dialogue=V15_CHAPTER_INTROS[chapter]||null;
+      insertAt=out.length;
+    }else if(title.startsWith('HỒI I · TIẾNG CHUÔNG KHAI MẠCH')){
+      dialogue=V15_SCENES[0]?.lines||null;
       insertAt=out.length;
     }else if(title.startsWith('MẢNH THIÊN DANH')){
       dialogue=V15_BOSS_DIALOGUES[chapter]||null;
@@ -571,6 +594,11 @@
     }
     if(dialogue?.length){
       const blocks=dialogue.map(l=>v15DialogueNode(l[0],l[1],l[2]));
+      if(storyIndex>=0){
+        const lead=v12State()?.protagonist;
+        const reaction=V15_PROTAGONIST_REACTIONS[lead]?.[chapter];
+        if(reaction)blocks.push(v15DialogueNode(lead,'Góc nhìn nhân vật chính',reaction));
+      }
       out.splice(insertAt,0,...blocks);
     }
     return v15RichPanelBase(title,out,buttons);
@@ -589,7 +617,7 @@
     const onThisFloor=V15_TASKS.filter(t=>t.chapter===chapter&&t.local===local&&!v15TaskDone(t.id));
     for(const task of onThisFloor)missing.push({
       title:'Nhiệm vụ đồng hành chưa xong · '+task.hero,
-      detail:task.title+' — '+task.objective
+      detail:task.title+' — '+task.objective,taskId:task.id,hero:task.hero,taskTitle:task.title
     });
     if(local===WEEK_FLOORS){
       const clueCount=v15ClueCount(chapter);
@@ -603,7 +631,7 @@
       const tasks=v15ChapterTasks(chapter).filter(t=>!v15TaskDone(t.id));
       for(const task of tasks)if(!onThisFloor.some(x=>x.id===task.id))missing.push({
         title:'Tuyến nhân vật chưa hoàn tất · '+task.hero,
-        detail:task.title
+        detail:task.title,taskId:task.id,hero:task.hero,taskTitle:task.title
       });
       if(!S.v12.fragments.includes(chapter))missing.push({
         title:'Mảnh Thiên Danh chưa được xử lý',
@@ -612,16 +640,25 @@
     }
     return missing;
   }
+  function v15ReplayTask(taskId){
+    const task=V15_TASKS.find(t=>t.id===taskId);if(!task||v15TaskDone(task.id))return;
+    const nodes=[P_('p','HỒ SƠ NHIỆM VỤ · '+task.hero.toUpperCase()+' · '+task.id,'sm'),
+      P_('p',task.opening,'item'),
+      ...task.dialogue.map(d=>v15DialogueNode(d[0],d[1],d[2])),
+      P_('p','Mục tiêu: '+task.objective,'sm'),
+      P_('p','Đây là bản ghi được mở lại để tránh bỏ lỡ nhiệm vụ trong bản lưu cũ. Lựa chọn vẫn có hệ quả và sẽ được lưu vào biên niên.','sm')];
+    openPanel(task.title,nodes,task.choices.map(choice=>({l:choice.label,f:()=>v15CompleteTask(task,choice,undefined,undefined)})));
+  }
   function v15ExplainGate(missing){
     const nodes=[
       P_('p','Cánh cổng không mở chỉ vì thủ lĩnh đã ngã xuống. Phía sau nó là một phần lịch sử mà cả đội chưa hiểu đủ. Nếu rời đi lúc này, các dấu vết trong khu vực sẽ không còn nối được thành một câu chuyện hoàn chỉnh.','item'),
       P_('p','Những điều còn thiếu được ghi rõ bên dưới. Hãy quay lại bản đồ, tìm dấu S (chính truyện) và N (nhiệm vụ nhân vật), trò chuyện với NPC rồi đối chiếu lời kể trước khi thử mở cổng lần nữa.','sm')
     ];
     missing.forEach(m=>nodes.push(P_('p',m.title+' — '+m.detail,'item')));
-    openPanel('CỔNG CHƯA CHẤP NHẬN · HỒI '+(S.week||1),nodes,[
-      {l:'Mở Biên Niên để kiểm tra tiến độ',f:v15OpenChronicle},
-      {l:'Quay lại điều tra',f:closePanel}
-    ]);
+    const buttons=[{l:'Mở Biên Niên để kiểm tra tiến độ',f:v15OpenChronicle}];
+    missing.filter(m=>m.taskId).forEach(m=>buttons.push({l:'Mở lại nhiệm vụ · '+m.hero+' · '+m.taskTitle,f:()=>v15ReplayTask(m.taskId)}));
+    buttons.push({l:'Quay lại điều tra',f:closePanel});
+    openPanel('CỔNG CHƯA CHẤP NHẬN · HỒI '+(S.week||1),nodes,buttons);
   }
   const v15StoryGateBaseMove=move;
   move=function(dx,dy){
