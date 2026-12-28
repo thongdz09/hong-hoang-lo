@@ -419,8 +419,11 @@ function v12Story(x,y){
  const v=v12State(),chapter=S.v9.chapter,entries=V12_ENTRY_DATA[chapter];
  const index=entries.findIndex((entry,i)=>!v.loreSeen.includes(chapter+':'+i));
  if(index<0){
+  // Các dấu lưu trữ còn sót sau khi đã đọc hết manh mối chỉ là điểm thừa,
+  // không phải cuộc hội thoại mới. Thu hồi im lặng, không bật modal.
   S.marks[y][x]=null;
-  openPanel('TÀNG THƯ ĐÃ ĐỌC',[P_('p','Bạn đã ghi lại toàn bộ manh mối chính của khu vực này.')],[{l:'Rời đi',f:closePanel}]);return;
+  if(typeof v9SaveHub==='function'&&!C)v9SaveHub();
+  return;
  }
  const entry=entries[index],key=chapter+':'+index;
  const scene=[];
