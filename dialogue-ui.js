@@ -121,18 +121,19 @@
     }
   }
 
-  async function speakLine(line){
+  async function speakLine(line,isTest){
     stopVoice();
     const token=speechRun;
     if(!voiceEnabled||!speechSupported||!line||!line.text)return;
     try{
       const voice=await waitForVietnameseVoice(line,token);
-      if(token!==speechRun||!active||active.lines[active.index]!==line)return;
+      if(token!==speechRun||!active||(!isTest&&active.lines[active.index]!==line))return;
       if(!voice){
         syncVoiceButton(active.root);
         setVoiceStatus('Không có giọng tiếng Việt trên trình duyệt hiện tại. Mở game bằng Microsoft Edge để thử Nam Minh / Hoài Mỹ.');
         return;
       }
+      syncVoiceButton(active.root);
       const utterance=new SpeechSynthesisUtterance(clean(line.text));
       utterance.voice=voice;
       utterance.lang=voice.lang||'vi-VN';
@@ -379,7 +380,7 @@
     testButton.onclick=e=>{
       e.stopPropagation();
       const line=active?.lines?.[active.index]||{speaker:'Người dẫn chuyện',role:'Kiểm tra giọng đọc'};
-      speakLine({speaker:line.speaker,role:'Kiểm tra giọng Việt',text:'Xin chào. Đây là giọng đọc tiếng Việt trong Hồng Hoang Lộ.'});
+      speakLine({speaker:line.speaker,role:'Kiểm tra giọng Việt',text:'Xin chào. Đây là giọng đọc tiếng Việt trong Hồng Hoang Lộ.'},true);
     };
     root.querySelector('.hhl-talk-next').onclick=e=>{e.stopPropagation();advance();};
     root.querySelector('.hhl-talk-frame').addEventListener('click',e=>{
