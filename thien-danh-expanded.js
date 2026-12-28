@@ -305,7 +305,7 @@
     const id=st.sceneQueue.shift();if(!id)return;
     const scene=V15_SCENES.find(x=>x.id===id);if(!scene)return;
     st.activeScene=id;v15Save();
-    const nodes=[P_('p',scene.tag,'sm'),...scene.lines.map(l=>v15DialogueNode(l[0],l[1]||'Đồng hành',l[2])),P_('p','Cảnh này đã được lưu vào biên niên sử. Lựa chọn trước đó vẫn được giữ nguyên.','sm')];
+    const nodes=[P_('p',scene.tag,'sm'),...scene.lines.filter(l=>!V15_HEROES.includes(l[0])||v15PartyHasHero(l[0])).map(l=>v15DialogueNode(l[0],l[1]||'Đồng hành',l[2])),P_('p','Cảnh này đã được lưu vào biên niên sử. Lựa chọn trước đó vẫn được giữ nguyên.','sm')];
     openPanel(scene.title,nodes,[{l:'Tiếp tục',f:()=>{
       const current=v15State();if(current){current.scenes.push(id);current.activeScene=null;}
       v15Save();closePanel();setTimeout(v15PlayNextScene,90);
@@ -317,7 +317,7 @@
     st.scenes.push(id);
     const body=$('pbody');if(!body)return;
     body.appendChild(P_('p',scene.title+' · '+scene.tag,'item'));
-    scene.lines.forEach(l=>body.appendChild(v15DialogueNode(l[0],l[1]||'Đồng hành',l[2])));
+    scene.lines.filter(l=>!V15_HEROES.includes(l[0])||v15PartyHasHero(l[0])).forEach(l=>body.appendChild(v15DialogueNode(l[0],l[1]||'Đồng hành',l[2])));
   }
   function v15QueueSceneConditions(task){
     if(task.id==='H2')v15QueueScene(2);
@@ -375,6 +375,113 @@
     setTimeout(v15PlayNextScene,100);
   }
 
+  function v15ClearMapMark(x,y){
+    if(Number.isInteger(x)&&Number.isInteger(y)&&S?.marks?.[y])S.marks[y][x]=null;
+  }
+  function v15RecruitDisplay(name){
+    const phase=S?.v12?.recruitment?.[name]||0;
+    const recruit=V15_RECRUIT_ORDER.find(x=>x.name===name);
+    if(!recruit||name===S?.v12?.protagonist)return null;
+    if(S?.v12?.recruited?.[name]||phase>=4)return null;
+    return {recruit,phase,story:V15_RECRUIT_STORIES[name]};
+  }
+  function v15RecruitDialogue(name,kind){
+    const info=v15RecruitDisplay(name);if(!info)return;
+    const {recruit,phase,story}=info;
+    const stage=kind==='R'?(phase===0?'intro':'invitation'):kind==='U'?'witness':'proof';
+    const title=stage==='intro'?'CUỘC GẶP ĐẦU':stage==='witness'?'LỜI KỂ CỦA NHÂN CHỨNG':stage==='proof'?'VẬT CHỨNG ĐƯỢC XÁC MINH':'LỜI MỜI ĐỒNG HÀNH';
+    const tag=stage==='intro'?'GẶP GỠ · CHƯA PHẢI ĐỒNG ĐỘI':stage==='witness'?'ĐIỀU TRA · NHÂN CHỨNG':stage==='proof'?'ĐIỀU TRA · ĐỐI CHIẾU VẬT CHỨNG':'KẾT GIAO · QUYẾT ĐỊNH TỰ NGUYỆN';
+    const lines=story[stage]||[];
+    const nodes=[hhlTag('HÀNH TRÌNH KẾT GIAO · '+name.toUpperCase()+' · '+(phase+1)+'/4'),
+      hhlTag(tag),
+      ...lines.map(d=>v15DialogueNode(d[0],d[1],d[2])),
+      P_('p',stage==='intro'?'Cuộc gặp mới chỉ mở đầu câu chuyện. Hãy tìm nhân chứng ở khu vực tiếp theo; nhân vật chưa gia nhập đội.':
+        stage==='witness'?'Lời kể chưa đủ. Cần một vật chứng độc lập để xác minh điều đã xảy ra.':
+        stage==='proof'?'Vật chứng đã được kiểm tra. Hãy quay lại nói chuyện với nhân vật để nghe quyết định cuối cùng.':
+        'Chỉ khi đã nghe nhân chứng, xác minh vật chứng và hiểu lựa chọn của họ, bạn mới có thể mời họ vào đội.','sm')];
+    if(stage==='intro'){
+      openPanel(title,nodes,[
+        {l:'Ở lại tìm hiểu câu chuyện',f:()=>{
+          v15ClearMapMark(x,y);S.v12.recruitment[name]=1;
+          V9Core.record(S.v9,'Gặp '+name+' tại '+recruit.place+'; bắt đầu hành trình kết giao.');
+          v15Save();closePanel();paint();
+        }},
+        {l:'Tạm thời rời đi',f:closePanel}
+      ]);
+    }else if(stage==='witness'){
+      openPanel(title,nodes,[
+        {l:'Tin lời nhân chứng và giúp họ',f:()=>{
+          v15ClearMapMark(x,y);S.v12.recruitment[name]=2;
+          S.v12.v15.recruitWitness??={};S.v12.v15.recruitWitness[name]='help';
+          V9Core.record(S.v9,'Nghe nhân chứng về '+name+'; quyết định giúp họ tìm bằng chứng.');
+          v15Save();closePanel();paint();
+        }},
+        {l:'Yêu cầu nhân chứng chỉ rõ nguồn tin',f:()=>{
+          v15ClearMapMark(x,y);S.v12.recruitment[name]=2;
+          S.v12.v15.recruitWitness??={};S.v12.v15.recruitWitness[name]='verify';
+          V9Core.record(S.v9,'Đối chất nhân chứng trong tuyến '+name+'; yêu cầu nguồn tin có thể kiểm chứng.');
+          v15Save();closePanel();paint();
+        }}
+      ]);
+    }else if(stage==='proof'){
+      openPanel(title,nodes,[
+        {l:'Ghi nhận vật chứng và đối chiếu lời kể',f:()=>{
+          v15ClearMapMark(x,y);S.v12.recruitment[name]=3;
+          S.v12.v15.recruitProof??={};S.v12.v15.recruitProof[name]='verified';
+          V9Core.record(S.v9,'Xác minh vật chứng trong tuyến '+name+'.');
+          v15Save();closePanel();paint();
+        }},
+        {l:'Giữ vật chứng để kiểm tra thêm',f:()=>{
+          v15ClearMapMark(x,y);S.v12.recruitment[name]=3;
+          S.v12.v15.recruitProof??={};S.v12.v15.recruitProof[name]='careful';
+          V9Core.record(S.v9,'Giữ lại vật chứng trong tuyến '+name+' để kiểm tra kỹ hơn.');
+          v15Save();closePanel();paint();
+        }}
+      ]);
+    }else{
+      openPanel(title,nodes,[
+        {l:'Mời '+name+' gia nhập đội',f:()=>v15JoinCompanion(name,x,y)},
+        {l:'Để họ tự quyết định sau',f:closePanel}
+      ]);
+    }
+  }
+  function v15JoinCompanion(name,x,y){
+    const info=v15RecruitDisplay(name);if(!info||info.phase!==3)return;
+    if((S.party||[]).length>=5)return;
+    const idx=HEROES.findIndex(h=>h.n===name);if(idx<0)return;
+    const average=Math.max(1,Math.round((S.party||[]).reduce((n,h)=>n+(Number(h.lv)||1),0)/Math.max(1,S.party.length)));
+    const hero=makeHero(idx,average);
+    hero.heroId=name;hero.hero=true;hero.spr='h'+idx;
+    hero.eq??={w:null,a:null,f:null};hero.cult??={};
+    // A late recruit receives the permanent bonuses from fragments already absorbed by the party.
+    for(const fragment of S.v12.absorbed||[]){
+      const bonus=fragment.bonus||V12_FRAGMENT_INFO[fragment.index]?.bonus||{};
+      for(const key of ['hp','atk','def','spd'])if(Number.isFinite(bonus[key]))hero.base[key]=(hero.base[key]||0)+bonus[key];
+    }
+    recalc(hero);hero.cur=hero.max;
+    S.party.push(hero);S.reserve=[];
+    S.v12.recruitment[name]=4;S.v12.recruited??={};S.v12.recruited[name]=true;
+    S.recruited??={};S.recruited[name]=true;
+    S.v12.companion_trust??={};S.v12.companion_trust[name]=(S.v12.companion_trust[name]||0)+2;
+    S.v12.v15.recruitChoices??={};
+    S.v12.v15.recruitChoices[name]={
+      witness:S.v12.v15.recruitWitness?.[name]||'help',
+      proof:S.v12.v15.recruitProof?.[name]||'verified',
+      floor:S.floor
+    };
+    v15ClearMapMark(x,y);
+    V9Core.record(S.v9,name+' tự nguyện gia nhập đội sau khi hoàn thành ba bước gặp gỡ, nhân chứng và vật chứng.');
+    v12Record('Đồng hành mới · '+name+' · Đội hình hiện có '+S.party.length+'/5.');
+    if(name==='Diệm Linh'&&v15State().scenes.includes(3)===false)v15QueueScene(3);
+    v15Save();rebuildPartyCards();closePanel();paint();v12Hud();
+    setTimeout(v15PlayNextScene,100);
+  }
+  function v15HandleRecruitMark(kind,x,y){
+    const current=v15RecruitMarkerAtFloor(S.floor||1);
+    if(!current||current.mark!==kind){v15ClearMapMark(x,y);paint();return;}
+    v15RecruitDialogue(current.entry.name,kind,x,y);
+  }
+
   function v15OpenTask(x,y){
     const st=v15State();if(!st)return;
     const floor=S.floor||1,task=v15TaskAtFloor(floor);
@@ -391,11 +498,13 @@
 
   function v15Glyph(baseGlyph){
     glyph=function(k,x,y,size){
-      if(k==='Q'||k==='E'){
+      if(['Q','E','R','U','V'].includes(k)){
         ctx.save();const r=size*.47;
         ctx.fillStyle='rgba(12,24,22,.96)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle=k==='E'?'#79c8bc':'#e7c47b';ctx.lineWidth=Math.max(1.6,size*.06);ctx.stroke();
-        ctx.fillStyle=k==='E'?'#a8eee0':'#f1dba5';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(9,size*.62)+'px serif';ctx.fillText(k==='E'?'S':'N',x,y+size*.015);ctx.restore();return;
+        const colors={E:'#79c8bc',Q:'#e7c47b',R:'#e9a96f',U:'#9fd1b4',V:'#c6a4e2'};
+        const labels={E:'S',Q:'N',R:'G',U:'W',V:'P'};
+        ctx.strokeStyle=colors[k];ctx.lineWidth=Math.max(1.6,size*.06);ctx.stroke();
+        ctx.fillStyle=colors[k];ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(9,size*.62)+'px serif';ctx.fillText(labels[k],x,y+size*.015);ctx.restore();return;
       }
       return baseGlyph(k,x,y,size);
     };
@@ -404,13 +513,18 @@
   const v15BaseTile=tile;
   tile=function(k,x,y){
     if(k==='Q'){v15OpenTask(x,y);return;}
+    if(k==='R'||k==='U'||k==='V'){v15HandleRecruitMark(k,x,y);return;}
     return v15BaseTile(k,x,y);
   };
 
-  function v15AllTasksComplete(){return V15_HEROES.every(v15HeroDone)&&V15_TASKS.every(t=>v15TaskDone(t.id));}
+  function v15AllTasksComplete(){
+    const v=v12State();
+    return V15_HEROES.every(name=>!!v?.recruited?.[name]&&v15HeroDone(name))&&V15_TASKS.every(t=>v15TaskDone(t.id));
+  }
   const v15CanHumanBase=v12CanHumanEnding;
   v12CanHumanEnding=function(v){
     if(!v||!v15AllTasksComplete())return false;
+    if(!V15_HEROES.every(name=>v.recruited?.[name]&&v.recruitment?.[name]===4))return false;
     if(v.companion_choice?.['Hàn Phong']!=='witness')return false;
     const st=v15State();if(!st?.reverseNameConsent)return false;
     return v15CanHumanBase(v);
@@ -660,7 +774,7 @@
       out.push(P_('p','S · Manh mối chính truyện / N · Nhiệm vụ đồng hành / Tím · Cổng sang tầng kế tiếp. Năm nhân vật đã là một đội cố định; hãy trò chuyện với NPC để hiểu thêm câu chuyện, không phải để chiêu mộ họ.','sm'));
     }
     if(dialogue?.length){
-      const blocks=dialogue.map(l=>v15DialogueNode(l[0],l[1],l[2]));
+      const blocks=dialogue.filter(l=>!V15_HEROES.includes(l[0])||v15PartyHasHero(l[0])).map(l=>v15DialogueNode(l[0],l[1],l[2]));
       if(storyIndex>=0){
         const lead=v12State()?.protagonist;
         const reaction=V15_PROTAGONIST_REACTIONS[lead]?.[chapter];
@@ -676,7 +790,7 @@
     return [0,1,2].filter(i=>seen.includes(chapter+':'+i)).length;
   }
   function v15ChapterTasks(chapter){
-    return V15_TASKS.filter(t=>t.chapter===chapter);
+    return V15_TASKS.filter(t=>v15PartyHasHero(t.hero)&&t.chapter<=chapter);
   }
   function v15MissingExitRequirements(){
     if(!S?.v12||!S?.v9)return [];
