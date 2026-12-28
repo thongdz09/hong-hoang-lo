@@ -7133,11 +7133,16 @@ bakeSprites();
 let openingRoster=new Set(START_HERO_INDICES);
 function getStoredRun(){
   try{
+    // Ưu tiên bản lưu V9 đang được game sử dụng; SAVE_KEY cũ đã bị vô hiệu hóa.
+    if(typeof v9GetSave==='function'){
+      const current=v9GetSave();
+      if(current)return current;
+    }
     const raw=localStorage.getItem(SAVE_KEY);
     if(!raw)return null;
     const data=JSON.parse(raw);
     const g=data?.game;
-    if(data?.version!==1||!g||!Array.isArray(g.party)||g.party.length!==4||!Array.isArray(g.g)||!Array.isArray(g.mons))return null;
+    if(data?.version!==1||!g||!Array.isArray(g.party)||g.party.length<1||g.party.length>5||!Array.isArray(g.g)||!Array.isArray(g.mons))return null;
     if(!Number.isFinite(Number(g.floor))||!g.p||!Array.isArray(g.marks)||!Array.isArray(g.seen))return null;
     return data;
   }catch(e){return null;}
@@ -7153,7 +7158,8 @@ function saveRunCheckpoint(){
 function refreshSaveStatus(){
   const data=getStoredRun();
   const valid=!!data;
-  const label=valid?`Đã có bản lưu · Tầng ${data.game.floor} · Tuần ${data.game.week} · ${new Date(data.savedAt||Date.now()).toLocaleString('vi-VN')}`:'Chưa có bản lưu trên thiết bị này.';
+  const game=data?.game||{};
+  const label=valid?`Đã có bản lưu · Tầng ${game.floor||1} · Tuần ${game.week||game.v9?.chapter||1} · ${new Date(data.savedAt||Date.now()).toLocaleString('vi-VN')}`:'Chưa có bản lưu trên thiết bị này.';
   if($('menu-save-status'))$('menu-save-status').textContent=valid?label:'Chưa có bản lưu. Hãy tạo một hành trình mới.';
   if($('save-menu-status'))$('save-menu-status').textContent=valid?label:'Chưa có bản lưu. Tạo hành trình mới để bắt đầu.';
   if($('save-continue'))$('save-continue').disabled=!valid;
@@ -11004,8 +11010,10 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
 </style>
 <script src="thien-danh-v16.js?v=progressive-party-20261228"></script>
 <script src="thien-danh-expanded.js?v=progressive-party-20261228"></script>
+<script src="narrative.js?v=hhl-codex-20261229"></script>
 <script src="dialogue-ui.js?v=3008ee23"></script>
-<script src="story-rules.js"></script>
+<script src="codex.js?v=hhl-codex-20261229"></script>
+<script src="story-rules.js?v=hhl-codex-20261229"></script>
 <script id="hhl-progressive-party-start-guard">
 (()=>{
   function install(){
@@ -11065,6 +11073,9 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
   else install();
 })();
+</script>
+<script id="hhl-final-save-status-sync">
+(()=>{const sync=()=>{try{if(typeof v9RefreshStatus==='function')v9RefreshStatus();else if(typeof refreshSaveStatus==='function')refreshSaveStatus();}catch(e){console.warn('Không thể đồng bộ trạng thái bản lưu:',e);}};if(document.readyState==='complete')sync();else window.addEventListener('load',sync,{once:true});})();
 </script>
 </body>
 
