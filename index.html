@@ -1581,7 +1581,7 @@ function openCharacterDetails(h){
   nodes.push(P_('p',`Sở trường: ${h.r==='Kiếm Tu'?'tập trung mục tiêu, tích Kiếm Ý và tự động khai kiếm trận.':h.r==='Pháp Tu'?'dùng kỹ năng nguyên tố đánh toàn bộ địch, tích Pháp Ấn và kích nổ chuỗi diện rộng.':h.r==='Thể Tu'?'tích Khí Huyết, đỡ đòn, phản chấn và phá chiêu.':h.r==='Trận Tu'?'buff toàn đội, tăng sát thương và tốc độ, tích Trận Văn để tạo đợt cộng hưởng; tuyệt kỹ cho phép chọn đồng đội nhận lượt.':'chọn đồng đội hồi phục, đẩy lượt và duy trì Phúc Ấn toàn đội.'}`,'sm'));
   const live=P_('section',undefined,'cult-milestone unlocked');
   const cs=initCult(h);
-  const liveText=h.r==='Kiếm Tu'?`Kiếm Ý hiện tại: ${cs.swordStacks||0}/3 tầng. Đánh đơn mục tiêu cùng một đối thủ để tích; đủ 3 tầng tự khai Kiếm Trận lên cả đàn.`:
+  const liveText=h.r==='Kiếm Tu'?`Kiếm Ý hiện tại: ${cs.swordStacks||0} tầng · ${cs.swordAwakened?'ĐANG THỨC TỈNH':'ĐANG TỤ Ý'}. Mỗi lần gây sát thương tích tầng; chí mạng nối thêm đòn, và khi đủ ba tầng sẽ rút kiếm thức tỉnh. Từ Nguyên Anh không còn giới hạn số tầng.`:
     h.r==='Pháp Tu'?`Pháp Ấn cao nhất: ${Math.max(0,...(C?.foes||[]).map(f=>f.fireMark||0))}/3. Kỹ năng Hỏa Vân Bát Hoang đánh toàn bộ địch và tích ấn; tuyệt kỹ kích nổ toàn bộ ấn còn lại.`:
     h.r==='Thể Tu'?`Khí Huyết: ${cs.bloodStacks||0}/6 · Nhịp tích Linh Thuẫn: ${(cs.hitsTaken||0)%3}/3 · Linh Thuẫn: ${Math.round(cs.shield||0)}. Đỡ đúng đòn tụ lực để phản chấn.`:
     h.r==='Trận Tu'?`Trận Văn: ${cs.formationMarks||0}/3. Dùng Cửu Cung Trận để buff toàn đội; đủ 3 tầng kích hoạt Trận Văn Cộng Minh (đòn phụ toàn sân). Tuyệt kỹ cho chọn một đồng đội để đẩy lượt.`:
@@ -10314,6 +10314,361 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
  #party .card .bar{height:4px}
 }
 </style>
+<style id="hhl-han-phong-sword-v2">
+/* Hàn Phong · Kiếm Ý thức tỉnh */
+#party .card.han-sword-awakened{border-color:#64dba5!important;box-shadow:inset 0 0 24px #28c98230,0 0 18px #35d99555!important;background:radial-gradient(ellipse at 50% 26%,#1a62454d,transparent 68%),linear-gradient(180deg,#173d31,#101b17)!important}
+#party .card .rig{isolation:isolate}
+#party .card .rig .pt{z-index:2}
+.han-intent-blades{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .22s}
+.han-sword-awakened .han-intent-blades{opacity:1}
+.han-intent-blades i{position:absolute;width:7px;height:43%;filter:drop-shadow(0 0 5px #48f5a4);transform-origin:50% 92%;animation:hanBladeHover 2.2s ease-in-out infinite}
+.han-intent-blades i:before{content:"";position:absolute;left:2px;top:0;width:3px;height:78%;background:linear-gradient(90deg,#a6ffd8,#f1fff8 45%,#48c78d);clip-path:polygon(50% 0,100% 17%,72% 100%,28% 100%,0 17%);box-shadow:0 0 8px #4affad}
+.han-intent-blades i:after{content:"";position:absolute;left:0;top:74%;width:7px;height:4px;background:linear-gradient(90deg,#236c50,#d5ffe8,#236c50);border-radius:2px;box-shadow:0 3px 0 -1px #4affad}
+.han-eye-glow{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none;opacity:0;transition:opacity .25s}
+.han-sword-awakened .han-eye-glow{opacity:1}
+.han-eye-glow i{position:absolute;top:30%;width:5.5%;height:2px;border-radius:100%;background:#75eaff;box-shadow:0 0 3px 2px #60dfff,0 0 10px 4px #278cff,0 0 18px #58caff}
+.han-eye-glow i:first-child{left:42%}.han-eye-glow i:last-child{left:53%}
+.han-sword-count{position:absolute;right:-5px;top:2px;z-index:8;padding:2px 5px;border:1px solid #8dffd0;border-radius:10px;background:#071d16eF;color:#baffdd;font:800 9px/1.2 system-ui;box-shadow:0 0 10px #31d98a88;opacity:0;transform:translateY(4px);transition:.2s}
+.han-sword-awakened .han-sword-count{opacity:1;transform:translateY(0)}
+@keyframes hanBladeHover{0%,100%{translate:0 0;rotate:var(--blade-rot);scale:1}50%{translate:0 -5px;rotate:var(--blade-rot);scale:1.04}}
+#han-sword-awakening{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#174d3b 0,#08140f 42%,#030706 100%);animation:hanAwakeFade 1.65s ease both;pointer-events:auto}
+#han-sword-awakening:before{content:"";position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0 8deg,#69ffc51a 8.5deg 9deg,transparent 9.5deg 18deg);animation:hanAwakeSpin 9s linear infinite}
+#han-sword-awakening:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#020605d9,transparent 35% 65%,#020605d9);pointer-events:none}
+.han-awake-title{position:absolute;top:12%;left:0;width:100%;text-align:center;color:#d3ffe8;letter-spacing:.38em;font:800 clamp(13px,2vw,21px)/1.5 Georgia,serif;text-shadow:0 0 15px #49f4a2;z-index:8;animation:hanTitleReveal 1.3s ease both}
+.han-awake-title small{display:block;margin-top:7px;font:600 9px/1.5 system-ui;letter-spacing:.28em;color:#8dc9ae}
+.han-awake-face{position:absolute;left:12%;top:24%;width:min(34vw,330px);height:min(42vh,330px);overflow:hidden;border-radius:48%;border:1px solid #8affce88;box-shadow:0 0 70px #24d68b55,inset 0 0 36px #52e8a855;z-index:4;animation:hanFacePush .9s cubic-bezier(.15,.8,.25,1) both}
+.han-awake-face img{position:absolute;left:0;top:42px;width:100%;height:100%;object-fit:contain;transform:scale(5.3);transform-origin:50% 31%;filter:brightness(1.28) saturate(.8) drop-shadow(0 0 10px #5cf7b6)}
+.han-awake-face i{position:absolute;top:47%;width:11%;height:4px;border-radius:100%;background:#8cefff;box-shadow:0 0 6px 4px #38baff,0 0 25px 9px #287dff;opacity:0;animation:hanEyesOpen .35s .55s ease-out forwards}
+.han-awake-face i:nth-child(2){left:30%}.han-awake-face i:nth-child(3){left:57%}
+.han-awake-full{position:absolute;right:12%;bottom:-4%;height:min(72vh,690px);width:auto;max-width:48vw;object-fit:contain;z-index:3;filter:drop-shadow(0 0 22px #32d88d66);opacity:0;animation:hanFullReveal .65s .48s ease-out forwards,hanRecoil .48s 1.08s ease-in forwards}
+.han-awake-floating{position:absolute;right:27%;top:25%;width:24%;height:45%;z-index:5;opacity:0;animation:hanSwordsAppear .45s .82s ease-out forwards}
+.han-awake-floating i{position:absolute;bottom:0;width:9px;height:78%;filter:drop-shadow(0 0 9px #4affad);transform-origin:50% 90%;animation:hanBladeHover 1.4s ease-in-out infinite}
+.han-awake-floating i:before{content:"";position:absolute;left:2px;top:0;width:5px;height:82%;background:linear-gradient(90deg,#2e946d,#f0fff7 45%,#48e99f);clip-path:polygon(50% 0,100% 17%,72% 100%,28% 100%,0 17%)}
+.han-awake-floating i:after{content:"";position:absolute;top:78%;left:-2px;width:13px;height:5px;background:#baffdf;box-shadow:0 0 8px #4affad}
+.han-awake-drawn{position:absolute;right:27%;bottom:18%;width:7px;height:48%;z-index:6;border-radius:100% 100% 2px 2px;background:linear-gradient(90deg,#2b9566,#eafff4 45%,#5be7a3);box-shadow:0 0 13px #54ffae,0 0 30px #43ceff;transform:rotate(33deg) scaleY(.05);transform-origin:50% 100%;opacity:0;animation:hanDrawSword .42s .72s cubic-bezier(.2,.8,.2,1) forwards}
+.han-awake-drawn:after{content:"";position:absolute;bottom:-6px;left:-8px;width:23px;height:7px;background:linear-gradient(90deg,#236547,#d9ffed,#236547);border-radius:4px}
+.han-awake-ring{position:absolute;left:50%;top:55%;width:12px;height:12px;border:2px solid #94ffd0;border-radius:50%;z-index:7;transform:translate(-50%,-50%);animation:hanRingBlast .72s .92s ease-out both}
+@keyframes hanAwakeFade{0%{opacity:0}10%,82%{opacity:1}100%{opacity:0}}
+@keyframes hanAwakeSpin{to{transform:rotate(360deg)}}
+@keyframes hanTitleReveal{0%{opacity:0;letter-spacing:1em;transform:translateY(-12px)}35%,80%{opacity:1;letter-spacing:.38em;transform:none}100%{opacity:0}}
+@keyframes hanFacePush{0%{opacity:0;transform:scale(.55) translateX(-80px)}35%{opacity:1;transform:scale(1.06)}100%{opacity:.22;transform:scale(1.22) translateX(-25px)}}
+@keyframes hanEyesOpen{to{opacity:1}}
+@keyframes hanFullReveal{to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes hanRecoil{to{transform:translateX(34px) scale(.92);opacity:.72}}
+@keyframes hanSwordsAppear{0%{opacity:0;transform:translateY(35px) scale(.5)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes hanDrawSword{0%{opacity:0;transform:rotate(33deg) scaleY(.05)}100%{opacity:1;transform:rotate(33deg) scaleY(1)}}
+@keyframes hanRingBlast{0%{opacity:1;width:10px;height:10px}100%{opacity:0;width:85vw;height:85vw}}
+#han-giant-sword-fx{position:fixed;inset:0;z-index:10040;pointer-events:none;overflow:hidden}
+.han-giant-blade{position:absolute;left:50%;top:-55%;width:clamp(22px,5vw,58px);height:76%;transform:translateX(-50%);background:linear-gradient(90deg,#174f38,#86ffd0 18%,#f3fff8 43%,#58d99b 65%,#153d2c);clip-path:polygon(50% 0,100% 12%,77% 87%,62% 94%,50% 100%,38% 94%,23% 87%,0 12%);filter:drop-shadow(0 0 18px #56ffae) drop-shadow(0 0 45px #3ed58d);animation:hanGiantDrop .62s cubic-bezier(.2,.7,.2,1) forwards}
+.han-giant-blade:after{content:"";position:absolute;left:-70%;top:76%;width:240%;height:8px;background:linear-gradient(90deg,transparent,#eafff5,#6cffb4,transparent);box-shadow:0 0 18px #54ffb2}
+.han-giant-ground{position:absolute;left:50%;top:72%;width:10px;height:10px;border:2px solid #a6ffdb;border-radius:50%;transform:translate(-50%,-50%);animation:hanGroundBurst .62s .38s ease-out forwards}
+@keyframes hanGiantDrop{0%{top:-85%;opacity:0;transform:translateX(-50%) rotate(-9deg)}18%{opacity:1}75%{top:23%;transform:translateX(-50%) rotate(3deg)}100%{top:28%;transform:translateX(-50%) rotate(0);opacity:0}}
+@keyframes hanGroundBurst{0%{opacity:1;width:8px;height:8px}100%{opacity:0;width:min(86vw,900px);height:min(86vw,900px)}}
+@media(max-width:650px){.han-awake-face{left:5%;top:23%;width:40vw;height:38vh}.han-awake-full{right:0;max-width:58vw;height:64vh}.han-awake-floating{right:22%;top:32%;width:25%;height:36%}.han-awake-title{top:10%;letter-spacing:.18em}.han-awake-drawn{right:20%}}
+@media(prefers-reduced-motion:reduce){#han-sword-awakening,.han-awake-face,.han-awake-full,.han-awake-floating,.han-awake-drawn,.han-giant-blade,.han-giant-ground{animation-duration:.3s!important}}
+</style>
+<script id="hhl-han-phong-sword-v2">
+(function(){
+  if(window.__HHL_HAN_PHONG_SWORD_V2)return;
+  window.__HHL_HAN_PHONG_SWORD_V2=true;
+  var originalInitCult=initCult;
+  initCult=function(h){
+    var d=originalInitCult(h);
+    var defaults={swordAwakened:false,swordCollectedTotal:0,swordPending:false,swordAwakenSerial:0};
+    Object.keys(defaults).forEach(function(k){if(d[k]===undefined)d[k]=defaults[k];});
+    return d;
+  };
+  var originalResetCultivationBattle=resetCultivationBattle;
+  resetCultivationBattle=function(){
+    originalResetCultivationBattle.apply(this,arguments);
+    (S&&S.party?S.party:[]).forEach(function(h){
+      var d=initCult(h);
+      d.swordStacks=0;d.swordTarget=null;d.swordAwakened=false;d.swordCollectedTotal=0;d.swordPending=false;d.swordAwakenSerial=0;
+    });
+  };
+  Object.assign(HEROES[0].sk,{n:"Kiếm Khí Tam Trảm",k:"multi",m:.5,d:"3 nhát chém đơn mục tiêu · mỗi nhát có thể tích Kiếm Ý"});
+  if(S&&S.party)S.party.concat(S.reserve||[]).forEach(function(h){if(h.n==="Hàn Phong")h.sk=HEROES[0].sk;});
+
+  function hanBladeCap(tier){return tier>=3?999:3;}
+  function hanCard(h){var i=S&&S.party?S.party.indexOf(h):-1;return i>=0?document.querySelectorAll("#party .card")[i]:null;}
+  function hanSyncOne(h){
+    if(!h||h.n!=="Hàn Phong")return;
+    var card=hanCard(h);if(!card)return;
+    var rig=card.querySelector(".rig");if(!rig)return;
+    var st=initCult(h),active=!!st.swordAwakened&&st.swordStacks>0;
+    card.classList.toggle("han-sword-awakened",active);
+    var blades=rig.querySelector(".han-intent-blades");
+    if(!blades){blades=document.createElement("div");blades.className="han-intent-blades";rig.appendChild(blades);}
+    var eyes=rig.querySelector(".han-eye-glow");
+    if(!eyes){eyes=document.createElement("div");eyes.className="han-eye-glow";eyes.innerHTML="<i></i><i></i>";rig.appendChild(eyes);}
+    var count=rig.querySelector(".han-sword-count");
+    if(!count){count=document.createElement("span");count.className="han-sword-count";rig.appendChild(count);}
+    if(active){
+      var shown=Math.min(24,st.swordStacks||0),html="";
+      for(var i=0;i<shown;i++){
+        var col=i%6,row=Math.floor(i/6),x=10+col*15.5,y=8+row*9,rot=(col-2.5)*-8;
+        html+='<i style="left:'+x+'%;top:'+y+'%;height:'+(39-row*2)+'%;--blade-rot:'+rot+'deg;animation-delay:'+((i%5)*-.19)+'s"></i>';
+      }
+      blades.innerHTML=html;
+      count.textContent=(st.swordStacks||0)+" KIẾM";
+      count.title="Số tầng Kiếm Ý đang duy trì";
+    }else{
+      blades.innerHTML="";count.textContent="";
+    }
+  }
+  function hanSyncAll(){
+    if(!S||!S.party)return;
+    S.party.forEach(hanSyncOne);
+  }
+  var originalPaint=paint;
+  paint=function(){
+    var out=originalPaint.apply(this,arguments);
+    try{hanSyncAll();}catch(e){console.warn("Hàn Phong visual sync:",e);}
+    return out;
+  };
+  var originalCultStatusLabel=cultStatusLabel;
+  cultStatusLabel=function(h){
+    if(h&&h.n==="Hàn Phong"){
+      var d=initCult(h),tier=cultTier(h),cap=tier>=3?"∞":"3";
+      var state=d.swordAwakened?"THỨC TỈNH":"TỤ KIẾM";
+      var bonus=d.swordAwakened?Math.round((tier>=4?.25:.15)*100*(d.swordStacks||0)):0;
+      return "Kiếm Ý "+(d.swordStacks||0)+"/"+cap+" · "+state+(bonus?" · +"+bonus+"% chí mạng":"");
+    }
+    return originalCultStatusLabel.apply(this,arguments);
+  };
+
+  function hanAwakeningCinematic(h){
+    var old=document.getElementById("han-sword-awakening");
+    if(old)old.remove();
+    var root=document.createElement("div");root.id="han-sword-awakening";
+    var src=SPRU&&SPRU.h0?SPRU.h0:"";
+    root.innerHTML='<div class="han-awake-title">KIẾM Ý · THỨC TỈNH<small>THANH LIÊN KIẾM ĐẠO · TÂM KIẾM HỢP NHẤT</small></div>'+
+      '<div class="han-awake-face"><img alt="" src="'+src+'"><i></i><i></i></div>'+
+      '<img class="han-awake-full" alt="" src="'+src+'">'+
+      '<div class="han-awake-floating"><i style="left:12%;transform:rotate(-24deg)"></i><i style="left:44%;transform:rotate(0deg)"></i><i style="left:76%;transform:rotate(24deg)"></i></div>'+
+      '<div class="han-awake-drawn"></div><div class="han-awake-ring"></div>';
+    document.body.appendChild(root);
+    var done=false;
+    function cleanup(){if(done)return;done=true;root.remove();}
+    root.addEventListener("click",cleanup);
+    setTimeout(cleanup,1660);
+    var card=hanCard(h);
+    if(card){
+      setTimeout(function(){
+        card.animate([{transform:"translateX(0) scale(1)"},{transform:"translateX(-28px) scale(1.04)",offset:.45},{transform:"translateX(-18px) scale(1)"}],{duration:480,easing:"cubic-bezier(.2,.8,.2,1)"});
+      },850);
+    }
+  }
+  function awakenSwordIntent(h){
+    var d=initCult(h);
+    if(d.swordAwakened||d.swordStacks<3)return;
+    d.swordAwakened=true;d.swordPending=false;d.swordAwakenSerial=(d.swordAwakenSerial||0)+1;
+    banner("KIẾM Ý THỨC TỈNH · TAM KIẾM HỘ THỂ");
+    msg("Hàn Phong thu kiếm vào vỏ rồi rút kiếm trong một niệm. Đôi mắt hóa lam, kiếm quang xanh lục hiện sau lưng; Kiếm Ý đang duy trì: "+d.swordStacks+" tầng.");
+    sfx("ult");
+    try{paint();}catch(e){}
+    hanAwakeningCinematic(h);
+  }
+  function giantSwordAnimation(delay){
+    setTimeout(function(){
+      var old=document.getElementById("han-giant-sword-fx");if(old)old.remove();
+      var fx=document.createElement("div");fx.id="han-giant-sword-fx";
+      fx.innerHTML='<div class="han-giant-blade"></div><div class="han-giant-ground"></div>';
+      document.body.appendChild(fx);setTimeout(function(){fx.remove();},760);
+    },delay||0);
+  }
+  function giantSwordStrike(h){
+    if(!C||!C.foes)return;
+    giantSwordAnimation(0);
+    var targets=C.foes.filter(alive),damage=Math.max(1,Math.round(h.atk*.76));
+    if(!targets.length)return;
+    banner("LUYỆN HƯ · THIÊN KIẾM GIÁNG LÂM");
+    targets.forEach(function(f){dmgFoe(f,damage,"crit");});
+    msg("Một thanh kiếm khổng lồ xé tầng mây đâm xuống, quét toàn bộ chiến trường; mỗi yêu thú chịu "+damage+" sát thương.");
+  }
+  function addSwordLayers(h,amount){
+    var d=initCult(h),tier=cultTier(h),before=d.swordCollectedTotal||0;
+    var gain=Math.max(0,amount|0);
+    if(!gain)return;
+    d.swordCollectedTotal=before+gain;
+    d.swordStacks=Math.min(hanBladeCap(tier),(d.swordStacks||0)+gain);
+    d.swordPending=d.swordStacks>=3;
+    if(tier>=5){
+      var from=Math.floor(before/3),to=Math.floor(d.swordCollectedTotal/3);
+      for(var group=from;group<to;group++)giantSwordStrike(h);
+    }
+  }
+  function finishSwordSequence(h){
+    if(!h||h.n!=="Hàn Phong")return;
+    var d=initCult(h);
+    if(!d.swordAwakened&&d.swordStacks>=3)awakenSwordIntent(h);
+    else if(d.swordAwakened&&d.swordStacks<=0){
+      d.swordAwakened=false;d.swordStacks=0;d.swordPending=false;
+      banner("KIẾM Ý TẠM TÀNG");msg("Ba tầng kiếm ý đã tiêu hao. Hàn Phong trở về trạng thái thường, tiếp tục tích kiếm ý qua những nhát chém kế tiếp.");
+      try{paint();}catch(e){}
+    }
+  }
+  var originalAfterCultHit=afterCultHit;
+  afterCultHit=function(h,f,wasAlive,d,eff,cr){
+    if(!h||h.n!=="Hàn Phong")return originalAfterCultHit.apply(this,arguments);
+    var tier=cultTier(h),st=initCult(h),isCrit=cr>1;
+    var empoweredTrio=!!(h._swordEmpoweredAction&&h._cultSkill==="skill"&&tier>=2);
+    if(st.swordAwakened){
+      if(isCrit&&!empoweredTrio){
+        st.swordStacks=Math.max(0,(st.swordStacks||0)-1);
+        if(st.swordStacks<=0){st.swordStacks=0;st.swordAwakened=false;st.swordPending=false;msg("Kiếm ảnh cuối cùng tan biến sau một nhát chí mạng.");}
+      }
+    }else{
+      var layers=(isCrit&&tier>=1)?3:1;
+      addSwordLayers(h,layers);
+    }
+  };
+
+  var originalHitFoe=hitFoe;
+  hitFoe=function(f,h,m){
+    if(!h||h.n!=="Hàn Phong")return originalHitFoe.apply(this,arguments);
+    if(!alive(f))return;
+    var wasAlive=f.hp>0,tier=cultTier(h),state=initCult(h);
+    var eff=BEATS[h.el]===f.e?1.5:BEATS[f.e]===h.el?.75:1;
+    var empoweredTrio=!!(h._swordEmpoweredAction&&h._cultSkill==="skill"&&tier>=2&&state.swordAwakened);
+    var critChance=affv(h,"crit");
+    if(state.swordAwakened)critChance+=(tier>=4?.25:.15)*(state.swordStacks||0);
+    var forced=empoweredTrio||!!h._swordForcedCrit;
+    var isCrit=forced||Math.random()<Math.min(1,critChance);
+    var overflow=tier>=4?Math.max(0,critChance*100-100):0;
+    var critDamage=1.5;
+    if(state.swordAwakened){
+      critDamage+=(tier>=4?.70:.50)*(state.swordStacks||0);
+      if(tier>=4)critDamage+=overflow*.05;
+    }
+    var cr=isCrit?critDamage:1,mult=1;
+    mult*=1.08+boonRank("sword")*.08;
+    if(C.teamBuff)mult*=1+(C.teamBuff.damage||0);
+    var pen=0;
+    if(f.elite&&f.trait==="hardened"&&f.hp>f.max*.5)mult*=.90;
+    if(C.mod&&C.mod.id==="bloodMoon")mult*=1.03;
+    var damage=Math.max(1,Math.round((h.atk*m*mult*(.9+Math.random()*.2)-f.def*.5*(1-pen))*eff*(f.vuln?1.25:1)*cr));
+    dmgFoe(f,damage,eff>1||isCrit?"crit":"");
+    gainDao(Math.max(2,Math.min(8,Math.round(damage/95))),"gây sát thương");
+    bossPhase(f);
+    var ls=Math.round(damage*affv(h,"lifesteal"));
+    if(ls>0){h.cur=Math.min(h.max,h.cur+ls);pop("h",S.party.indexOf(h),"+"+ls,"heal");}
+    if(eff>1&&--f.tough<=0){f.stun=true;f.tough=f.maxT;sfx("brk");msg(f.n+" bị phá thế, mất lượt tiếp theo!");}
+    sfx(isCrit||eff>1?"crit":"hit");
+    msg(h.n+" gây "+damage+" sát thương lên "+f.n+(eff>1?" (khắc chế)":"")+(isCrit?" (chí mạng ×"+cr.toFixed(2)+")":"")+".");
+    if(alive(f))applyEl(f,h.el);
+    afterCultHit(h,f,wasAlive,damage,eff,cr);
+    var topLevel=!(h._swordChainDepth||0);
+    var followupAllowed=isCrit&&!empoweredTrio&&(h._swordChainDepth||0)<12;
+    if(followupAllowed){
+      var depth=h._swordChainDepth||0;
+      h._swordChainDepth=depth+1;
+      var next=alive(f)?f:C.foes.filter(alive).sort(function(a,b){return a.hp/a.max-b.hp/b.max;})[0];
+      if(next){
+        msg("Kiếm Ý · Chí mạng liên trảm: Hàn Phong lập tức nối thêm một nhát kiếm!");
+        var ni=C.foes.indexOf(next);
+        if(ni>=0){fx("f",ni,"hit");var p=ctrOf(cardEl("f",ni));fxSlash(p,"#64f0a5");}
+        hitFoe(next,h,m*.92);
+      }
+      h._swordChainDepth=depth;
+    }
+    if(topLevel&&!(h._swordBatchSkill&&h._cultSkill==="skill"))finishSwordSequence(h);
+    paint();
+  };
+
+  var originalHeroTurn=heroTurn;
+  heroTurn=async function(h){
+    if(!h||h.n!=="Hàn Phong")return originalHeroTurn.apply(this,arguments);
+    var baseSkill=h.sk,st=initCult(h),tier=cultTier(h),awakenedAtTurnStart=!!st.swordAwakened;
+    h.sk=Object.assign({},baseSkill);
+    h._swordEmpoweredAction=awakenedAtTurnStart;
+    h._swordBatchSkill=true;
+    if(awakenedAtTurnStart){
+      if(tier>=2){
+        h.sk.k="multi";h.sk.m=.66;h.sk.n="Kiếm Ý · Tam Liên Trảm";
+        h.sk.d="Ba nhát kiếm liên tiếp · cả ba bảo đảm chí mạng · không tiêu hao tầng Kiếm Ý";
+      }else{
+        h.sk.k="single";h.sk.m=1.8;h.sk.n="Kiếm Ý · Nhất Kiếm Phá Không";
+        h.sk.d="Một nhát chém cường hóa · sát thương bằng hoặc vượt ba nhát ban đầu";
+      }
+    }
+    try{
+      await originalHeroTurn.apply(this,arguments);
+    }finally{
+      h.sk=baseSkill;h._swordEmpoweredAction=false;h._swordBatchSkill=false;h._swordForcedCrit=false;
+      finishSwordSequence(h);
+      try{paint();}catch(e){}
+    }
+  };
+
+  var originalCultInfoRole=ROLE_KITS["Kiếm Tu"];
+  ROLE_KITS["Kiếm Tu"]={
+    main:"Kiếm Ý Luân Hồi",
+    core:"Mỗi lần Hàn Phong gây sát thương sẽ tích Kiếm Ý. Đủ ba tầng, hắn rút kiếm thức tỉnh: mắt lam mở ra, ba thanh kiếm xanh lục hiện sau lưng và bản thân lùi khỏi giao tranh. Khi thức tỉnh, mỗi tầng tăng chí mạng và sát thương chí mạng; chí mạng nối đòn liên tục, mỗi đòn chí mạng tiêu hao một thanh kiếm. Hết kiếm vẫn tiếp tục chuỗi chí mạng để tích lại, đủ ba tầng sẽ thức tỉnh lần nữa.",
+    subs:[
+      ["Luyện Khí · Kiếm Ý Sơ Khai","Pháp thuật Kiếm Khí Tam Trảm chém ba nhát vào một mục tiêu. Mỗi lần gây sát thương tích một tầng Kiếm Ý; đủ ba tầng lập tức bước vào trạng thái thức tỉnh, giữ tối đa ba tầng."],
+      ["Trúc Cơ · Kiếm Tâm Khai Nhãn","Khi chưa thức tỉnh, mỗi đòn chí mạng lập tức tích ba tầng Kiếm Ý. Khi thức tỉnh, mỗi tầng tăng 15% tỷ lệ chí mạng và 50% sát thương chí mạng; pháp thuật đổi thành một nhát chém cường hóa có hệ số 1.8."],
+      ["Kim Đan · Tam Liên Chí Mạng","Khi đang thức tỉnh, pháp thuật cường hóa biến thành ba nhát chém liên tiếp, cả ba bảo đảm chí mạng và không tiêu hao tầng Kiếm Ý."],
+      ["Nguyên Anh · Vạn Kiếm Tùy Tâm","Bỏ giới hạn ba tầng. Mỗi tầng được giữ thành một thanh kiếm sau lưng; mỗi đòn chí mạng khi chưa thức tỉnh có thể tích ba tầng. Ba nhát pháp thuật cùng chí mạng có thể tích chín tầng Kiếm Ý."],
+      ["Hóa Thần · Kiếm Tâm Thiên Nhãn","Mỗi tầng Kiếm Ý tăng 25% tỷ lệ chí mạng và 70% sát thương chí mạng. Tỷ lệ chí mạng vượt 100% được chuyển hóa: mỗi 1% vượt mức tăng thêm 5% sát thương chí mạng."],
+      ["Luyện Hư · Thiên Kiếm Giáng Lâm","Cứ tích thêm mỗi ba tầng Kiếm Ý, một thanh kiếm khổng lồ lập tức từ trên trời đâm xuống, gây sát thương diện rộng cho toàn bộ kẻ địch. Thiên Kiếm kích hoạt ngay lúc đủ tầng, không cần chờ thức tỉnh."]
+    ]
+  };
+  var milestones=[
+    ["Kiếm Ý · Nhất Niệm Khai Phong","Mỗi lần Hàn Phong gây sát thương tích một tầng. Kiếm Khí Tam Trảm chém ba nhát; đủ ba tầng tự động thức tỉnh, rút kiếm và gọi ba thanh kiếm xanh lục sau lưng."],
+    ["Kiếm Tâm · Lam Mâu Khai Nhãn","Khi chưa thức tỉnh, mỗi đòn chí mạng lập tức tích ba tầng. Khi thức tỉnh, mỗi tầng tăng 15% tỷ lệ chí mạng và 50% sát thương chí mạng; pháp thuật đổi thành một nhát chém cường hóa hệ số 1.8."],
+    ["Kim Đan · Tam Liên Kiếm Vũ","Pháp thuật cường hóa thành ba nhát chém liên tục, cả ba chắc chắn chí mạng và không tiêu hao tầng Kiếm Ý."],
+    ["Nguyên Anh · Vạn Kiếm Tùy Tâm","Mở giới hạn tích tầng. Mỗi tầng tương ứng một thanh kiếm sau lưng; mỗi đòn chí mạng khi chưa thức tỉnh tích ba tầng, vì vậy ba nhát pháp thuật cùng chí mạng có thể tạo chín tầng."],
+    ["Hóa Thần · Kiếm Tâm Thiên Nhãn","Mỗi tầng tăng 25% tỷ lệ chí mạng và 70% sát thương chí mạng. Phần tỷ lệ chí mạng vượt 100% chuyển thành sát thương chí mạng theo tỷ lệ 1:5."],
+    ["Luyện Hư · Thiên Kiếm Giáng Lâm","Mỗi khi tổng tầng Kiếm Ý tích lũy vượt thêm một bội số của ba, Thiên Kiếm khổng lồ lập tức giáng xuống, gây sát thương diện rộng. Kích hoạt ngay trong lúc tích tầng."]
+  ];
+  CULT_MILESTONES.forEach(function(ms,i){
+    ms.theme["Kiếm Tu"]=milestones[i][0];
+    ms.roles["Kiếm Tu"]=milestones[i][1];
+  });
+  function updatedCultLabel(h){
+    var d=initCult(h),tier=cultTier(h),cap=tier>=3?"∞":"3";
+    return "Kiếm Ý "+(d.swordStacks||0)+"/"+cap+" · "+(d.swordAwakened?"THỨC TỈNH":"TỤ KIẾM");
+  }
+  var oldOpenCharacterDetails=openCharacterDetails;
+  openCharacterDetails=function(h){
+    if(h&&h.n==="Hàn Phong"){
+      var info=cultInfo(h.lv),nodes=[];
+      var stat=calcStats(h,h.eq),cs=initCult(h);
+      nodes.push(P_("p",h.n+" · "+h.r+" · "+h.path,"sm"));
+      var statCard=P_("div",undefined,"cult-char-card");
+      statCard.innerHTML="<b>"+info.label+"</b><br>Công "+stat.atk+" · Thủ "+stat.def+" · Máu "+h.cur+"/"+stat.hp+" · Tốc "+stat.spd+"<br>Linh thức "+h.xp+"/"+need(h.lv)+" · "+info.phase;
+      nodes.push(statCard);
+      nodes.push(P_("p","Sở trường: tích Kiếm Ý qua từng nhát chém, thức tỉnh với kiếm xanh sau lưng, nối chuỗi chí mạng và gọi Thiên Kiếm khi đột phá Luyện Hư.","sm"));
+      var live=P_("section",undefined,"cult-milestone unlocked");
+      live.innerHTML='<div class="cult-ms-top"><b>◎ KIẾM Ý ĐANG VẬN HÀNH</b><span class="cult-ms-state">'+(cs.swordAwakened?"THỨC TỈNH":"TỤ KIẾM")+'</span></div><div class="sm">Kiếm Ý: '+(cs.swordStacks||0)+' tầng · Đã tích trong trận: '+(cs.swordCollectedTotal||0)+' tầng. '+(cs.swordAwakened?"Mỗi tầng đang tăng chí mạng và sát thương chí mạng; chí mạng tiêu hao một kiếm, trừ khi pháp thuật Tam Liên ở Kim Đan trở lên.":"Gây sát thương để tích tầng; đủ ba tầng sẽ thức tỉnh.")+'</div>';
+      nodes.push(live);
+      CULT_MILESTONES.forEach(function(ms,i){
+        var unlocked=info.tier>=i,desc=ms.roles["Kiếm Tu"];
+        var card=P_("section",undefined,"cult-milestone"+(unlocked?" unlocked":""));
+        card.innerHTML='<div class="cult-ms-top"><b>'+(i+1)+". "+ms.realm+" · "+ms.theme["Kiếm Tu"]+'</b><span class="cult-ms-state">'+(unlocked?"ĐÃ KHAI NGỘ":"CHƯA MỞ")+'</span></div><div class="sm">'+desc+'</div>';
+        nodes.push(card);
+      });
+      var kit=ROLE_KITS["Kiếm Tu"];
+      if(kit){
+        var main=P_("section",undefined,"cult-milestone unlocked");
+        main.innerHTML='<div class="cult-ms-top"><b>✦ CƠ CHẾ CHÍNH · '+kit.main+'</b><span class="cult-ms-state">TRỤC SỨC MẠNH</span></div><div class="sm">'+kit.core+'</div>';
+        nodes.push(main);
+        kit.subs.forEach(function(sub,i){
+          var unlocked=info.tier>=i,card=P_("section",undefined,"cult-milestone"+(unlocked?" unlocked":""));
+          card.innerHTML='<div class="cult-ms-top"><b>'+(i+1)+". "+sub[0]+'</b><span class="cult-ms-state">'+(unlocked?"ĐÃ KHAI NGỘ":"CHƯA MỞ")+'</span></div><div class="sm">'+sub[1]+'</div>';
+          nodes.push(card);
+        });
+      }
+      openPanel("HỒ SƠ TU VI · HÀN PHONG",nodes,[{l:"Đóng",f:closePanel}]);
+      return;
+    }
+    return oldOpenCharacterDetails.apply(this,arguments);
+  };
+  window.hanPhongSwordIntentV2={addSwordLayers:addSwordLayers,finish:finishSwordSequence};
+  console.info("Hàn Phong Kiếm Ý V2 đã nạp.");
+})();
+</script>
 </body>
 
 
