@@ -10436,6 +10436,8 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     (S&&S.party?S.party:[]).forEach(function(h){
       var d=initCult(h);
       d.swordStacks=0;d.swordTarget=null;d.swordAwakened=false;d.swordCollectedTotal=0;d.swordPending=false;d.swordAwakenSerial=0;
+      h._hanImmediateTurns=0;h._swordBatchHits=[];h._swordBatchWasSkill=false;
+      h._swordChainResolving=false;h._swordFreeHitsRemaining=0;
     });
   };
   Object.assign(HEROES[0].sk,{n:"Kiếm Khí Tam Trảm",k:"multi",m:.5,d:"3 nhát chém đơn mục tiêu · mỗi nhát có thể tích Kiếm Ý"});
@@ -10725,8 +10727,10 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
         finishSwordSequence(h);
       }
 
+      // Nếu trận đã kết thúc ở đòn vừa rồi thì hủy lượt thưởng còn treo.
+      if(result()){h._hanImmediateTurns=0;break;}
       // Xử lý lượt thưởng ngay tại đây, trước khi heroTurn trả quyền cho run().
-      if(h._hanImmediateTurns>0&&alive(h)&&!result()&&extraTurns<12){
+      if(h._hanImmediateTurns>0&&alive(h)&&extraTurns<12){
         h._hanImmediateTurns--;extraTurns++;
         banner("KIẾM Ý · ĐOẠT LƯỢT");
         msg("Hàn Phong tiếp tục hành động ngay; hàng lượt của đồng đội và yêu thú chưa được chạy.");
