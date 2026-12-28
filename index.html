@@ -887,11 +887,27 @@ const RAR=[{n:'Phàm',c:'#9a9180'},{n:'Linh',c:'#6fb35f'},{n:'Huyền',c:'#5aa0e
 // đồng thời mở thêm một dòng mới cho tới tối đa bốn dòng.
 const AFF={
  atkPct:{t:'Công',v:0.045,p:'%'},defPct:{t:'Phòng ngự',v:0.045,p:'%'},hpPct:{t:'Sinh lực',v:0.055,p:'%'},spdPct:{t:'Tốc độ',v:0.035,p:'%'},
- crit:{t:'Chí mạng',v:0.055,p:'%'},lifesteal:{t:'Hút máu',v:0.025,p:'%'},thorns:{t:'Phản đòn',v:0.06,p:'%'},energy:{t:'Năng lượng',v:2,p:'/lượt'},guard:{t:'Giảm đòn',v:0.04,p:'%'}
+ crit:{t:'Chí mạng',v:0.055,p:'%'},critDmg:{t:'Sát thương chí mạng',v:0.12,p:'%'},lifesteal:{t:'Hút máu',v:0.025,p:'%'},thorns:{t:'Phản đòn',v:0.06,p:'%'},energy:{t:'Năng lượng',v:2,p:'/lượt'},guard:{t:'Giảm đòn',v:0.04,p:'%'},atkFlat:{t:'Công căn bản',v:4,p:''},defFlat:{t:'Phòng ngự căn bản',v:3,p:''},hpFlat:{t:'Sinh lực căn bản',v:20,p:''},spdFlat:{t:'Tốc độ căn bản',v:2,p:''}
 };
 const AFK=Object.keys(AFF);
 const BASE={w:['Kiếm','Đao','Trượng','Cung'],a:['Đạo Bào','Giáp Da','Y Phục'],f:['Ngọc Bội','Chuông Đồng','Phù Triện']};
 const SLOT={w:'Vũ khí',a:'Áo',f:'Phụ kiện'};
+const SUB_POOL={
+  w:['atkPct','atkFlat','crit','critDmg','lifesteal'],
+  a:['defPct','defFlat','hpPct','hpFlat','spdPct','guard','thorns'],
+  f:['spdPct','spdFlat','energy','hpPct','crit','atkPct']
+};
+const GEAR_SETS={
+  lotus:{name:'Thanh Liên Kiếm Tông',owner:'Hàn Phong',pieces:{w:'Thanh Liên Kiếm',a:'Thanh Liên Đạo Bào',f:'Thanh Liên Kiếm Bội'},two:{atkPct:.08,crit:.08},twoText:'Công +8%, Tỷ lệ chí mạng +8%.',threeText:'Khi đánh chí mạng, gọi Kiếm Ảnh đánh bồi 35% Công (mỗi vòng tối đa một lần).'},
+  moon:{name:'Thủy Nguyệt Linh Y',owner:'Liễu Nguyệt',pieces:{w:'Nguyệt Tâm Linh Trượng',a:'Thủy Nguyệt Tiên Y',f:'Linh Tuyền Ngọc Bội'},two:{spdPct:.09,hpPct:.07,energy:2},twoText:'Tốc độ +9%, Sinh lực +7%, hồi thêm 2 Năng lượng mỗi lượt.',threeText:'Mỗi lần chữa trị, người được hồi máu nhận thêm Linh Thuẫn bằng 8% Sinh lực tối đa.'},
+  mountain:{name:'Trấn Nhạc Kim Thân',owner:'Thạch Cương',pieces:{w:'Trấn Nhạc Quyền Sáo',a:'Bất Động Kim Giáp',f:'Sơn Hà Hộ Phù'},two:{defPct:.12,hpPct:.10},twoText:'Phòng ngự +12%, Sinh lực +10%.',threeText:'Giảm thêm 12% sát thương nhận vào và phản kích một lần mỗi vòng khi bị tấn công.'},
+  flame:{name:'Xích Viêm Phần Thiên',owner:'Diệm Linh',pieces:{w:'Xích Diệm Pháp Trượng',a:'Phần Thiên Hỏa Y',f:'Tam Muội Hỏa Châu'},two:{atkPct:.10,critDmg:.16},twoText:'Công +10%, Sát thương chí mạng +16%.',threeText:'Kỹ năng diện rộng gây thêm Hỏa Bạo, thiêu đốt mục tiêu trong 2 lượt.'},
+  formation:{name:'Cửu Cung Thiên La',owner:'Tạ Vân Chi',pieces:{w:'Cửu Cung Trận Bút',a:'Thiên La Trận Y',f:'Bát Quái Trận Bàn'},two:{spdPct:.10,energy:3},twoText:'Tốc độ +10%, hồi thêm 3 Năng lượng mỗi lượt.',threeText:'Cửu Cung Trận và Thiên La Đại Trận kéo dài thêm 1 lượt, đồng thời tăng thêm 8 Tốc độ cho đội.'},
+  thunder:{name:'Tử Điện Lôi Tôn',owner:'Bộ đặc biệt',pieces:{w:'Tử Điện Lôi Nhận',a:'Lôi Vân Huyền Giáp',f:'Thiên Lôi Châu'},two:{spdPct:.10,atkPct:.06},twoText:'Tốc độ +10%, Công +6%.',threeText:'Mỗi đòn đánh thứ ba phóng Lôi Kích lan sang toàn bộ địch còn sống, gây 32% Công.'},
+  void:{name:'Hư Không Vô Tướng',owner:'Bộ đặc biệt',pieces:{w:'Hư Không Đoạn Nhận',a:'Vô Tướng Huyền Bào',f:'Hư Linh Ngọc'},two:{crit:.06,critDmg:.18},twoText:'Tỷ lệ chí mạng +6%, Sát thương chí mạng +18%.',threeText:'Mỗi đòn đánh thứ ba tạo Hư Ảnh truy kích kẻ địch yếu nhất, gây 42% Công.'},
+  immortal:{name:'Trường Sinh Bất Diệt',owner:'Bộ đặc biệt',pieces:{w:'Trường Sinh Mộc Kiếm',a:'Bất Diệt Linh Khải',f:'Vạn Thọ Ngọc'},two:{hpPct:.12,defPct:.07,guard:.04},twoText:'Sinh lực +12%, Phòng ngự +7%, Giảm sát thương +4%.',threeText:'Lần đầu nhận sát thương trong mỗi vòng, tự hồi 4.5% Sinh lực tối đa.'}
+};
+const GEAR_SET_IDS=Object.keys(GEAR_SETS);
 const MC={D:'#8fb8ff',S:'#c4452f',C:'#c98a3a',E:'#9a7ad0',L:'#e8b84a',M:'#8f9aa3',F:'#e0622f'};
 const HEROES=[
  {n:'Hàn Phong',r:'Kiếm Tu',path:'Thanh Liên Kiếm Đạo',style:'Ngự kiếm · tụ kiếm khí · lấy sát phạt mở đường',el:'Mộc',hp:240,atk:50,def:12,spd:104,robe:'#2f6b5e',trim:'#1d4a40',sash:'#c9a45c',hair:'#1a1510',long:0,acc:'sword',
@@ -989,6 +1005,11 @@ function growthStats(base,lv){
     spd:base.spd+Math.floor(rank/3)+tier*4+miniSteps
   };
 }
+function ensureGearSet(it){
+  if(!it)return null;
+  if(!GEAR_SETS[it.setId])it.setId=GEAR_SET_IDS[Math.abs(Number(it.id)||0)%GEAR_SET_IDS.length];
+  return it.setId;
+}
 const itName=it=>`${RAR[Math.max(0,Math.min(4,it.r))].n} ${it.n}`;
 // Tất cả trang bị có đúng hai dòng chính; chỉ số tăng theo phẩm chất.
 const ist=it=>{const k=1+0.62*it.r,o={};if(it.s==='w'){o.atk=Math.round(7*k);o.spd=Math.round(2*k);}if(it.s==='a'){o.def=Math.round(4.5*k);o.hp=Math.round(24*k);}if(it.s==='f'){o.spd=Math.round(4*k);o.hp=Math.round(13*k);}return o;};
@@ -996,11 +1017,14 @@ const statText=it=>Object.entries(ist(it)).map(([k,v])=>`${{atk:'Công',def:'Th�
 const subLevelValue=sub=>{const A=AFF[sub.k];return A?A.v*(1+0.38*Math.max(0,(sub.lv||1)-1)):0;};
 function ensureSubs(it){
   if(!Array.isArray(it.subs))it.subs=[];
-  // Chuyển trang bị cũ từ một affix đơn sang hệ thống dòng phụ mới.
-  if(it.a&&it.subs.length===0&&AFF[it.a])it.subs.push({k:it.a,lv:1});
+  ensureGearSet(it);
+  // Chuyển dữ liệu cũ, đồng thời lọc lại dòng phụ theo đúng loại ô trang bị.
+  const pool=SUB_POOL[it.s]||SUB_POOL.f;
+  if(it.a&&it.subs.length===0&&pool.includes(it.a))it.subs.push({k:it.a,lv:1});
   delete it.a;
+  it.subs=it.subs.filter(sub=>sub&&pool.includes(sub.k)).slice(0,4);
   const target=Math.min(4,Math.max(0,Number(it.r)||0));
-  while(it.subs.length<target){const pool=AFK.filter(k=>!it.subs.some(x=>x.k===k));if(!pool.length)break;it.subs.push({k:pool[rnd(pool.length)],lv:1});}
+  while(it.subs.length<target){const available=pool.filter(k=>!it.subs.some(x=>x.k===k));if(!available.length)break;it.subs.push({k:available[rnd(available.length)],lv:1});}
   return it.subs;
 }
 const affText=it=>ensureSubs(it).map(sub=>{const A=AFF[sub.k],v=subLevelValue(sub);return `${A.t} ${A.p==='%'?`+${(v*100).toFixed(1)}%`:`+${v.toFixed(1)}${A.p}`} · Bậc ${sub.lv||1}`;}).join('  |  ');
@@ -1066,10 +1090,25 @@ const hsh=(x,y)=>Math.imul(x*73856093^y*19349663,2654435761)>>>0;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function msg(t){S.log=[t,...S.log].slice(0,12);}
 
-function rollSubstats(count){const pool=shuffle([...AFK]);return pool.slice(0,Math.min(4,count)).map(k=>({k,lv:1}));}
-function mkItem(r,s){s=s||['w','a','f'][rnd(3)];r=Math.max(0,Math.min(4,r));return{id:IID++,s,r,n:BASE[s][rnd(BASE[s].length)],subs:rollSubstats(r)};}
-function addItem(it){if(S.inv.length>=40){msg('Túi đồ đầy, trang bị bị bỏ lại.');return;}ensureSubs(it);S.inv.push(it);msg(`Nhận được ${itName(it)} · ${ensureSubs(it).length}/4 dòng phụ.`);}
-function affv(h,key){let v=0;for(const it of Object.values(h.eq))if(it)for(const sub of ensureSubs(it))if(sub.k===key)v+=subLevelValue(sub);return v;}
+function rollSubstats(count,s='w'){const pool=shuffle([...(SUB_POOL[s]||SUB_POOL.f)]);return pool.slice(0,Math.min(4,count)).map(k=>({k,lv:1}));}
+function mkItem(r,s){
+  s=s||['w','a','f'][rnd(3)];r=Math.max(0,Math.min(4,r));
+  const setId=GEAR_SET_IDS[rnd(GEAR_SET_IDS.length)];
+  return{id:IID++,s,r,setId,n:GEAR_SETS[setId].pieces[s],subs:rollSubstats(r,s)};
+}
+function addItem(it){
+  if(S.inv.length>=80){msg('Túi đồ đầy (80/80), trang bị bị bỏ lại.');return;}
+  ensureSubs(it);S.inv.push(it);
+  msg(`Nhận được ${itName(it)} · ${GEAR_SETS[ensureGearSet(it)].name} · ${ensureSubs(it).length}/4 dòng phụ.`);
+}
+function gearSetCount(eq,id){return Object.values(eq||{}).filter(it=>it&&ensureGearSet(it)===id).length;}
+function gearSetBonus(h,key,eq){
+  eq=eq||h?.eq||{};let total=0;
+  for(const id of GEAR_SET_IDS)if(gearSetCount(eq,id)>=2)total+=Number(GEAR_SETS[id].two[key]||0);
+  return total;
+}
+function hasGearSet(h,id,pieces=3,eq){return !!h&&gearSetCount(eq||h.eq,id)>=pieces;}
+function affv(h,key){let v=gearSetBonus(h,key);for(const it of Object.values(h.eq||{}))if(it)for(const sub of ensureSubs(it))if(sub.k===key)v+=subLevelValue(sub);return v;}
 function recalc(h){
   const next=calcStats(h,h.eq),old=h.max;
   h.atk=next.atk;h.def=next.def;h.spd=next.spd;h.max=next.hp;
@@ -1087,7 +1126,7 @@ function upgrade(it){
   // Mỗi lần thăng phẩm: các dòng đã có tăng một bậc, rồi mở thêm một dòng mới.
   subs.forEach(sub=>sub.lv=Math.min(8,(sub.lv||1)+1));
   it.r++;
-  if(subs.length<4){const pool=AFK.filter(k=>!subs.some(x=>x.k===k));if(pool.length)subs.push({k:pool[rnd(pool.length)],lv:1});}
+  if(subs.length<4){const pool=(SUB_POOL[it.s]||SUB_POOL.f).filter(k=>!subs.some(x=>x.k===k));if(pool.length)subs.push({k:pool[rnd(pool.length)],lv:1});}
   S.party.forEach(h=>recalc(h));
   msg(`Cường hóa thành ${itName(it)}: ${subs.length}/4 dòng phụ. Dòng cũ tăng bậc, mở thêm một dòng mới.`);
 }
@@ -1141,16 +1180,26 @@ function loot(fs){
   const sc=1+0.10*((S.week||1)-1)+0.012*(S.floor-1);
   for(const f of fs){
     if(f.rewarded)continue;f.rewarded=true;
-    const g=Math.round((10+rnd(8))*sc*(1+boonRank('fortune')*.10)*(f.elite?1.45:1)*(C?.mod?.id==='bloodMoon'?1.18:1));S.gold+=g;S.killCount=(S.killCount||0)+1;S.gearPity=(S.gearPity||0)+1;
+    const g=Math.round((10+rnd(8))*sc*(1+boonRank('fortune')*.10)*(f.elite?1.45:1)*(C?.mod?.id==='bloodMoon'?1.18:1));S.gold+=g;S.killCount=(S.killCount||0)+1;
     msg(`Hạ ${f.n}${f.elite?' · Yêu Tướng':''}: nhận ${g} linh thạch.`);gainDao(f.elite?12:7,'hạ địch');
-    if(Math.random()<(f.elite?.48:.28)){S.mats++;msg(`${f.n} rơi 1 vật liệu.`);}
-    const dropChance=f.boss?1:Math.min(.48,.18+.012*((S.week||1)-1)+boonRank('fortune')*.03+(f.elite?.22:0));
-    if(Math.random()<dropChance||S.gearPity>=6){
-      const rarity=Math.min(4,rollRarity()+(S.week>=5&&Math.random()<.18?1:0));
-      addItem(mkItem(rarity));S.gearPity=0;
+    if(Math.random()<(f.elite?.68:.38)){S.mats++;msg(`${f.n} rơi 1 vật liệu.`);}
+    const dropChance=f.boss?1:Math.min(.96,.62+.014*((S.week||1)-1)+boonRank('fortune')*.03+(f.elite?.22:0));
+    let drops=0;
+    if(f.boss)drops=2+(Math.random()<.55?1:0);
+    else if(Math.random()<dropChance){
+      drops=1;
+      if(Math.random()<(f.elite?.72:.32))drops++;
+      if(f.elite&&Math.random()<.24)drops++;
     }
-    if(f.elite&&!f.boss){S.mats++;msg('Yêu Tướng rơi thêm một vật liệu tinh luyện.');}
-    if(f.boss){S.mats+=3;addItem(mkItem(Math.max(1,rollRarity())));msg('Thủ lĩnh ban thêm 3 vật liệu và một trang bị bảo đảm.');}
+    if(!drops&&(S.gearPity||0)>=2)drops=1;
+    S.gearPity=drops?0:(S.gearPity||0)+1;
+    for(let i=0;i<drops;i++){
+      const rarity=Math.min(4,rollRarity()+(S.week>=5&&Math.random()<.18?1:0)+(f.boss&&i===0?1:0));
+      addItem(mkItem(rarity));
+    }
+    if(drops>1)msg(`${f.n} rơi cùng lúc ${drops} trang bị!`);
+    if(f.elite&&!f.boss){S.mats+=2;msg('Yêu Tướng rơi thêm 2 vật liệu tinh luyện.');}
+    if(f.boss){S.mats+=3;msg(`Thủ lĩnh ban thêm 3 vật liệu và ${drops} trang bị bảo đảm.`);}
   }
 }
 function makeHero(index,level=1){
@@ -1546,17 +1595,46 @@ function bag(){
   invPanel();
 }
 const PREF={'Hàn Phong':['atk','atkPct','crit','lifesteal','spd'],'Tạ Vân Chi':['spd','spdPct','energy','hpPct','defPct'],'Liễu Nguyệt':['spd','spdPct','energy','hp','hpPct'],'Thạch Cương':['def','defPct','hp','hpPct','guard','thorns'],'Diệm Linh':['atk','atkPct','energy','crit','spdPct']};
-const TAG={atk:'Công',def:'Thủ',hp:'Máu',spd:'Tốc độ',atkPct:'Công %',defPct:'Thủ %',hpPct:'Máu %',spdPct:'Tốc %',crit:'Chí mạng',lifesteal:'Hút máu',energy:'Năng lượng',guard:'Giảm đòn',thorns:'Phản đòn'};
-const AFD={atkPct:'tăng công theo phần trăm chỉ số hiện tại.',defPct:'tăng phòng ngự theo phần trăm chỉ số hiện tại.',hpPct:'tăng sinh lực tối đa theo phần trăm.',spdPct:'tăng tốc độ hành động theo phần trăm.',lifesteal:'hồi lại một phần sát thương đã gây ra.',crit:'tăng cơ hội đánh chí mạng gây thêm sát thương.',thorns:'phản lại một phần sát thương khi bị đánh.',energy:'hồi thêm năng lượng mỗi lượt.',guard:'giảm sát thương nhận vào.'};
+const TAG={atk:'Công',def:'Thủ',hp:'Máu',spd:'Tốc độ',atkPct:'Công %',defPct:'Thủ %',hpPct:'Máu %',spdPct:'Tốc %',crit:'Chí mạng',critDmg:'Sát thương chí mạng',lifesteal:'Hút máu',energy:'Năng lượng',guard:'Giảm đòn',thorns:'Phản đòn',atkFlat:'Công căn bản',defFlat:'Thủ căn bản',hpFlat:'Máu căn bản',spdFlat:'Tốc độ căn bản'};
+const AFD={atkPct:'tăng công theo phần trăm chỉ số hiện tại.',defPct:'tăng phòng ngự theo phần trăm chỉ số hiện tại.',hpPct:'tăng sinh lực tối đa theo phần trăm.',spdPct:'tăng tốc độ hành động theo phần trăm.',lifesteal:'hồi lại một phần sát thương đã gây ra.',crit:'tăng cơ hội đánh chí mạng.',critDmg:'tăng lượng sát thương của đòn chí mạng.',thorns:'phản lại một phần sát thương khi bị đánh.',energy:'hồi thêm năng lượng mỗi lượt.',guard:'giảm sát thương nhận vào.',atkFlat:'cộng trực tiếp Công căn bản.',defFlat:'cộng trực tiếp Phòng ngự căn bản.',hpFlat:'cộng trực tiếp Sinh lực tối đa.',spdFlat:'cộng trực tiếp Tốc độ.'};
 let filt='all',selI=null,mergeMainId=null,mergeSubId=null;
 const ICN={};
 const tagsOf=it=>[...Object.keys(ist(it)),...ensureSubs(it).map(x=>x.k)];
 const fitOf=(h,it)=>{const t=tagsOf(it);return(PREF[h.n]||[]).filter(k=>t.includes(k));};
 function calcStats(h,eq){
-  const core=growthStats(h.base,h.lv);let{atk,def,spd,hp}=core,pct={atkPct:0,defPct:0,hpPct:0,spdPct:0};
-  for(const it of Object.values(eq))if(it){const m=ist(it);atk+=m.atk||0;def+=m.def||0;spd+=m.spd||0;hp+=m.hp||0;for(const sub of ensureSubs(it))if(sub.k in pct)pct[sub.k]+=subLevelValue(sub);}
-  atk=Math.round(atk*(1+pct.atkPct));def=Math.round(def*(1+pct.defPct));hp=Math.round(hp*(1+pct.hpPct));spd=Math.round(spd*(1+pct.spdPct));
+  const core=growthStats(h.base,h.lv);let{atk,def,spd,hp}=core;
+  const pct={atkPct:0,defPct:0,hpPct:0,spdPct:0};
+  const flat={atkFlat:0,defFlat:0,hpFlat:0,spdFlat:0};
+  for(const it of Object.values(eq||{}))if(it){
+    const m=ist(it);atk+=m.atk||0;def+=m.def||0;spd+=m.spd||0;hp+=m.hp||0;
+    for(const sub of ensureSubs(it)){const v=subLevelValue(sub);if(sub.k in pct)pct[sub.k]+=v;else if(sub.k in flat)flat[sub.k]+=v;}
+  }
+  for(const id of GEAR_SET_IDS)if(gearSetCount(eq,id)>=2){
+    for(const [key,v] of Object.entries(GEAR_SETS[id].two)){if(key in pct)pct[key]+=v;else if(key in flat)flat[key]+=v;}
+  }
+  atk=Math.round((atk+flat.atkFlat)*(1+pct.atkPct));
+  def=Math.round((def+flat.defFlat)*(1+pct.defPct));
+  hp=Math.round((hp+flat.hpFlat)*(1+pct.hpPct));
+  spd=Math.round((spd+flat.spdFlat)*(1+pct.spdPct));
   return{atk,def,spd,hp};
+}
+function gearSetSummary(h,eq=h.eq){
+  const host=P_('div',undefined,'gear-set-list');
+  const owned=GEAR_SET_IDS.map(id=>({id,count:gearSetCount(eq,id)})).filter(x=>x.count>0);
+  if(!owned.length){host.appendChild(P_('p','Chưa có mảnh bộ nào được trang bị. Ghép đủ 2 món để mở thuộc tính bộ, đủ 3 món để mở cơ chế riêng.','sm'));return host;}
+  owned.forEach(({id,count})=>{
+    const set=GEAR_SETS[id],active=count>=2,complete=count>=3;
+    const card=P_('section',undefined,'gear-set-card'+(active?' active':''));
+    card.innerHTML=`<div class="gear-set-head"><b>${set.name} · ${count}/3</b><span class="gear-set-state">${complete?'BỘ 3 KÍCH HOẠT':active?'BỘ 2 KÍCH HOẠT':'ĐANG THU THẬP'}</span></div><div class="sm">Bộ 2: ${set.twoText}</div><div class="sm">Bộ 3: ${set.threeText}</div>`;
+    host.appendChild(card);
+  });
+  return host;
+}
+function gearSetDetail(it,h){
+  const id=ensureGearSet(it),set=GEAR_SETS[id],proposed={...h.eq,[it.s]:it},count=gearSetCount(proposed,id);
+  const card=P_('section',undefined,'gear-set-card'+(count>=2?' active':''));
+  card.innerHTML=`<div class="gear-set-head"><b>✦ ${set.name}</b><span class="gear-set-state">${count}/3 món · ${set.owner}</span></div><div class="sm">Bộ 2 · ${count>=2?'ĐÃ KÍCH HOẠT':'CHƯA KÍCH HOẠT'}: ${set.twoText}</div><div class="sm">Bộ 3 · ${count>=3?'ĐÃ KÍCH HOẠT':'CẦN ĐỦ 3 MÓN'}: ${set.threeText}</div>`;
+  return card;
 }
 function equipTo(h,it){const own=S.party.find(x=>Object.values(x.eq).includes(it));if(own){own.eq[it.s]=null;recalc(own);}else S.inv=S.inv.filter(x=>x!==it);const old=h.eq[it.s];if(old)S.inv.push(old);h.eq[it.s]=it;recalc(h);msg(`${h.n} mặc ${itName(it)}.`);}
 function itemIcon(it){
@@ -1598,7 +1676,7 @@ function mergeEquipment(){
   // Phẩm chất mới mở thêm số dòng phụ tương ứng, không sao chép chỉ số từ món phụ.
   main.r++;
   const target=Math.min(4,main.r); // Phàm 0 dòng; Linh 1; Huyền 2; Bảo 3; Thần 4
-  while(main.subs.length<target){const pool=AFK.filter(k=>!main.subs.some(x=>x.k===k));if(!pool.length)break;main.subs.push({k:pool[rnd(pool.length)],lv:1});}
+  while(main.subs.length<target){const pool=(SUB_POOL[main.s]||SUB_POOL.f).filter(k=>!main.subs.some(x=>x.k===k));if(!pool.length)break;main.subs.push({k:pool[rnd(pool.length)],lv:1});}
   S.inv=S.inv.filter(x=>x!==sub);
   S.party.forEach(h=>recalc(h));
   mergeMainId=null;mergeSubId=null;selI=main;
@@ -1607,7 +1685,7 @@ function mergeEquipment(){
 }
 function characterCritStatsMarkup(h){
   // Công thức gốc: chí mạng lấy từ dòng phụ trang bị; sát thương chí mạng cơ bản là 150%.
-  var chance=Math.max(0,affv(h,"crit")),damage=1.5,note="";
+  var chance=Math.max(0,affv(h,"crit")),damage=1.5+affv(h,"critDmg"),note="";
   if(h&&h.n==="Hàn Phong"){
     var info=cultInfo(h.lv),state=initCult(h);
     if(state.swordAwakened){
@@ -1662,7 +1740,7 @@ function invPanel(){
     else sl.appendChild(P_('span','Trống','sm'));
     slots.appendChild(sl);
   }
-  nodes.push(slots);
+  nodes.push(slots,gearSetSummary(h));
   const fb=P_('div','','fbar');
   for(const[k,l]of[['all','Tất cả'],['fit','Hợp '+h.n],['w','Vũ khí'],['a','Áo'],['f','Phụ kiện']]){const b=BTN(l,()=>{filt=k;invPanel();});if(filt===k)b.className='sel';fb.appendChild(b);}
   const list=S.inv.filter(it=>filt==='all'||(filt==='fit'?fitOf(h,it).length>0:it.s===filt)).sort((a,b)=>(fitOf(h,b).length-fitOf(h,a).length)||(b.r-a.r));
@@ -1671,10 +1749,10 @@ function invPanel(){
   for(const it of list){
     const t=P_('div','','itile'+(it===selI?' on':'')),im=new Image(),nm=P_('b',itName(it)),f=fitOf(h,it).length;
     im.src=itemIcon(it);nm.style.color=RAR[it.r].c;
-    t.append(im,nm,P_('small',`${SLOT[it.s]} · ${f?'Hợp '+h.n:'Không hợp'}`));
+    t.append(im,nm,P_('small',`${SLOT[it.s]} · ${GEAR_SETS[ensureGearSet(it)].name} · ${f?'Hợp '+h.n:'Không hợp'}`));
     t.onclick=()=>{selI=it;invPanel();};grid.appendChild(t);
   }
-  nodes.push(P_('h3',`Túi đồ (${S.inv.length}/40)`),fb,grid);
+  nodes.push(P_('h3',`Túi đồ (${S.inv.length}/80)`),fb,grid);
   const tools=P_('div','','btns');
   tools.appendChild(BTN('📜 Chi tiết tu vi & Đạo nghiệp',()=>openCharacterDetails(h)));
   tools.appendChild(BTN('⚒ Hợp luyện trang bị',()=>{mergeMainId=null;mergeSubId=null;mergePanel();}));
@@ -1685,7 +1763,7 @@ function invPanel(){
   else{
     const own=S.party.find(x=>Object.values(x.eq).includes(it)),im=new Image(),nm=P_('h3',itName(it));
     im.src=itemIcon(it);im.className='bigicon';nm.style.color=RAR[it.r].c;
-    det.append(im,nm,P_('p',`${SLOT[it.s]} · Phẩm ${RAR[it.r].n} · 2 dòng chính · ${ensureSubs(it).length}/4 dòng phụ${own?' · đang mặc trên '+own.n:''}`,'sm'),P_('p',statText(it),'sm'));
+    det.append(im,nm,P_('p',`${SLOT[it.s]} · Phẩm ${RAR[it.r].n} · 2 dòng chính · ${ensureSubs(it).length}/4 dòng phụ${own?' · đang mặc trên '+own.n:''}`,'sm'),P_('p',statText(it),'sm'),gearSetDetail(it,h));
     if(ensureSubs(it).length){det.appendChild(P_('p',`DÒNG PHỤ (${ensureSubs(it).length}/4)`,'sm'));ensureSubs(it).forEach(sub=>det.appendChild(P_('p',`${affText({r:it.r,subs:[sub]})} · ${AFD[sub.k]||''}`,'sm')));}
     const m=fitOf(h,it);
     det.appendChild(P_('p',m.length?`Hợp với ${h.n} vì có: ${m.map(k=>TAG[k]).join(', ')}.`:`${h.n} không ưu tiên các chỉ số này, nhưng vẫn cộng sức mạnh.`,'sm'));
@@ -1727,7 +1805,7 @@ function invPanelOld(){
   S.party.forEach((x,i)=>{const b=BTN(x.n,()=>{selH=i;invPanel();});if(i===selH)b.className='sel';row.appendChild(b);});
   nodes.push(row,P_('p',`Linh thạch ${S.gold} · Vật liệu ${S.mats}`,'sm'),P_('p',`${h.n} · ${cultLabel(h)} · HP ${h.max} · ATK ${h.atk} · DEF ${h.def} · SPD ${h.spd}`,'sm'),P_('p',S.log[0]||'','sm'),P_('h3','Đang mặc'));
   for(const s of['w','a','f']){const it=h.eq[s];nodes.push(it?itemRow(it,h,true):P_('p',`${SLOT[s]}: trống`,'sm'));}
-  nodes.push(P_('h3',`Túi đồ (${S.inv.length}/40)`));
+  nodes.push(P_('h3',`Túi đồ (${S.inv.length}/80)`));
   if(!S.inv.length)nodes.push(P_('p','Túi đồ trống.','sm'));
   S.inv.forEach(it=>nodes.push(itemRow(it,h,false)));
   openPanel('Túi đồ',nodes,[{l:'Đóng',f:closePanel}]);
@@ -1738,7 +1816,7 @@ function itemRow(it,h,eqd){
   const c=36*(it.r+1),m=2*(it.r+1),bar=P_('div','','btns');
   bar.append(BTN(eqd?'Tháo':`Mặc cho ${h.n}`,()=>{if(eqd)unequip(h,it.s);else equip(h,it);invPanel();}),
     BTN(it.r>=4?'Đã đạt cấp Thần':`Nâng cấp: ${c} linh thạch + ${m} vật liệu`,()=>{upgrade(it);invPanel();},it.r>=4));
-  d.append(t,P_('div',`${statText(it)}${ensureSubs(it).length?' · '+affText(it):''}`,'sm'),bar);
+  d.append(t,P_('div',`${GEAR_SETS[ensureGearSet(it)].name} · ${statText(it)}${ensureSubs(it).length?' · '+affText(it):''}`,'sm'),bar);
   return d;
 }
 function openMap(){
@@ -1926,6 +2004,7 @@ async function castFormationSkill(h,ultimate,advanceTarget=null){
   const tier=cultTier(h),asc=cultAsc(h);
   if(ultimate){
     setTeamFormationBuff({turns:3,damage:.27+.015*asc,guard:.13,spd:16+asc*2});
+    if(hasGearSet(h,'formation')&&C.teamBuff){C.teamBuff.turns++;C.teamBuff.spd+=8;msg('Cửu Cung Thiên La kéo dài trận buff thêm 1 lượt và tăng thêm 8 Tốc.');}
     S.party.filter(x=>x.cur>0).forEach(x=>{const shield=Math.round(x.max*(.07+.01*asc));initCult(x).shield+=shield;pop('h',S.party.indexOf(x),'+'+shield,'heal');});
     const targets=C.foes.filter(alive),burst=Math.round(h.atk*(.55+.08*asc));
     for(const f of targets)dmgFoe(f,burst,'crit');
@@ -1937,6 +2016,7 @@ async function castFormationSkill(h,ultimate,advanceTarget=null){
     banner('THIÊN LA ĐẠI TRẬN · TRẬN ĐỒ GIÁNG LÂM');
   }else{
     setTeamFormationBuff({turns:tier>=2?3:2,damage:.16+.025*asc,guard:.08,spd:10+asc});
+    if(hasGearSet(h,'formation')&&C.teamBuff){C.teamBuff.turns++;C.teamBuff.spd+=8;msg('Cửu Cung Thiên La kéo dài trận buff thêm 1 lượt và tăng thêm 8 Tốc.');}
     if(tier>=1){S.party.filter(x=>x.cur>0).forEach(x=>{initCult(x).shield+=Math.round(x.max*(.04+.005*asc));});}
     const st=initCult(h);st.formationMarks=(st.formationMarks||0)+1;
     msg(`Cửu Cung Trận bao phủ toàn đội: tăng 16% sát thương, 8% giảm sát thương và 10 Tốc. Trận Văn ${st.formationMarks}/3.`);
@@ -1989,11 +2069,11 @@ async function heroTurn(h){
   }
   else if(act.k==='heal'){
     const t=healTarget||lowest(),p=ctrOf(cardEl('h',S.party.indexOf(t)));
-    fxRing(p,'#7fd39a',84);fxHeal(p);heal(t,act.m,h);
+    fxRing(p,'#7fd39a',84);fxHeal(p);heal(t,act.m,h);applyGearHealEffects(h,[t]);
     if(h.r==='Y Tu'&&cultTier(h)>=0&&t!==h)advanceAction(t,'Thanh Tâm Dẫn Lượt · người chơi chỉ định');
     await sleep(200);
   }
-  else if(act.k==='healall'){S.party.forEach((x,i)=>{if(x.cur>0){const p=ctrOf(cardEl('h',i));fxRing(p,'#7fd39a',90);fxHeal(p);}});S.party.filter(x=>x.cur>0).forEach(x=>heal(x,act.m,h));await sleep(200);}
+  else if(act.k==='healall'){S.party.forEach((x,i)=>{if(x.cur>0){const p=ctrOf(cardEl('h',i));fxRing(p,'#7fd39a',90);fxHeal(p);}});const healed=S.party.filter(x=>x.cur>0);healed.forEach(x=>heal(x,act.m,h));applyGearHealEffects(h,healed);await sleep(200);}
   else if(act.k==='taunt'){h.taunt=cultTier(h)>=4?3:2;const p=ctrOf(a);[70,110,150].forEach((s,i)=>setTimeout(()=>fxRing(p,'#d8ae55',s),i*120));msg(`${h.n} khiêu khích, kẻ địch sẽ nhắm vào mình trong 2 lượt.`);await sleep(300);}
   else if(act.k==='aoe'){
     const list=C.foes.filter(alive);h._cultEnemyCount=list.length;
@@ -2134,7 +2214,8 @@ async function foeTurn(f){
     if(h.cur<=0)continue;
     const eff=BEATS[f.e]===h.el?1.5:BEATS[h.el]===f.e?.78:1;
     const defense=Math.max(0,h.def)/(Math.max(0,h.def)+165);
-    const passiveGuard=Math.min(.38,Math.max(0,affv(h,'guard')));
+    const setGuard=(hasGearSet(h,'mountain')?.12:0)+(hasGearSet(h,'immortal')?.06:0);
+    const passiveGuard=Math.min(.52,Math.max(0,affv(h,'guard'))+setGuard);
     const guarded=(h.guardTurns||0)>0;
     const opening=C.round===1?.84:1;
     let d=Math.max(1,Math.round(f.atk*m*(.9+Math.random()*.2)*eff*(1-defense)*(1-passiveGuard)*(guarded?.42:1)*opening));
@@ -2143,6 +2224,17 @@ async function foeTurn(f){
     const rawDamage=d;d=cultIncomingDamage(h,f,d,guarded,big);
     h.cur=Math.max(0,h.cur-d);
     afterCultIncoming(h,f,d,guarded,rawDamage);
+    const gearState=initCult(h);
+    if(hasGearSet(h,'mountain')&&gearState.gearMountainRound!==C.round&&alive(f)){
+      gearState.gearMountainRound=C.round;
+      const riposte=Math.max(1,Math.round(h.def*.35+d*.20));dmgFoe(f,riposte,'crit');
+      msg('Trấn Nhạc Kim Thân phản kích '+riposte+' sát thương.');
+    }
+    if(hasGearSet(h,'immortal')&&gearState.gearImmortalRound!==C.round&&h.cur>0){
+      gearState.gearImmortalRound=C.round;
+      const recovery=Math.max(1,Math.round(h.max*.045));h.cur=Math.min(h.max,h.cur+recovery);
+      pop('h',S.party.indexOf(h),'+'+recovery,'heal');msg('Trường Sinh Bất Diệt hồi '+recovery+' Sinh lực.');
+    }
     if((C.mod?.id==='bloodMoon'||(f.elite&&f.trait==='blood'))&&alive(f)&&d>0){const leech=Math.round(d*(C.mod?.id==='bloodMoon'?.055:.04));f.hp=Math.min(f.max,f.hp+leech);if(leech){pop('f',fi,`+${leech}`,'heal');msg(`${f.n} hút lại ${leech} Sinh lực${C.mod?.id==='bloodMoon'?' nhờ Huyết Nguyệt':' nhờ Huyết Nộ'}.`);}}
     const i=S.party.indexOf(h);sfx(eff>1?'crit':'hit');fx('h',i,'hit');pop('h',i,'-'+d,eff>1?'crit':'');
     if(guarded){h.guardTurns=0;const card=cardEl('h',i);if(card)card.classList.remove('guard-ready');const riposte=Math.max(1,Math.round(h.def*.85+h.atk*(h.r==='Thể Tu'&&cultTier(h)>=3?.34:.18)));if(alive(f)){dmgFoe(f,riposte,'crit');msg(`${h.n} đỡ đòn thành công và phản kích ${riposte} sát thương!`);sfx('brk');gainDao(5,'phản kích');}}
@@ -2246,12 +2338,51 @@ function dmgFoe(f,d,cls=''){
   fx('f',i,'hit');if(hit>0)pop('f',i,'-'+hit,cls);
   if(wasAlive&&f.hp<=0){sfx('death');msg(`${f.n} gục ngã.`);loot([f]);}
 }
+function applyGearHitEffects(h,f,d,cr){
+  if(!C||!h||!f)return;
+  const st=initCult(h);
+  if(hasGearSet(h,'lotus')&&cr>1&&st.gearLotusRound!==C.round){
+    st.gearLotusRound=C.round;
+    const target=alive(f)?f:C.foes.find(alive);
+    if(target){const echo=Math.round(h.atk*.35);dmgFoe(target,echo,'crit');msg('Thanh Liên Kiếm Tông: Kiếm Ảnh đánh bồi '+echo+' sát thương!');}
+  }
+  if(hasGearSet(h,'flame')&&h._cultAction==='aoe'&&alive(f)&&f.gearFlameRound!==C.round){
+    f.gearFlameRound=C.round;f.burn=Math.max(f.burn||0,2);
+    const burst=Math.round(h.atk*.22);if(burst>0){dmgFoe(f,burst,'crit');msg('Xích Viêm Phần Thiên: Hỏa Bạo gây thêm '+burst+' sát thương và thiêu đốt mục tiêu.');}
+  }
+  if(hasGearSet(h,'thunder')){
+    st.gearThunderHits=(st.gearThunderHits||0)+1;
+    if(st.gearThunderHits%3===0){
+      const targets=C.foes.filter(x=>alive(x)&&x!==f),echo=Math.round(h.atk*.32);
+      targets.forEach(target=>dmgFoe(target,echo,'crit'));
+      if(targets.length)msg('Tử Điện Lôi Tôn: Lôi Kích lan sang '+targets.length+' mục tiêu, gây '+echo+' sát thương mỗi mục tiêu.');
+    }
+  }
+  if(hasGearSet(h,'void')){
+    st.gearVoidHits=(st.gearVoidHits||0)+1;
+    if(st.gearVoidHits%3===0){
+      const target=C.foes.filter(alive).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0],echo=Math.round(h.atk*.42);
+      if(target){dmgFoe(target,echo,'crit');msg('Hư Không Vô Tướng: Hư Ảnh truy kích '+target.n+', gây '+echo+' sát thương.');}
+    }
+  }
+}
+function applyGearHealEffects(h,targets){
+  if(!hasGearSet(h,'moon')||!Array.isArray(targets))return;
+  const living=targets.filter(x=>x&&x.cur>0);
+  if(!living.length)return;
+  living.forEach(ally=>{
+    const st=initCult(ally),shield=Math.round(ally.max*.08);
+    st.shield=(st.shield||0)+shield;
+    pop('h',S.party.indexOf(ally),'+'+shield,'heal');
+  });
+  msg('Thủy Nguyệt Linh Y: người được chữa trị nhận Linh Thuẫn bằng 8% Sinh lực tối đa.');
+}
 function hitFoe(f,h,m){
   if(!alive(f))return;
   const wasAlive=f.hp>0,role=h.r,tier=cultTier(h),asc=cultAsc(h);
   const state=initCult(h);
   const eff=BEATS[h.el]===f.e?1.5:BEATS[f.e]===h.el?0.75:1;
-  const cr=Math.random()<affv(h,'crit')?1.5:1;
+  const cr=Math.random()<affv(h,'crit')?1.5+affv(h,'critDmg'):1;
   let mult=1;
   if(role==='Kiếm Tu'&&h._cultAction!=='aoe'){
     mult*=1.08+Math.min(.15,(state.swordStacks||0)*.05)+boonRank('sword')*.08;
@@ -2277,6 +2408,7 @@ function hitFoe(f,h,m){
   msg(`${h.n} gây ${d} sát thương lên ${f.n}${eff>1?' (khắc chế)':''}${cr>1?' (chí mạng)':''}.`);
   if(alive(f))applyEl(f,h.el);
   afterCultHit(h,f,wasAlive,d,eff,cr);
+  applyGearHitEffects(h,f,d,cr);
   paint();
 }
 
@@ -10834,7 +10966,14 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
   console.info("Hàn Phong Kiếm Ý V2 đã nạp.");
 })();
 </script>
-</body>
+<style id="gear-set-update-style">
+.gear-set-list{display:grid;gap:8px;margin:10px 0}
+.gear-set-card{background:linear-gradient(135deg,#1c1a17,#111318);border:1px solid #62533c;border-radius:10px;padding:10px}
+.gear-set-card.active{border-color:#d5ad62;box-shadow:inset 0 0 0 1px #d5ad6233}
+.gear-set-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.gear-set-state{font-size:10px;letter-spacing:.08em;color:#d8b76d;white-space:nowrap}
+.gear-set-card .sm{margin-top:4px;line-height:1.45}
+</style></body>
 
 
 
