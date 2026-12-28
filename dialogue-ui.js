@@ -165,11 +165,11 @@
     const parts=s.split(/(?<=[.!?])\s+/u).map(x=>x.trim()).filter(Boolean);
     const out=[];
     for(const part of (parts.length?parts:[s])){
-      if(part.length<=230){out.push(part);continue;}
+      if(part.length<=150){out.push(part);continue;}
       let rest=part;
-      while(rest.length>230){
-        let cut=rest.lastIndexOf(' ',230);
-        if(cut<100)cut=230;
+      while(rest.length>150){
+        let cut=rest.lastIndexOf(' ',150);
+        if(cut<65)cut=150;
         out.push(rest.slice(0,cut).trim());
         rest=rest.slice(cut).trim();
       }
@@ -225,7 +225,7 @@
       if(typeof V12_ENTRY_DATA!=='undefined' && V12_ENTRY_DATA.some(ch=>ch.some(e=>e.title===name)))return true;
       if(typeof V12_CHAPTERS!=='undefined' && V12_CHAPTERS.some(ch=>ch.name===name))return true;
     }catch(_){}
-    return /MẢNH THIÊN DANH|CUỘC GẶP ĐẦU|LỜI KỂ CỦA NHÂN CHỨNG|VẬT CHỨNG ĐƯỢC XÁC MINH|LỜI MỜI ĐỒNG HÀNH|BIẾN CỐ|TÀNG THƯ|DI VẬT CỔ|BẢO KHỐ|THƯ KHỐ|KHE NỨT LINH MẠCH|DI TÍCH KHU VỰC|THỬ NGHIỆM Ô TRỐNG|TẦNG LÕI|HỒI [IVX0-9]/i.test(name);
+    return /BIÊN NIÊN V16|DI SẢN|KỶ TRẦM|NINH CHIẾU|KHẾ ƯỚC DẪN DANH|MẢNH THIÊN DANH|CUỘC GẶP ĐẦU|LỜI KỂ CỦA NHÂN CHỨNG|VẬT CHỨNG ĐƯỢC XÁC MINH|LỜI MỜI ĐỒNG HÀNH|BIẾN CỐ|TÀNG THƯ|DI VẬT CỔ|BẢO KHỐ|THƯ KHỐ|KHE NỨT LINH MẠCH|DI TÍCH KHU VỰC|THỬ NGHIỆM Ô TRỐNG|TẦNG LÕI|HỒI [IVX0-9]/i.test(name);
   }
 
   function speakerStyle(speaker){
