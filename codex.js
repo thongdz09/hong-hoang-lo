@@ -5,6 +5,11 @@
   window.__HHL_CODEX__=true;
 
   const CODEX={
+    'Hồng Hoang':{
+      group:'GIỚI THIỆU THẾ GIỚI',
+      body:'Hồng Hoang là thế giới nơi người chơi lần theo những dấu vết bị xóa khỏi lịch sử, gặp các nhân chứng và khám phá sự thật đằng sau Thiên Danh Đại Trận. Mỗi vùng đất lưu giữ một phần ký ức khác nhau; lời kể, hồ sơ và vật chứng cần được đối chiếu thay vì tin ngay vào một nguồn duy nhất.',
+      note:'Hành trình đi qua bảy khu vực và mở dần các tuyến ký ức của nhân vật chính cùng những người đồng hành.'
+    },
     'Thiên Danh Đại Trận':{
       group:'CƠ CHẾ THẾ GIỚI',
       body:'Đại trận do bảy người sáng lập tạo ra để duy trì thế giới. Theo thời gian, cơ chế vận hành biến thành hệ thống cưỡng ép, dùng tên tuổi, ký ức và sự tồn tại của sinh linh làm nguồn năng lượng.',
@@ -125,6 +130,7 @@
     root.querySelector('.hhl-codex-close').focus();
   }
   window.HHLCodex={open,openCatalog,close,entries:CODEX};
+  document.getElementById('menu-codex')?.addEventListener('click',()=>open('Hồng Hoang'));
 
   function linkTerms(target){
     if(!target)return;
