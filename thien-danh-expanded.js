@@ -430,9 +430,9 @@
     const nodes=[v15StoryTag('HÀNH TRÌNH KẾT GIAO · '+name.toUpperCase()+' · '+(phase+1)+'/4'),
       v15StoryTag(tag),
       ...lines.map(d=>v15DialogueNode(d[0]==='Nhân vật chính'?(S.v12.protagonist||'Nhân vật chính'):d[0],d[1],d[2])),
-      P_('p',stage==='intro'?'Cuộc gặp mới chỉ mở đầu câu chuyện. Hãy tìm nhân chứng ở khu vực tiếp theo; nhân vật chưa gia nhập đội.':
-        stage==='witness'?'Lời kể chưa đủ. Cần một vật chứng độc lập để xác minh điều đã xảy ra.':
-        stage==='proof'?'Vật chứng đã được kiểm tra. Hãy quay lại nói chuyện với nhân vật để nghe quyết định cuối cùng.':
+      P_('p',stage==='intro'?'Cuộc gặp mới chỉ mở đầu câu chuyện. Hãy tìm dấu W (Nhân chứng) ở tầng kế tiếp hoặc trên bản đồ; nhân vật chưa gia nhập đội.':
+        stage==='witness'?'Lời kể chưa đủ. Hãy tìm dấu P (Vật chứng) để xác minh điều đã xảy ra.':
+        stage==='proof'?'Vật chứng đã được kiểm tra. Hãy tìm dấu G để quay lại nói chuyện với nhân vật và nghe quyết định cuối cùng.':
         'Chỉ khi đã nghe nhân chứng, xác minh vật chứng và hiểu lựa chọn của họ, bạn mới có thể mời họ vào đội.','sm')];
     if(stage==='intro'){
       openPanel(title,nodes,[
@@ -593,26 +593,17 @@
   const v15BaseAfterFragment=v12AfterFragment;
   v12AfterFragment=function(chapter){
     v15BaseAfterFragment(chapter);
-    if(chapter===4)v15AppendSceneToCurrentPanel(7);
-    if(chapter===5&&S?.v12?.reverse_name_done)v15AppendSceneToCurrentPanel(12);
   };
 
   const v15BasePrologue=v12Prologue;
   v12Prologue=function(){
     v15BasePrologue();
-    const body=$('pbody');
-    if(body){
-      const protagonist=S?.v12?.protagonist||'Nhân vật chính';
-      body.appendChild(P_('p',protagonist+' là người duy nhất bước vào Thanh Khâu lúc bắt đầu. Người ấy nghe tiếng chuông, gặp Tịch Lam và lần đầu nhìn thấy dấu vết dẫn đến Ô Trống. Bốn người còn lại đang sống ở những vùng đất khác; họ sẽ chỉ xuất hiện khi câu chuyện đưa hành trình đến nơi của họ.','item'));
-      body.appendChild(P_('p','Muốn có thêm đồng đội, hãy gặp họ tại vùng đất của họ, lắng nghe nhân chứng, kiểm chứng vật chứng rồi quay lại nghe quyết định của chính họ. Một cuộc gặp không tự động biến thành lời mời gia nhập.','sm'));
-      const st=v15State();if(st&&!st.scenes.includes(1))st.scenes.push(1);
-    }
+    const st=v15State();if(st&&!st.scenes.includes(1))st.scenes.push(1);
   };
 
   const v15BaseChapterIntro=v12ChapterIntro;
   v12ChapterIntro=function(){
     v15BaseChapterIntro();
-    if(S?.v9?.chapter===5&&v15TaskDone('H3'))v15AppendSceneToCurrentPanel(10);
   };
   const v15BaseReverseName=v12OpenReverseName;
   v12OpenReverseName=function(){
@@ -620,7 +611,10 @@
       openPanel('CHƯA ĐỦ ĐỒNG THUẬN',[
         P_('p','Nghi Thức Phản Danh không thể chỉ dựa vào quyền truy cập Tầng Lõi. Ít nhất một đồng đội phải hiểu cái giá và tự nguyện đồng thuận.','item'),
         P_('p','Hãy hoàn thành tuyến Hàn Phong hoặc Lời Thề Mở của Thạch Cương để ghi nhận sự đồng thuận.','sm')
-      ],[{l:'Trở lại điều tra',f:closePanel}]);
+      ],[
+        {l:'Quay lại Tầng Lõi',f:v12CoreReveal},
+        {l:'Rời Tầng Lõi để điều tra',f:()=>{if(S?.v9)S.v9.pending=null;closePanel();v15Save();}}
+      ]);
       return;
     }
     return v15BaseReverseName();
@@ -629,10 +623,6 @@
   const v15BaseOpenEnding=v12OpenEnding;
   v12OpenEnding=function(){
     v15BaseOpenEnding();
-    const body=$('pbody');if(!body)return;
-    body.appendChild(P_('p','Thiên Khắc: “Ta từng cứu thế giới khi mọi thứ sắp sụp đổ. Ta chọn cưỡng ép vì không còn thời gian.”','item'));
-    body.appendChild(P_('p','Tạ Huyền: “Một giải pháp khẩn cấp không thể trở thành luật vĩnh viễn chỉ vì người thiết kế sợ sửa nó.”','item'));
-    body.appendChild(P_('p','Nhân vật chính: “Thế giới có thể cần một điểm cân bằng. Nhưng không ai có quyền sở hữu sự tồn tại của người khác.”','item'));
     const st=v15State();if(st&&!st.scenes.includes(14))st.scenes.push(14);
   };
 
@@ -805,29 +795,49 @@
     'Diệm Linh':['Dấu hiệu năng lượng ở Thanh Khâu không tự phát. Ta sẽ ghi hướng chảy trước khi kết luận.','Băng đang bị hút ký ức qua cấu trúc bên ngoài. Ta cần truy cơ chế chứ không chỉ phá lớp băng.','Ta phải thừa nhận công thức mình từng cải tiến có thể đã bị lợi dụng. Ta sẽ công khai bản vẽ và chịu trách nhiệm sửa nó.','Mặc Thư lưu tên mà không xóa chủ nhân. Ta sẽ dùng nguyên tắc ấy làm tiêu chuẩn thiết kế lò mới.','Công thức cũ đang gom hồi âm. Ta sẽ không thử nghiệm nếu chưa có cách chia tải và tự ngắt.','Linh Hỏa Tân Nguyên phải thu linh khí địa mạch, luân chuyển và tái sử dụng thất thoát; không lấy ký ức làm nhiên liệu thường xuyên.','Ta sẽ bỏ thiết kế không thể dừng. Hệ thống tốt phải có giới hạn tải và quyền ngắt từ người chịu ảnh hưởng.'],
     'Tạ Vân Chi':['Ta thấy ba nhánh tương lai của cùng biến cố. Ta không được phép chọn một nhánh rồi giấu hai nhánh còn lại.','Băng lưu giữ những khả năng bị loại khỏi lịch sử. Ta cần phân biệt điều từng xảy ra và điều chỉ có thể xảy ra.','Dòng năng lượng có nhiều nhánh. Ta có thể chỉ ra nơi rủi ro thấp, nhưng quyết định thử nghiệm không thuộc về ta.','Hồ sơ gốc cho thấy lịch sử đã bị sửa. Ta sẽ không dùng tiên đoán thay thế lời chứng.','Ta từng giấu Liễu Nguyệt một nhánh tương lai. Ta phải nói rõ tất cả và để cô ấy quyết định.','Thiên Đồ chỉ nên đánh giá rủi ro. Mỗi điểm neo phải có quyền đồng thuận hoặc từ chối.','Ta không phải người kế vị Tạ Huyền. Ta chỉ có thể sửa thiết kế và trao quyền lựa chọn lại cho người sống.']
   };
-  const v15RichPanelBase=openPanel;
-  openPanel=function(title,nodes,buttons){
-    const out=[...(nodes||[])],chapter=Number.isInteger(S?.v9?.chapter)?S.v9.chapter:0;
+  function v15EnrichPanel(title,nodes,buttons){
+    if(nodes&&nodes.__hhlEnriched)return {nodes,buttons};
+    const out=[...(nodes||[])],btns=Array.isArray(buttons)?[...buttons]:[],chapter=Number.isInteger(S?.v9?.chapter)?S.v9.chapter:0;
+    const label=String(title||'');
     let dialogue=null,insertAt=out.length;
     const storyEntries=V12_CHAPTERS[chapter]?.entries||[];
-    const storyIndex=storyEntries.findIndex(e=>e.title===title);
+    const storyIndex=storyEntries.findIndex(e=>e.title===label);
     if(storyIndex>=0){
       dialogue=V15_MAIN_DIALOGUES[chapter]?.[storyIndex]||null;
       insertAt=Math.max(1,out.length-1);
-    }else if(title===V12_CHAPTERS[chapter]?.name){
+    }else if(label===V12_CHAPTERS[chapter]?.name){
       dialogue=V15_CHAPTER_INTROS[chapter]||null;
       insertAt=out.length;
-    }else if(title.startsWith('HỒI I · TIẾNG CHUÔNG KHAI MẠCH')){
+      if(chapter===5&&v15TaskDone('H3')){
+        const s10=V15_SCENES.find(x=>x.id===10),st=v15State();
+        if(s10&&st&&!st.scenes.includes(10)){
+          st.scenes.push(10);
+          dialogue=[...(dialogue||[]),...s10.lines.map(l=>[l[0],'Hồi VI · Tuyến Hàn Phong',l[1]])];
+        }
+      }
+    }else if(label.startsWith('HỒI I · TIẾNG CHUÔNG KHAI MẠCH')){
       dialogue=V15_SCENES[0]?.lines||null;
       insertAt=out.length;
-    }else if(title.startsWith('MẢNH THIÊN DANH')){
+      const protagonist=S?.v12?.protagonist||'Nhân vật chính';
+      out.push(P_('p',protagonist+' là người duy nhất bước vào Thanh Khâu lúc bắt đầu. Muốn có thêm đồng đội, hãy gặp họ tại vùng đất của họ (G), nghe nhân chứng (W), xác minh vật chứng (P) rồi quay lại trao lời mời (G).','sm'));
+    }else if(label.startsWith('MẢNH THIÊN DANH')){
       dialogue=V15_BOSS_DIALOGUES[chapter]||null;
-    }else if(title.startsWith('BIẾN CỐ · VẠN GIỚI TỊCH DANH')){
+    }else if(label.startsWith('BIẾN CỐ · VẠN GIỚI TỊCH DANH')){
       dialogue=V15_BOSS_DIALOGUES[4];
-    }else if(title==='Ô TRỐNG CUỐI CÙNG'){
+      const s7=V15_SCENES.find(x=>x.id===7),st=v15State();
+      if(s7&&st&&!st.scenes.includes(7)){
+        st.scenes.push(7);
+        dialogue=[...(dialogue||[]),...s7.lines.map(l=>[l[0],'Trấn Mộc Tê · Hậu quả',l[1]])];
+      }
+    }else if(label==='Ô TRỐNG CUỐI CÙNG'){
       dialogue=V15_BOSS_DIALOGUES[6];
-    }else if(title==='BẢN ĐỒ KHÁM PHÁ'){
-      out.push(P_('p','S · Manh mối chính truyện / N · Nhiệm vụ đồng hành / Tím · Cổng sang tầng kế tiếp. Chỉ nhân vật chính có mặt lúc khởi hành. Bốn người còn lại chỉ gia nhập sau khi hoàn thành các bước gặp gỡ, nhân chứng, vật chứng và lời mời trong tuyến truyện riêng.','sm'));
+      const s14=V15_SCENES.find(x=>x.id===14);
+      if(s14)dialogue=[...(dialogue||[]),...s14.lines.map(l=>[l[0],'Kết cục thế giới',l[1]])];
+      if(typeof window.__hhlV16EndingEnrich==='function'){
+        try{window.__hhlV16EndingEnrich(out,btns);}catch(err){console.warn('[V16] ending enrich',err);}
+      }
+    }else if(label==='BẢN ĐỒ KHÁM PHÁ'){
+      out.push(P_('p','S · Chính truyện / N · Nhiệm vụ đồng hành / G · Gặp người / W · Nhân chứng / P · Vật chứng / 名 · Dấu tích V16 / Tím · Cổng sang tầng kế tiếp.','sm'));
     }
     if(dialogue?.length){
       const blocks=dialogue.filter(l=>!V15_HEROES.includes(l[0])||v15PartyHasHero(l[0])).map(l=>v15DialogueNode(l[0],l[1],l[2]));
@@ -838,7 +848,15 @@
       }
       out.splice(insertAt,0,...blocks);
     }
-    return v15RichPanelBase(title,out,buttons);
+    out.__hhlEnriched=true;
+    return {nodes:out,buttons:btns};
+  }
+  window.__hhlEnrichPanel=v15EnrichPanel;
+
+  const v15RichPanelBase=openPanel;
+  openPanel=function(title,nodes,buttons){
+    const enriched=v15EnrichPanel(title,nodes,buttons);
+    return v15RichPanelBase(title,enriched.nodes,enriched.buttons);
   };
 
   function v15ClueCount(chapter){
@@ -924,7 +942,7 @@
     for(const recruit of V15_RECRUIT_ORDER){
       if(v.recruited?.[recruit.name])continue;
       const phase=v.recruitment?.[recruit.name]||0;
-      nodes.push(P_('p','◇ '+recruit.name+' · '+recruit.place+' · '+['Chưa gặp','Đã gặp','Đã có nhân chứng','Đã có vật chứng'][Math.min(3,phase)],'sm'));
+      nodes.push(P_('p','◇ '+recruit.name+' · '+recruit.place+' · '+['Chưa gặp (G)','Đã gặp · cần nhân chứng (W)','Đã có nhân chứng · cần vật chứng (P)','Đã có vật chứng · chờ lời mời (G)'][Math.min(3,phase)],'sm'));
     }
     openPanel('BIÊN NIÊN · HỒI '+(chapter+1),nodes,[{l:'Đóng biên niên',f:closePanel}]);
   };
@@ -936,10 +954,20 @@
     const el=$('v12-story-hud');if(!el)return;
     const chapter=S.v9.chapter,local=floorInWeek(S.floor);
     const tasks=v15ChapterTasks(chapter),done=tasks.filter(t=>v15TaskDone(t.id)).length;
-    const active=V15_TASKS.find(t=>t.chapter===chapter&&t.local===local&&!v15TaskDone(t.id));
-    el.textContent='HỒI '+(chapter+1)+' · MANH MỐI '+v15ClueCount(chapter)+'/3 · NHIỆM VỤ '+done+'/'+tasks.length+
-      (active?' · CẦN TÌM N: '+active.title:' · '+(local===WEEK_FLOORS?'KIỂM TRA CỔNG':'KHÁM PHÁ KHU VỰC'));
-    el.title='S: chính truyện · N: nhiệm vụ đồng hành · 3 manh mối + nhiệm vụ hồi + thủ lĩnh + mảnh Thiên Danh là điều kiện qua hồi.';
+    const activeTask=v15TaskAtFloor(S.floor||1);
+    const activeRecruit=v15RecruitMarkerAtFloor(S.floor||1);
+    let hint=local===WEEK_FLOORS?'KIỂM TRA CỔNG':'KHÁM PHÁ KHU VỰC';
+    if(activeRecruit){
+      const glyphLabel={R:'G',U:'W',V:'P'}[activeRecruit.mark]||'G';
+      const stageLabel=['Gặp','Nhân chứng','Vật chứng','Mời'][activeRecruit.phase]||'Kết giao';
+      hint='TÌM '+glyphLabel+': '+stageLabel+' '+activeRecruit.entry.name;
+    }else if(activeTask){
+      hint='TÌM N: '+activeTask.title;
+    }else if(v15ClueCount(chapter)<3){
+      hint='TÌM S: MANH MỐI CHÍNH TRUYỆN';
+    }
+    el.textContent='HỒI '+(chapter+1)+' · ĐỘI '+(S.party?.length||0)+'/5 · MANH MỐI '+v15ClueCount(chapter)+'/3 · NHIỆM VỤ '+done+'/'+tasks.length+' · '+hint;
+    el.title='S: chính truyện · N: nhiệm vụ đồng hành · G/W/P: kết giao · 名: dấu tích V16.';
   };
 
   v15InstallUI();

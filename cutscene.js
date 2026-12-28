@@ -5,6 +5,7 @@ const rnd=i=>{const x=Math.sin(i*91.7+3.1)*43758.5;return x-Math.floor(x)};
 const out=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
 let skipped=false;
 document.addEventListener('click',e=>{if(e.target.closest?.('.v11-skip'))skipped=true},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')skipped=true},true);
 
 function layer(){
   const el=document.createElement('div'),cv=document.createElement('canvas'),g=cv.getContext('2d');
@@ -80,11 +81,13 @@ function finale(k,col,ult){return(g,W,H,t)=>{
 
 cutIn=async function(src,name,skill,col,ms,target,mode){
   const k=HEROES.findIndex(h=>h.n===name);
-  if(k<0||(mode!=='skill'&&mode!=='ult')||matchMedia('(prefers-reduced-motion: reduce)').matches)return base.apply(this,arguments);
+  const speed=Number(globalThis.HHL9_SPEED)||2;
+  if(k<0||(mode!=='skill'&&mode!=='ult')||speed>=4||matchMedia('(prefers-reduced-motion: reduce)').matches)return base.apply(this,arguments);
   const ult=mode==='ult',img=new Image();img.src=src;skipped=false;
+  const scale=Math.max(1,speed);
   const L=layer();
   try{
-    await L.play(ult?1700:900,intro(img,name,String(skill),col,ult));
+    await L.play(Math.round((ult?1600:850)/scale),intro(img,name,String(skill),col,ult));
     if(skipped)return;
     L.el.style.pointerEvents='none';
     let live=true;const t0=performance.now();
@@ -92,7 +95,7 @@ cutIn=async function(src,name,skill,col,ms,target,mode){
     requestAnimationFrame(amb);
     try{await base.apply(this,arguments)}finally{live=false}
     L.el.style.pointerEvents='auto';
-    if(!skipped)await L.play(ult?2000:1000,finale(k,col,ult));
+    if(!skipped)await L.play(Math.round((ult?1800:900)/scale),finale(k,col,ult));
   }finally{L.el.remove()}
 };
 })();

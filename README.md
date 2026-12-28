@@ -64,39 +64,36 @@ Ba kết thúc thế giới hiện được định nghĩa trong cốt truyện 
 
 Một lượt chơi vận hành theo chu trình:
 
-1. **Khám phá tầng:** di chuyển trên bản đồ, chọn các điểm Dị Tượng, cửa hàng, rương, mạch tài nguyên và điểm hồi phục.
+1. **Khám phá tầng:** di chuyển trực tiếp trên bản đồ 2.5D, tương tác với các dấu `S` (chính truyện / dị tượng), `N` (nhiệm vụ đồng hành), `G/W/P` (hành trình kết giao 4 bước), `名` (dấu tích V16), cửa hàng, rương, mạch tài nguyên và lửa trại hồi phục.
 2. **Đấu pháp:** đội hình hành động theo Tốc độ; người chơi có sáu nhóm hành động chiến đấu gồm đánh thường, kỹ năng, tuyệt kỹ, phòng thủ, hợp kích và chiến thuật. Kẻ địch có các vai trò/đạo thức khác nhau; giao chiến có thể xuất hiện biến cố như Huyết Nguyệt, Linh Triều Dâng hoặc Cổ Trận Hộ Vực.
-3. **Nhận phần thưởng:** tu vi, linh thạch, vật liệu, trang bị/vật phẩm; thắng thủ lĩnh, tinh anh hoặc mốc tầng nhất định còn mở lựa chọn Đạo Ấn.
-4. **Chọn đường đi:** sau chiến thắng, người chơi chọn trực tiếp **1 trong 4 phòng** để dịch chuyển. Khi thủ lĩnh còn sống, một lựa chọn dẫn tới mục tiêu chiến đấu; ba lựa chọn còn lại ưu tiên các loại phòng khác nhau. Khi đã hạ thủ lĩnh, một lựa chọn là cổng sang tầng tiếp theo.
+3. **Nhận phần thưởng:** tu vi, linh thạch, vật liệu, vật phẩm hỗ trợ và trang bị; thắng thủ lĩnh hoặc tinh anh còn mở lựa chọn Đạo Ấn.
+4. **Qua tầng và qua hồi:** hạ thủ lĩnh tầng để mở cổng xoáy `🌀` sang tầng tiếp theo. Ở tầng cuối mỗi hồi (tầng 7, 14, 21…), cổng chỉ mở khi đã hoàn tất 3 manh mối chính truyện, bước kết giao đồng hành, nhiệm vụ cá nhân và xử lý Mảnh Thiên Danh của hồi đó.
 
-### Kết quả rà soát bằng mã nguồn
+### Kết quả rà soát và tinh chỉnh cân bằng
 
-- Game **không chỉ có chiến đấu làm bước đệm**: sau mỗi trận thắng có phần thưởng và lựa chọn tuyến đường; hệ thống chiến đấu có tốc độ lượt, sáu hành động, vai trò địch, biến cố trận đấu và lựa chọn Đạo Ấn.
-- Độ khó tăng theo khu vực/tuần. Riêng hệ số tăng trưởng theo tuần ở Tuần 7 là khoảng **HP ×3,40, Công ×2,57, Thủ ×2,32** trước các hệ số riêng của tầng, nhóm quái và tinh anh.
-- Điểm dễ gây “tăng áp lực chồng áp lực” là hệ số theo thời gian tồn tại của lượt chơi cộng dồn lên tăng trưởng theo tuần và hệ số tinh anh. Mình đã hạ trần cộng thêm này từ **+65% xuống +50%**; đợt quái theo thời gian, tốc độ địch và tỷ lệ tinh anh vẫn được giữ để game không mất độ khó.
-- Tỷ lệ tinh anh vẫn có thể tăng tới **48%** theo thời gian; vì vậy đây vẫn là một vòng chơi thiên về áp lực cao, không phải chế độ thư giãn.
-
-*Ghi chú kiểm thử: phần cân bằng ở đây là rà soát công thức và luồng sự kiện trong mã nguồn. Chưa có lượt chơi trình duyệt tự động đủ dài để khẳng định mọi nhịp độ đều cân bằng; cần tiếp tục đối chiếu với dữ liệu chơi thực tế.*
+- Độ khó tăng theo khu vực/tuần (Tuần 7 nền khoảng **HP ×3,40, Công ×2,57, Thủ ×2,32** trước hệ số tầng và tinh anh), cộng dồn áp lực theo thời gian tối đa **+50%**.
+- **Cân bằng khởi hành đơn độc:** vì luật cốt truyện bắt đầu với đúng 1 nhân vật chính, hệ số quái và số lượng quái mỗi trận được điều chỉnh theo quy mô đội (`1–2` quái khi đi một mình), đồng thời bổ sung trợ lực *Độc Hành Hộ Đạo* cho các nhân vật thiên hỗ trợ/phòng ngự (Liễu Nguyệt, Tạ Vân Chi, Thạch Cương) khi đội chỉ có 1 người để cả 5 nhân vật chính đều chơi được ở Hồi I.
+- **Mê Trận Ký Tự & Dị Tượng:** sau khi thu đủ 3 manh mối chính truyện của hồi hiện tại, các điểm `S` còn lại trên các tầng tiếp theo tự chuyển thành Dị Tượng roguelike (16% mở Mê Trận Ký Tự, còn lại là sự kiện ngẫu nhiên).
 
 ## Cấu trúc mã nguồn
 
 | Tệp | Vai trò |
 |---|---|
-| `index.html` | Trang game, giao diện nền, logic chính, bản đồ, chiến đấu, menu và lưu trữ |
-| `thien-danh-v16.js` | Hệ thống cốt truyện và gameplay Thiên Danh V16 |
-| `thien-danh-expanded.js` | Nội dung và cơ chế mở rộng của các tuyến truyện |
-| `narrative.js` | Tiến trình chính truyện, ký ức nhân vật, nhân chứng, chiêu mộ và nhật ký |
-| `progressive-party.js` | Quy tắc bắt đầu với một nhân vật và chiêu mộ đồng hành theo hành trình |
-| `dialogue-ui.js` | Giao diện hội thoại và điều khiển giọng đọc |
-| `codex.js` | Tra cứu thuật ngữ cốt truyện trong hội thoại |
-| `cutscene.js` | Lớp hiệu ứng điện ảnh cho các cảnh chuyển tiếp |
-| `story-rules.js` | Các quy tắc nhất quán bổ sung theo hồ sơ cốt truyện |
+| `index.html` | Trang game, giao diện nền, logic chính, bản đồ 2.5D, chiến đấu, menu và lưu trữ |
+| `thien-danh-v16.js` | Hệ thống cốt truyện nền V12 và mở rộng gameplay Thiên Danh V16 |
+| `thien-danh-expanded.js` | 20 nhiệm vụ cá nhân, 14 cảnh hội thoại, 21 hội thoại chính truyện và chuỗi kết giao 4 bước (V15) |
+| `progressive-party.js` | Quy tắc bắt đầu với một nhân vật và giao diện theo dõi quan hệ đồng hành |
+| `dialogue-ui.js` | Giao diện hội thoại kiểu visual novel, nút bỏ qua nhanh và điều khiển giọng đọc tiếng Việt |
+| `codex.js` | Bách khoa thuật ngữ cốt truyện có thể bấm trực tiếp trong hội thoại và từ màn hình chính |
+| `cutscene.js` | Lớp hiệu ứng điện ảnh cho các cảnh kỹ năng/tuyệt kỹ (đồng bộ theo tốc độ trận) |
+| `story-rules.js` | Các quy tắc nhất quán bổ sung theo `story.md` (mục 1, 6–8) |
+| `narrative.js` | Tệp cốt truyện V1 đời cũ (không còn nạp trong `index.html` để tránh xung đột với V15/V16) |
 | `story.md` | Hồ sơ cốt truyện, thế giới, nhân vật và các kết thúc |
-| `cot-truyen.patch` | Patch gốc từ hồ sơ người dùng; dùng để đối chiếu, không áp lại trực tiếp vì hunk nhắm tới snapshot `index.html` cũ |
+| `cot-truyen.patch` | Patch gốc từ hồ sơ người dùng; dùng để đối chiếu |
 
 ### Lưu ý về thứ tự tải script
 
-Các script được nạp ở cuối `index.html` theo thứ tự phụ thuộc hiện tại. `story-rules.js` phải được nạp sau cùng vì nó bọc một số hàm của engine và các hệ thống cốt truyện. Không tự ý đổi thứ tự nếu chưa kiểm tra các phụ thuộc.
+Các script được nạp ở cuối `index.html` theo thứ tự phụ thuộc: `progressive-party.js` → `cutscene.js` → `thien-danh-v16.js` → `thien-danh-expanded.js` → `dialogue-ui.js` → `codex.js` → `story-rules.js`. `story-rules.js` phải nạp sau cùng vì nó bọc một số hàm của engine và hệ thống cốt truyện. Không nạp lại `narrative.js` (V1 cũ) vì sẽ xung đột dấu bản đồ và trạng thái mở thoại với V15/V16.
 
 ## Đóng góp và báo lỗi
 

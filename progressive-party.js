@@ -103,6 +103,11 @@
     continueBase();
     if(!S)return;
     const legacyPartyMode=S.v12?.party_mode!=='story_recruitment';
+    if(!legacyPartyMode&&C){
+      ensureRosterState();
+      START_HERO_INDICES=S.party.map(h=>indexOf(h.heroId||h.n)).filter(i=>i>=0);
+      return;
+    }
     if(legacyPartyMode&&C){
       C=null;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;
       S.open=false;
@@ -133,18 +138,26 @@
     if(!S||C)return;
     const v=ensureRosterState(),nodes=[
       P_('p','ĐỘI HÌNH HIỆN TẠI · '+S.party.length+'/5','item'),
-      P_('p','Chỉ nhân vật đã trải qua sự kiện kết giao mới xuất hiện trong đội và tham gia chiến đấu.','sm')
+      P_('p','Chỉ nhân vật đã trải qua sự kiện kết giao mới xuất hiện trong đội và tham gia chiến đấu. Chạm vào thành viên để xem hồ sơ tu vi.','sm')
     ];
-    for(const h of S.party)nodes.push(P_('p','✓ '+h.n+' · '+h.path+' · Đã gia nhập','sm'));
+    for(const h of S.party){
+      const b=BTN('✓ '+h.n+' · '+h.r+' · '+cultShort(h)+' · Xem chi tiết ›',()=>openCharacterDetails(h));
+      b.style.width='100%';b.style.margin='3px 0';b.style.textAlign='left';
+      nodes.push(b);
+    }
     nodes.push(P_('h3','NHỮNG NGƯỜI CHƯA GIA NHẬP'));
+    let pendingCount=0;
     for(const item of ORDER){
       if(v.recruited[item.name])continue;
+      pendingCount++;
       const phase=v.recruitment[item.name]||0;
-      const stage=['Chưa gặp','Đã gặp · cần nhân chứng','Đã có nhân chứng · cần vật chứng','Đã xác minh · chờ lời mời'][phase]||'Chưa gặp';
+      const stage=['Chưa gặp (dấu G)','Đã gặp · cần nhân chứng (dấu W)','Đã có nhân chứng · cần vật chứng (dấu P)','Đã xác minh · chờ lời mời (dấu G)'][phase]||'Chưa gặp';
       nodes.push(P_('p','◇ '+item.name+' · '+item.place+' · '+stage,'sm'));
     }
+    if(!pendingCount)nodes.push(P_('p','Cả năm người đã hội tụ trong đội hình.','sm'));
     openPanel('ĐỘI HÌNH VÀ QUAN HỆ',nodes,[{l:'Đóng',f:closePanel}]);
   };
+  if($('rosterb'))$('rosterb').onclick=()=>openRosterMenu();
   if($('start-notice'))$('start-notice').textContent='Chọn một nhân vật chính. Hành trình bắt đầu với đúng một người.';
   if($('start-count'))$('start-count').textContent='1/1';
   renderOpeningScreen();

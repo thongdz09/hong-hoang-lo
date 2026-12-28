@@ -100,6 +100,7 @@
     root.innerHTML='<section class="hhl-codex-card hhl-codex-index" role="dialog" aria-modal="true" aria-labelledby="hhl-codex-title"><div class="hhl-codex-top"><span>THƯ KHỐ · BÁCH KHOA</span><button type="button" class="hhl-codex-close" aria-label="Đóng">✕</button></div><h2 id="hhl-codex-title">Mục lục thuật ngữ</h2><p class="hhl-codex-index-hint">Chọn một khái niệm để đọc hồ sơ.</p><div class="hhl-codex-index-list"></div></section>';
     root.querySelector('.hhl-codex-close').addEventListener('click',close);
     root.addEventListener('click',event=>{if(event.target===root)close();});
+    root.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();close();}});
     const list=root.querySelector('.hhl-codex-index-list');
     for(const [term,entry] of Object.entries(CODEX)){
       const button=document.createElement('button');button.type='button';button.className='hhl-codex-index-item';
@@ -118,14 +119,15 @@
     const root=document.createElement('div');
     root.id='hhl-codex-modal';
     root.className='hhl-codex-backdrop';
-    root.innerHTML='<section class="hhl-codex-card" role="dialog" aria-modal="true" aria-labelledby="hhl-codex-title"><div class="hhl-codex-top"><span>THƯ KHỐ · BÁCH KHOA</span><button type="button" class="hhl-codex-close" aria-label="Đóng">✕</button></div><small class="hhl-codex-group"></small><h2 id="hhl-codex-title"></h2><p class="hhl-codex-body"></p><p class="hhl-codex-note"></p><button type="button" class="hhl-codex-done">Đã rõ</button></section>';
+    root.innerHTML='<section class="hhl-codex-card" role="dialog" aria-modal="true" aria-labelledby="hhl-codex-title"><div class="hhl-codex-top"><span>THƯ KHỐ · BÁCH KHOA</span><button type="button" class="hhl-codex-close" aria-label="Đóng">✕</button></div><small class="hhl-codex-group"></small><h2 id="hhl-codex-title"></h2><p class="hhl-codex-body"></p><p class="hhl-codex-note"></p><div class="hhl-codex-actions"><button type="button" class="hhl-codex-catalog">📚 Mục lục ('+Object.keys(CODEX).length+' mục)</button><button type="button" class="hhl-codex-done">Đã rõ</button></div></section>';
     root.querySelector('.hhl-codex-group').textContent=entry.group;
     root.querySelector('h2').textContent=term;
     root.querySelector('.hhl-codex-body').textContent=entry.body;
     root.querySelector('.hhl-codex-note').textContent=entry.note;
+    root.querySelector('.hhl-codex-catalog').addEventListener('click',openCatalog);
     root.querySelectorAll('.hhl-codex-close,.hhl-codex-done').forEach(button=>button.addEventListener('click',close));
     root.addEventListener('click',event=>{if(event.target===root)close();});
-    root.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
+    root.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();close();}});
     document.body.appendChild(root);
     root.querySelector('.hhl-codex-close').focus();
   }
@@ -133,7 +135,7 @@
   document.getElementById('menu-codex')?.addEventListener('click',()=>open('Hồng Hoang'));
 
   function linkTerms(target){
-    if(!target)return;
+    if(!target||target.dataset.typing==='1')return;
     const raw=target.textContent||'';
     if(target.dataset.hhlCodexSource===raw)return;
     target.dataset.hhlCodexSource=raw;
@@ -157,7 +159,7 @@
     activeObserver?.disconnect();
     linkTerms(target);
     activeObserver=new MutationObserver(()=>linkTerms(target));
-    activeObserver.observe(target,{childList:true,characterData:true,subtree:true});
+    activeObserver.observe(target,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['data-typing']});
     const actions=root.querySelector('.hhl-talk-top-actions');
     if(actions&&!actions.querySelector('.hhl-codex-open')){
       const button=document.createElement('button');
@@ -200,7 +202,10 @@
     '.hhl-codex-card h2{margin:7px 0 12px;color:#f1d49a;font:800 clamp(19px,4vw,25px) system-ui}',
     '.hhl-codex-body{margin:0;color:#eee7d8;font:15px/1.7 system-ui}',
     '.hhl-codex-note{margin:13px 0 0;padding:10px 12px;border-left:2px solid #8fb5a0;background:#15221f;color:#c9d8cb;font:12px/1.6 system-ui}',
-    '.hhl-codex-done{display:block;margin:16px 0 0 auto;border:1px solid #967b4d;border-radius:8px;background:#3b3020;color:#f7e3b7;padding:9px 17px;font-weight:800;cursor:pointer}',
+    '.hhl-codex-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}',
+    '.hhl-codex-catalog{border:1px solid #6b7d70;border-radius:8px;background:#1b2724;color:#d6e9df;padding:9px 14px;font-weight:700;cursor:pointer}',
+    '.hhl-codex-catalog:hover{border-color:#9fc1b0;background:#243530}',
+    '.hhl-codex-done{border:1px solid #967b4d;border-radius:8px;background:#3b3020;color:#f7e3b7;padding:9px 17px;font-weight:800;cursor:pointer;margin-left:auto}',
     '@media(max-width:560px){.hhl-codex-card{padding:15px}.hhl-codex-body{font-size:14px}.hhl-codex-index-list{grid-template-columns:1fr}}'
   ].join('\n');
   document.head.appendChild(style);

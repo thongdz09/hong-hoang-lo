@@ -9,7 +9,7 @@
   const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 
   const speechSupported=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
-  let voiceEnabled=true,voiceMode='auto',speechRun=0;
+  let voiceEnabled=false,voiceMode='auto',speechRun=0;
   try{
     const saved=localStorage.getItem('hhl-dialogue-voice');
     if(saved!==null)voiceEnabled=saved==='on';
@@ -111,12 +111,13 @@
       select.disabled=!voices.length;
     }
     if(status){
+      status.hidden=!voiceEnabled;
       if(!speechSupported)status.textContent='Trình duyệt này không hỗ trợ đọc thoại.';
       else if(voices.length){
         const male=namedVoice(voices,'NamMinh'),female=namedVoice(voices,'HoaiMy');
         status.textContent=male&&female?'Đã tìm thấy giọng Việt Nam Minh và Hoài Mỹ.':'Đang dùng giọng tiếng Việt: '+voices[0].name+' ('+voices[0].lang+').';
       }else{
-        status.textContent='Chưa tìm thấy giọng vi-VN. Hãy mở game bằng Microsoft Edge để thử giọng Nam Minh / Hoài Mỹ. Game sẽ không phát giọng tiếng Anh.';
+        status.textContent='Chưa tìm thấy giọng vi-VN trên trình duyệt này. Thử Microsoft Edge để dùng giọng Nam Minh / Hoài Mỹ.';
       }
     }
   }
@@ -210,6 +211,12 @@
         pushText(lines,speaker,role,text);
         continue;
       }
+      if(node.classList?.contains('hhl-dialogue')){
+        const speaker=node.querySelector('.hhl-dialogue-names strong')?.textContent||'Nhân vật';
+        const role=node.querySelector('.hhl-dialogue-names small')?.textContent||'Đối thoại';
+        node.querySelectorAll('.hhl-dialogue-lines p').forEach(p=>pushText(lines,speaker,role,p.textContent||''));
+        continue;
+      }
       const text=clean(node.textContent);
       if(!text)continue;
       if(node.classList?.contains('sm') && text.length<90 && text===text.toLocaleUpperCase('vi'))continue;
@@ -218,14 +225,20 @@
     return lines;
   }
 
+  function isMenuOrBoardPanel(title){
+    const name=String(title||'').trim();
+    return /^(BIÊN NIÊN|DI SẢN BẢY NGƯỜI SÁNG LẬP|KỶ TRẦM · CHẤP DANH SỨ|TUYẾN ẨN · NINH CHIÊU|CỔNG CHƯA CHẤP NHẬN|BẢN ĐỒ KHÁM PHÁ|ĐỘI HÌNH|QUẢN LÝ|MÊ TRẬN KÝ TỰ|ĐẠO ẤN CƠ DUYÊN|PHẦN THƯỞNG|CỬA HÀNG|TIỆM|QUẦY|ĐẠO LỆNH|DỒN HỎA LỰC|PHÁ TRẬN|HỒ SƠ TU VI|TÚI ĐỒ|HỢP NHẤT|ĐỘT PHÁ|BỘ TRANG BỊ|CHỌN )/i.test(name);
+  }
+
   function isStoryPanel(title,nodes){
     const name=String(title||'');
-    if((nodes||[]).some(n=>n?.classList?.contains('v15-dialogue-line')))return true;
+    if(isMenuOrBoardPanel(name))return false;
+    if((nodes||[]).some(n=>n?.classList?.contains('v15-dialogue-line')||n?.classList?.contains('hhl-dialogue')))return true;
     try{
       if(typeof V12_ENTRY_DATA!=='undefined' && V12_ENTRY_DATA.some(ch=>ch.some(e=>e.title===name)))return true;
       if(typeof V12_CHAPTERS!=='undefined' && V12_CHAPTERS.some(ch=>ch.name===name))return true;
     }catch(_){}
-    return /BIÊN NIÊN V16|DI SẢN|KỶ TRẦM|NINH CHIẾU|KHẾ ƯỚC DẪN DANH|MẢNH THIÊN DANH|CUỘC GẶP ĐẦU|LỜI KỂ CỦA NHÂN CHỨNG|VẬT CHỨNG ĐƯỢC XÁC MINH|LỜI MỜI ĐỒNG HÀNH|BIẾN CỐ|TÀNG THƯ|DI VẬT CỔ|BẢO KHỐ|THƯ KHỐ|KHE NỨT LINH MẠCH|DI TÍCH KHU VỰC|THỬ NGHIỆM Ô TRỐNG|TẦNG LÕI|HỒI [IVX0-9]/i.test(name);
+    return /KHẾ ƯỚC DẪN DANH|XÁC NHẬN KHẾ ƯỚC|Ô TRỐNG|MẢNH THIÊN DANH|CUỘC GẶP ĐẦU|LỜI KỂ CỦA NHÂN CHỨNG|VẬT CHỨNG ĐƯỢC XÁC MINH|LỜI MỜI ĐỒNG HÀNH|BIẾN CỐ|THỬ NGHIỆM Ô TRỐNG|TẦNG LÕI|NGHI THỨC PHẢN DANH|PHẢN DANH THÀNH CÔNG|HỒI [IVX0-9]/i.test(name);
   }
 
   function speakerStyle(speaker){
@@ -265,8 +278,9 @@
     const choices=root.querySelector('.hhl-talk-choices');
     choices.hidden=true;choices.replaceChildren();
     next.hidden=false;next.textContent='Đang hiện lời thoại…';
+    textEl.dataset.typing='1';
     textEl.textContent='';
-    speakLine(line);
+    if(voiceEnabled)speakLine(line);
     let pos=0;
     const text=line.text;
     const speed=text.length>180?8:13;
@@ -277,6 +291,7 @@
       textEl.textContent=text.slice(0,pos);
       if(pos>=text.length){
         clearInterval(typingTimer);typingTimer=0;
+        delete textEl.dataset.typing;
         next.textContent=index===lines.length-1?(active.buttons.length?'Xem lựa chọn':'Tiếp tục'):'Tiếp tục';
       }
     },speed);
@@ -294,6 +309,8 @@
     if(!active)return;
     const a=active,choices=a.root.querySelector('.hhl-talk-choices');
     const next=a.root.querySelector('.hhl-talk-next');
+    const skip=a.root.querySelector('.hhl-talk-skip');
+    if(skip)skip.hidden=true;
     next.hidden=true;choices.hidden=false;choices.replaceChildren();
     if(!a.buttons.length){
       const b=document.createElement('button');b.className='hhl-talk-choice hhl-talk-choice-primary';b.textContent='Tiếp tục hành trình';
@@ -319,11 +336,35 @@
     });
   }
 
+  function skipToEnd(){
+    if(!active)return;
+    if(typingTimer){clearInterval(typingTimer);typingTimer=0;}
+    stopVoice();
+    const lastIdx=active.lines.length-1;
+    const lastLine=active.lines[lastIdx];
+    active.index=lastIdx;
+    const style=speakerStyle(lastLine.speaker);
+    const portrait=active.root.querySelector('.hhl-talk-portrait');
+    portrait.style.setProperty('--talk-accent',style.color);
+    portrait.style.setProperty('--talk-trim',style.trim);
+    portrait.querySelector('.hhl-talk-glyph').textContent=style.short;
+    active.root.querySelector('.hhl-talk-name').textContent=lastLine.speaker;
+    active.root.querySelector('.hhl-talk-role').textContent=lastLine.role;
+    active.root.querySelector('.hhl-talk-count').textContent=(lastIdx+1)+' / '+active.lines.length;
+    active.root.querySelector('.hhl-talk-progress-fill').style.width='100%';
+    const textEl=active.root.querySelector('.hhl-talk-text');
+    delete textEl.dataset.typing;
+    textEl.textContent=lastLine.text;
+    showChoices();
+  }
+
   function advance(){
     if(!active)return;
     if(typingTimer){
       clearInterval(typingTimer);typingTimer=0;
-      active.root.querySelector('.hhl-talk-text').textContent=active.lines[active.index].text;
+      const textEl=active.root.querySelector('.hhl-talk-text');
+      delete textEl.dataset.typing;
+      textEl.textContent=active.lines[active.index].text;
       active.root.querySelector('.hhl-talk-next').textContent=active.index===active.lines.length-1?(active.buttons.length?'Xem lựa chọn':'Tiếp tục'):'Tiếp tục';
       return;
     }
@@ -342,15 +383,15 @@
     root.innerHTML=
       '<div class="hhl-talk-backdrop"></div>'+
       '<section class="hhl-talk-frame" role="dialog" aria-modal="true" aria-label="Đối thoại trong game">'+
-        '<div class="hhl-talk-top"><span class="hhl-talk-scene"></span><div class="hhl-talk-top-actions"><button class="hhl-talk-voice" type="button" aria-pressed="true">🔊 Lồng tiếng: Bật</button><select class="hhl-talk-voice-select" aria-label="Chọn giọng Việt"><option value="auto">Tự chọn theo nhân vật</option></select><button class="hhl-talk-test" type="button">Nghe thử</button><span class="hhl-talk-count"></span></div></div>'+
-      '<div class="hhl-talk-voice-status" role="status">Đang tìm giọng đọc tiếng Việt…</div>'+
+        '<div class="hhl-talk-top"><span class="hhl-talk-scene"></span><div class="hhl-talk-top-actions"><button class="hhl-talk-voice" type="button" aria-pressed="false">🔇 Lồng tiếng: Tắt</button><select class="hhl-talk-voice-select" aria-label="Chọn giọng Việt"><option value="auto">Tự chọn theo nhân vật</option></select><button class="hhl-talk-test" type="button">Nghe thử</button><button class="hhl-talk-skip" type="button" title="Tới thẳng phần lựa chọn (Esc)">⏭ Bỏ qua</button><span class="hhl-talk-count"></span></div></div>'+
+      '<div class="hhl-talk-voice-status" role="status" hidden>Đang tìm giọng đọc tiếng Việt…</div>'+
         '<div class="hhl-talk-progress"><i class="hhl-talk-progress-fill"></i></div>'+
         '<div class="hhl-talk-main">'+
           '<div class="hhl-talk-portrait"><div class="hhl-talk-orbit"></div><div class="hhl-talk-glyph">✧</div><div class="hhl-talk-sigil">道</div></div>'+
           '<div class="hhl-talk-content">'+
             '<div class="hhl-talk-speaker"><b class="hhl-talk-name"></b><small class="hhl-talk-role"></small></div>'+
             '<p class="hhl-talk-text" aria-live="polite"></p>'+
-            '<div class="hhl-talk-footer"><span class="hhl-talk-hint">Chạm để hiện hết lời thoại / sang câu tiếp theo</span><button class="hhl-talk-next" type="button">Tiếp tục</button></div>'+
+            '<div class="hhl-talk-footer"><span class="hhl-talk-hint">Chạm để hiện hết lời thoại / sang câu tiếp · Esc để bỏ qua</span><button class="hhl-talk-next" type="button">Tiếp tục</button></div>'+
             '<div class="hhl-talk-choices" hidden></div>'+
           '</div>'+
         '</div>'+
@@ -361,6 +402,7 @@
     const voiceButton=root.querySelector('.hhl-talk-voice');
     const voiceSelect=root.querySelector('.hhl-talk-voice-select');
     const testButton=root.querySelector('.hhl-talk-test');
+    const skipButton=root.querySelector('.hhl-talk-skip');
     syncVoiceButton(root);
     voiceButton.onclick=e=>{
       e.stopPropagation();
@@ -371,6 +413,7 @@
       if(voiceEnabled&&active)speakLine(active.lines[active.index]);
       else stopVoice();
     };
+    voiceSelect.onclick=e=>e.stopPropagation();
     voiceSelect.onchange=e=>{
       e.stopPropagation();
       voiceMode=voiceSelect.value||'auto';
@@ -379,16 +422,32 @@
     };
     testButton.onclick=e=>{
       e.stopPropagation();
+      const status=root.querySelector('.hhl-talk-voice-status');
+      if(status)status.hidden=false;
+      const prev=voiceEnabled;voiceEnabled=true;
       const line=active?.lines?.[active.index]||{speaker:'Người dẫn chuyện',role:'Kiểm tra giọng đọc'};
-      speakLine({speaker:line.speaker,role:'Kiểm tra giọng Việt',text:'Xin chào. Đây là giọng đọc tiếng Việt trong Hồng Hoang Lộ.'},true);
+      speakLine({speaker:line.speaker,role:'Kiểm tra giọng Việt',text:'Xin chào. Đây là giọng đọc tiếng Việt trong Hồng Hoang Lộ.'},true)
+        .finally(()=>{voiceEnabled=prev;});
     };
+    skipButton.onclick=e=>{e.stopPropagation();skipToEnd();};
     root.querySelector('.hhl-talk-next').onclick=e=>{e.stopPropagation();advance();};
     root.querySelector('.hhl-talk-frame').addEventListener('click',e=>{
-      if(e.target.closest('button'))return;
+      if(e.target.closest('button,select,option,input,a'))return;
       if(active&&!active.root.querySelector('.hhl-talk-choices:not([hidden])'))advance();
     });
     root.addEventListener('keydown',e=>{
-      if(e.key==='Enter'||e.key===' '){e.preventDefault();advance();}
+      if(e.key==='Enter'||e.key===' '){
+        if(e.target?.closest?.('button,select'))return;
+        e.preventDefault();advance();
+      }else if(e.key==='Escape'){
+        if(document.getElementById('hhl-codex-modal'))return;
+        e.preventDefault();e.stopPropagation();
+        if(active&&active.root.querySelector('.hhl-talk-choices:not([hidden])')){
+          if(!active.buttons.length)finishDialogue();
+        }else{
+          skipToEnd();
+        }
+      }
     });
     root.tabIndex=0;root.focus({preventScroll:true});
     renderLine();
@@ -402,11 +461,18 @@
 
   const baseOpenPanel=openPanel;
   openPanel=function(title,nodes,buttons){
-    if(S&&isStoryPanel(title,nodes)){
-      const lines=extractLines(nodes,title);
-      if(lines.length){show(title,lines,buttons||[]);return;}
+    let nextNodes=nodes,nextButtons=buttons;
+    if(S&&typeof window.__hhlEnrichPanel==='function'){
+      try{
+        const enriched=window.__hhlEnrichPanel(title,nodes,buttons);
+        if(enriched){nextNodes=enriched.nodes;nextButtons=enriched.buttons;}
+      }catch(err){console.warn('[HHL Dialogue] Enrich failed:',err);}
     }
-    return baseOpenPanel(title,nodes,buttons);
+    if(S&&isStoryPanel(title,nextNodes)){
+      const lines=extractLines(nextNodes,title);
+      if(lines.length){show(title,lines,nextButtons||[]);return;}
+    }
+    return baseOpenPanel(title,nextNodes,nextButtons);
   };
 
   /* Exploration pickups stay in the map log. Only authored story/dialogue panels use HHLTalk. */
@@ -417,14 +483,17 @@
     '.hhl-talk-overlay{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:flex-end;justify-content:center;padding:18px 16px max(20px,env(safe-area-inset-bottom));box-sizing:border-box;color:#f8ecd1}',
     '.hhl-talk-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,11,.12),rgba(4,6,11,.72) 48%,rgba(4,6,11,.91));backdrop-filter:blur(2px)}',
     '.hhl-talk-frame{position:relative;width:min(980px,100%);border:1px solid rgba(213,180,115,.72);border-radius:17px;background:linear-gradient(145deg,rgba(26,31,35,.98),rgba(12,17,22,.98) 64%,rgba(30,22,18,.99));box-shadow:0 22px 70px #000b,0 0 0 3px rgba(8,12,15,.72),inset 0 1px rgba(255,244,205,.12);overflow:hidden;animation:hhlTalkRise .25s ease-out}',
-    '.hhl-talk-top{display:flex;justify-content:space-between;align-items:center;padding:11px 17px 8px;color:#c5a66d;font-size:10px;letter-spacing:.16em;font-weight:800}',
+    '.hhl-talk-top{display:flex;justify-content:space-between;align-items:center;padding:11px 17px 8px;color:#c5a66d;font-size:10px;letter-spacing:.16em;font-weight:800;gap:8px;flex-wrap:wrap}',
     '.hhl-talk-top-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}',
-    '.hhl-talk-voice,.hhl-talk-test{border:1px solid #638b7d;border-radius:7px;background:#172b28;color:#c9f3df;padding:6px 9px;font:700 10px/1.2 system-ui;letter-spacing:0;cursor:pointer}',
+    '.hhl-talk-voice,.hhl-talk-test,.hhl-talk-skip{border:1px solid #638b7d;border-radius:7px;background:#172b28;color:#c9f3df;padding:6px 9px;font:700 10px/1.2 system-ui;letter-spacing:0;cursor:pointer}',
     '.hhl-talk-voice[aria-pressed="false"]{border-color:#766d5c;background:#211f1a;color:#c6baa1}',
     '.hhl-talk-voice:disabled,.hhl-talk-voice-select:disabled{opacity:.55;cursor:not-allowed}',
     '.hhl-talk-voice-select{max-width:145px;border:1px solid #638b7d;border-radius:7px;background:#14201f;color:#d6f1e5;padding:6px;font:600 10px system-ui}',
     '.hhl-talk-test{border-color:#a88a55;background:#30271a;color:#f2dcae}',
+    '.hhl-talk-skip{border-color:#8a7758;background:#24201a;color:#ebd5a7}',
+    '.hhl-talk-skip:hover{border-color:#d4b375;background:#352c1e}',
     '.hhl-talk-voice-status{position:relative;padding:0 17px 8px;text-align:right;color:#9bb9ad;font:10px/1.4 system-ui}',
+    '.hhl-talk-voice-status[hidden]{display:none!important}',
     '.hhl-talk-count{font-variant-numeric:tabular-nums;color:#8b9a9a;letter-spacing:.1em}',
     '.hhl-talk-progress{height:2px;background:#ffffff12}.hhl-talk-progress-fill{display:block;height:100%;background:linear-gradient(90deg,#7eb6aa,#e6c27c);transition:width .2s}',
     '.hhl-talk-main{display:grid;grid-template-columns:118px minmax(0,1fr);gap:17px;padding:18px 22px 19px}',

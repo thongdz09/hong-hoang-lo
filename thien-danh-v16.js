@@ -325,7 +325,21 @@ function v12CoreReveal(){
 }
 function v12OpenReverseName(){
  const v=v12State();
- if(v.reverse_name_attempted||!v.founder_archive||!Object.values(v.companion_trust).some(n=>n>=1)||!v.absorbed.length)return;
+ if(v.reverse_name_attempted||!v.founder_archive||!Object.values(v.companion_trust).some(n=>n>=1)||!v.absorbed.length){
+  const reasons=[];
+  if(v.reverse_name_attempted)reasons.push('Nghi Thức Phản Danh chỉ được thực hiện một lần.');
+  if(!v.founder_archive)reasons.push('Cần phục hồi hồ sơ gốc bảy người sáng lập tại Vạn Cốt Hoang Nguyên.');
+  if(!Object.values(v.companion_trust).some(n=>n>=1))reasons.push('Cần ít nhất một người đồng hành tin cậy hiểu rõ cái giá.');
+  if(!v.absorbed.length)reasons.push('Cần đã hấp thụ ít nhất một mảnh Thiên Danh để tự nguyện từ bỏ.');
+  openPanel('CHƯA ĐỦ ĐIỀU KIỆN PHẢN DANH',[
+   P_('p','Nghi Thức Phản Danh chưa thể khởi động lúc này.','item'),
+   P_('p',reasons.join(' '),'sm')
+  ],[
+   {l:'Quay lại Tầng Lõi',f:v12CoreReveal},
+   {l:'Rời Tầng Lõi để điều tra',f:()=>{S.v9.pending=null;closePanel();v9SaveHub();}}
+  ]);
+  return;
+ }
  const nodes=[P_('p','Chọn một mảnh đã hấp thụ để tự nguyện từ bỏ toàn bộ kỹ năng Thiên Danh gắn với mảnh đó. Đổi lại, nghi thức chuộc lại tối đa một mảnh và khôi phục một phần ký ức.')];
  const buttons=v.absorbed.map(a=>({l:'Từ bỏ '+a.skill+' · mảnh '+(a.index+1)+'/7',f:()=>v12PerformReverseName(a.index)}));
  buttons.push({l:'Không thực hiện nghi thức',f:()=>{v.reverse_name_attempted=true;v12Record('Từ chối Nghi Thức Phản Danh tại Cửu Thiên Lôi Trì.');S.v9.pending=null;closePanel();v9SaveHub();}});
@@ -421,10 +435,12 @@ function v12Story(x,y){
  const v=v12State(),chapter=S.v9.chapter,entries=V12_ENTRY_DATA[chapter];
  const index=entries.findIndex((entry,i)=>!v.loreSeen.includes(chapter+':'+i));
  if(index<0){
-  // Các dấu lưu trữ còn sót sau khi đã đọc hết manh mối chỉ là điểm thừa,
-  // không phải cuộc hội thoại mới. Thu hồi im lặng, không bật modal.
+  // Sau khi đã đọc đủ 3 manh mối chính truyện của hồi hiện tại,
+  // các điểm Dị Tượng ('E') còn lại trở thành sự kiện / Mê Trận Ký Tự roguelike.
   S.marks[y][x]=null;
-  if(typeof v9SaveHub==='function'&&!C)v9SaveHub();
+  if(typeof v9Visit==='function')v9Visit('archive');
+  if(typeof openAnomaly==='function')openAnomaly(false);
+  else if(typeof v9SaveHub==='function'&&!C)v9SaveHub();
   return;
  }
  const entry=entries[index],key=chapter+':'+index;
@@ -609,15 +625,21 @@ function v12UseTruyDanh(){
  v.traceFloorUses??={};
  if(v.traceFloorUses[S.floor]){msg('Truy Danh đã được dùng ở tầng này.');return;}
  let target=null,best=Infinity;
- for(let y=0;y<(S.marks||[]).length;y++)for(let x=0;x<(S.marks[y]||[]).length;x++){
-  if(S.marks[y][x]!=='E'||S.seen?.[y]?.[x])continue;
-  const d=Math.abs(x-S.p.x)+Math.abs(y-S.p.y);
-  if(d<best){best=d;target={x,y};}
- }
+ const findClosest=allowed=>{
+  let pick=null,dist=Infinity;
+  for(let y=0;y<(S.marks||[]).length;y++)for(let x=0;x<(S.marks[y]||[]).length;x++){
+   const mk=S.marks[y][x];
+   if(!allowed.includes(mk)||S.seen?.[y]?.[x])continue;
+   const d=Math.abs(x-S.p.x)+Math.abs(y-S.p.y);
+   if(d<dist){dist=d;pick={x,y,mk};}
+  }
+  return pick;
+ };
+ target=findClosest(['E'])||findClosest(['Q','R','U','V','Y']);
  if(!target){msg('Truy Danh không tìm thấy dấu tích bị che giấu ở tầng này.');return;}
  v.traceFloorUses[S.floor]=true;
  S.seen[target.y][target.x]=1;
- msg('Truy Danh vang lên · phát hiện một điểm lưu giữ ký ức bị che giấu trên bản đồ.');
+ msg('Truy Danh vang lên · phát hiện một điểm ký ức / dấu tích bị che giấu trên bản đồ.');
  paint();v10Wake();v9SaveHub();
 }
 function v12Hud(){
@@ -891,7 +913,7 @@ if(ZONES?.length>=7){
  ZONES[4].boss.n='Hải Chủ';ZONES[5].boss.n='Lôi Tướng';ZONES[6].boss.n='Thiên Khắc · Ý Chí Cân Bằng';
 }
 if($('start-pick-title'))$('start-pick-title').textContent='Chọn nhân vật chính';
-if($('start-count'))$('start-count').textContent='1/5';
+if($('start-count'))$('start-count').textContent='1/1';
 if($('start-notice'))$('start-notice').textContent='Chọn một nhân vật chính. Bốn người còn lại sẽ gia nhập dần qua những câu chuyện riêng.';
 v12Hud();
 renderOpeningScreen();
@@ -944,24 +966,31 @@ renderOpeningScreen();
         v.contract.signed=!!v.contract.signed;v.contract.confirmed=!!v.contract.confirmed;return v;
       }
       function currentChapter(){if(!S)return 0;const raw=Number.isInteger(S.v9?.chapter)?S.v9.chapter:Math.floor(((S.floor||1)-1)/(typeof WEEK_FLOORS==='number'?WEEK_FLOORS:7));return Math.max(0,Math.min(6,raw));}
+      function isMemoryUnlocked(st){return LEGACIES.slice(0,6).filter(x=>!!st?.legacies?.[x.id]).length>=4;}
+      function inEndingFlow(){return S?.v9?.pending?.type==='v12-ending';}
+      function closeV16Sub(){if(inEndingFlow()){openBoard();return;}closePanel();}
+      function closeV16Board(){if(inEndingFlow()){v12OpenEnding();return;}closePanel();}
       function hasHero(name){return name===S?.v12?.protagonist||(S?.party||[]).some(h=>(h.heroId||h.n)===name);}
       function node(speaker,role,line){const box=document.createElement('section');box.className='v15-dialogue-line v16-dialogue-line';box.append(P_('b',speaker||'Nhân vật'),P_('small',role||'Đối thoại'),P_('p',line||''));return box;}
       function nodesFrom(lines){return(lines||[]).filter(x=>!HEROES.includes(x[0])||hasHero(x[0])).map(x=>node(x[0],x[1],x[2]));}
       function save(){try{if(typeof v9SaveHub==='function'&&S?.v9&&!C)v9SaveHub();}catch(e){console.warn('[V16] save',e);}try{if(typeof v12SaveProgress==='function'&&S?.v9&&!C)v12SaveProgress();}catch(e){console.warn('[V16] progress save',e);}renderHUD();}
       function record(line){try{if(S?.v9&&typeof V9Core!=='undefined'&&V9Core.record)V9Core.record(S.v9,'V16 · '+line);}catch(e){}try{if(typeof msg==='function')msg('Biên Niên V16 · '+line);}catch(e){}}
-      function openResult(title,lines){openPanel(title,nodesFrom(lines),[{l:'Tiếp tục',f:closePanel}]);}
+      function openResult(title,lines){openPanel(title,nodesFrom(lines),[{l:inEndingFlow()?'Quay lại Biên Niên V16':'Tiếp tục',f:closeV16Sub}]);}
       function completeLegacy(item,choice){
         const st=state();if(!st||st.legacies[item.id])return;st.legacies[item.id]={choice:choice.id,chapter:currentChapter(),floor:S.floor||0};
-        record('Đã ghi nhận di sản '+item.founder+' · '+item.name+' · '+choice.label+'.');save();closePanel();
+        record('Đã ghi nhận di sản '+item.founder+' · '+item.name+' · '+choice.label+'.');save();
         openResult('DI SẢN ĐÃ ĐƯỢC GHI NHẬN',[['Biên Niên V16','Hồ sơ di sản',choice.result],['Tịch Lam','Sử quan','“Một di sản không phải đáp án. Nó là bằng chứng để người đời sau tiếp tục chất vấn.”']]);
       }
       function openLegacy(id){
         const st=state(),item=LEGACIES.find(x=>x.id===id);if(!st||!item||item.chapter>currentChapter()||st.legacies[id])return;
-        openPanel(item.name,[P_('p',item.founder+' · '+item.place,'sm'),P_('p',item.intro,'item'),...nodesFrom(item.lines)],item.choices.map(c=>({l:c.label,f:()=>completeLegacy(item,c)})).concat([{l:'Chưa quyết định',f:closePanel}]));
+        if(item.id==='thien_khac'&&!isMemoryUnlocked(st))return;
+        openPanel(item.name,[P_('p',item.founder+' · '+item.place,'sm'),P_('p',item.intro,'item'),...nodesFrom(item.lines)],item.choices.map(c=>({l:c.label,f:()=>completeLegacy(item,c)})).concat([{l:'Chưa quyết định',f:closeV16Sub}]));
       }
       function openLegacyList(){
-        const st=state(),ch=currentChapter(),ready=LEGACIES.filter(x=>x.chapter<=ch&&!st.legacies[x.id]),done=Object.keys(st.legacies).length;
+        const st=state(),ch=currentChapter(),memoryUnlocked=isMemoryUnlocked(st);
+        const ready=LEGACIES.filter(x=>x.chapter<=ch&&!st.legacies[x.id]&&(x.id!=='thien_khac'||memoryUnlocked)),done=Object.keys(st.legacies).length;
         const nodes=[P_('p','BẢY DI SẢN · '+done+'/7 ĐÃ KHÁM PHÁ','sm'),P_('p','Mỗi di sản giữ lại một phần triết lý của người sáng lập. Không lựa chọn nào xóa được cái giá của hệ thống cũ.','item')];
+        if(ch===6&&!memoryUnlocked&&!st.legacies.thien_khac)nodes.push(P_('p','Ký Ức Đầu Tiên của Thiên Khắc cần ít nhất 4/6 di sản của sáu người sáng lập còn lại để mở khóa.','sm'));
         ready.forEach(x=>nodes.push(P_('p','◇ Hồi '+(x.chapter+1)+' · '+x.founder+' · '+x.name,'sm')));if(!ready.length)nodes.push(P_('p','Không còn di sản phụ đang chờ trong các hồi đã mở.','sm'));
         const buttons=ready.map(x=>({l:'Khám phá · '+x.name,f:()=>openLegacy(x.id)}));buttons.push({l:'Quay lại Biên Niên V16',f:openBoard});openPanel('DI SẢN BẢY NGƯỜI SÁNG LẬP',nodes,buttons);
       }
@@ -969,12 +998,12 @@ renderOpeningScreen();
         const st=state();if(!st||st.kytram[chapter])return;st.kytram[chapter]={choice:choice.id,effect:choice.effect};
         if(choice.effect==='truth')st.kytramStats.truth++;if(choice.effect==='caution')st.kytramStats.caution++;if(choice.effect==='consent')st.kytramStats.consent++;
         if(choice.effect==='oversight')st.kytram.oversight=true;if(choice.effect==='no-oversight')st.kytram.oversight=false;
-        record('Đối thoại Kỷ Trầm · Hồi '+(chapter+1)+' · '+choice.label+'.');save();closePanel();openResult('KỶ TRẦM · QUYẾT ĐỊNH ĐÃ GHI',[['Kỷ Trầm','Chấp Danh Sứ',choice.result]]);
+        record('Đối thoại Kỷ Trầm · Hồi '+(chapter+1)+' · '+choice.label+'.');save();openResult('KỶ TRẦM · QUYẾT ĐỊNH ĐÃ GHI',[['Kỷ Trầm','Chấp Danh Sứ',choice.result]]);
       }
       function openKyScene(chapter){
         const st=state(),scene=KY_SCENES[chapter];if(!st||!scene||chapter>currentChapter()||st.kytram[chapter])return;
-        if(chapter===6){const missing=[0,1,2,3,4,5].filter(i=>!st.kytram[i]);if(missing.length){openPanel('KỶ TRẦM · CHƯA ĐỦ LỜI CHỨNG',[P_('p','Ông chưa sẵn sàng cho cuộc đối thoại cuối. Cần hoàn tất các cuộc gặp trước để chứng minh người chơi đã lắng nghe đủ bảy hồi.','item'),P_('p','Còn thiếu: '+missing.map(i=>'Hồi '+(i+1)).join(', '),'sm')],[{l:'Quay lại',f:closePanel}]);return;}}
-        openPanel(scene.title,[P_('p','ĐỐI THOẠI · HỒI '+(chapter+1),'sm'),...nodesFrom(scene.lines)],scene.choices.map(c=>({l:c.label,f:()=>completeKy(chapter,c)})).concat([{l:'Rời cuộc trò chuyện',f:closePanel}]));
+        if(chapter===6){const missing=[0,1,2,3,4,5].filter(i=>!st.kytram[i]);if(missing.length){openPanel('KỶ TRẦM · CHƯA ĐỦ LỜI CHỨNG',[P_('p','Ông chưa sẵn sàng cho cuộc đối thoại cuối. Cần hoàn tất các cuộc gặp trước để chứng minh người chơi đã lắng nghe đủ bảy hồi.','item'),P_('p','Còn thiếu: '+missing.map(i=>'Hồi '+(i+1)).join(', '),'sm')],[{l:'Quay lại',f:openKyList}]);return;}}
+        openPanel(scene.title,[P_('p','ĐỐI THOẠI · HỒI '+(chapter+1),'sm'),...nodesFrom(scene.lines)],scene.choices.map(c=>({l:c.label,f:()=>completeKy(chapter,c)})).concat([{l:'Rời cuộc trò chuyện',f:closeV16Sub}]));
       }
       function openKyList(){
         const st=state(),ch=currentChapter(),ready=KY_SCENES.map((x,i)=>({x,i})).filter(o=>o.i<=ch&&!st.kytram[o.i]);
@@ -985,19 +1014,19 @@ renderOpeningScreen();
       function completeNinh(clue,approach,late){
         const st=state();if(!st||st.ninhChieu.clues.includes(clue.id))return;st.ninhChieu.clues.push(clue.id);st.ninhChieu.approach[clue.id]=approach;st.ninhChieu.recovery[clue.id]=late?'reconstructed':'fresh';
         record('Manh mối Ninh Chiêu · '+clue.title+' · '+clue.place+'.');if(st.ninhChieu.clues.length>=5)record('Đã tìm đủ năm dấu vết của người chép sổ bị xóa khỏi ba tầng.');
-        save();closePanel();openResult('DẤU VẾT ĐÃ ĐƯỢC LƯU',[['Tịch Lam','Sử quan','“Một dấu vết không tự nói ra tên người. Nhưng khi đặt cạnh những dấu vết khác, nó có thể trở thành lời chứng.”'],['Biên Niên V16','Điều tra',clue.title+' đã được ghi nhận. Tiến độ Ninh Chiêu: '+st.ninhChieu.clues.length+'/5.']]);
+        save();openResult('DẤU VẾT ĐÃ ĐƯỢC LƯU',[['Tịch Lam','Sử quan','“Một dấu vết không tự nói ra tên người. Nhưng khi đặt cạnh những dấu vết khác, nó có thể trở thành lời chứng.”'],['Biên Niên V16','Điều tra',clue.title+' đã được ghi nhận. Tiến độ Ninh Chiêu: '+st.ninhChieu.clues.length+'/5.']]);
       }
       function openNinhWitness(clue){
         const lines=[['Người giữ quán','Nhân chứng thay thế','“Ta không còn nhớ người ấy, nhưng thói quen vẫn còn. Có thể tìm người từng sửa đồ vật này.”'],['Thợ thủ công','Nhân chứng thay thế','“Ta không nhớ khuôn mặt, nhưng dấu tay và cách sửa vẫn còn trên vật chứng.”'],['Tịch Lam','Sử quan','“Hai lời chứng không trả lại ký ức. Chúng chỉ giúp ta nối những gì còn sót.”']];
-        openPanel('BIA ĐÁ MỜ · LỜI CHỨNG THAY THẾ',[P_('p','Vật chứng đã mờ theo thời gian. Cần đối chiếu thêm lời chứng để thay cho phần chữ đã mất.','item'),...nodesFrom(lines)],[{l:'Đối chiếu hai lời chứng, phục hồi manh mối',f:()=>completeNinh(clue,'witness-reconstruction',true)},{l:'Quay lại',f:closePanel}]);
+        openPanel('BIA ĐÁ MỜ · LỜI CHỨNG THAY THẾ',[P_('p','Vật chứng đã mờ theo thời gian. Cần đối chiếu thêm lời chứng để thay cho phần chữ đã mất.','item'),...nodesFrom(lines)],[{l:'Đối chiếu hai lời chứng, phục hồi manh mối',f:()=>completeNinh(clue,'witness-reconstruction',true)},{l:'Quay lại',f:openNinhList}]);
       }
       function openNinhClue(id){
         const st=state(),clue=NINH_CLUES.find(x=>x.id===id),ch=currentChapter();if(!st||!clue||clue.chapter>ch||st.ninhChieu.clues.includes(id))return;
         if(ch>clue.chapter){
           openPanel('BIA ĐÁ MỜ · '+clue.title,[P_('p',clue.place+' · Vật chứng đã bị thời gian làm mờ.','sm'),P_('p','Các nét khắc không còn đủ để xác nhận. Có thể dùng vật liệu để phục hồi trực tiếp, hoặc tìm hai lời chứng thay thế.','item')],
-            [{l:'Dùng 1 vật liệu để phục hồi',d:(S.mats||0)<1,f:()=>{if((S.mats||0)<1)return;S.mats--;completeNinh(clue,'material-restoration',true);}},{l:'Tìm lời chứng thay thế (không tốn vật liệu)',f:()=>openNinhWitness(clue)},{l:'Quay lại',f:closePanel}]);return;
+            [{l:'Dùng 1 vật liệu để phục hồi',d:(S.mats||0)<1,f:()=>{if((S.mats||0)<1)return;S.mats--;completeNinh(clue,'material-restoration',true);}},{l:'Tìm lời chứng thay thế (không tốn vật liệu)',f:()=>openNinhWitness(clue)},{l:'Quay lại',f:openNinhList}]);return;
         }
-        openPanel(clue.title,[P_('p',clue.place+' · KÝ ỨC LỆCH','sm'),P_('p','Ba người được hỏi về cùng một dấu vết. Không ai nhớ trọn vẹn, nhưng mỗi người giữ một mảnh cảm giác hoặc thói quen.','item'),...nodesFrom(clue.lines)],[{l:clue.a,f:()=>completeNinh(clue,'memory-fragment-a',false)},{l:clue.b,f:()=>completeNinh(clue,'memory-fragment-b',false)},{l:'Quay lại',f:closePanel}]);
+        openPanel(clue.title,[P_('p',clue.place+' · KÝ ỨC LỆCH','sm'),P_('p','Ba người được hỏi về cùng một dấu vết. Không ai nhớ trọn vẹn, nhưng mỗi người giữ một mảnh cảm giác hoặc thói quen.','item'),...nodesFrom(clue.lines)],[{l:clue.a,f:()=>completeNinh(clue,'memory-fragment-a',false)},{l:clue.b,f:()=>completeNinh(clue,'memory-fragment-b',false)},{l:'Quay lại',f:openNinhList}]);
       }
       function restoreNinh(){
         const st=state();if(!st||st.ninhChieu.restored||st.ninhChieu.clues.length<5)return;
@@ -1008,8 +1037,8 @@ renderOpeningScreen();
           ['Hàn Phong','Kiếm tu','“Không phải để lấp một khoảng trống. Để chứng minh khoảng trống ấy chưa bao giờ là không có gì.”']
         ])],[{l:'Phục hồi tên Ninh Chiêu vào Biên Niên',f:()=>{
           st.ninhChieu.restored=true;st.ninhChieu.name='Ninh Chiêu';record('Biên Bản Đầu Danh · phục hồi danh tính Ninh Chiêu. Không hồi sinh; chỉ trả lại sự thật lịch sử.');
-          save();closePanel();openResult('NINH CHIÊU · ĐÃ ĐƯỢC GHI NHẬN',[['Mặc Thư','Người sáng lập','“Tên ấy đã trở về hồ sơ. Cái giá đã xảy ra không vì thế mà biến mất.”']]);
-        }},{l:'Chưa ghép biên bản',f:closePanel}]);
+          save();openResult('NINH CHIÊU · ĐÃ ĐƯỢC GHI NHẬN',[['Mặc Thư','Người sáng lập','“Tên ấy đã trở về hồ sơ. Cái giá đã xảy ra không vì thế mà biến mất.”']]);
+        }},{l:'Chưa ghép biên bản',f:openNinhList}]);
       }
       function openNinhList(){
         const st=state(),ch=currentChapter(),ready=NINH_CLUES.filter(x=>x.chapter<=ch&&!st.ninhChieu.clues.includes(x.id));
@@ -1029,36 +1058,36 @@ renderOpeningScreen();
             openPanel('XÁC NHẬN KHẾ ƯỚC',[P_('p','Lần xác nhận cuối: ngươi hiểu rằng khế ước không tạo quyền lực độc quyền, không bắt buộc đồng đội và có thể được từ bỏ.','item')],
               [{l:'Tự nguyện ký làm ứng viên có thời hạn',f:()=>{
                 st.contract.signed=true;st.contract.confirmed=true;st.contract.signedAtChapter=currentChapter();record('Khế Ước Dẫn Danh · nhân vật chính tự nguyện ghi tên làm ứng viên Ô Trống có thời hạn.');
-                save();closePanel();openResult('KHẾ ƯỚC ĐÃ ĐƯỢC GHI',[['Tịch Lam','Sử quan','“Đây chỉ là tư cách ứng viên. Ô Trống không thuộc về người ký.”']]);
-              }},{l:'Từ chối ký',f:closePanel}]);
-          }},{l:'Không ký',f:closePanel}]);
+                save();openResult('KHẾ ƯỚC ĐÃ ĐƯỢC GHI',[['Tịch Lam','Sử quan','“Đây chỉ là tư cách ứng viên. Ô Trống không thuộc về người ký.”']]);
+              }},{l:'Từ chối ký',f:closeV16Sub}]);
+          }},{l:'Không ký',f:closeV16Sub}]);
       }
       function openContractFinal(){
         const st=state();if(!st?.contract.signed||currentChapter()<6)return;
         openPanel('Ô TRỐNG · QUYẾT ĐỊNH CUỐI',[P_('p','Khế ước đã được ký, nhưng tư cách ứng viên chưa trở thành quyền sở hữu. Trước khi chạm Tầng Lõi, ngươi phải quyết định có tiếp tục giữ vai trò ấy hay không.','item')],
           [{l:'Từ bỏ tư cách ứng viên, phân tán quyền xác nhận',f:()=>{
             st.contract.finalChoice='release';record('Khế Ước Dẫn Danh · tự nguyện từ bỏ tư cách ứng viên.');
-            save();closePanel();openResult('ĐÃ TỪ BỎ KHẾ ƯỚC',[['Hàn Phong','Người từng giữ Ô Trống','“Biết từ bỏ một vị trí cũng là cách giữ nó khỏi trở thành quyền lực.”']]);
+            save();openResult('ĐÃ TỪ BỎ KHẾ ƯỚC',[['Hàn Phong','Người từng giữ Ô Trống','“Biết từ bỏ một vị trí cũng là cách giữ nó khỏi trở thành quyền lực.”']]);
           }},{l:'Giữ vai trò ứng viên trong thời hạn, chịu giám sát độc lập',f:()=>{
             st.contract.finalChoice='limited';record('Khế Ước Dẫn Danh · giữ tư cách ứng viên trong thời hạn có giám sát.');
-            save();closePanel();openResult('ỨNG VIÊN CÓ THỜI HẠN',[['Kỷ Trầm','Chấp Danh Sứ','“Ta sẽ giám sát. Nếu ngươi vượt giới hạn, ta có quyền công khai và yêu cầu dừng.”']]);
+            save();openResult('ỨNG VIÊN CÓ THỜI HẠN',[['Kỷ Trầm','Chấp Danh Sứ','“Ta sẽ giám sát. Nếu ngươi vượt giới hạn, ta có quyền công khai và yêu cầu dừng.”']]);
           }},{l:'Hủy khế ước',f:()=>{
             st.contract.finalChoice='cancelled';st.contract.signed=false;record('Khế Ước Dẫn Danh · hủy tư cách ứng viên.');
-            save();closePanel();openResult('KHẾ ƯỚC ĐÃ HỦY',[['Tạ Huyền','Kiến trúc sư','“Một lời từ chối được tôn trọng mới chứng minh khế ước là tự nguyện.”']]);
+            save();openResult('KHẾ ƯỚC ĐÃ HỦY',[['Tạ Huyền','Kiến trúc sư','“Một lời từ chối được tôn trọng mới chứng minh khế ước là tự nguyện.”']]);
           }}]);
       }
       function openBoard(){
         const st=state();if(!st||!S?.v12||!S?.v9)return;
         const ch=currentChapter(),legacyDone=Object.keys(st.legacies).length,kyDone=Object.keys(st.kytram).filter(k=>k!=='oversight').length,clueDone=st.ninhChieu.clues.length;
-        const memoryUnlocked=LEGACIES.slice(0,6).filter(x=>!!st.legacies[x.id]).length>=4;
+        const memoryUnlocked=isMemoryUnlocked(st);
         const nodes=[P_('p','BIÊN NIÊN V16 · BIÊN NIÊN CỦA NHỮNG KẺ BỊ LÃNG QUÊN','sm'),P_('p','Hồi '+(ch+1)+' · '+ZONES[ch],'item'),P_('p','Di sản '+legacyDone+'/7 · Kỷ Trầm '+kyDone+'/7 · Ninh Chiêu '+clueDone+'/5','sm'),P_('p','V16 là tuyến phụ có lựa chọn và hệ quả. Ba kết thúc thế giới nền vẫn giữ nguyên; các biến thể chỉ mở khi đã có đủ bằng chứng và điều kiện.','sm')];
         if(ch===6&&!memoryUnlocked)nodes.push(P_('p','Ký Ức Đầu Tiên của Thiên Khắc chưa mở. Cần ít nhất 4/6 di sản của sáu người sáng lập còn lại.','sm'));
         if(st.ninhChieu.restored)nodes.push(P_('p','✓ Biên Bản Đầu Danh · Ninh Chiêu đã được ghi nhận, không hồi sinh.','item'));
         const buttons=[{l:'Đối thoại Kỷ Trầm · '+kyDone+'/7',f:openKyList},{l:'Khám phá bảy di sản · '+legacyDone+'/7',f:openLegacyList},{l:'Điều tra tuyến ẩn Ninh Chiêu · '+clueDone+'/5',f:openNinhList}];
-        if(ch>=5&&(S.v12.fragments?.length||0)>=6)buttons.push({l:st.contract.signed?(ch>=6?'Quyết định Khế Ước Dẫn Danh':'Khế Ước đã ký · chờ Hồi VII'):'Khế Ước Dẫn Danh · Ứng viên Ô Trống',f:st.contract.signed?(ch>=6?openContractFinal:openBoard):openContract});
+        if(ch>=5&&(S.v12.fragments?.length||0)>=6)buttons.push({l:st.contract.signed?(ch>=6?'Quyết định Khế Ước Dẫn Danh':'Khế Ước đã ký · chờ Hồi VII'):'Khế Ước Dẫn Danh · Ứng viên Ô Trống',d:st.contract.signed&&ch<6,f:st.contract.signed?(ch>=6?openContractFinal:openBoard):openContract});
         else if(ch>=5)nodes.push(P_('p','Khế Ước Dẫn Danh chỉ xuất hiện sau khi sáu mảnh Thiên Danh mở quyền can thiệp Tầng Lõi.','sm'));
         if(ch===6&&memoryUnlocked&&!st.legacies.thien_khac)buttons.push({l:'Xem Ký Ức Đầu Tiên của Thiên Khắc',f:()=>openLegacy('thien_khac')});
-        buttons.push({l:'Đóng Biên Niên V16',f:closePanel});openPanel('BIÊN NIÊN V16',nodes,buttons);
+        buttons.push({l:inEndingFlow()?'Quay lại Ô Trống Cuối Cùng':'Đóng Biên Niên V16',f:closeV16Board});openPanel('BIÊN NIÊN V16',nodes,buttons);
       }
       function variantFor(id){
         const st=state();if(!st)return null;const lg=st.legacies,ky=st.kytram;
@@ -1097,17 +1126,13 @@ renderOpeningScreen();
         ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,s*.62,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1b1711';ctx.beginPath();ctx.arc(x,y,s*.37,0,Math.PI*2);ctx.fill();
         ctx.strokeStyle='#f5d99a';ctx.lineWidth=Math.max(1.5,s*.045);ctx.stroke();ctx.fillStyle='#f5d99a';ctx.font='bold '+Math.max(9,s*.52)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('名',x,y+1);ctx.restore();
       };
-      if(typeof v12OpenEnding==='function'){
-        const baseOpenEnding=v12OpenEnding;v12OpenEnding=function(){
-          const out=baseOpenEnding.apply(this,arguments),body=$('pbody'),st=state();
-          if(body&&st){
-            body.appendChild(P_('p','BIÊN NIÊN V16 · '+Object.keys(st.legacies).length+'/7 di sản · '+Object.keys(st.kytram).filter(k=>k!=='oversight').length+'/7 cuộc gặp Kỷ Trầm · '+st.ninhChieu.clues.length+'/5 manh mối Ninh Chiêu.','item'));
-            ['human','break','eternal'].forEach(id=>{const v=variantFor(id),name=id==='human'?'Nhân Gian Tự Đạo':id==='break'?'Vạn Giới Phá Trận':'Thiên Đạo Vĩnh Tồn';body.appendChild(P_('p',name+' · '+(v?('có thể mở biến thể '+v):'giữ kết cục nền'),'sm'));});
-            if(st.contract.signed)body.appendChild(P_('p','Khế Ước Dẫn Danh · '+(st.contract.finalChoice||'chưa quyết định ở Hồi VII'),'sm'));
-            $('pbtns')?.appendChild(BTN('Mở Biên Niên V16',openBoard));
-          }return out;
-        };
-      }
+      window.__hhlV16EndingEnrich=function(nodes,buttons){
+        const st=state();if(!st)return;
+        nodes.push(P_('p','BIÊN NIÊN V16 · '+Object.keys(st.legacies).length+'/7 di sản · '+Object.keys(st.kytram).filter(k=>k!=='oversight').length+'/7 cuộc gặp Kỷ Trầm · '+st.ninhChieu.clues.length+'/5 manh mối Ninh Chiêu.','item'));
+        ['human','break','eternal'].forEach(id=>{const v=variantFor(id),name=id==='human'?'Nhân Gian Tự Đạo':id==='break'?'Vạn Giới Phá Trận':'Thiên Đạo Vĩnh Tồn';nodes.push(P_('p',name+' · '+(v?('có thể mở biến thể '+v):'giữ kết cục nền'),'sm'));});
+        if(st.contract.signed)nodes.push(P_('p','Khế Ước Dẫn Danh · '+(st.contract.finalChoice||'chưa quyết định ở Hồi VII'),'sm'));
+        if(Array.isArray(buttons))buttons.push({l:'Mở Biên Niên V16',f:openBoard});
+      };
       if(typeof v12PersonalEpilogues==='function'){
         const basePersonalEpilogues=v12PersonalEpilogues;v12PersonalEpilogues=function(ending){
           const out=basePersonalEpilogues.apply(this,arguments),variant=variantFor(ending?.id),st=state();
