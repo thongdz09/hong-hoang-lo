@@ -656,7 +656,7 @@
     let el=$('v12-story-hud');
     if(!el){el=P_('div');el.id='v12-story-hud';$('worldline')?.after(el);}
     const v=v12State(),st=v15State(),week=S.week||1,chapter=V12_CHAPTERS[week-1];
-    const count=V15_TASKS.filter(t=>t.chapter===week-1&&v15TaskDone(t.id)).length;
+    const count=V15_TASKS.filter(t=>t.chapter===week-1&&v15PartyHasHero(t.hero)&&v15TaskDone(t.id)).length;
     const nextRecruit=V15_RECRUIT_ORDER.find(x=>x.name!==v.protagonist&&!v.recruited?.[x.name]);
     el.textContent=(chapter?.name||'THIÊN DANH BIẾN')+' · ĐỘI '+(S.party?.length||0)+'/5 · '+(v.fragments.length||0)+'/7 MẢNH · '+V15_HEROES.reduce((n,h)=>n+v15HeroProgress(h),0)+'/20 NHIỆM VỤ'+(nextRecruit?' · GẶP TIẾP: '+nextRecruit.name:'');
     el.title='S: chính truyện · N: nhiệm vụ cá nhân · G: gặp người · W: nhân chứng · P: vật chứng. Chiêu mộ chỉ hoàn tất sau bốn giai đoạn.';
@@ -833,7 +833,7 @@
     const task=V15_TASKS.find(t=>t.id===taskId);if(!task||v15TaskDone(task.id))return;
     const nodes=[P_('p','HỒ SƠ NHIỆM VỤ · '+task.hero.toUpperCase()+' · '+task.id,'sm'),
       P_('p',task.opening,'item'),
-      ...task.dialogue.map(d=>v15DialogueNode(d[0],d[1],d[2])),
+      ...task.dialogue.filter(d=>!V15_HEROES.includes(d[0])||v15PartyHasHero(d[0])).map(d=>v15DialogueNode(d[0],d[1],d[2])),
       P_('p','Mục tiêu: '+task.objective,'sm'),
       P_('p','Đây là bản ghi được mở lại để tránh bỏ lỡ nhiệm vụ trong bản lưu cũ. Lựa chọn vẫn có hệ quả và sẽ được lưu vào biên niên.','sm')];
     openPanel(task.title,nodes,task.choices.map(choice=>({l:choice.label,f:()=>v15CompleteTask(task,choice,undefined,undefined)})));
