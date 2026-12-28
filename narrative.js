@@ -557,6 +557,12 @@
     if(k==='R'){v11Recruit(x,y);return;}
     if(k==='U'){hhlRecruitWitness(x,y);return;}
     if(k==='V'){hhlRecruitProof(x,y);return;}
+    if(k==='E'&&S?.v9){
+      const week=S.week||1,done=[0,1,2].every(i=>(S.v9.lore||[]).includes((week-1)+':'+i));
+      if(done){
+        S.marks[y][x]=null;v9Visit('archive');openEvent(EV[rnd(EV.length)]);return;
+      }
+    }
     return hhlBaseTile(k,x,y);
   };
 
