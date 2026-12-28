@@ -88,6 +88,22 @@
   const pattern=new RegExp(terms.map(escapeRegExp).join('|'),'giu');
   let activeObserver=null;
 
+  function openCatalog(){
+    close();
+    const root=document.createElement('div');
+    root.id='hhl-codex-modal';root.className='hhl-codex-backdrop';
+    root.innerHTML='<section class="hhl-codex-card hhl-codex-index" role="dialog" aria-modal="true" aria-labelledby="hhl-codex-title"><div class="hhl-codex-top"><span>THƯ KHỐ · BÁCH KHOA</span><button type="button" class="hhl-codex-close" aria-label="Đóng">✕</button></div><h2 id="hhl-codex-title">Mục lục thuật ngữ</h2><p class="hhl-codex-index-hint">Chọn một khái niệm để đọc hồ sơ.</p><div class="hhl-codex-index-list"></div></section>';
+    root.querySelector('.hhl-codex-close').addEventListener('click',close);
+    root.addEventListener('click',event=>{if(event.target===root)close();});
+    const list=root.querySelector('.hhl-codex-index-list');
+    for(const [term,entry] of Object.entries(CODEX)){
+      const button=document.createElement('button');button.type='button';button.className='hhl-codex-index-item';
+      const name=document.createElement('b');name.textContent=term;
+      const group=document.createElement('small');group.textContent=entry.group;
+      button.append(name,group);button.addEventListener('click',()=>open(term));list.append(button);
+    }
+    document.body.appendChild(root);root.querySelector('.hhl-codex-close').focus();
+  }
   function close(){
     document.getElementById('hhl-codex-modal')?.remove();
   }
@@ -108,7 +124,7 @@
     document.body.appendChild(root);
     root.querySelector('.hhl-codex-close').focus();
   }
-  window.HHLCodex={open,close,entries:CODEX};
+  window.HHLCodex={open,openCatalog,close,entries:CODEX};
 
   function linkTerms(target){
     if(!target)return;
@@ -140,7 +156,7 @@
     if(actions&&!actions.querySelector('.hhl-codex-open')){
       const button=document.createElement('button');
       button.type='button';button.className='hhl-codex-open';button.textContent='📚 Bách khoa';
-      button.addEventListener('click',event=>{event.stopPropagation();open(Object.keys(CODEX)[0]);});
+      button.addEventListener('click',event=>{event.stopPropagation();openCatalog();});
       actions.prepend(button);
     }
   }
@@ -169,12 +185,17 @@
     '.hhl-codex-card{width:min(560px,100%);padding:19px;border:1px solid #9a8050;border-radius:15px;background:linear-gradient(145deg,#1e2526,#101619 68%,#211b15);box-shadow:0 20px 65px #000b;color:#eee5d1}',
     '.hhl-codex-top{display:flex;align-items:center;justify-content:space-between;color:#c6a66b;font:800 10px system-ui;letter-spacing:.16em}',
     '.hhl-codex-close{border:1px solid #74694f;border-radius:7px;background:#25241f;color:#f6e6c2;padding:5px 9px;cursor:pointer}',
+    '.hhl-codex-index-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:min(58vh,520px);overflow:auto;margin-top:12px}',
+    '.hhl-codex-index-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border:1px solid #5f695d;border-radius:8px;background:#17211f;color:#f0e4c9;text-align:left;cursor:pointer}',
+    '.hhl-codex-index-item:hover{border-color:#c1a36b;background:#242c26}',
+    '.hhl-codex-index-item small{color:#9db9a9;font-size:9px;letter-spacing:.05em}',
+    '.hhl-codex-index-hint{margin:0;color:#b4c2b4;font:12px/1.5 system-ui}',
     '.hhl-codex-group{display:block;margin-top:17px;color:#8ebba8;font:800 10px system-ui;letter-spacing:.12em}',
     '.hhl-codex-card h2{margin:7px 0 12px;color:#f1d49a;font:800 clamp(19px,4vw,25px) system-ui}',
     '.hhl-codex-body{margin:0;color:#eee7d8;font:15px/1.7 system-ui}',
     '.hhl-codex-note{margin:13px 0 0;padding:10px 12px;border-left:2px solid #8fb5a0;background:#15221f;color:#c9d8cb;font:12px/1.6 system-ui}',
     '.hhl-codex-done{display:block;margin:16px 0 0 auto;border:1px solid #967b4d;border-radius:8px;background:#3b3020;color:#f7e3b7;padding:9px 17px;font-weight:800;cursor:pointer}',
-    '@media(max-width:560px){.hhl-codex-card{padding:15px}.hhl-codex-body{font-size:14px}}'
+    '@media(max-width:560px){.hhl-codex-card{padding:15px}.hhl-codex-body{font-size:14px}.hhl-codex-index-list{grid-template-columns:1fr}}'
   ].join('\\n');
   document.head.appendChild(style);
   console.info('HHL Codex ready: clickable story terms are enabled.');
