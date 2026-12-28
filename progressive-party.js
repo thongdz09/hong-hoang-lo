@@ -16,6 +16,7 @@
     const name=V12_PROTAGONIST||'Hàn Phong';
     const idx=indexOf(name);return idx>=0?idx:0;
   }
+  openingRoster=new Set([mainIndex()]);
   function ensureRosterState(){
     if(!S)return;
     S.v12??=v12InitialState(V12_PROTAGONIST);
@@ -86,6 +87,11 @@
   v9Continue=function(){
     continueBase();
     if(!S)return;
+    const legacyPartyMode=S.v12?.party_mode!=='story_recruitment';
+    if(legacyPartyMode&&C){
+      C=null;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;
+      S.open=false;
+    }
     const v=ensureRosterState();
     const known=new Map();
     for(const h of [...(S.party||[]),...(S.reserve||[])])if(h)known.set(h.heroId||h.n,h);
