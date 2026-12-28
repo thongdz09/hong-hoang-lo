@@ -960,7 +960,7 @@ const EV=[
    {l:'Mở khóa với 20 linh thạch',c:20,f:()=>{addItem(mkItem(Math.max(1,rollRarity())));S.mats+=2;return 'Bên trong có một trang bị có hiệu ứng và 2 vật liệu.';}},
    {l:'Không mở',c:0,f:()=>'Bạn quay đi.'}]}
 ];
-const REALMS=['Luyện Khí','Trúc Cơ','Kim Đan','Nguyên Anh','Hóa Thần','Luyện Hư','Hợp Thể','Đại Thừa','Độ Kiếp','Chân Tiên','Kim Tiên','Thái Ất','Đại La','Hỗn Nguyên'];
+const REALMS=['Luyện Khí','Trúc Cơ','Kim Đan','Nguyên Anh','Hóa Thần','Đăng Thiên','Hợp Thể','Đại Thừa','Độ Kiếp','Chân Tiên','Kim Tiên','Thái Ất','Đại La','Hỗn Nguyên'];
 const MAX_CULT=REALMS.length*9;
 const need=lv=>Math.floor(25*lv+10+2.2*Math.pow(lv,1.32));
 function cultInfo(lv){
@@ -1522,7 +1522,7 @@ function openCultivation(){
     });
     const asc=Math.max(0,info.tier-5);
     const after=P_('div',undefined,'cult-ascend');
-    after.innerHTML=`<b>Thăng hoa đạo cơ</b><div class="sm">${info.tier>=6?`Đã bước vào ${info.realm}. Sáu cơ chế được cường hóa thêm ${asc} bậc thăng hoa; mỗi đại cảnh giới về sau tiếp tục tăng hiệu lực.`:'Mở từ Hợp Thể. Các đại cảnh giới sau Luyện Hư không tạo thêm cơ chế thứ bảy, mà tăng sức mạnh và độ tinh luyện của sáu cơ chế cốt lõi.'}</div>`;
+    after.innerHTML=`<b>Thăng hoa đạo cơ</b><div class="sm">${info.tier>=6?`Đã bước vào ${info.realm}. Sáu cơ chế được cường hóa thêm ${asc} bậc thăng hoa; mỗi đại cảnh giới về sau tiếp tục tăng hiệu lực.`:'Mở từ Hợp Thể. Các đại cảnh giới sau Đăng Thiên không tạo thêm cơ chế thứ bảy, mà tăng sức mạnh và độ tinh luyện của sáu cơ chế cốt lõi.'}</div>`;
     card.append(list,after);nodes.push(card);
   });
   nodes.push(P_('p',`Độ khó hiện tại · Tuần ${S.week}: HP quái ×${growth.hp.toFixed(2)} · Công ×${growth.atk.toFixed(2)} · Thủ ×${growth.def.toFixed(2)}. Tu vi là nền tảng dài hạn để đối đầu với các đàn yêu thú ngày càng mạnh.`,'sm'));
@@ -3537,7 +3537,7 @@ const CULT_MILESTONES=[
   'Kiếm Tu':'Đòn đánh đơn thể đặt Thần Niệm, khiến mục tiêu nhận thêm sát thương từ cả đội. Một lần mỗi trận có thể chém đứt tụ lực của Boss, khiến thần thông bị gián đoạn.','Pháp Tu':'Đòn diện rộng phủ Pháp Vực, làm suy yếu Công kích của những kẻ trúng chiêu trong một lượt.','Thể Tu':'Khi đang Hộ Thể, phản kích được cường hóa mạnh. Nếu đỡ đúng đòn tụ lực, có thể phản chấn làm yêu thú mất lượt.','Y Tu':'Mỗi lần chữa trị, Thủy Nguyệt Tịnh Thế làm suy yếu toàn bộ yêu thú trong một lượt, giảm áp lực lên toàn đội.'}},
  {realm:'Hóa Thần',name:'Hóa Thần Ngự Đạo',theme:{'Kiếm Tu':'Hư Không Truy Trảm','Pháp Tu':'Phá Giáp Liệt Vực','Thể Tu':'Khiêu Khích Nghịch Phạt','Y Tu':'Hồi Thiên Hộ Mệnh','Trận Tu':'Địa Võng Khóa Địch'},roles:{
   'Kiếm Tu':'Khi kết liễu một yêu thú, kiếm khí truy trảm mục tiêu còn sống yếu nhất bằng 55% Công, tối đa một lần mỗi vòng.','Pháp Tu':'Pháp thuật diện rộng bỏ qua 22% hiệu quả Phòng ngự và có xác suất thiêu đốt mục tiêu. Đây là bước tăng sức mạnh rõ rệt khi đối mặt đàn quái.','Thể Tu':'Khiêu Khích kéo dài ba lượt. Trong thời gian này, mỗi kẻ địch đánh vào Thạch Cương đều phải chịu phản kích bổ sung.','Y Tu':'Một lần mỗi trận, khi đồng đội sắp nhận đòn kết liễu, Hồi Thiên giữ họ ở lại với 1 Sinh lực và tạo Linh Thuẫn cứu mạng.'}},
- {realm:'Luyện Hư',name:'Luyện Hư Hợp Đạo',theme:{'Kiếm Tu':'Vạn Kiếm Quy Nhất','Pháp Tu':'Thiên Hỏa Pháp Tướng','Thể Tu':'Thái Sơn Bất Động','Y Tu':'Vạn Linh Đồng Tâm','Trận Tu':'Thiên La Đại Trận'},roles:{
+ {realm:'Đăng Thiên',name:'Đăng Thiên Hợp Đạo',theme:{'Kiếm Tu':'Vạn Kiếm Quy Nhất','Pháp Tu':'Thiên Hỏa Pháp Tướng','Thể Tu':'Thái Sơn Bất Động','Y Tu':'Vạn Linh Đồng Tâm','Trận Tu':'Thiên La Đại Trận'},roles:{
   'Kiếm Tu':'Vạn Kiếm Quy Tông chuyển thành tuyệt kỹ đơn mục tiêu: tăng 22% sát thương và xuyên 18% Phòng ngự. Các tầng Kiếm Ý tiếp tục khuếch đại đòn kết liễu.','Pháp Tu':'Phần Thiên Liệt Diễm cường hóa theo số lượng địch: càng đông càng đau. Mỗi lần thi triển thứ ba tạo thêm một đợt Thiên Hỏa bùng nổ trên toàn sân.','Thể Tu':'Toàn đội được giảm thêm sát thương. Khi Hộ Thể, Thạch Cương phản kích toàn bộ yêu thú bằng một đợt chấn kích diện rộng.','Y Tu':'Khi dùng tuyệt kỹ hồi máu toàn đội, kích hoạt Đồng Tâm: tăng mạnh sát thương, Tốc độ và giảm sát thương nhận vào; đồng thời cấp Linh Thuẫn cho cả đội trong ba lượt.'}}
 ];
 // Trận Tu: sáu cảnh giới mở lần lượt các tầng của Cửu Cung Trận Đồ.
@@ -10410,6 +10410,7 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
 @media(max-width:650px){.han-awake-face{left:5%;top:23%;width:40vw;height:38vh}.han-awake-full{right:0;max-width:58vw;height:64vh}.han-awake-floating{right:22%;top:32%;width:25%;height:36%}.han-awake-title{top:10%;letter-spacing:.18em}.han-awake-drawn{right:20%}}
 @media(prefers-reduced-motion:reduce){#han-sword-awakening,.han-awake-face,.han-awake-full,.han-awake-floating,.han-awake-drawn,.han-giant-blade,.han-giant-ground{animation-duration:.3s!important}}
 </style>
+/style>
 <script id="hhl-han-phong-sword-v2">
 (function(){
   if(window.__HHL_HAN_PHONG_SWORD_V2)return;
@@ -10508,6 +10509,8 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     d.swordAwakened=true;d.swordPending=false;d.swordAwakenSerial=(d.swordAwakenSerial||0)+1;
     banner("KIẾM Ý THỨC TỈNH · TAM KIẾM HỘ THỂ");
     msg("Hàn Phong thu kiếm vào vỏ rồi rút kiếm trong một niệm. Đôi mắt hóa lam, kiếm quang xanh lục hiện sau lưng; Kiếm Ý đang duy trì: "+d.swordStacks+" tầng.");
+    // Chèn một lượt của Hàn Phong ngay sau hành động hiện tại, trước mọi đồng đội và yêu thú.
+    if(C&&Array.isArray(C.q))advanceAction(h,"Kiếm Ý thức tỉnh · ưu tiên lượt kế tiếp");
     sfx("ult");
     try{paint();}catch(e){}
     hanAwakeningCinematic(h);
@@ -10554,16 +10557,20 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     }
   }
   var originalAfterCultHit=afterCultHit;
-  afterCultHit=function(h,f,wasAlive,d,eff,cr){
+  afterCultHit=function(h,f,wasAlive,d,eff,cr,isFreeTrioHit){
     if(!h||h.n!=="Hàn Phong")return originalAfterCultHit.apply(this,arguments);
     var tier=cultTier(h),st=initCult(h),isCrit=cr>1;
-    var empoweredTrio=!!(h._swordEmpoweredAction&&h._cultSkill==="skill"&&tier>=2);
     if(st.swordAwakened){
-      if(isCrit&&!empoweredTrio){
+      // Chỉ ba nhát Kim Đan được bảo đảm chí mạng đầu tiên là miễn tiêu hao.
+      if(isCrit&&!isFreeTrioHit){
         st.swordStacks=Math.max(0,(st.swordStacks||0)-1);
-        if(st.swordStacks<=0){st.swordStacks=0;st.swordAwakened=false;st.swordPending=false;msg("Kiếm ảnh cuối cùng tan biến sau một nhát chí mạng.");}
+        if(st.swordStacks<=0){
+          st.swordStacks=0;st.swordAwakened=false;st.swordPending=false;
+          msg("Kiếm ảnh cuối cùng tan biến. Hàn Phong tiếp tục chuỗi chém; chí mạng kế tiếp sẽ tích lại Kiếm Ý.");
+        }
       }
     }else{
+      // Từ Trúc Cơ: chí mạng trước khi thức tỉnh tích ngay ba tầng.
       var layers=(isCrit&&tier>=1)?3:1;
       addSwordLayers(h,layers);
     }
@@ -10575,11 +10582,12 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     if(!alive(f))return;
     var wasAlive=f.hp>0,tier=cultTier(h),state=initCult(h);
     var eff=BEATS[h.el]===f.e?1.5:BEATS[f.e]===h.el?.75:1;
-    var empoweredTrio=!!(h._swordEmpoweredAction&&h._cultSkill==="skill"&&tier>=2&&state.swordAwakened);
+    var freeTrioHit=!!(h._swordEmpoweredAction&&h._cultSkill==="skill"&&tier>=2&&(h._swordFreeHitsRemaining||0)>0);
+    if(freeTrioHit)h._swordFreeHitsRemaining--;
     var critChance=affv(h,"crit");
     if(state.swordAwakened)critChance+=(tier>=4?.25:.15)*(state.swordStacks||0);
-    var forced=empoweredTrio||!!h._swordForcedCrit;
-    var isCrit=forced||Math.random()<Math.min(1,critChance);
+    var forced=freeTrioHit||!!h._swordForcedCrit;
+    var isCrit=forced||Math.random()<Math.min(1,Math.max(0,critChance));
     var overflow=tier>=4?Math.max(0,critChance*100-100):0;
     var critDamage=1.5;
     if(state.swordAwakened){
@@ -10602,9 +10610,11 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     sfx(isCrit||eff>1?"crit":"hit");
     msg(h.n+" gây "+damage+" sát thương lên "+f.n+(eff>1?" (khắc chế)":"")+(isCrit?" (chí mạng ×"+cr.toFixed(2)+")":"")+".");
     if(alive(f))applyEl(f,h.el);
-    afterCultHit(h,f,wasAlive,damage,eff,cr);
+    afterCultHit(h,f,wasAlive,damage,eff,cr,freeTrioHit);
+
     var topLevel=!(h._swordChainDepth||0);
-    var followupAllowed=isCrit&&!empoweredTrio&&(h._swordChainDepth||0)<12;
+    var freeTrioFinished=freeTrioHit&&(h._swordFreeHitsRemaining||0)===0;
+    var followupAllowed=h._cultSkill==="skill"&&isCrit&&(!freeTrioHit||freeTrioFinished)&&(h._swordChainDepth||0)<120;
     if(followupAllowed){
       var depth=h._swordChainDepth||0;
       h._swordChainDepth=depth+1;
@@ -10613,7 +10623,8 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
         msg("Kiếm Ý · Chí mạng liên trảm: Hàn Phong lập tức nối thêm một nhát kiếm!");
         var ni=C.foes.indexOf(next);
         if(ni>=0){fx("f",ni,"hit");var p=ctrOf(cardEl("f",ni));fxSlash(p,"#64f0a5");}
-        hitFoe(next,h,m*.92);
+        // Chuỗi chí mạng giữ nguyên hệ số pháp thuật; mỗi nhát chí mạng sau Tam Liên tiêu hao một tầng.
+        hitFoe(next,h,m);
       }
       h._swordChainDepth=depth;
     }
@@ -10636,19 +10647,22 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     h.sk=Object.assign({},baseSkill);
     h._swordEmpoweredAction=awakenedAtTurnStart;
     h._swordBatchSkill=true;
+    h._swordFreeHitsRemaining=0;
     if(awakenedAtTurnStart){
       if(tier>=2){
         h.sk.k="multi";h.sk.m=.66;h.sk.n="Kiếm Ý · Tam Liên Trảm";
-        h.sk.d="Ba nhát kiếm liên tiếp · cả ba bảo đảm chí mạng · không tiêu hao tầng Kiếm Ý";
+        h.sk.d="Ba nhát chắc chắn chí mạng, không tiêu hao Kiếm Ý; sau đó tiếp tục chém nếu còn chí mạng";
+        h._swordFreeHitsRemaining=3;
       }else{
         h.sk.k="single";h.sk.m=1.8;h.sk.n="Kiếm Ý · Nhất Kiếm Phá Không";
-        h.sk.d="Một nhát chém cường hóa · sát thương bằng hoặc vượt ba nhát ban đầu";
+        h.sk.d="Một nhát chém cường hóa; chí mạng sẽ nối chuỗi đến khi hụt chí mạng";
       }
     }
     try{
       await originalHeroTurn.apply(this,arguments);
     }finally{
       h.sk=baseSkill;h._swordEmpoweredAction=false;h._swordBatchSkill=false;h._swordForcedCrit=false;
+      h._swordFreeHitsRemaining=0;h._swordChainDepth=0;
       finishSwordSequence(h);
       try{paint();}catch(e){}
     }
@@ -10664,7 +10678,7 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
       ["Kim Đan · Tam Liên Chí Mạng","Khi đang thức tỉnh, pháp thuật cường hóa biến thành ba nhát chém liên tiếp, cả ba bảo đảm chí mạng và không tiêu hao tầng Kiếm Ý."],
       ["Nguyên Anh · Vạn Kiếm Tùy Tâm","Bỏ giới hạn ba tầng. Mỗi tầng được giữ thành một thanh kiếm sau lưng; mỗi đòn chí mạng khi chưa thức tỉnh có thể tích ba tầng. Ba nhát pháp thuật cùng chí mạng có thể tích chín tầng Kiếm Ý."],
       ["Hóa Thần · Kiếm Tâm Thiên Nhãn","Mỗi tầng Kiếm Ý tăng 25% tỷ lệ chí mạng và 70% sát thương chí mạng. Tỷ lệ chí mạng vượt 100% được chuyển hóa: mỗi 1% vượt mức tăng thêm 5% sát thương chí mạng."],
-      ["Luyện Hư · Thiên Kiếm Giáng Lâm","Cứ tích thêm mỗi ba tầng Kiếm Ý, một thanh kiếm khổng lồ lập tức từ trên trời đâm xuống, gây sát thương diện rộng cho toàn bộ kẻ địch. Thiên Kiếm kích hoạt ngay lúc đủ tầng, không cần chờ thức tỉnh."]
+      ["Đăng Thiên · Thiên Kiếm Giáng Lâm","Cứ tích thêm mỗi ba tầng Kiếm Ý, một thanh kiếm khổng lồ lập tức từ trên trời đâm xuống, gây sát thương diện rộng cho toàn bộ kẻ địch. Thiên Kiếm kích hoạt ngay lúc đủ tầng, không cần chờ thức tỉnh."]
     ]
   };
   var milestones=[
@@ -10673,7 +10687,7 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
     ["Kim Đan · Tam Liên Kiếm Vũ","Pháp thuật cường hóa thành ba nhát chém liên tục, cả ba chắc chắn chí mạng và không tiêu hao tầng Kiếm Ý."],
     ["Nguyên Anh · Vạn Kiếm Tùy Tâm","Mở giới hạn tích tầng. Mỗi tầng tương ứng một thanh kiếm sau lưng; mỗi đòn chí mạng khi chưa thức tỉnh tích ba tầng, vì vậy ba nhát pháp thuật cùng chí mạng có thể tạo chín tầng."],
     ["Hóa Thần · Kiếm Tâm Thiên Nhãn","Mỗi tầng tăng 25% tỷ lệ chí mạng và 70% sát thương chí mạng. Phần tỷ lệ chí mạng vượt 100% chuyển thành sát thương chí mạng theo tỷ lệ 1:5."],
-    ["Luyện Hư · Thiên Kiếm Giáng Lâm","Mỗi khi tổng tầng Kiếm Ý tích lũy vượt thêm một bội số của ba, Thiên Kiếm khổng lồ lập tức giáng xuống, gây sát thương diện rộng. Kích hoạt ngay trong lúc tích tầng."]
+    ["Đăng Thiên · Thiên Kiếm Giáng Lâm","Mỗi khi tổng tầng Kiếm Ý tích lũy vượt thêm một bội số của ba, Thiên Kiếm khổng lồ lập tức giáng xuống, gây sát thương diện rộng. Kích hoạt ngay trong lúc tích tầng."]
   ];
   CULT_MILESTONES.forEach(function(ms,i){
     ms.theme["Kiếm Tu"]=milestones[i][0];
@@ -10692,7 +10706,7 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
       var statCard=P_("div",undefined,"cult-char-card");
       statCard.innerHTML="<b>"+info.label+"</b><br>Công "+stat.atk+" · Thủ "+stat.def+" · Máu "+h.cur+"/"+stat.hp+" · Tốc "+stat.spd+"<br>Linh thức "+h.xp+"/"+need(h.lv)+" · "+info.phase;
       nodes.push(statCard);
-      nodes.push(P_("p","Sở trường: tích Kiếm Ý qua từng nhát chém, thức tỉnh với kiếm xanh sau lưng, nối chuỗi chí mạng và gọi Thiên Kiếm khi đột phá Luyện Hư.","sm"));
+      nodes.push(P_("p","Sở trường: tích Kiếm Ý qua từng nhát chém, thức tỉnh với kiếm xanh sau lưng, nối chuỗi chí mạng và gọi Thiên Kiếm khi đột phá Đăng Thiên.","sm"));
       var live=P_("section",undefined,"cult-milestone unlocked");
       live.innerHTML='<div class="cult-ms-top"><b>◎ KIẾM Ý ĐANG VẬN HÀNH</b><span class="cult-ms-state">'+(cs.swordAwakened?"THỨC TỈNH":"TỤ KIẾM")+'</span></div><div class="sm">Kiếm Ý: '+(cs.swordStacks||0)+' tầng · Đã tích trong trận: '+(cs.swordCollectedTotal||0)+' tầng. '+(cs.swordAwakened?"Mỗi tầng đang tăng chí mạng và sát thương chí mạng; chí mạng tiêu hao một kiếm, trừ khi pháp thuật Tam Liên ở Kim Đan trở lên.":"Gây sát thương để tích tầng; đủ ba tầng sẽ thức tỉnh.")+'</div>';
       nodes.push(live);
