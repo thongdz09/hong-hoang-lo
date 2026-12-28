@@ -663,6 +663,61 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
 }
 </style>
 
+
+<style id="hhl-boss-hp-bar-hotfix-v1">
+/* Keep enemy HP bars visible even when large boss rigs and status rows compete for height. */
+#foes .card .bar.hp{
+  display:block!important;
+  position:relative!important;
+  flex:0 0 8px!important;
+  flex-shrink:0!important;
+  align-self:center!important;
+  width:90%!important;
+  min-width:0!important;
+  height:8px!important;
+  min-height:8px!important;
+  max-height:8px!important;
+  margin:5px auto 2px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  z-index:7!important;
+  border:1px solid rgba(255,220,175,.38)!important;
+  border-radius:6px!important;
+  background:rgba(8,5,5,.92)!important;
+  box-shadow:inset 0 1px 3px #000,0 1px 5px #0008!important;
+}
+#foes .card .bar.hp i{
+  display:block!important;
+  position:absolute!important;
+  left:0!important;
+  top:0!important;
+  bottom:0!important;
+  height:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  border-radius:5px!important;
+  background:linear-gradient(90deg,#8b211e 0%,#d94739 58%,#ff8060 100%)!important;
+  box-shadow:0 0 7px rgba(255,92,65,.55)!important;
+  transition:width .22s ease!important;
+}
+#foes .card.boss .bar.hp{
+  flex-basis:10px!important;
+  height:10px!important;
+  min-height:10px!important;
+  max-height:10px!important;
+  width:94%!important;
+  border-color:rgba(255,190,135,.75)!important;
+  box-shadow:inset 0 1px 3px #000,0 0 9px rgba(219,74,51,.22)!important;
+}
+#foes.pack .card .bar.hp{
+  flex-basis:7px!important;
+  height:7px!important;
+  min-height:7px!important;
+  max-height:7px!important;
+  margin-top:3px!important;
+}
+</style>
+
 </head>
 <body>
 <div id="fx"></div>
@@ -2320,7 +2375,17 @@ function paint(){
       c.classList.toggle('dead',f.hp<=0);
       c.classList.toggle('elite',!!f.elite);
       c.classList.toggle('tgt',C.tmode&&f.hp>0);
-      c.querySelector('.hp i').style.width=Math.max(0,f.hp/f.max*100)+'%';
+      const hpBar=c.querySelector('.bar.hp'),hpFill=hpBar?.querySelector('i');
+      if(hpFill){
+        const hpNow=Number(f.hp),hpMax=Number(f.max);
+        const hpRatio=Number.isFinite(hpNow)?(Number.isFinite(hpMax)&&hpMax>0?hpNow/hpMax:(hpNow>0?1:0)):0;
+        hpFill.style.width=Math.max(0,Math.min(100,hpRatio*100))+'%';
+        hpBar.setAttribute('role','progressbar');
+        hpBar.setAttribute('aria-label','Sinh lực '+f.n);
+        hpBar.setAttribute('aria-valuemin','0');
+        hpBar.setAttribute('aria-valuemax','100');
+        hpBar.setAttribute('aria-valuenow',String(Math.round(Math.max(0,Math.min(100,hpRatio*100)))));
+      }
       c.querySelector('.pips').innerHTML=Array.from({length:f.maxT},(_,k)=>`<i${k<f.tough?'':' class="off"'}></i>`).join('');
       c.querySelector('.st').textContent=[f.stun&&'Choáng',f.burn&&'Thiêu đốt',f.vuln&&'Lộ sơ hở',f.weak&&'Suy yếu',(f.ward>0)&&`Khiên ${Math.round(f.ward)}`,f.phase>1&&`Pha ${f.phase}`].filter(Boolean).join(' · ');
       const au=c.querySelector('.au');au.textContent=[f.doctrine==='shaman'?'TẾ SƯ':f.doctrine==='guardian'?'HỘ VỆ':f.doctrine==='assassin'?'SÁT THỦ':f.doctrine==='berserker'?'CUỒNG THÚ':'',f.aura||''].filter(Boolean).join(' · ');au.style.color=f.elite?'#ffe08a':(EL[f.aura]||'');
