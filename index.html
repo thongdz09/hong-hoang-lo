@@ -7252,8 +7252,15 @@ try{MUTE=localStorage.getItem(SETTINGS_KEY)==='muted';}catch(e){}
 $('menu-start').addEventListener('click',()=>showStartView('start-save-menu'));
 $('menu-settings').addEventListener('click',()=>showStartView('start-settings'));
 $('save-new').addEventListener('click',()=>{
-  openingRoster=new Set(START_HERO_INDICES);
-  $('start-notice').textContent='Có thể bỏ chọn một nhân vật rồi chọn người thay thế.';
+  // A fresh run always begins with one protagonist, even when the previous
+  // saved run had already recruited the full five-person party.
+  const leadName=typeof V12_PROTAGONIST==='string'?V12_PROTAGONIST:'Hàn Phong';
+  let leadIndex=HEROES.findIndex(hero=>hero.n===leadName);
+  if(leadIndex<0)leadIndex=Array.isArray(START_HERO_INDICES)?START_HERO_INDICES[0]:0;
+  if(!Number.isInteger(leadIndex)||!HEROES[leadIndex])leadIndex=0;
+  openingRoster=new Set([leadIndex]);
+  START_HERO_INDICES=[leadIndex];
+  $('start-notice').textContent='Chọn một nhân vật chính. Bốn người còn lại sẽ gia nhập qua các tuyến cốt truyện riêng.';
   renderOpeningScreen();showStartView('start-selection');
 });
 $('save-continue').addEventListener('click',()=>v9Continue());
@@ -10508,7 +10515,7 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
 #start-pick-title{color:#f0d69c}
 #start-selection .start-instruction{max-width:780px}
 #start-count{min-width:68px}
-#party{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#party{grid-template-columns:repeat(var(--hhl-party-count,1),minmax(0,1fr))!important}
 #party .card{min-width:0;width:100%!important;box-sizing:border-box}
 #party .card .rig{width:min(100%,clamp(58px,10.6vw,142px))!important;max-width:142px!important}
 #party .card .nm{font-size:clamp(8px,.83vw,11px)!important}
@@ -11002,6 +11009,66 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
 </style>
 <script src="thien-danh-v16.js"></script>
 <script src="dialogue-ui.js?v=3008ee23"></script>
+<script id="hhl-progressive-party-start-guard">
+(()=>{
+  function install(){
+    const start=$('start-begin');
+    if(start&&!start.dataset.hhlSoloGuard){
+      const fresh=start.cloneNode(true);
+      fresh.dataset.hhlSoloGuard='1';
+      start.replaceWith(fresh);
+      fresh.addEventListener('click',()=>{
+        const selected=Array.from(openingRoster||[]);
+        if(selected.length!==1){
+          $('start-notice').textContent='Hãy chọn đúng một nhân vật chính trước khi khởi hành.';
+          return;
+        }
+        const index=selected[0],lead=HEROES[index]?.n;
+        if(!lead)return;
+        const previousRun=S;
+        const startRun=beginChosenRun;
+        if(typeof startRun!=='function')return;
+        startRun();
+        // Enforce the story.md opening rule only after a new run was actually
+        // created (not when the confirmation dialog was cancelled).
+        if(!S||S===previousRun||C||!document.body.classList.contains('game-started'))return;
+        const current=(S.party||[]).find(hero=>(hero.heroId||hero.n)===lead);
+        S.party=[current||makeHero(index)];
+        S.reserve=[];
+        S.recruited={[lead]:true};
+        S.v12??=v12InitialState(lead);
+        S.v12.protagonist=lead;
+        S.v12.party_mode='story_recruitment';
+        S.v12.recruited={[lead]:true};
+        S.v12.recruitment=Object.fromEntries(HEROES.map(hero=>[hero.n,hero.n===lead?4:0]));
+        START_HERO_INDICES=[index];
+        if(typeof rebuildPartyCards==='function')rebuildPartyCards();
+        if(typeof paint==='function')paint();
+        if(typeof v12Hud==='function')v12Hud();
+        if(typeof v9SaveHub==='function')v9SaveHub();
+      });
+    }
+    const saveNew=$('save-new');
+    if(saveNew&&!saveNew.dataset.hhlSoloGuard){
+      const fresh=saveNew.cloneNode(true);
+      fresh.dataset.hhlSoloGuard='1';
+      saveNew.replaceWith(fresh);
+      fresh.addEventListener('click',()=>{
+        const leadName=typeof V12_PROTAGONIST==='string'?V12_PROTAGONIST:'Hàn Phong';
+        let index=HEROES.findIndex(hero=>hero.n===leadName);
+        if(index<0)index=0;
+        openingRoster=new Set([index]);
+        START_HERO_INDICES=[index];
+        $('start-notice').textContent='Chọn một nhân vật chính. Bốn người còn lại sẽ gia nhập qua các tuyến cốt truyện riêng.';
+        renderOpeningScreen();
+        showStartView('start-selection');
+      });
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
+  else install();
+})();
+</script>
 </body>
 
 
