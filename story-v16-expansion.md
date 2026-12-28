@@ -644,7 +644,7 @@ Không ghi đè `S.v12`, `S.v15` hoặc dữ liệu nhiệm vụ cũ.
 | `legacy_thien_khac` | Đã xem Ký Ức Đầu Tiên |
 | `ninh_chieu_clues` | Tập hợp các manh mối tuyến ẩn |
 | `ninh_chieu_restored` | Đã phục hồi tên và Biên Bản Đầu Danh |
-| `kỷ_trầm_stage` | Giai đoạn thay đổi quan điểm của Kỷ Trầm |
+| `ky_tram_stage` | Giai đoạn thay đổi quan điểm của Kỷ Trầm |
 | `second_blank_candidate` | Người chơi đã ký Khế Ước Dẫn Danh |
 | `ending_variant` | Biến thể hậu truyện sau kết thúc thế giới |
 
