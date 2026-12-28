@@ -1213,9 +1213,11 @@ let START_HERO_INDICES=[0];
 const SAVE_KEY='hong-hoang-lo-v9-legacy-disabled';
 const SETTINGS_KEY='hong-hoang-lo-v9-audio';
 function newParty(){
-  // Đội hình khởi đầu được lấy từ bốn nhân vật người chơi chọn ở màn hình mở đầu.
-  const chosen=Array.isArray(START_HERO_INDICES)&&START_HERO_INDICES.length===4?START_HERO_INDICES:[1,4,2,3];
-  return chosen.map(i=>makeHero(i)).filter(Boolean);
+  // Luật gốc: chỉ một nhân vật chính khởi hành. Đồng đội được thêm vào
+  // S.party sau khi hoàn thành chuỗi kết giao trong cốt truyện.
+  const chosen=Array.isArray(START_HERO_INDICES)&&START_HERO_INDICES.length
+    ?START_HERO_INDICES[0]:0;
+  return [makeHero(chosen)].filter(Boolean);
 }
 
 function genFloor(floor){
