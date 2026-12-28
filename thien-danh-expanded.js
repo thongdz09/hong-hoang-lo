@@ -499,6 +499,168 @@
     '@media(max-width:700px){#v12-story-hud{font-size:9px}.v15-dialogue-line p{font-size:11px}}'
   ].join('\n');
   document.head.append(style);
+
+
+  /* STORY FLOW REVISION — 21 evidence conversations and hard chapter gates. */
+  const V15_MAIN_DIALOGUES=[
+    [
+      [['Lục Nương','Người dân Trấn Mộc Tê','“Lâm Dư là chồng ta. Ông ấy sửa mái nhà mỗi khi mưa tới, luôn để chiếc bát thứ hai ở bên phải. Sổ có thể mất tên ông, nhưng ta không thể sống cạnh một người hai mươi năm rồi tự bịa ra ông ấy.”'],['Liễu Nguyệt','Y tu','“Bà vẫn nhớ thói quen và cảm giác khi ông ở cạnh. Đây không giống mất trí nhớ thông thường. Có thứ đã lấy mất phần ghi chép về ông, nhưng chưa chạm tới ký ức trực tiếp của bà.”'],['Hàn Phong','Kiếm tu','“Nếu chúng ta điền một cái tên bất kỳ vào khoảng trống, chúng ta sẽ biến một người thật thành một lời nói dối. Hãy tìm dấu chứng trước.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Có hai lớp dấu vết: sổ sách không còn tên, nhưng những vật dụng trong nhà vẫn được dùng theo thói quen của hai người. Ta sẽ ghi cả hai, không kết luận thay bà.”']],
+      [['Tàn Thanh','Người Giữ Nghi Lễ','“Đây là tiếng vọng của Cổ Chung Nguyên Thủy. Chuông Khai Mạch ở Thanh Khâu không phải chuông gốc; nó chỉ đánh thức một mạch quy luật đã ngủ rất lâu.”'],['Thạch Cương','Thể tu','“Ông nói bảy vị trí. Vậy vị trí thứ tám là nơi nào? Ai đứng ở đó?”'],['Tàn Thanh','Người Giữ Nghi Lễ','“Không nơi nào cả. Không có tên, không có chủ nhân, không được truyền thừa. Gọi nó là Ô Trống chỉ để con người có cách nhắc tới điều không thuộc quyền sở hữu.”'],['Hàn Phong','Kiếm tu','“Ta có cảm giác mình từng đứng trước nó. Nhưng cảm giác không phải bằng chứng. Ta muốn biết cái giá của người từng giữ chỗ.”']],
+      [['Tàn Thanh','Người Giữ Nghi Lễ','“Ô Trống không trao quyền cai trị. Người giữ chỗ chỉ nhận ra những tên đã bị xóa và cho phép đại trận được chất vấn.”'],['Hàn Phong','Kiếm tu','“Ta từng giữ nó rồi tự nguyện từ bỏ. Ta không nhớ gia tộc hay nguồn gốc của mình. Nếu lần này nhận lại, ta không muốn lặp lại việc quyết định thay người khác.”'],['Liễu Nguyệt','Y tu','“Một người có thể tự nguyện chịu mất mát, nhưng sự tự nguyện của người đó không biến thành sự đồng thuận của tất cả những người bị ảnh hưởng.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Ta nhìn thấy nhiều kết quả, nhưng không kết quả nào có quyền chọn thay chúng ta. Thử nghiệm phải để lại quyền dừng.”'],['Tàn Thanh','Người Giữ Nghi Lễ','“Vậy hãy lựa chọn có hiểu biết. Giữ chỗ, hoãn lại, hay tự đưa tên mình ra đều có hậu quả. Không lựa chọn nào được gọi là miễn phí.”']]
+    ],
+    [
+      [['Bạch Tố Cầm','Người sáng lập · Lưu Ảnh','“Băng giữ được khoảnh khắc, không giữ được toàn bộ một con người. Nếu các con chỉ lấy ký ức khỏi băng mà không hỏi nó thuộc về ai, các con sẽ lặp lại sai lầm ta từng mắc.”'],['Liễu Nguyệt','Y tu','“Vậy ký ức này còn người giữ không? Ta nghe thấy một tiếng gọi, nhưng không thể xác định nó là của người trong băng hay người đang tìm họ.”'],['Bạch Tố Cầm','Người sáng lập','“Hãy đối chiếu nhiều bản ghi. Một ký ức còn nguyên vẹn vẫn có thể bị đặt sai chỗ.”'],['Diệm Linh','Người nghiên cứu','“Cấu trúc băng đang hút năng lượng từ một đường dẫn bên ngoài. Nó không tự duy trì.”']],
+      [['Liễu Nguyệt','Y tu · người giữ bình hồi âm','“Trong bình chỉ còn tiếng gọi cuối cùng của Liễu An. Ta không biết em đang ở đâu, cũng không biết phần ký ức nào của em đã bị lấy đi.”'],['Bạch Tố Cầm','Người sáng lập · Lưu Ảnh','“Đừng nhầm một tiếng gọi với toàn bộ một linh hồn. Bình chỉ giữ được phần hồi âm cuối, không chứa tất cả Liễu An.”'],['Diệm Linh','Người nghiên cứu','“Ta thấy một đường dẫn nối chiếc bình với cấu trúc băng. Nếu rút nó ngay, có thể chúng ta sẽ kéo theo một ký ức khác.”'],['Liễu Nguyệt','Y tu','“Ta sẽ không bỏ cuộc. Nhưng ta cần biết ai đang cùng bị giữ trong đường dẫn này.”']],
+      [['Bạch Tố Cầm','Người sáng lập','“Ta từng chấp nhận hi sinh một phần ký ức để cứu thung lũng. Lúc đó ta nghĩ chỉ một lần. Sau này, người khác lấy quyết định ấy làm tiền lệ để tiếp tục hi sinh người khác.”'],['Thạch Cương','Thể tu','“Một quyết định khẩn cấp không thể tự biến thành mệnh lệnh cho những người chưa từng đồng ý.”'],['Liễu Nguyệt','Y tu','“Nếu giải phóng mùa đông, dấu tích cuối cùng của người lưu giữ sẽ tan. Nếu giữ nó, thung lũng còn bị đóng băng trong một ký ức không thuộc về mình.”'],['Bạch Tố Cầm','Người sáng lập','“Hãy nói rõ cái giá trước khi chọn. Ta không cần các con tha thứ cho ta; ta cần các con hiểu điều gì đã sai.”']]
+    ],
+    [
+      [['Diệm Linh','Người nghiên cứu lò luyện','“Công thức này dùng ký ức làm nhiên liệu. Ta từng cải tiến một nhánh của nó vì nghĩ mình đang giảm thất thoát. Ta không biết đường dẫn bị sửa để tăng hiệu suất xóa tên.”'],['Thạch Cương','Thể tu','“Không biết mục đích không xóa được trách nhiệm. Nhưng biết mình đã gây ra điều gì là điểm đầu để sửa.”'],['Liễu Nguyệt','Y tu','“Những ký ức bị đốt không biến thành tro bình thường. Ta nghe thấy chúng còn mắc lại trong dòng nước.”'],['Diệm Linh','Người nghiên cứu','“Ta sẽ công khai bản vẽ và để mọi người kiểm chứng. Ta không thể yêu cầu tin tưởng khi chính ta còn giấu phần sai.”']],
+      [['Cửu Đăng','Người Lưu Trữ','“Lò cũ từng cứu thành trì trong một mùa linh mạch khô cạn. Sau đó người ta không sửa đường hồi, mà tăng lượng ký ức bị đốt để bù thất thoát.”'],['Diệm Linh','Người nghiên cứu','“Nếu thu linh khí từ địa mạch, luân chuyển và tái sử dụng phần thất thoát, ta có thể giảm việc lấy ký ức làm nhiên liệu.”'],['Cửu Đăng','Người Lưu Trữ','“Có thể. Nhưng nguyên mẫu phải có giới hạn tải, cơ chế tự ngắt và quyền dừng. Một lò không thể tắt vẫn là chiếc lò cũ.”'],['Thạch Cương','Người đặt giới hạn','“Và không ai được buộc dân góp sức chỉ vì họ đang sống nhờ nó.”']],
+      [['Xích Ly','Người sáng lập · Chuyển Hóa','“Năng lượng không tự biến mất. Nó đổi dạng. Thất thoát ở đây là do cơ chế một chiều, không phải giới hạn tuyệt đối của linh khí.”'],['Diệm Linh','Người nghiên cứu','“Vậy hệ thống có thể tuần hoàn mà không cần đốt ký ức?”'],['Xích Ly','Người sáng lập','“Có thể giảm thất thoát, nhưng phải đo được giới hạn và chấp nhận rằng không nguồn nào vô hạn.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Ta có thể tìm thời điểm thử nghiệm ít rủi ro. Nhưng quyết định thử hay không phải thuộc về người chịu ảnh hưởng.”']]
+    ],
+    [
+      [['Mặc Thư','Người sáng lập · Tàng Danh','“Tên có thể được lưu trong hồ sơ mà không cần xóa chủ nhân. Bản ghi phải tồn tại độc lập với người mang tên; không ai được dùng hồ sơ ấy để sở hữu họ.”'],['Hàn Phong','Kiếm tu','“Họ Giữ Danh từng bảo quản danh chứng. Vì sao dấu chứng của họ lại trở thành đường truy vết?”'],['Mặc Thư','Người sáng lập','“Vì một kho lưu trữ bị biến thành công cụ tìm kiếm. Người ta không còn hỏi ai cần được ghi nhớ, mà hỏi tên nào có thể bị lấy đi.”'],['Liễu Nguyệt','Y tu','“Giữ được tên chưa chắc giữ được ý chí của người mang tên. Ta hiểu rồi.”']],
+      [['Thạch Cương','Thể tu · người từng giữ cổng','“Hồ sơ ghi mười hai người bảo vệ thành. Ta nhớ mười ba. Ta từng đóng cổng theo lệnh giữ phong ấn; đoàn người ở ngoài không được hỏi họ có muốn ở lại hay không.”'],['Từ Mặc','Hồi âm của người thứ mười ba','“Ta tự nguyện ở lại để che cho đoàn người. Nhưng lựa chọn của ta không có nghĩa những người bên kia cổng đã đồng ý bị bỏ lại.”'],['Thạch Cương','Người giữ lời thề','“Ta đã nhớ lời ông, nhưng chỉ nhớ lời thề của mình là chưa đủ. Ta phải nhớ cả những người đã chịu hậu quả.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Dấu thứ mười ba bị xóa khỏi hồ sơ sau khi cổng khép lại. Đây là Xóa Sử, không phải bằng chứng rằng ông chưa từng tồn tại.”']],
+      [['Mặc Thư','Người sáng lập · Tàng Danh','“Ta để lại bản ghi gốc của bảy người sáng lập. Bảy quy luật là Khai Danh, Lưu Ảnh, Chuyển Hóa, Tàng Danh, Hồi Âm, Giới Hạn và Cân Bằng.”'],['Hàn Phong','Kiếm tu','“Có hồ sơ nào xác nhận Họ Giữ Danh từng lưu dấu về gia tộc ta?”'],['Mặc Thư','Người sáng lập','“Có danh chứng, không có quyền khôi phục ký ức chỉ bằng cách đọc nó. Người sống phải tự xác nhận điều gì còn thuộc về mình.”'],['Thạch Cương','Thể tu','“Vậy tên Từ Mặc sẽ được ghi lại, nhưng không ai bị buộc phải thay ông đứng ngoài cổng.”']]
+    ],
+    [
+      [['Tố Hà','Người sáng lập · Hồi Âm','“Những gì bị xóa vẫn để lại hồi âm. Nhưng hồi âm không phải người đã mất. Nếu các con gọi nó trở về mà không hỏi, các con có thể biến một dấu vết thành xiềng xích.”'],['Liễu Nguyệt','Y tu','“Ta nghe được rất nhiều tiếng gọi. Có tiếng là Liễu An, có tiếng không phải em ta.”'],['Tố Hà','Người sáng lập','“Đừng gom tất cả thành một giọng nói. Hãy phân biệt từng hồi âm và để chủ nhân tự nhận phần của mình.”'],['Diệm Linh','Người nghiên cứu','“Công thức lò đang gom hồi âm thành một nguồn chung. Đó là lý do chúng bị trộn lẫn.”']],
+      [['Liễu An','Hồi âm · em gái Liễu Nguyệt','“Chị ơi, em muốn về nhà. Em vẫn nhớ tiếng bát đặt trên bàn, nhưng có những người khác đang gọi em từ trong dòng nước.”'],['Liễu Nguyệt','Y tu','“Chị muốn đưa em về nguyên vẹn. Nhưng nếu lấy lại toàn bộ phần ký ức đang giữ những người khác, họ sẽ mất dấu.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Ta từng thấy một nhánh xấu và đã giấu cô. Ta sẽ không chọn thay cô nữa. Ta có thể nói những gì mình biết, còn quyết định thuộc về cô.”'],['Liễu Nguyệt','Y tu','“Ta sẽ tìm phương án thứ ba. Em có thể trở về không trọn vẹn, nhưng phải được tự chọn.”']],
+      [['Tố Hà','Người sáng lập · Hồi Âm','“Khi mảnh thứ năm được thu nhận, tầng lõi sẽ tự vận hành. Không cần ai ra lệnh. Nó sẽ tự lấy tên để bù vào phần năng lượng thiếu hụt.”'],['Hàn Phong','Kiếm tu','“Vậy nó sẽ tiếp tục xóa tên dù không có người điều khiển?”'],['Tố Hà','Người sáng lập','“Đúng. Đó là lý do các con phải hiểu cơ chế trước khi chạm vào lõi. Năm mảnh làm nó tự chạy; sáu mảnh mới mở quyền can thiệp.”'],['Liễu Nguyệt','Y tu','“Nếu thành trì biến mất, ta sẽ ghi lại những người đang bị xóa. Không ai được coi sự im lặng ấy là đồng thuận.”']]
+    ],
+    [
+      [['Lôi Quân Hạo','Người sáng lập · Giới Hạn','“Ta cùng Thiên Khắc đặt ra giới hạn khẩn cấp để cứu thế giới. Ta quay lưng khi hắn biến giới hạn tạm thời thành giao thức cưỡng ép vô hạn.”'],['Thạch Cương','Thể tu','“Một lời thề không thể mất quyền rút lui. Một quy luật cũng không thể tự cho mình quyền mở rộng mãi mãi.”'],['Lôi Quân Hạo','Người sáng lập','“Giới hạn không phải để ngăn mọi thay đổi. Nó tồn tại để hệ thống còn có thể dừng và sửa.”'],['Diệm Linh','Người nghiên cứu','“Ta sẽ đưa nguyên tắc ấy vào Linh Hỏa Tân Nguyên.”']],
+      [['Tạ Vân Chi','Người nhìn thấy nhánh tương lai','“Ta từng thấy một nhánh Liễu An không thể trở về và đã giữ kín vì sợ làm Liễu Nguyệt đau. Ta đã lấy mất quyền được biết của cô ấy.”'],['Liễu Nguyệt','Y tu','“Cô không thể chọn thay tôi điều tôi có thể chịu đựng. Tôi cần sự thật, không phải một tương lai được cô chọn hộ.”'],['Tạ Vân Chi','Người nhìn thấy nhánh tương lai','“Ta có thể đánh giá rủi ro và thời điểm. Ta không có quyền quyết định nhánh nào mọi người buộc phải sống.”'],['Thạch Cương','Thể tu','“Vậy Thiên Đồ phải có quyền từ chối ở mỗi điểm neo.”']],
+      [['Tạ Huyền','Kiến trúc sư Tầng Lõi','“Ta được bảy người sáng lập mời thiết kế Tầng Lõi. Ta không phải người sáng lập thứ tám. Ta tự giam mình ở đây để ngăn Thiên Khắc sửa Ô Trống.”'],['Tạ Vân Chi','Người giải mã','“Bản thiết kế có một giao thức khẩn cấp không có điểm dừng. Ông biết nó có thể bị kéo dài vô hạn?”'],['Tạ Huyền','Kiến trúc sư','“Ta đã thấy lỗ hổng nhưng không sửa được khi Thiên Khắc kiểm soát tầng lõi. Ta không yêu cầu con kế thừa quyền lực của ta. Ta yêu cầu con sửa nó.”'],['Diệm Linh','Người nghiên cứu','“Linh Hỏa mới phải tự ngắt. Không ai được dùng ký ức làm nhiên liệu.”']]
+    ],
+    [
+      [['Vân Tịch','Người sáng lập · Khai Danh','“Bảy chữ ký là bảy quy luật, không phải bảy chủ nhân của sinh linh. Ô Trống là vị trí ngoại lệ, không thuộc huyết thống hay người mạnh nhất.”'],['Hàn Phong','Người từng giữ Ô Trống','“Ta từng cắt đường truy vết để cứu người, nhưng đã không hỏi tất cả những người chịu ảnh hưởng.”'],['Tạ Vân Chi','Người giải cấu trúc','“Muốn tái cấu trúc, mỗi điểm neo phải có quyền chấp thuận hoặc từ chối.”'],['Thạch Cương','Người giữ lời thề','“Không ai được bị đặt vào vị trí thứ tám bằng một lời thề mà họ chưa đồng ý.”']],
+      [['Thiên Khắc','Ý Chí Cân Bằng','“Ta đã nhìn thấy một vùng thế giới sụp đổ. Ta chọn cưỡng ép vì lúc đó không còn thời gian. Các ngươi có dám đánh cược sự tồn tại của hàng vạn sinh linh để bảo vệ quyền tự quyết không?”'],['Liễu Nguyệt','Y tu','“Ta không phủ nhận người đã được cứu. Nhưng những người bị dùng làm nhiên liệu cũng là sinh linh, không phải phần dư của phép tính.”'],['Diệm Linh','Người nghiên cứu','“Hệ thống của ngươi thất thoát năng lượng. Nó có thể được sửa, nhưng ngươi biến giải pháp khẩn cấp thành luật vĩnh viễn.”'],['Thiên Khắc','Ý Chí Cân Bằng','“Ta không tìm ra cách khác đủ nhanh. Ta đã tiếp tục vì sợ mọi thứ sụp đổ.”'],['Hàn Phong','Kiếm tu','“Cứu thế giới không trao cho ngươi quyền sở hữu sự tồn tại của từng người.”']],
+      [['Tạ Huyền','Kiến trúc sư Tầng Lõi','“Bảy mảnh mở quyền tái cấu trúc. Nhưng không mảnh nào tự cho các ngươi quyền quyết định thay người khác.”'],['Tạ Vân Chi','Người giải mã','“Thiên Đồ chỉ được đánh giá rủi ro. Các điểm neo tự nguyện; họ có thể đồng ý hoặc từ chối.”'],['Diệm Linh','Người nghiên cứu','“Linh Hỏa Tân Nguyên cần địa mạch, tuần hoàn, giới hạn tải và cơ chế tự ngắt.”'],['Liễu Nguyệt','Y tu','“Mạng hồi âm phải để từng linh hồn tự nhận lại ký ức. Liễu An không được cứu bằng cách lấy mất người khác.”'],['Thạch Cương','Thể tu','“Lời Thề Mở phải cho phép rút lui.”'],['Hàn Phong','Người làm chứng','“Ta sẽ mở đường chứng thực, nhưng không làm chủ Ô Trống.”']]
+    ]
+  ];
+
+  const V15_BOSS_DIALOGUES=[
+    [['Tàn Danh','Dư âm của những tên bị truy vết','“Ta không phải một người đã chết. Ta là phần dấu vết bị kéo khỏi những cái tên mà đại trận không còn nhận ra.”'],['Tàn Thanh','Người Giữ Nghi Lễ','“Nó tụ lại từ đường truy vết cũ. Trong vết khắc có dấu của Họ Giữ Danh.”'],['Hàn Phong','Kiếm tu','“Vậy thanh kiếm và thẻ danh chứng của ta cũng có thể là dấu vết bị lần theo.”'],['Liễu Nguyệt','Y tu','“Đừng gọi nó là người cần được cứu. Trước hết phải ngừng đường truy vết đang kéo nó lại.”']],
+    [['Huyền Giao','Thủ lĩnh Hàn Uyên','“Ta giữ trang ký ức vì các ngươi chỉ muốn lấy phần mình cần. Người mang ký ức đã mất, nhưng lời đồng thuận của họ không nằm trong tay các ngươi.”'],['Bạch Tố Cầm','Người sáng lập','“Ta từng cho phép hi sinh khẩn cấp. Ta không cho phép các ngươi biến lời ấy thành luật.”'],['Liễu Nguyệt','Y tu','“Ta sẽ không rút Liễu An khỏi dòng ký ức khi chưa biết những ai đang cùng bị giữ.”'],['Diệm Linh','Người nghiên cứu','“Cấu trúc hút ký ức có một đường cấp nguồn bên ngoài. Ta sẽ truy ra nơi nó dẫn tới.”']],
+    [['Viêm Xà','Thủ lĩnh Xích Viêm','“Lò không thể tắt. Nếu lửa tắt, thành trì sẽ chết rét; nếu lửa cháy, ký ức tiếp tục thành nhiên liệu.”'],['Cửu Đăng','Người Lưu Trữ','“Đó là lựa chọn giả. Lò cũ bị thiết kế một chiều nên mới buộc người ta nghĩ chỉ còn hai cách.”'],['Diệm Linh','Người nghiên cứu','“Ta sẽ không khởi động nguyên mẫu chỉ để chứng minh mình đúng. Ta phải có giới hạn và cơ chế dừng.”'],['Xích Ly','Người sáng lập','“Năng lượng có thể đổi dạng. Đừng nhầm thất thoát của máy với giới hạn của thế giới.”']],
+    [['Quân Chủ Vạn Cốt','Người giữ kho bia','“Ta không nhớ tên mình. Nhưng ta nhớ có mười ba người đứng trước cổng, và người thứ mười ba đã không trở về.”'],['Thạch Cương','Thể tu','“Ông là Từ Mặc. Ông tự nguyện ở lại, nhưng đoàn người ngoài cổng chưa từng được hỏi.”'],['Mặc Thư','Người sáng lập','“Hồ sơ có thể trả lại tên, không thể trả lại quyền lựa chọn đã bị lấy đi.”'],['Hàn Phong','Kiếm tu','“Chúng ta sẽ ghi lại sự thật, không dựng một người thay thế cho ông ấy.”']],
+    [['Hải Chủ','Thủ lĩnh Huyết Hải','“Các ngươi gọi đây là cứu rỗi, nhưng mỗi lần kéo một hồi âm lên, một hồi âm khác lại chìm xuống.”'],['Tố Hà','Người sáng lập','“Dòng hồi âm phải được phân tách. Không một linh hồn nào là vật chứa cho tất cả.”'],['Liễu Nguyệt','Y tu','“Ta muốn Liễu An trở về. Nhưng ta sẽ không lấy ký ức của hàng nghìn người để đổi lấy điều đó.”'],['Diệm Linh','Người nghiên cứu','“Đường dẫn đang gom hồi âm vào một lò trung tâm. Ta sẽ giúp chia tải và ngắt cơ chế cưỡng ép.”']],
+    [['Lôi Tướng','Thủ lĩnh Lôi Trì','“Cỗ máy chỉ làm đúng lệnh: giữ một kết quả ổn định và loại bỏ những nhánh vượt khỏi giới hạn.”'],['Lôi Quân Hạo','Người sáng lập','“Ta đã đặt giới hạn khẩn cấp, nhưng không đủ sức ngăn Thiên Khắc kéo dài nó mãi.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Một dự đoán không phải mệnh lệnh. Một nhánh bị loại bỏ vẫn là một lựa chọn đã bị lấy đi.”'],['Thạch Cương','Thể tu','“Hệ thống mới phải biết dừng, kể cả khi người vận hành muốn nó tiếp tục.”']],
+    [['Thiên Khắc','Ý Chí Cân Bằng','“Ta không phủ nhận những người đã mất. Ta chỉ không chấp nhận thế giới có thể sụp đổ lần nữa vì các ngươi muốn mọi người tự quyết.”'],['Hàn Phong','Kiếm tu','“Ô Trống không phải ngai vàng. Người giữ nó không được quyền sở hữu những người khác.”'],['Liễu Nguyệt','Y tu','“Người bị xóa tên không phải chi phí có thể gộp lại.”'],['Thạch Cương','Thể tu','“Một lời thề không có quyền rút lui chỉ là mệnh lệnh.”'],['Diệm Linh','Người nghiên cứu','“Một hệ thống không biết dừng sẽ lặp lại tai họa.”'],['Tạ Vân Chi','Người giải mã','“Tương lai không phải thứ một người được quyền viết thay tất cả.”']]
+  ];
+
+  const v15RichPanelBase=openPanel;
+  openPanel=function(title,nodes,buttons){
+    const out=[...(nodes||[])],chapter=Number.isInteger(S?.v9?.chapter)?S.v9.chapter:0;
+    let dialogue=null,insertAt=out.length;
+    const storyEntries=V12_CHAPTERS[chapter]?.entries||[];
+    const storyIndex=storyEntries.findIndex(e=>e.title===title);
+    if(storyIndex>=0){
+      dialogue=V15_MAIN_DIALOGUES[chapter]?.[storyIndex]||null;
+      insertAt=Math.max(1,out.length-1);
+    }else if(title===V12_CHAPTERS[chapter]?.name){
+      dialogue=V15_MAIN_DIALOGUES[chapter]?.[0]||null;
+      insertAt=out.length;
+    }else if(title.startsWith('MẢNH THIÊN DANH')){
+      dialogue=V15_BOSS_DIALOGUES[chapter]||null;
+    }else if(title.startsWith('BIẾN CỐ · VẠN GIỚI TỊCH DANH')){
+      dialogue=V15_BOSS_DIALOGUES[4];
+    }else if(title==='Ô TRỐNG CUỐI CÙNG'){
+      dialogue=V15_BOSS_DIALOGUES[6];
+    }
+    if(dialogue?.length){
+      const blocks=dialogue.map(l=>v15DialogueNode(l[0],l[1],l[2]));
+      out.splice(insertAt,0,...blocks);
+    }
+    return v15RichPanelBase(title,out,buttons);
+  };
+
+  function v15ClueCount(chapter){
+    const seen=S?.v12?.loreSeen||[];
+    return [0,1,2].filter(i=>seen.includes(chapter+':'+i)).length;
+  }
+  function v15ChapterTasks(chapter){
+    return V15_TASKS.filter(t=>t.chapter===chapter);
+  }
+  function v15MissingExitRequirements(){
+    if(!S?.v12||!S?.v9)return [];
+    const chapter=S.v9.chapter,local=floorInWeek(S.floor),missing=[];
+    const onThisFloor=V15_TASKS.filter(t=>t.chapter===chapter&&t.local===local&&!v15TaskDone(t.id));
+    for(const task of onThisFloor)missing.push({
+      title:'Nhiệm vụ đồng hành chưa xong · '+task.hero,
+      detail:task.title+' — '+task.objective
+    });
+    if(local===WEEK_FLOORS){
+      const clueCount=v15ClueCount(chapter);
+      if(clueCount<3){
+        const names=(V12_CHAPTERS[chapter]?.entries||[]);
+        [0,1,2].filter(i=>!S.v12.loreSeen.includes(chapter+':'+i)).forEach(i=>missing.push({
+          title:'Manh mối chính truyện còn thiếu',
+          detail:names[i]?.title||('Manh mối '+(i+1))
+        }));
+      }
+      const tasks=v15ChapterTasks(chapter).filter(t=>!v15TaskDone(t.id));
+      for(const task of tasks)if(!onThisFloor.some(x=>x.id===task.id))missing.push({
+        title:'Tuyến nhân vật chưa hoàn tất · '+task.hero,
+        detail:task.title
+      });
+      if(!S.v12.fragments.includes(chapter))missing.push({
+        title:'Mảnh Thiên Danh chưa được xử lý',
+        detail:'Đánh bại thủ lĩnh khu vực, đọc kết cục của trận chiến và chọn hấp thụ, khôi phục hoặc phong ấn.'
+      });
+    }
+    return missing;
+  }
+  function v15ExplainGate(missing){
+    const nodes=[
+      P_('p','Cánh cổng không mở chỉ vì thủ lĩnh đã ngã xuống. Phía sau nó là một phần lịch sử mà cả đội chưa hiểu đủ. Nếu rời đi lúc này, các dấu vết trong khu vực sẽ không còn nối được thành một câu chuyện hoàn chỉnh.','item'),
+      P_('p','Những điều còn thiếu được ghi rõ bên dưới. Hãy quay lại bản đồ, tìm dấu S (chính truyện) và N (nhiệm vụ nhân vật), trò chuyện với NPC rồi đối chiếu lời kể trước khi thử mở cổng lần nữa.','sm')
+    ];
+    missing.forEach(m=>nodes.push(P_('p',m.title+' — '+m.detail,'item')));
+    openPanel('CỔNG CHƯA CHẤP NHẬN · HỒI '+(S.week||1),nodes,[
+      {l:'Mở Biên Niên để kiểm tra tiến độ',f:v15OpenChronicle},
+      {l:'Quay lại điều tra',f:closePanel}
+    ]);
+  }
+  const v15StoryGateBaseMove=move;
+  move=function(dx,dy){
+    if(S&&!C&&!S.open&&S.g&&S.marks){
+      const nx=S.p.x+dx,ny=S.p.y+dy;
+      if(nx>=0&&ny>=0&&nx<COLS&&ny<ROWS&&S.g[ny]?.[nx]&&S.marks[ny][nx]==='D'&&!S.mons.some(m=>m.boss)){
+        const missing=v15MissingExitRequirements();
+        if(missing.length){v15ExplainGate(missing);return;}
+      }
+    }
+    return v15StoryGateBaseMove(dx,dy);
+  };
+
+  const v15PreviousChronicle=v15OpenChronicle;
+  v15OpenChronicle=function(){
+    const v=v12State(),chapter=S.v9.chapter,clues=V12_CHAPTERS[chapter]?.entries||[];
+    const nodes=[P_('p','BIÊN NIÊN THIÊN DANH · HỒ SƠ ĐIỀU TRA','sm'),
+      P_('p',(V12_CHAPTERS[chapter]?.name||'Hồi chưa xác định')+' · '+(V12_CHAPTERS[chapter]?.place||''),'item'),
+      P_('p','Manh mối chính truyện: '+v15ClueCount(chapter)+'/3 · Mảnh Thiên Danh: '+v.fragments.length+'/7','sm')];
+    clues.forEach((e,i)=>nodes.push(P_('p',(v.loreSeen.includes(chapter+':'+i)?'✓ ':'◇ ')+e.title,'sm')));
+    nodes.push(P_('p','NHIỆM VỤ BẮT BUỘC CỦA HỒI NÀY','item'));
+    v15ChapterTasks(chapter).forEach(t=>nodes.push(P_('p',(v15TaskDone(t.id)?'✓ ':'◇ ')+t.hero+' · '+t.title+' — '+t.objective,'sm')));
+    nodes.push(P_('p','Năm người luôn là một đội cố định. Các NPC trong khu vực không tự gia nhập; cuộc gặp với họ mở thông tin, nhân chứng và điều kiện để hiểu từng đồng đội.','sm'));
+    openPanel('BIÊN NIÊN · HỒI '+(chapter+1),nodes,[{l:'Đóng biên niên',f:closePanel}]);
+  };
+
+  const v15OldRenderHUD=v15RenderHUD;
+  v15RenderHUD=function(){
+    v15OldRenderHUD();
+    if(!S?.v12||!S?.v9)return;
+    const el=$('v12-story-hud');if(!el)return;
+    const chapter=S.v9.chapter,local=floorInWeek(S.floor);
+    const tasks=v15ChapterTasks(chapter),done=tasks.filter(t=>v15TaskDone(t.id)).length;
+    const active=V15_TASKS.find(t=>t.chapter===chapter&&t.local===local&&!v15TaskDone(t.id));
+    el.textContent='HỒI '+(chapter+1)+' · MANH MỐI '+v15ClueCount(chapter)+'/3 · NHIỆM VỤ '+done+'/'+tasks.length+
+      (active?' · CẦN TÌM N: '+active.title:' · '+(local===WEEK_FLOORS?'KIỂM TRA CỔNG':'KHÁM PHÁ KHU VỰC'));
+    el.title='S: chính truyện · N: nhiệm vụ đồng hành · 3 manh mối + nhiệm vụ hồi + thủ lĩnh + mảnh Thiên Danh là điều kiện qua hồi.';
+  };
+
   v15InstallUI();
   console.info('Thiên Danh Biến V15 expanded narrative loaded: 20 personal missions, 14 scenes.');
 })();
