@@ -321,7 +321,7 @@
   }
   function v15QueueSceneConditions(task){
     if(task.id==='H2')v15QueueScene(2);
-    if(task.id==='L2')v15QueueScene(3);
+    if((task.id==='L2'||task.id==='D2')&&v15PartyHasHero('Liễu Nguyệt')&&v15PartyHasHero('Diệm Linh'))v15QueueScene(3);
     if(task.id==='D2')v15QueueScene(4);
     if(task.id==='T3')v15QueueScene(5);
     if(v15TaskDone('H3')&&v15TaskDone('T3'))v15QueueScene(6);
@@ -489,7 +489,7 @@
     const nodes=[
       P_('p','TUYẾN NHÂN VẬT · '+task.hero.toUpperCase()+' · '+task.id,'sm'),
       P_('p',task.opening,'item'),
-      ...task.dialogue.map(d=>v15DialogueNode(d[0],d[1],d[2])),
+      ...task.dialogue.filter(d=>!V15_HEROES.includes(d[0])||v15PartyHasHero(d[0])).map(d=>v15DialogueNode(d[0],d[1],d[2])),
       P_('p','Mục tiêu: '+task.objective,'sm'),
       P_('p','Lựa chọn này sẽ được lưu vào hồ sơ nhân vật và có thể ảnh hưởng đến điều kiện kết thúc.','sm')
     ];
@@ -550,8 +550,9 @@
     v15BasePrologue();
     const body=$('pbody');
     if(body){
-      body.appendChild(P_('p','Hàn Phong nhận ra dấu khắc trên Chuông Khai Mạch. Tạ Vân Chi nhìn thấy nhiều nhánh tương lai nhưng chưa thể giải thích vì sao tất cả cùng bắt đầu từ một khoảng trống.','item'));
-      body.appendChild(P_('p','Cả năm người sẽ luôn ở trong một đội. Người chơi chỉ chọn nhân vật chính để thay đổi góc nhìn, không chọn ai được phép đi cùng.','sm'));
+      const protagonist=S?.v12?.protagonist||'Nhân vật chính';
+      body.appendChild(P_('p',protagonist+' là người duy nhất bước vào Thanh Khâu lúc bắt đầu. Người ấy nghe tiếng chuông, gặp Tịch Lam và lần đầu nhìn thấy dấu vết dẫn đến Ô Trống. Bốn nhân vật còn lại đang sống ở những vùng đất khác; họ chưa biết nhau và chưa có lý do để lập thành một đội.','item'));
+      body.appendChild(P_('p','Muốn có thêm đồng đội, hãy làm quen với họ, lắng nghe người liên quan, kiểm chứng vật chứng và tôn trọng quyết định gia nhập của từng người.','sm'));
       const st=v15State();if(st&&!st.scenes.includes(1))st.scenes.push(1);
     }
   };
@@ -652,8 +653,9 @@
     if(!el){el=P_('div');el.id='v12-story-hud';$('worldline')?.after(el);}
     const v=v12State(),st=v15State(),week=S.week||1,chapter=V12_CHAPTERS[week-1];
     const count=V15_TASKS.filter(t=>t.chapter===week-1&&v15TaskDone(t.id)).length;
-    el.textContent=(chapter?.name||'THIÊN DANH BIẾN')+' · '+(v.fragments.length||0)+'/7 MẢNH · '+V15_HEROES.reduce((n,h)=>n+v15HeroProgress(h),0)+'/20 NHIỆM VỤ';
-    el.title='S: chính truyện · Q: nhiệm vụ đồng hành · Nhấn Biên Niên để xem tiến độ.';
+    const nextRecruit=V15_RECRUIT_ORDER.find(x=>x.name!==v.protagonist&&!v.recruited?.[x.name]);
+    el.textContent=(chapter?.name||'THIÊN DANH BIẾN')+' · ĐỘI '+(S.party?.length||0)+'/5 · '+(v.fragments.length||0)+'/7 MẢNH · '+V15_HEROES.reduce((n,h)=>n+v15HeroProgress(h),0)+'/20 NHIỆM VỤ'+(nextRecruit?' · GẶP TIẾP: '+nextRecruit.name:'');
+    el.title='S: chính truyện · N: nhiệm vụ cá nhân · G: gặp người · W: nhân chứng · P: vật chứng. Chiêu mộ chỉ hoàn tất sau bốn giai đoạn.';
     el.dataset.chapter=String(week-1);el.dataset.localCount=String(count);
   }
   function v15InstallUI(){
@@ -795,24 +797,26 @@
   function v15MissingExitRequirements(){
     if(!S?.v12||!S?.v9)return [];
     const chapter=S.v9.chapter,local=floorInWeek(S.floor),missing=[];
-    const onThisFloor=V15_TASKS.filter(t=>t.chapter===chapter&&t.local===local&&!v15TaskDone(t.id));
-    for(const task of onThisFloor)missing.push({
-      title:'Nhiệm vụ đồng hành chưa xong · '+task.hero,
-      detail:task.title+' — '+task.objective,taskId:task.id,hero:task.hero,taskTitle:task.title
-    });
     if(local===WEEK_FLOORS){
       const clueCount=v15ClueCount(chapter);
       if(clueCount<3){
-        const names=(V12_CHAPTERS[chapter]?.entries||[]);
+        const entries=V12_CHAPTERS[chapter]?.entries||[];
         [0,1,2].filter(i=>!S.v12.loreSeen.includes(chapter+':'+i)).forEach(i=>missing.push({
           title:'Manh mối chính truyện còn thiếu',
-          detail:names[i]?.title||('Manh mối '+(i+1))
+          detail:entries[i]?.title||('Manh mối '+(i+1))
         }));
       }
-      const tasks=v15ChapterTasks(chapter).filter(t=>!v15TaskDone(t.id));
-      for(const task of tasks)if(!onThisFloor.some(x=>x.id===task.id))missing.push({
-        title:'Tuyến nhân vật chưa hoàn tất · '+task.hero,
-        detail:task.title,taskId:task.id,hero:task.hero,taskTitle:task.title
+      const recruit=V15_RECRUIT_ORDER.find(x=>x.chapter===chapter&&x.name!==S.v12.protagonist&&!S.v12.recruited?.[x.name]);
+      if(recruit){
+        const phase=S.v12.recruitment?.[recruit.name]||0;
+        const stages=['chưa gặp','chưa tìm nhân chứng','chưa xác minh vật chứng','chưa đưa ra lời mời'];
+        missing.push({title:'Chưa hoàn thành hành trình kết giao · '+recruit.name,
+          detail:'Tại '+recruit.place+', còn '+stages[Math.min(3,phase)]+'. Hãy tìm dấu G / W / P trên bản đồ.'});
+      }
+      const tasks=V15_TASKS.filter(t=>v15PartyHasHero(t.hero)&&t.chapter<=chapter&&!v15TaskDone(t.id));
+      for(const task of tasks)missing.push({
+        title:'Nhiệm vụ cá nhân chưa hoàn tất · '+task.hero,
+        detail:task.title+' — '+task.objective,taskId:task.id,hero:task.hero,taskTitle:task.title
       });
       if(!S.v12.fragments.includes(chapter))missing.push({
         title:'Mảnh Thiên Danh chưa được xử lý',
@@ -832,8 +836,8 @@
   }
   function v15ExplainGate(missing){
     const nodes=[
-      P_('p','Cánh cổng không mở chỉ vì thủ lĩnh đã ngã xuống. Phía sau nó là một phần lịch sử mà cả đội chưa hiểu đủ. Nếu rời đi lúc này, các dấu vết trong khu vực sẽ không còn nối được thành một câu chuyện hoàn chỉnh.','item'),
-      P_('p','Những điều còn thiếu được ghi rõ bên dưới. Hãy quay lại bản đồ, tìm dấu S (chính truyện) và N (nhiệm vụ nhân vật), trò chuyện với NPC rồi đối chiếu lời kể trước khi thử mở cổng lần nữa.','sm')
+      P_('p','Cánh cổng không mở chỉ vì thủ lĩnh đã ngã xuống. Người đi qua phải hiểu điều đang xảy ra ở vùng đất này và chịu trách nhiệm với những lời hứa đã đưa ra.','item'),
+      P_('p','S là manh mối chính truyện; N là nhiệm vụ của nhân vật đã gia nhập; G là cuộc gặp, W là nhân chứng và P là vật chứng trong hành trình kết giao. Hãy hoàn tất từng bước, không ai gia nhập đội chỉ vì một lần chạm mặt.','sm')
     ];
     missing.forEach(m=>nodes.push(P_('p',m.title+' — '+m.detail,'item')));
     const buttons=[{l:'Mở Biên Niên để kiểm tra tiến độ',f:v15OpenChronicle}];
@@ -862,7 +866,12 @@
     clues.forEach((e,i)=>nodes.push(P_('p',(v.loreSeen.includes(chapter+':'+i)?'✓ ':'◇ ')+e.title,'sm')));
     nodes.push(P_('p','NHIỆM VỤ BẮT BUỘC CỦA HỒI NÀY','item'));
     v15ChapterTasks(chapter).forEach(t=>nodes.push(P_('p',(v15TaskDone(t.id)?'✓ ':'◇ ')+t.hero+' · '+t.title+' — '+t.objective,'sm')));
-    nodes.push(P_('p','Năm người luôn là một đội cố định. Các NPC trong khu vực không tự gia nhập; cuộc gặp với họ mở thông tin, nhân chứng và điều kiện để hiểu từng đồng đội.','sm'));
+    nodes.push(P_('p','Đội hiện có '+(S.party?.length||0)+'/5 người. Người chưa gia nhập chỉ xuất hiện trong khu vực được ghi trong lịch trình; phải hoàn tất cuộc gặp, nhân chứng, vật chứng và lời mời.','sm'));
+    for(const recruit of V15_RECRUIT_ORDER){
+      if(v.recruited?.[recruit.name])continue;
+      const phase=v.recruitment?.[recruit.name]||0;
+      nodes.push(P_('p','◇ '+recruit.name+' · '+recruit.place+' · '+['Chưa gặp','Đã gặp','Đã có nhân chứng','Đã có vật chứng'][Math.min(3,phase)],'sm'));
+    }
     openPanel('BIÊN NIÊN · HỒI '+(chapter+1),nodes,[{l:'Đóng biên niên',f:closePanel}]);
   };
 
