@@ -7194,23 +7194,16 @@ function renderOpeningScreen(){
         <span class="start-hero-stats"><i>HP ${hero.hp}</i><i>CÔNG ${hero.atk}</i><i>THỦ ${hero.def}</i><i>TỐC ${hero.spd}</i></span>
       </span>`;
     card.addEventListener('click',()=>{
-      if(openingRoster.has(index)){
-        openingRoster.delete(index);
-        $('start-notice').textContent='Đã bỏ chọn '+hero.n+'. Hãy chọn một tu sĩ khác để đủ bốn người.';
-      }else if(openingRoster.size<4){
-        openingRoster.add(index);
-        $('start-notice').textContent='Đã chọn '+hero.n+'. Đội hình hiện có '+openingRoster.size+'/4 người.';
-      }else{
-        $('start-notice').textContent='Đội hình đã đủ bốn người. Bỏ chọn một nhân vật trước khi thay đổi.';
-      }
+      openingRoster=new Set([index]);
+      $('start-notice').textContent=hero.n+' là nhân vật chính duy nhất lúc khởi hành. Bốn người còn lại sẽ gia nhập qua các tuyến cốt truyện riêng.';
       renderOpeningScreen();
     });
     host.appendChild(card);
   });
   const count=openingRoster.size;
-  $('start-count').textContent=count+'/4';
-  $('start-begin').disabled=count!==4;
-  $('start-begin').setAttribute('aria-disabled',count!==4?'true':'false');
+  $('start-count').textContent=count+'/1';
+  $('start-begin').disabled=count!==1;
+  $('start-begin').setAttribute('aria-disabled',count!==1?'false':'true');
 }
 function beginChosenRun(){
   if(openingRoster.size!==1)return;
