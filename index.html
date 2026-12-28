@@ -764,6 +764,8 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
       <p class="start-instruction menu-intro">Một niệm nhập đạo, vạn kiếp khai lộ. Hãy chuẩn bị hành trang trước khi bước vào Hồng Hoang.</p>
       <div class="start-menu-actions">
         <button id="menu-start" class="start-begin menu-primary" type="button"><span>✧</span> Bắt đầu <span>✧</span></button>
+        <button id="menu-continue" class="start-begin menu-secondary" type="button" disabled>⟳ Tiếp tục</button>
+        <button id="menu-codex" class="start-begin menu-secondary" type="button">📖 Giới thiệu thế giới</button>
         <button id="menu-settings" class="start-begin menu-secondary" type="button">⚙ Cài đặt</button>
       </div>
       <p id="menu-save-status" class="start-footnote" aria-live="polite">Chưa có bản lưu. Hãy bắt đầu một hành trình mới.</p>
@@ -7163,6 +7165,7 @@ function refreshSaveStatus(){
   if($('menu-save-status'))$('menu-save-status').textContent=valid?label:'Chưa có bản lưu. Hãy tạo một hành trình mới.';
   if($('save-menu-status'))$('save-menu-status').textContent=valid?label:'Chưa có bản lưu. Tạo hành trình mới để bắt đầu.';
   if($('save-continue'))$('save-continue').disabled=!valid;
+  if($('menu-continue'))$('menu-continue').disabled=!valid;
 }
 function showStartView(view){
   ['start-home','start-save-menu','start-settings','start-selection'].forEach(id=>$(id).hidden=id!==view);
@@ -7251,6 +7254,7 @@ function continueSavedRun(){
 }
 try{MUTE=localStorage.getItem(SETTINGS_KEY)==='muted';}catch(e){}
 $('menu-start').addEventListener('click',()=>showStartView('start-save-menu'));
+$('menu-continue').addEventListener('click',()=>v9Continue());
 $('menu-settings').addEventListener('click',()=>showStartView('start-settings'));
 $('save-new').addEventListener('click',()=>{
   // A fresh run always begins with one protagonist, even when the previous
@@ -7625,6 +7629,7 @@ function v9RefreshStatus(){
   if($('menu-save-status'))$('menu-save-status').textContent=text;
   if($('save-menu-status'))$('save-menu-status').textContent=text;
   if($('save-continue'))$('save-continue').disabled=!d;
+  if($('menu-continue'))$('menu-continue').disabled=!d;
 }
 function v9SetSpeed(speed){
   if(![1,2,4].includes(speed))return;
