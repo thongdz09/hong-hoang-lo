@@ -748,6 +748,8 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
         if (aliveFoes.length) {
           const best = aliveFoes.slice().sort((a, b) => scoreFoe(b, C.cur) - scoreFoe(a, C.cur))[0];
           if (typeof doTgt === 'function') doTgt(best);
+        } else if (typeof cancelTarget === 'function') {
+          cancelTarget();
         }
         return;
       }
