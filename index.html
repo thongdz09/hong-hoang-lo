@@ -993,13 +993,13 @@ const EV=[
    {l:'Mở khóa với 20 linh thạch',c:20,f:()=>{addItem(mkItem(Math.max(1,rollRarity())));S.mats+=2;return 'Bên trong có một trang bị có hiệu ứng và 2 vật liệu.';}},
    {l:'Không mở',c:0,f:()=>'Bạn quay đi.'}]}
 ];
-const REALMS=['Luyện Khí','Trúc Cơ','Kim Đan','Nguyên Anh','Hóa Thần','Đăng Thiên','Hợp Thể','Đại Thừa','Độ Kiếp','Chân Tiên','Kim Tiên','Thái Ất','Đại La','Hỗn Nguyên'];
+const REALMS=['Luyện Khí','Trúc Cơ','Kim Đan','Nguyên Anh','Hóa Thần','Đăng Thiên'];
 const MAX_CULT=REALMS.length*9;
 const need=lv=>Math.floor(25*lv+10+2.2*Math.pow(lv,1.32));
 function cultInfo(lv){
   const safe=Math.max(1,Math.min(MAX_CULT,lv||1)),tier=Math.floor((safe-1)/9),stage=(safe-1)%9+1;
   const phase=stage<=3?'Sơ kỳ':stage<=6?'Trung kỳ':'Hậu kỳ';
-  const realm=REALMS[tier]||'Hỗn Nguyên';
+  const realm=REALMS[tier]||'Đăng Thiên';
   const mini=stage<=3?'Tiểu cảnh giới thứ nhất':stage<=6?'Tiểu cảnh giới thứ hai':'Tiểu cảnh giới thứ ba';
   const complete=stage===9;
   return{tier,stage,phase,mini,complete,realm,label:`${realm} · ${phase}${complete?' · Viên mãn':''} (${stage}/9)`,short:`${realm} ${phase}${complete?' · Viên mãn':''}`};
@@ -11413,9 +11413,12 @@ body:has(#battle:not([hidden])).v9-active.game-started .wrap{padding-top:8px!imp
   #start-screen .start-portrait{width:54px!important;height:54px!important}
 }
 </style>
-<link rel="stylesheet" href="presentation-v21.css?v=hhl-v21b-20261229">
-<script src="audio-studio-v21.js?v=hhl-v21b-20261229"></script>
-<script src="presentation-v21.js?v=hhl-v21b-20261229"></script>
+<link rel="stylesheet" href="presentation-v21.css?v=hhl-v22-20261229">
+<link rel="stylesheet" href="dao-evolution-v22.css?v=hhl-v22-20261229">
+<script src="audio-studio-v21.js?v=hhl-v22-20261229"></script>
+<script src="presentation-v21.js?v=hhl-v22-20261229"></script>
+<script src="dao-evolution-v22.js?v=hhl-v22-20261229"></script>
+<script src="cinema-v22.js?v=hhl-v22-20261229"></script>
 </body>
 
 

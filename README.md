@@ -91,6 +91,9 @@ Một lượt chơi vận hành theo chu trình:
 | `presentation-v21.css` | Hệ thống trình bày V21 (*Hắc Sơn Mặc Ngọc*): phông chữ Việt cổ phong, bố cục 2 cột không tràn màn hình desktop/mobile, chiến trường sơn thủy và hộp thoại chân dung |
 | `audio-studio-v21.js` | Động cơ âm thanh cổ phong V21 (*Thiên Âm Cổ Vận*): hồi âm stereo hall reverb, Cổ Cầm/Đàn Tranh Karplus-Strong, Sáo Trúc vibrato, Chuông Ngọc, Trống Chiến, âm thanh môi trường 7 bí cảnh, hiệu ứng SFX nhiều lớp và bộ cân chỉnh âm lượng |
 | `presentation-v21.js` | Tầng tích hợp hình ảnh V21: nền 7 bí cảnh vẽ tay + hạt khí quyển Canvas 2D động, chân dung đồng hành/đối thoại/tuyệt kỹ, bộ icon SVG đồng bộ, nâng cấp bản đồ 2.5D & biểu tượng pháp bảo |
+| `dao-evolution-v22.css` | Giao diện V22 cho thanh Đạo Pháp chiến đấu, thẻ cơ chế (`Kiếm Nhãn`, `Hỏa Ấn`, `Lời Thề`, `Dự Nét`), bảng Đạo Ấn định hướng và hồ sơ 6 Đại Cảnh Giới |
+| `dao-evolution-v22.js` | Hệ thống Tiến Hóa Đạo Pháp V22: nén nguyên vẹn toàn bộ 14 tầng tiến hóa của 5 nhân vật (Hàn Phong, Liễu Nguyệt, Thạch Cương, Diệm Linh, Tạ Vân Chi) vào 6 Đại Cảnh Giới (*Luyện Khí → Đăng Thiên*) theo mốc Sơ kỳ / Trung kỳ / Hậu kỳ, 3 Đạo Ấn build mỗi nhân vật, cơ chế chiến đấu thực chiến & đồng bộ Tự đánh |
+| `cinema-v22.js` | Động cơ Cutscene điện ảnh 3 hồi V22: khung hình 2.39:1, cận cảnh đôi mắt anamorphic, chân dung thủy mặc V21, biên đạo VFX khớp cơ chế Đạo Pháp trực tiếp của từng nhân vật, Hit-Stop Impact Frame, Hợp Kích đa chân dung & nghi thức Đột Phá |
 | `assets/` | Kho tranh vẽ tay tối ưu WebP: key art màn hình chính, 7 chiến trường bí cảnh (`assets/bg/`) và chân dung 5 nhân vật chính, Người dẫn chuyện, Nhân chứng, Cổ nhân (`assets/portraits/`) |
 | `narrative.js` | Tệp cốt truyện V1 đời cũ (không còn nạp trong `index.html` để tránh xung đột với V15/V16) |
 | `story.md` | Hồ sơ cốt truyện, thế giới, nhân vật và các kết thúc |
@@ -98,7 +101,7 @@ Một lượt chơi vận hành theo chu trình:
 
 ### Lưu ý về thứ tự tải script
 
-Các script được nạp ở cuối `index.html` theo thứ tự phụ thuộc: `progressive-party.js` → `cutscene.js` → `thien-danh-v16.js` → `thien-danh-expanded.js` → `dialogue-ui.js` → `codex.js` → `story-rules.js` → `gameplay-update-v20.js` → `audio-studio-v21.js` → `presentation-v21.js`. Không nạp lại `narrative.js` (V1 cũ) vì sẽ xung đột dấu bản đồ và trạng thái mở thoại với V15/V16.
+Các script được nạp ở cuối `index.html` theo thứ tự phụ thuộc: `progressive-party.js` → `cutscene.js` → `thien-danh-v16.js` → `thien-danh-expanded.js` → `dialogue-ui.js` → `codex.js` → `story-rules.js` → `gameplay-update-v20.js` → `audio-studio-v21.js` → `presentation-v21.js` → `dao-evolution-v22.js` → `cinema-v22.js`. Không nạp lại `narrative.js` (V1 cũ) vì sẽ xung đột dấu bản đồ và trạng thái mở thoại với V15/V16.
 
 ## Đóng góp và báo lỗi
 
