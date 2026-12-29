@@ -227,7 +227,7 @@
 
   function isMenuOrBoardPanel(title){
     const name=String(title||'').trim();
-    return /^(BIÊN NIÊN|DI SẢN BẢY NGƯỜI SÁNG LẬP|KỶ TRẦM · CHẤP DANH SỨ|TUYẾN ẨN · NINH CHIÊU|CỔNG CHƯA CHẤP NHẬN|BẢN ĐỒ KHÁM PHÁ|ĐỘI HÌNH|QUẢN LÝ|MÊ TRẬN KÝ TỰ|ĐẠO ẤN CƠ DUYÊN|BẢNG TƯƠNG KHẮC|PHẦN THƯỞNG|CỬA HÀNG|TIỆM|QUẦY|ĐẠO LỆNH|DỒN HỎA LỰC|PHÁ TRẬN|HỒ SƠ TU VI|TÚI ĐỒ|HỢP NHẤT|ĐỘT PHÁ|BỘ TRANG BỊ|CHỌN )/i.test(name);
+    return /^(BIÊN NIÊN|DI SẢN BẢY NGƯỜI SÁNG LẬP|KỶ TRẦM · CHẤP DANH SỨ|TUYẾN ẨN · NINH CHIÊU|CỔNG CHƯA CHẤP NHẬN|BẢN ĐỒ KHÁM PHÁ|ĐỘI HÌNH|QUẢN LÝ|MÊ TRẬN KÝ TỰ|ĐẠO ẤN CƠ DUYÊN|BẢNG TƯƠNG KHẮC|LỤC ĐẠO TU VI|ĐẠO NGHIỆP|HỢP LUYỆN|THƯ VIỆN 8 BỘ|TÀNG THƯ|ĐAN HỒI NGUYÊN|HỎA LÔI PHÙ|TỤ LINH TRẬN PHÙ|HOÀN HỒN ĐAN|PHẦN THƯỞNG|CỬA HÀNG|TIỆM|QUẦY|ĐẠO LỆNH|DỒN HỎA LỰC|PHÁ TRẬN|HỒ SƠ TU VI|TÚI ĐỒ|HỢP NHẤT|ĐỘT PHÁ|BỘ TRANG BỊ|CHIÊU MỘ|CHỌN )/i.test(name);
   }
 
   function isStoryPanel(title,nodes){
@@ -255,6 +255,20 @@
     stopVoice();
     active=null;
     $id('hhl-talk-overlay')?.remove();
+  }
+
+  function releaseIfNoModal(){
+    if(typeof S==='undefined'||!S)return;
+    const panelHidden=$id('panel')?.hidden!==false;
+    const noTalk=!$id('hhl-talk-overlay');
+    if(panelHidden&&noTalk){
+      if(S.v9?.pending&&S.v9.pending.type!=='v12-ending'){
+        S.v9.pending=null;
+      }
+      S.open=false;
+      try{if(typeof paint==='function')paint();}catch(_){}
+      try{if(typeof syncBattleBag==='function')syncBattleBag();}catch(_){}
+    }
   }
 
   function renderLine(){
@@ -301,8 +315,11 @@
     if(!active)return;
     const a=active;
     removeOverlay();
-    if(a.onDone)a.onDone();
-    else if(typeof closePanel==='function')closePanel();
+    try{
+      if(a.onDone)a.onDone();
+      else if(typeof closePanel==='function')closePanel();
+    }catch(error){console.error('[HHL Dialogue] Lỗi khi đóng thoại:',error);}
+    releaseIfNoModal();
   }
 
   function showChoices(){
@@ -329,7 +346,8 @@
           if(typeof fn==='function')fn();
         }catch(error){console.error('[HHL Dialogue] Lỗi khi xử lý lựa chọn:',error);}
         if(typeof S!=='undefined'&&S?.open&&$id('panel')?.hidden&&!$id('hhl-talk-overlay')){
-          try{closePanel();}catch(_){S.open=false;}
+          try{closePanel();}catch(_){}
+          releaseIfNoModal();
         }
       };
       choices.appendChild(b);
@@ -456,7 +474,8 @@
   window.HHLTalk={
     show,
     quick:(title,speaker,role,text)=>show(title,[{speaker:speaker||'Người dẫn chuyện',role:role||'Nhặt được vật phẩm',text:text}],[]),
-    close:finishDialogue
+    close:finishDialogue,
+    forceClear:removeOverlay
   };
 
   const baseOpenPanel=openPanel;
@@ -472,6 +491,7 @@
       const lines=extractLines(nextNodes,title);
       if(lines.length){show(title,lines,nextButtons||[]);return;}
     }
+    removeOverlay();
     return baseOpenPanel(title,nextNodes,nextButtons);
   };
 

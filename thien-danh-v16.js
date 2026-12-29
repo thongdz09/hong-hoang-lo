@@ -765,14 +765,14 @@ renderOpeningScreen=function(){
  $('start-begin').setAttribute('aria-disabled',String(openingRoster.size!==1));
  const instruction=$('start-pick-title');if(instruction)instruction.textContent='Chọn nhân vật chính';
  const note=$('start-notice');
- if(note&&!note.textContent)note.textContent='Bắt đầu với một nhân vật. Bốn người còn lại sẽ xuất hiện ở những vùng đất khác nhau và chỉ gia nhập sau câu chuyện riêng.';
+ if(note&&!note.textContent)note.textContent=(v9GetSave()?'⚠ Khởi hành mới sẽ ghi đè bản lưu cũ. ':'')+'Bắt đầu với một nhân vật. Bốn người còn lại sẽ xuất hiện ở những vùng đất khác nhau và chỉ gia nhập sau câu chuyện riêng.';
 };
 beginChosenRun=function(){
  if(openingRoster.size!==1)return;
- if(v9GetSave()&&!hhlConfirm('Tạo hành trình mới sẽ thay thế bản lưu hiện tại. Tiếp tục?'))return;
  const index=v12SelectedStartIndex(),lead=HEROES[index].n;
  V12_PROTAGONIST=lead;START_HERO_INDICES=[index];C=null;
  $('panel').hidden=true;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;$('start-screen').hidden=true;
+ document.getElementById('hhl-talk-overlay')?.remove();
  document.body.classList.add('game-started');
  newGame(lead+' bắt đầu hành trình một mình tại Thanh Khâu Cổ Lâm. Bốn người còn lại chưa gia nhập; họ có những câu chuyện riêng ở các vùng đất phía trước.');
  S.v12=v12InitialState(lead);

@@ -69,7 +69,6 @@
   };
   beginChosenRun=function(){
     if(openingRoster.size!==1)return;
-    if(v9GetSave()&&!hhlConfirm('Tạo hành trình mới sẽ thay thế bản lưu hiện tại. Tiếp tục?'))return;
     const idx=mainIndex(),lead=HEROES[idx].n;
     V12_PROTAGONIST=lead;START_HERO_INDICES=[idx];C=null;
     $('panel').hidden=true;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;$('start-screen').hidden=true;

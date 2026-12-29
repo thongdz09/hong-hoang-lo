@@ -861,13 +861,18 @@ body:has(#battle:not([hidden])) .tt.cur{transform:translateY(-4px) scale(1.12);b
 <div id="panel" hidden><div class="pc"><h2 id="ptitle"></h2><div id="pbody"></div><div id="pbtns" class="pbtns"></div></div></div>
 <script>
 // Hộp xác nhận ngay trong trang (khung xem trước chặn confirm()): bấm lần 2 để đồng ý
-let hhlAsk={m:'',t:0};
+let hhlAsk={m:'',t:0,timer:0};
 function hhlConfirm(m){
-  if(hhlAsk.m===m&&Date.now()-hhlAsk.t<6000){hhlAsk={m:'',t:0};document.getElementById('hhl-ask')?.remove();return true;}
-  hhlAsk={m,t:Date.now()};document.getElementById('hhl-ask')?.remove();
-  const d=document.createElement('div');d.id='hhl-ask';d.setAttribute('role','alert');d.textContent=m+' Bấm nút đó lần nữa để đồng ý.';
-  d.style.cssText='position:fixed;left:12px;right:12px;top:12px;margin:auto;max-width:460px;z-index:99999;padding:12px 16px;border:1px solid #e5c477;border-radius:8px;background:#2a1710;color:#fbe7b5;font-size:14px;text-align:center;pointer-events:none';
-  document.body.append(d);setTimeout(()=>d.remove(),6000);return false;
+  if(hhlAsk.m===m&&Date.now()-hhlAsk.t<12000){
+    if(hhlAsk.timer)clearTimeout(hhlAsk.timer);
+    hhlAsk={m:'',t:0,timer:0};document.getElementById('hhl-ask')?.remove();return true;
+  }
+  if(hhlAsk.timer)clearTimeout(hhlAsk.timer);
+  hhlAsk={m,t:Date.now(),timer:0};document.getElementById('hhl-ask')?.remove();
+  const d=document.createElement('div');d.id='hhl-ask';d.setAttribute('role','alert');
+  d.textContent='⚠ '+m+' Bấm nút đó lần nữa (trong 12 giây) để xác nhận.';
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:22px;margin:auto;max-width:480px;z-index:2147482900;padding:13px 16px;border:2px solid #ffd574;border-radius:10px;background:linear-gradient(135deg,#3d1e12,#1c110b);color:#fff2cc;font:700 14px/1.4 system-ui;text-align:center;box-shadow:0 12px 34px #000c,0 0 20px rgba(255,213,116,.4);pointer-events:none';
+  document.body.append(d);hhlAsk.timer=setTimeout(()=>d.remove(),12000);return false;
 }
 </script>
 <script>
@@ -1361,7 +1366,20 @@ function nextFloor(){
   if(S.routeActive)setTimeout(()=>{if(S&&!C&&!S.open)openRouteChoice();},120);
 }
 
+window.__hhlReconcileUI=function(){
+  if(!S)return;
+  const panelHidden=!$('panel')||$('panel').hidden;
+  const noTalk=!document.getElementById('hhl-talk-overlay');
+  const noCodex=!document.getElementById('hhl-codex-modal');
+  const noLib=!document.querySelector('#v9-library[open]');
+  if(panelHidden&&noTalk&&noCodex&&noLib){
+    if(S.open)S.open=false;
+    if(!C&&S.routeActive){S.routeActive=false;S.routeChoosing=false;S.routeReturnToChoice=false;}
+    if(!C&&S.v9?.pending&&S.v9.pending.type!=='v12-ending'){S.v9.pending=null;}
+  }
+};
 function move(dx,dy){
+  window.__hhlReconcileUI();
   if(!S||C||S.open||S.routeActive)return;
   const nx=S.p.x+dx,ny=S.p.y+dy;
   if(nx<0||ny<0||nx>=COLS||ny>=ROWS||!S.g[ny][nx])return;
@@ -1440,15 +1458,12 @@ function openShop(fromRoute=false){
   const note=P_('p','','sm');
   if(fromRoute)S.routeReturnToChoice=true;
   const deal=(c,fn)=>()=>{if(S.gold<c){note.textContent='Không đủ linh thạch.';return;}S.gold-=c;fn();note.textContent=`Đã mua xong. Còn ${S.gold} linh thạch.`;paint();};
-  const hanOwned=!!(S.recruited?.['Hàn Phong']||S.party.some(h=>h.heroId==='Hàn Phong')||(S.reserve||[]).some(h=>h.heroId==='Hàn Phong'));
-  const recruit=hanOwned
-    ? {l:'Quản lý đội hình / đổi nhân vật',f:()=>openRosterMenu()}
-    : {l:'Chiêu mộ Hàn Phong · 120 linh thạch',f:()=>{if(S.gold<120){note.textContent='Cần 120 linh thạch để chiêu mộ Hàn Phong.';return;}S.gold-=120;const h=makeHero(0);S.reserve.push(h);S.recruited['Hàn Phong']=true;msg('Đã chiêu mộ Hàn Phong. Anh ấy đang ở đội dự bị; hãy chọn vị trí để thay vào đội hình.');openRosterMenu();}};
-  openPanel('Tiệm 🏮',[P_('p','Tiệm nhỏ ven đường. Ngoài linh dược, vật liệu và trang bị, thương tu còn nhận chiêu mộ tu sĩ.'),note],[
+  const supplyBtn={l:'Đan Hồi Nguyên (+1 đan dự trữ · 30 linh thạch)',f:deal(30,()=>{if(typeof v11State==='function'){const v=v11State();v.supplies.heal=Math.min(9,(v.supplies.heal||0)+1);}msg('Mua 1 Đan Hồi Nguyên (dùng trong Túi đồ).');})};
+  openPanel('Tiệm 🏮',[P_('p','Tiệm nhỏ ven đường của thương tu bí cảnh, bán linh dược, đan dược dự trữ, vật liệu và trang bị.'),note],[
     {l:'Linh dược: hồi 35% máu cả đội (40 linh thạch)',f:deal(40,()=>{S.party.forEach(h=>{if(h.cur>0)h.cur=Math.min(h.max,h.cur+Math.round(h.max*0.35));});msg('Cả đội uống linh dược.');})},
     {l:'2 vật liệu (20 linh thạch)',f:deal(20,()=>{S.mats+=2;msg('Mua 2 vật liệu.');})},
     {l:'Trang bị ngẫu nhiên (45 linh thạch)',f:deal(45,()=>addItem(mkItem(rollRarity())))},
-    recruit,
+    supplyBtn,
     {l:'Rời đi',f:()=>fromRoute?finishRouteRoom():closePanel()}
   ]);
 }
@@ -1595,7 +1610,9 @@ function executeRouteChoice(index){
 }
 
 function openCultivation(){
-  if(!S||C||S.open)return;
+  if(typeof window.__hhlReconcileUI==='function')window.__hhlReconcileUI();
+  if(!S||C)return;
+  if(S.open&&(S.v9?.pending||document.getElementById('hhl-talk-overlay')))return;
   const growth=weekGrowth(S.week||1);
   const nodes=[P_('p','TIỂU CẢNH GIỚI: mỗi ba tầng hoàn thành Sơ kỳ, Trung kỳ, Hậu kỳ; mốc 3/6/9 tăng thêm Công, Thủ, Máu và Tốc độ căn cơ. ĐẠI CẢNH GIỚI: sáu cảnh giới đầu lần lượt khai mở sáu cơ chế chiến đấu riêng cho từng Đạo nghiệp. Từ Hợp Thể trở đi, sáu cơ chế tiếp tục được thăng hoa.','sm')];
   const milestones=CULT_MILESTONES;
@@ -1629,8 +1646,10 @@ function syncBattleBag(){
   b.title=pending?'Mở túi đồ · Trận chiến tạm dừng, không tiêu hao lượt':'Chỉ mở túi đồ trong lượt chọn hành động của tu sĩ';
 }
 function bag(){
-  if(!S||S.open)return;
+  if(typeof window.__hhlReconcileUI==='function')window.__hhlReconcileUI();
+  if(!S)return;
   if(C&&!(C.cur&&(typeof C.res==='function'||typeof C.tres==='function')))return;
+  if(S.open&&(C||S.v9?.pending||document.getElementById('hhl-talk-overlay')))return;
   invPanel();
 }
 const PREF={'Hàn Phong':['atk','atkPct','crit','critDmg','lifesteal','spd'],'Tạ Vân Chi':['spd','spdPct','energy','hpPct','defPct'],'Liễu Nguyệt':['spd','spdPct','energy','hp','hpPct'],'Thạch Cương':['def','defPct','hp','hpPct','guard','thorns'],'Diệm Linh':['atk','atkPct','crit','critDmg','energy','spdPct']};
@@ -3986,33 +4005,71 @@ function frame(t){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeMapLoop();});
 const KEYS={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
 addEventListener('keydown',e=>{
-  if(document.querySelector('#v9-library[open]'))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const tag=(e.target&&e.target.tagName)||'';
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+  if(document.querySelector('#v9-library[open]')||document.getElementById('hhl-codex-modal')||document.getElementById('hhl-talk-overlay'))return;
+  if(typeof window.__hhlReconcileUI==='function')window.__hhlReconcileUI();
   const k=e.key.length===1?e.key.toLowerCase():e.key;
-  if(KEYS[k]){e.preventDefault();move(...KEYS[k]);}
-  else if(k==='i')bag();
-  else if(k==='m')openMap();
-  else if(k==='Escape'){
-    if(S&&S.open&&!$('panel').hidden)closePanel();
-    else if(C&&(C.tmode||C.htmode)&&typeof cancelTarget==='function')cancelTarget();
+  if(k==='Escape'){
+    if(S&&!$('panel').hidden){e.preventDefault();closePanel();}
+    else if(C&&(C.tmode||C.htmode)&&typeof cancelTarget==='function'){e.preventDefault();cancelTarget();}
+    return;
   }
+  if(!S||!document.body.classList.contains('game-started'))return;
+  if(KEYS[k]){
+    if(!C&&!S.open&&!S.routeActive){e.preventDefault();move(...KEYS[k]);}
+    return;
+  }
+  if(k==='i'){e.preventDefault();bag();}
+  else if(k==='m'&&!C){e.preventDefault();openMap();}
 });
-document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{
-  e.preventDefault();move(...b.dataset.d.split(',').map(Number));
-}));
+{
+  let dpadTimer=0,dpadInterval=0;
+  const stopDpad=()=>{if(dpadTimer){clearTimeout(dpadTimer);dpadTimer=0;}if(dpadInterval){clearInterval(dpadInterval);dpadInterval=0;}};
+  window.addEventListener('pointerup',stopDpad);
+  window.addEventListener('pointercancel',stopDpad);
+  window.addEventListener('blur',stopDpad);
+  document.querySelectorAll('[data-d]').forEach(b=>{
+    const [dx,dy]=b.dataset.d.split(',').map(Number);
+    b.addEventListener('pointerdown',e=>{
+      e.preventDefault();stopDpad();
+      move(dx,dy);
+      dpadTimer=setTimeout(()=>{
+        dpadInterval=setInterval(()=>{
+          if(!S||C||S.open||S.routeActive){stopDpad();return;}
+          move(dx,dy);
+        },155);
+      },240);
+    });
+    b.addEventListener('pointerleave',stopDpad);
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();move(dx,dy);}});
+  });
+}
+let lastSwipeAt=0;
 canvas.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
 canvas.addEventListener('touchend',e=>{
   const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
   if(Math.hypot(dx,dy)<24)return;
+  lastSwipeAt=Date.now();
   if(Math.abs(dx)>Math.abs(dy))move(Math.sign(dx),0);else move(0,Math.sign(dy));
 });
-$('bag').onclick=bag;
-$('battlebag').onclick=bag;
-$('rosterb').onclick=openRosterMenu;
-$('cultb').onclick=openCultivation;
-$('mapb').onclick=openMap;
+canvas.addEventListener('click',e=>{
+  if(Date.now()-lastSwipeAt<350)return;
+  if(typeof window.__hhlReconcileUI==='function')window.__hhlReconcileUI();
+  if(!S||C||S.open||S.routeActive||!document.body.classList.contains('game-started'))return;
+  const r=canvas.getBoundingClientRect(),ox=e.clientX-(r.left+r.width/2),oy=e.clientY-(r.top+r.height/2);
+  if(Math.hypot(ox,oy)<14)return;
+  if(Math.abs(ox)>Math.abs(oy))move(Math.sign(ox),0);else move(0,Math.sign(oy));
+});
+$('bag').onclick=()=>bag();
+$('battlebag').onclick=()=>bag();
+$('rosterb').onclick=()=>openRosterMenu();
+$('cultb').onclick=()=>openCultivation();
+$('mapb').onclick=()=>openMap();
 $('snd').onclick=()=>setSoundMuted(!MUTE);
 ['a0','a1','a2','a3','a4'].forEach((id,i)=>$(id).onclick=()=>doAct(['basic','skill','ult','guard','combo'][i]));
-$('a5').onclick=openTacticalMenu;
+$('a5').onclick=()=>openTacticalMenu();
 if($('cancel-target'))$('cancel-target').onclick=cancelTarget;
 syncBattleBag();
 function resize(){
@@ -7331,7 +7388,6 @@ function renderOpeningScreen(){
 }
 function beginChosenRun(){
   if(openingRoster.size!==1)return;
-  if(getStoredRun()&&!hhlConfirm('Tạo bản lưu mới sẽ thay thế bản lưu hiện tại trên thiết bị này. Tiếp tục?'))return;
   START_HERO_INDICES=[...openingRoster];
   C=null;
   $('panel').hidden=true;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;
@@ -7722,14 +7778,22 @@ function v9ResumeBattle(d){
 function v9Continue(){
   const d=v9GetSave();if(!d)return;
   try{
-    S=d.game;C=null;v9Finished=false;v9Decision=null;bakeMap();
+    S=d.game;C=null;v9Finished=false;v9Decision=null;v9ResolvingWin=false;bakeMap();
     START_HERO_INDICES=d.heroIndices||[1,4,2,3];IID=Number.isFinite(d.IID)?d.IID:IID;
     S.open=false;S.routeChoosing=false;S.routeReturnToChoice=false;S.routeActive=false;
+    if(window.HHLTalk&&typeof window.HHLTalk.forceClear==='function')window.HHLTalk.forceClear();
+    else document.getElementById('hhl-talk-overlay')?.remove();
     document.body.classList.add('game-started','v9-active');
+    if(typeof v12Notice==='function')v12Notice('');
     $('start-screen').hidden=true;$('panel').hidden=true;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;
     rebuildPartyCards();resize();
     if(d.phase!=='hub'&&d.battle){v9ResumeBattle(d);return;}
-    paint();if(S.v9.pending)v9OpenPending();
+    if(S.v9?.pending&&['battle','elite','ambush','gate','v11-recruit'].includes(S.v9.pending.type))S.v9.pending=null;
+    paint();
+    if(S.v9?.pending){
+      v9OpenPending();
+      if(typeof window.__hhlReconcileUI==='function')window.__hhlReconcileUI();
+    }
   }catch(e){
     console.error(e);S=null;C=null;document.body.classList.remove('game-started','v9-active');
     $('start-screen').hidden=false;showStartView('start-save-menu');
@@ -8075,8 +8139,15 @@ function v9FinishRun(ending){
   openPanel(title,nodes,[{l:'Về màn hình chính',f:v9Home},{l:'Xem nhật ký',f:()=>v9Library('journal',true)}]);
 }
 function v9Home(){
-  S=null;C=null;v9Decision=null;v9HubSignature='';
-  $('panel').hidden=true;$('start-screen').hidden=false;$('battle').hidden=true;$('tbar').hidden=true;
+  S=null;C=null;v9Decision=null;v9HubSignature='';v9ResolvingWin=false;v9Finished=false;
+  if(typeof window.__hhlPendingBoon==='function'){const r=window.__hhlPendingBoon;window.__hhlPendingBoon=null;r(null);}
+  if(window.HHLTalk&&typeof window.HHLTalk.forceClear==='function')window.HHLTalk.forceClear();
+  else document.getElementById('hhl-talk-overlay')?.remove();
+  document.getElementById('v11-cinema')?.remove();
+  document.getElementById('han-sword-awakening')?.remove();
+  document.getElementById('hhl-codex-modal')?.remove();
+  if(typeof restorePartyLane==='function')restorePartyLane();
+  $('panel').hidden=true;$('start-screen').hidden=false;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;
   document.body.classList.remove('game-started','v9-active');
   showStartView('start-home');
 }
@@ -8236,7 +8307,9 @@ paint=function(){
 };
 const v9OriginalClose=closePanel;
 closePanel=function(){
-  if(S?.v9?.pending&&!C&&!v9Finished)return;
+  const modalVisible=($('panel')&&!$('panel').hidden)||!!document.getElementById('hhl-talk-overlay');
+  if(S?.v9?.pending&&!C&&!v9Finished&&modalVisible)return;
+  if(S?.v9?.pending&&!modalVisible&&S.v9.pending.type!=='v12-ending')S.v9.pending=null;
   return v9OriginalClose();
 };
 const v9OriginalCut=cutIn,v9OriginalStrike=strike,v9OriginalStrikeAll=strikeAll;
@@ -8961,8 +9034,8 @@ function v10DrawParty(t,ts,cen){
   const moving=Math.abs(VX-S.p.x)+Math.abs(VY-S.p.y)>.025;
   if(moving)v10Phase+=dt*11;
   const center=VIEW>>1;
-  for(let i=3;i>=0;i--){
-    const h=S.party[i];if(!h)continue;
+  for(let i=S.party.length-1;i>=0;i--){
+    const h=S.party[i];if(!h||!v10Trail[i])continue;
     const p=v10Trail[i],x=(p.x-VX+center+.5)*ts,y=(p.y-VY+center+.5)*ts;
     const img=SPR[h.spr];if(!img)continue;
     const z=ts*1.32,phase=v10Phase+i*.8,step=moving?Math.sin(phase):0,top=-z*.7;
@@ -9024,6 +9097,8 @@ async function v10End(code){
     addXp(xp);S.party.filter(h=>h.cur>0).forEach(h=>h.cur=Math.min(h.max,h.cur+Math.round(h.max*.12)));
     if(boss)S.v9.tonics=2;
     C=null;restorePartyLane();$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;
+    document.getElementById('v11-cinema')?.remove();
+    document.getElementById('han-sword-awakening')?.remove();
     if(document.activeElement&&typeof document.activeElement.blur==='function')document.activeElement.blur();
     if(elite)v9Ach('elite');if(boss)v9Ach('boss');
     S.v9.pending=null;
@@ -9112,7 +9187,9 @@ startBattle=function(m){
 };
 nextFloor=v10Next;end=v10End;wakeMapLoop=v10Wake;v9RenderHub=()=>{};
 function v10FullMap(){
-  if(!S||C||S.open||!S.g)return;
+  if(typeof window.__hhlReconcileUI==='function')window.__hhlReconcileUI();
+  if(!S||C||!S.g)return;
+  if(S.open&&(S.v9?.pending||document.getElementById('hhl-talk-overlay')))return;
   const map=document.createElement('canvas');map.width=328;map.height=328;map.className='v10-full-map';
   const g=map.getContext('2d'),u=8;g.fillStyle='#100d09';g.fillRect(0,0,328,328);
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
@@ -9124,7 +9201,7 @@ function v10FullMap(){
   g.strokeStyle='#fff0b4';g.lineWidth=2;g.strokeRect(S.p.x*u-1,S.p.y*u-1,10,10);
   openPanel('BẢN ĐỒ KHÁM PHÁ',[map,P_('p','Trắng · Đội hình / Tím · Lối xoáy / Đỏ · Yêu thú / Vàng · Điểm khám phá, cốt truyện & kết giao','sm'),P_('p','Dùng phím mũi tên, WASD, nút hướng hoặc vuốt trên bản đồ để đi.','sm')],[{l:'Trở lại hành trình',f:closePanel}]);
 }
-openMap=v10FullMap;$('mapb').textContent='🗺 Bản đồ';$('mapb').onclick=v10FullMap;
+openMap=v10FullMap;$('mapb').textContent='🗺 Bản đồ';$('mapb').onclick=()=>openMap();
 v10Mini.onclick=v10FullMap;v10Mini.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();v10FullMap();}};
 // V9 dùng cùng bộ lưu. Sau khi tiếp tục cần khôi phục vị trí đội hình.
 const v10Paint=paint;
@@ -10646,7 +10723,7 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
  apply();window.addEventListener('pageshow',apply,{passive:true});
 })();
 </script>
-<script src="progressive-party.js?v=hhl-fix-20261229"></script>
+<script src="progressive-party.js?v=hhl-v20b-20261229"></script>
 
 
 <script src="cutscene.js?v=hhl-fix-20261229"></script>
@@ -11147,12 +11224,12 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
 .gear-set-state{font-size:10px;letter-spacing:.08em;color:#d8b76d;white-space:nowrap}
 .gear-set-card .sm{margin-top:4px;line-height:1.45}
 </style>
-<script src="thien-danh-v16.js?v=hhl-fix-20261229"></script>
-<script src="thien-danh-expanded.js?v=hhl-fix-20261229"></script>
-<script src="dialogue-ui.js?v=hhl-v20-20261229"></script>
+<script src="thien-danh-v16.js?v=hhl-v20b-20261229"></script>
+<script src="thien-danh-expanded.js?v=hhl-v20b-20261229"></script>
+<script src="dialogue-ui.js?v=hhl-v20b-20261229"></script>
 <script src="codex.js?v=hhl-fix-20261229"></script>
 <script src="story-rules.js?v=hhl-fix-20261229"></script>
-<script src="gameplay-update-v20.js?v=hhl-v20-20261229"></script>
+<script src="gameplay-update-v20.js?v=hhl-v20b-20261229"></script>
 <script id="hhl-progressive-party-start-guard">
 (()=>{
   function install(){
@@ -11203,7 +11280,7 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
         if(index<0)index=0;
         openingRoster=new Set([index]);
         START_HERO_INDICES=[index];
-        $('start-notice').textContent='Chọn một nhân vật chính. Bốn người còn lại sẽ gia nhập qua các tuyến cốt truyện riêng.';
+        $('start-notice').textContent=(typeof v9GetSave==='function'&&v9GetSave()?'⚠ Khởi hành mới sẽ ghi đè bản lưu cũ. ':'')+'Chọn một nhân vật chính. Bốn người còn lại sẽ gia nhập qua các tuyến cốt truyện riêng.';
         renderOpeningScreen();
         showStartView('start-selection');
       });
@@ -11217,6 +11294,7 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
 (()=>{const sync=()=>{try{if(typeof v9RefreshStatus==='function')v9RefreshStatus();else if(typeof refreshSaveStatus==='function')refreshSaveStatus();}catch(e){console.warn('Không thể đồng bộ trạng thái bản lưu:',e);}};if(document.readyState==='complete')sync();else window.addEventListener('load',sync,{once:true});})();
 </script>
 <style id="hhl-ui-polish-v19">
+#panel{z-index:10010!important}
 /* Proper flex ordering & compact HUD layout so map and combat fit cleanly above the fold */
 .v9-active .wrap{gap:6px!important;padding-top:8px}
 .v9-active #v12-session-tools{order:-2;margin-bottom:0;padding:4px 8px;background:#1a150ff5}
@@ -11252,6 +11330,11 @@ body:has(#battle:not([hidden])) #v11-pressure{display:none!important}
 }
 /* Remove reserved minimap top padding on mobile while in battle (minimap is hidden) */
 body:has(#battle:not([hidden])).v9-active.game-started .wrap{padding-top:8px!important}
+/* Keep mobile sticky session buttons clear of the top-left #v10-mini minimap while exploring */
+@media(max-width:700px){
+  body:has(#battle[hidden]) #v12-session-tools{padding-left:102px!important;gap:5px}
+  #v12-session-tools button,#v20-bgm-btn{font-size:11px!important;padding:4px 8px!important;min-height:30px!important}
+}
 /* Keep Hàn Phong sword count badge clear of portrait crown/hair */
 .han-sword-count{right:-2px!important;top:-6px!important;padding:1px 5px!important}
 /* Unmistakable enemy target selection highlight and cancel button */

@@ -741,7 +741,7 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
       pendingTimer = null;
       if (!enabled || typeof C === 'undefined' || !C || C.over) return;
       if (typeof S === 'undefined' || !S || S.open) return;
-      if (document.querySelector('dialog[open]') || document.getElementById('hhl-talk')?.classList.contains('open')) return;
+      if (document.querySelector('dialog[open]') || document.getElementById('hhl-talk-overlay') || document.getElementById('hhl-codex-modal')) return;
 
       if (C.tres && C.tmode) {
         const aliveFoes = C.foes.filter(f => f.hp > 0);
@@ -823,7 +823,7 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
         const tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         if (typeof C === 'undefined' || !C || C.over || !S || S.open) return;
-        if (document.querySelector('dialog[open]') || document.getElementById('hhl-talk')?.classList.contains('open')) return;
+        if (document.querySelector('dialog[open]') || document.getElementById('hhl-talk-overlay') || document.getElementById('hhl-codex-modal')) return;
 
         const k = e.key.toLowerCase();
         if (k === 'a') { e.preventDefault(); toggle(); return; }
