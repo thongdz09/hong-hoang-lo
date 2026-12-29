@@ -7,6 +7,8 @@
 <title>Hồng Hoang Lộ · Thiên Danh Biến</title>
 <meta name="description" content="Hồng Hoang Lộ · Roguelike tu tiên pha cốt truyện Thiên Danh Biến qua bảy khu vực.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161b18'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23d8b46c' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' font-family='serif' fill='%23f5d996'%3E%E9%81%93%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#162621">
+<link rel="manifest" href="manifest.webmanifest">
 
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#efe6d2;--panel:#e2d6bb;--ink:#2a2116;--acc:#9c2f22;--gold:#8a6a2c;--hp:#a8432e;--en:#b98b2e}
@@ -11160,6 +11162,7 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
         h._swordEmpoweredAction=false;h._swordBatchSkill=false;
         h._swordForcedCrit=false;h._swordFreeHitsRemaining=0;
         h._swordChainResolving=false;
+        h._swordBatchHits=[];
         finishSwordSequence(h);
       }
 
@@ -11258,14 +11261,18 @@ body:has(#battle:not([hidden])) #v12-story-hud{display:none}
 .gear-set-state{font-size:10px;letter-spacing:.08em;color:#d8b76d;white-space:nowrap}
 .gear-set-card .sm{margin-top:4px;line-height:1.45}
 </style>
-<script src="thien-danh-v16.js?v=hhl-v21-20261229"></script>
-<script src="thien-danh-expanded.js?v=hhl-v21-20261229"></script>
-<script src="dialogue-ui.js?v=hhl-v21b-20261229"></script>
-<script src="codex.js?v=hhl-fix-20261229"></script>
-<script src="story-rules.js?v=hhl-fix-20261229"></script>
-<script src="gameplay-update-v20.js?v=hhl-v21-20261229"></script>
-<script src="dao-evolution-v21.js?v=hhl-v21-20261229"></script>
-<script src="cutscene-cinema-v21.js?v=hhl-v21-20261229"></script>
+<script defer src="hhl-config.js?v=hhl-v22-20261229r2"></script>
+<script defer src="hhl-hooks.js?v=hhl-v22-20261229r2"></script>
+<script defer src="thien-danh-v16.js?v=hhl-v22-20261229r2"></script>
+<script defer src="thien-danh-expanded.js?v=hhl-v22-20261229r2"></script>
+<script defer src="dialogue-ui.js?v=hhl-v22-20261229r2"></script>
+<script defer src="codex.js?v=hhl-v22-20261229r2"></script>
+<script defer src="story-rules.js?v=hhl-v22-20261229r2"></script>
+<script defer src="gameplay-update-v20.js?v=hhl-v22-20261229r2"></script>
+<script defer src="dao-evolution-v21.js?v=hhl-v22-20261229r2"></script>
+<script defer src="cutscene-cinema-v21.js?v=hhl-v22-20261229r2"></script>
+<script defer src="hhl-platform-v22.js?v=hhl-v22-20261229r2"></script>
+<script defer src="hhl-ux-v22.js?v=hhl-v22-20261229r2"></script>
 <script id="hhl-progressive-party-start-guard">
 (()=>{
   function install(){

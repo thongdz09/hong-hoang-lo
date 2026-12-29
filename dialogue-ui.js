@@ -1003,6 +1003,9 @@
     if(typingTimer){clearTimeout(typingTimer);typingTimer=0;}
     clearAutoTimer();
     stopVoice();
+    if(active&&active.onKeyDown){
+      window.removeEventListener('keydown',active.onKeyDown,true);
+    }
     active=null;
     $id('hhl-talk-overlay')?.remove();
   }
@@ -1181,11 +1184,18 @@
 
     let pos=0;
     const text=line.text;
-    const baseDelay=text.length>170?10:17;
+    const prefSpeed=typeof window.HHL_TEXT_SPEED_MS==='number'?window.HHL_TEXT_SPEED_MS:18;
+    if(prefSpeed<=0||document.body.classList.contains('hhl-reduced-motion')){
+      if(typingTimer){clearTimeout(typingTimer);typingTimer=0;}
+      textEl.textContent=text;
+      finishTypingImmediate();
+      return;
+    }
+    const baseDelay=text.length>170?Math.max(4,Math.round(prefSpeed*0.6)):prefSpeed;
     if(typingTimer){clearTimeout(typingTimer);typingTimer=0;}
     const stepType=()=>{
       if(!active){typingTimer=0;return;}
-      const stepSize=text.length>200?3:(text.length>120?2:1);
+      const stepSize=prefSpeed<=10?3:(text.length>200?3:(text.length>120?2:1));
       pos=Math.min(text.length,pos+stepSize);
       textEl.textContent=text.slice(0,pos);
       if(pos>=text.length){
@@ -1195,12 +1205,12 @@
       }
       const ch=text[pos-1];
       let delay=baseDelay;
-      if(ch==='…'||ch==='—')delay=170;
-      else if(ch==='.'||ch==='!'||ch==='?')delay=125;
-      else if(ch===','||ch===';'||ch===':')delay=68;
+      if(ch==='…'||ch==='—')delay=Math.round(baseDelay*6);
+      else if(ch==='.'||ch==='!'||ch==='?')delay=Math.round(baseDelay*4.5);
+      else if(ch===','||ch===';'||ch===':')delay=Math.round(baseDelay*2.5);
       typingTimer=setTimeout(stepType,delay);
     };
-    typingTimer=setTimeout(stepType,18);
+    typingTimer=setTimeout(stepType,Math.max(8,baseDelay));
   }
 
   function finishDialogue(){
@@ -1504,8 +1514,10 @@
       if(active&&!active.root.querySelector('.hhl-talk-choices:not([hidden])'))advance();
     });
 
-    root.addEventListener('keydown',e=>{
-      if(document.getElementById('hhl-codex-modal'))return;
+    const onKeyDown=e=>{
+      if(!active||active.root!==root)return;
+      if(document.getElementById('hhl-codex-modal')||document.getElementById('v22-settings-modal')||document.getElementById('v22-error-boundary'))return;
+      if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
       const backlogOpen=!!root.querySelector('.hhl-vn-backlog:not([hidden])');
       if(e.key==='Escape'){
         e.preventDefault();e.stopPropagation();
@@ -1518,27 +1530,32 @@
         }
         return;
       }
-      if(backlogOpen)return;
       const k=e.key.toLowerCase();
-      if(k==='h'){e.preventDefault();root.classList.toggle('ui-hidden');return;}
-      if(k==='l'){e.preventDefault();openBacklog();return;}
-      if(k==='a'){e.preventDefault();autoButton.click();return;}
+      if(backlogOpen){
+        if(k==='l'){e.preventDefault();e.stopPropagation();closeBacklog();}
+        return;
+      }
+      if(k==='h'){e.preventDefault();e.stopPropagation();root.classList.toggle('ui-hidden');return;}
+      if(k==='l'){e.preventDefault();e.stopPropagation();openBacklog();return;}
+      if(k==='a'){e.preventDefault();e.stopPropagation();autoButton.click();return;}
       if(root.classList.contains('ui-hidden')){
-        if(e.key==='Enter'||e.key===' '){e.preventDefault();root.classList.remove('ui-hidden');}
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();root.classList.remove('ui-hidden');}
         return;
       }
       const choicesVisible=!!root.querySelector('.hhl-talk-choices:not([hidden])');
       if(choicesVisible&&/^[1-9]$/.test(k)){
         const btn=root.querySelectorAll('.hhl-talk-choice')[Number(k)-1];
-        if(btn&&!btn.disabled){e.preventDefault();btn.click();}
+        if(btn&&!btn.disabled){e.preventDefault();e.stopPropagation();btn.click();}
         return;
       }
       if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){
         if(e.target?.closest?.('button,select'))return;
-        e.preventDefault();
+        e.preventDefault();e.stopPropagation();
         if(!choicesVisible)advance();
       }
-    });
+    };
+    active.onKeyDown=onKeyDown;
+    window.addEventListener('keydown',onKeyDown,true);
 
     root.tabIndex=0;
     root.focus({preventScroll:true});
@@ -1549,7 +1566,8 @@
     show,
     quick:(title,speaker,role,text)=>show(title,[{speaker:speaker||resolveProtagonistName(),role:role||'Ghi nhận',text:text}],[]),
     close:finishDialogue,
-    forceClear:removeOverlay
+    forceClear:removeOverlay,
+    pruneCache:()=>{for(const k of Object.keys(npcUriCache))delete npcUriCache[k];}
   };
 
   const baseOpenPanel=openPanel;

@@ -301,8 +301,10 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
       }
       const theme = THEMES[currentKey] || THEMES.menu;
       if (isAudible() && ensureAudio()) {
+        const bgmVol = (window.HHL_AUDIO && typeof window.HHL_AUDIO.getBgmVolume === 'function') ? window.HHL_AUDIO.getBgmVolume() : 0.72;
         if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-        if (master) master.gain.setTargetAtTime(0.11, ctx.currentTime, 0.25);
+        if (master) master.gain.setTargetAtTime(Math.max(0.0001, 0.14 * bgmVol), ctx.currentTime, 0.2);
+        if (bgmVol <= 0.01) { timer = setTimeout(tick, Math.round(60000 / theme.bpm / 2)); return; }
         const notes = theme.notes;
         const bar = step % 8;
         const phrase = Math.floor(step / 8) % 4;

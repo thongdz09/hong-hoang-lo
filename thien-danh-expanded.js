@@ -4,15 +4,15 @@
   if(window.__HHL_THIEN_DANH_V15)return;
   window.__HHL_THIEN_DANH_V15=true;
 
-  const V15_HEROES=['Hàn Phong','Liễu Nguyệt','Thạch Cương','Diệm Linh','Tạ Vân Chi'];
+  const V15_HEROES=(window.HHL_CONFIG?.HERO_NAMES?[...window.HHL_CONFIG.HERO_NAMES]:['Hàn Phong','Liễu Nguyệt','Thạch Cương','Diệm Linh','Tạ Vân Chi']);
 
-  const V15_RECRUIT_ORDER=[
+  const V15_RECRUIT_ORDER=(window.HHL_CONFIG?.RECRUIT_ORDER?window.HHL_CONFIG.RECRUIT_ORDER.map(x=>({...x})):[
     {name:'Hàn Phong',chapter:0,place:'Thanh Khâu Cổ Lâm'},
     {name:'Liễu Nguyệt',chapter:1,place:'Hàn Uyên Băng Cốc'},
     {name:'Diệm Linh',chapter:2,place:'Xích Viêm Hỏa Vực'},
     {name:'Thạch Cương',chapter:3,place:'Vạn Cốt Hoang Nguyên'},
     {name:'Tạ Vân Chi',chapter:5,place:'Cửu Thiên Lôi Trì'}
-  ];
+  ]);
   const V15_RECRUIT_STORIES={
     'Hàn Phong':{
       intro:[['Tàn Thanh','Người Giữ Nghi Lễ','“Người đứng bên gốc chuông kia không phải khách qua đường bình thường. Cậu ấy từng giữ Ô Trống, rồi tự nguyện từ bỏ để cắt đường truy vết của Tầng Lõi. Từ đó, ký ức về gia tộc cũng biến mất.”'],['Hàn Phong','Kiếm tu · người lữ hành','“Ta không nhớ ngươi, cũng không nhớ vì sao thanh kiếm này có dấu khắc ấy. Ta đang tìm bằng chứng, không tìm một người hứa sẽ trả lại quá khứ.”'],['Nhân vật chính','Người vừa gặp Hàn Phong','“Ta không thể hứa sẽ khôi phục điều ngươi đã mất. Nhưng ta có thể cùng ngươi tìm ra chuyện gì đã xảy ra.”']],

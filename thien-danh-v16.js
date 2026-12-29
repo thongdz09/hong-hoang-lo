@@ -2,7 +2,7 @@
 /* Hồng Hoang Lộ — Thiên Danh V16 (consolidated).
    Includes the V12 campaign core and V16 narrative systems in one file.
    V16 hooks boot after DOMContentLoaded so V15 and later UI wrappers are ready. */
-const V12_ALL_HEROES=[0,1,2,3,4];
+const V12_ALL_HEROES=(window.HHL_CONFIG?.HERO_INDICES?[...window.HHL_CONFIG.HERO_INDICES]:[0,1,2,3,4]);
 let V12_PROTAGONIST='Hàn Phong';
 const V12_FOUNDERS=[
   ['Vân Tịch','Khai Danh','Thanh Khâu Cổ Lâm','Một sinh linh có quyền tồn tại bằng chính tên mình. Phản đối hiến tên cưỡng ép từ đầu.'],
@@ -541,11 +541,18 @@ function v12RightRetry(){
   }}
  ]);
 }
+function v12HasTrustedAlly(v){
+ if(!v?.companion_trust)return false;
+ return Object.entries(v.companion_trust).some(([target,n])=>{
+  if(target===v.protagonist)return false;
+  return Number(n)>=1;
+ });
+}
 function v12CoreReveal(){
  const v=v12State();v.core_revealed=true;
  S.v9.pending={type:'v12-core'};v9SaveHub();
  const record=v.founder_archive;
- const ally=Object.values(v.companion_trust).some(n=>n>=1);
+ const ally=v12HasTrustedAlly(v);
  const canReverse=record&&ally&&v.absorbed.length>0&&!v.reverse_name_attempted;
  const nodes=[
   v12Say('Tạ Huyền','Kiến trúc sư Tầng Lõi','“Đừng ngạc nhiên khi thấy ta hòa vào vách phù trận này. Ta tự giam mình tại Tầng Lõi suốt mấy trăm năm chỉ để ngăn Thiên Khắc chạm vào Ô Trống.”'),
@@ -560,11 +567,12 @@ function v12CoreReveal(){
 }
 function v12OpenReverseName(){
  const v=v12State();
- if(v.reverse_name_attempted||!v.founder_archive||!Object.values(v.companion_trust).some(n=>n>=1)||!v.absorbed.length){
+ const hasAlly=v12HasTrustedAlly(v);
+ if(v.reverse_name_attempted||!v.founder_archive||!hasAlly||!v.absorbed.length){
   const reasons=[];
   if(v.reverse_name_attempted)reasons.push('Nghi Thức Phản Danh chỉ làm được một lần duy nhất.');
   if(!v.founder_archive)reasons.push('Chưa phục hồi hồ sơ gốc bảy người sáng lập tại Vạn Cốt Hoang Nguyên.');
-  if(!Object.values(v.companion_trust).some(n=>n>=1))reasons.push('Cần ít nhất một đồng đội tin cậy hiểu rõ cái giá.');
+  if(!hasAlly)reasons.push('Cần ít nhất một đồng đội tin cậy (khác nhân vật chính) hiểu rõ cái giá.');
   if(!v.absorbed.length)reasons.push('Ngươi chưa hấp thụ mảnh Thiên Danh nào để tự nguyện trả lại.');
   openPanel('CHƯA ĐỦ ĐIỀU KIỆN PHẢN DANH',[
    v12Say('Tạ Huyền','Kiến trúc sư Tầng Lõi','“Chưa thể khởi động Nghi Thức Phản Danh lúc này được. '+reasons.join(' ')+'”')
@@ -1179,8 +1187,8 @@ renderOpeningScreen();
     (()=>{
       if(window.__HHL_THIEN_DANH_V16)return;
       window.__HHL_THIEN_DANH_V16=true;
-      const HEROES=['Hàn Phong','Liễu Nguyệt','Thạch Cương','Diệm Linh','Tạ Vân Chi'];
-      const ZONES=['Thanh Khâu Cổ Lâm','Hàn Uyên Băng Cốc','Xích Viêm Hỏa Vực','Vạn Cốt Hoang Nguyên','U Minh Huyết Hải','Cửu Thiên Lôi Trì','Táng Tiên Cấm Địa'];
+      const HEROES=(window.HHL_CONFIG?.HERO_NAMES?[...window.HHL_CONFIG.HERO_NAMES]:['Hàn Phong','Liễu Nguyệt','Thạch Cương','Diệm Linh','Tạ Vân Chi']);
+      const ZONES=(window.HHL_CONFIG?.ZONES?[...window.HHL_CONFIG.ZONES]:['Thanh Khâu Cổ Lâm','Hàn Uyên Băng Cốc','Xích Viêm Hỏa Vực','Vạn Cốt Hoang Nguyên','U Minh Huyết Hải','Cửu Thiên Lôi Trì','Táng Tiên Cấm Địa']);
       const LEGACIES=[
         {id:'van_tich',chapter:0,place:ZONES[0],name:'Danh Sách Khai Danh',founder:'Vân Tịch · Khai Danh',intro:'Trong hốc cây sau Bến Chuông Vỡ có một danh sách được bọc bằng vải dầu. Những chữ ký đầu tiên còn nguyên, nhưng một lớp mực khác đã được thêm lên nhiều dòng về sau.',lines:[['Tàn Thanh','Người Giữ Nghi Lễ','“Bản đầu chỉ ghi những người tự nguyện. Bản sau có thêm những cái tên không có lời xác nhận.”'],['Người giữ sổ','Người chép danh','“Ta không biết ai đã thêm chúng. Ta chỉ biết nét mực mới được viết sau ngày chu kỳ đầu kết thúc.”'],['Hàn Phong','Người từng giữ Ô Trống','“Đừng gọi tất cả những dòng này là một lời nguyện. Mỗi người phải được ghi đúng điều họ đã chọn.”']],choices:[{id:'publish',label:'Công bố phần danh sách đã xác minh',effect:'truth',result:'Những tên có đủ chữ ký được đưa ra ánh sáng. Kỷ Trầm sẽ phải đối diện với câu hỏi về các dòng bị thêm về sau.'},{id:'hold',label:'Giữ danh sách trong thư khố, tiếp tục tìm nhân chứng',effect:'caution',result:'Danh sách được bảo toàn, nhưng sự thật sẽ đến với người dân chậm hơn.'}]},
         {id:'bai_to_cam',chapter:1,place:ZONES[1],name:'Ảnh Lưu Do Dự',founder:'Bạch Tố Cầm · Lưu Ảnh',intro:'Trong lớp băng sâu có ba khung lưu ảnh của Bạch Tố Cầm. Chúng không kể một câu chuyện trọn vẹn; mỗi khung lưu lại một thời điểm bà phải tự đưa ra lựa chọn.',lines:[['Bạch Tố Cầm','Ảnh lưu thứ nhất','“Khi ấy, ta nhìn thấy những thành trì sắp đứt khỏi địa mạch. Không có phương án nào đủ nhanh.”'],['Bạch Tố Cầm','Ảnh lưu thứ hai','“Ta đồng ý một lần hiến danh có thời hạn. Ta biết những người ký tên đang từ bỏ điều gì.”'],['Bạch Tố Cầm','Ảnh lưu thứ ba','“Văn bản gia hạn đã đổi chữ ‘một lần’ thành ‘cho đến khi cần thiết’. Ta đã phản đối, nhưng đã im lặng quá lâu.”'],['Liễu Nguyệt','Y tu','“Một người có thể vừa từng cứu người, vừa phải chịu trách nhiệm vì đã không ngăn sai lầm kéo dài.”']],choices:[{id:'full',label:'Công bố cả sự do dự và sự im lặng của bà',effect:'truth',result:'Bản lưu giữ cả phần can đảm lẫn phần thiếu quyết đoán của Bạch Tố Cầm. Không ai có thể biến bà thành biểu tượng hoàn hảo.'},{id:'partial',label:'Công bố chứng cứ về văn bản gia hạn bị sửa',effect:'records',result:'Người dân biết chu kỳ khẩn cấp đã bị kéo dài, nhưng phần trách nhiệm của những người từng im lặng chưa được nói hết.'}]},
@@ -1407,6 +1415,6 @@ renderOpeningScreen();
       document.head.append(style);installUI();renderHUD();console.info('Hồng Hoang Lộ V16 gameplay integration loaded.');
     })();
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootV16,{once:true});
+  if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',bootV16,{once:true});
   else bootV16();
 })();

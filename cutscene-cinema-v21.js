@@ -453,11 +453,46 @@
         : (kind === 'aoe' ? (C?.foes || []).filter(alive) : [target || (C?.foes || []).find(alive)])
       ).filter(Boolean);
 
+      // 1.4 Record cutscene into persistent Cutscene Log (viewable via hotkey L or button)
+      window.HHL_CUTSCENE_LOG = window.HHL_CUTSCENE_LOG || [];
+      window.HHL_CUTSCENE_LOG.push({
+        ts: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        hero: name,
+        skill: skill,
+        mode: mode,
+        kicker: kicker,
+        sub: sub
+      });
+      if (window.HHL_CUTSCENE_LOG.length > 50) window.HHL_CUTSCENE_LOG.shift();
+
+      const openCutsceneLogModal = (ev) => {
+        if (ev) ev.stopPropagation();
+        document.getElementById('v22-cutscene-log-modal')?.remove();
+        const modal = document.createElement('div');
+        modal.id = 'v22-cutscene-log-modal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:2147482900;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,7,10,.86);backdrop-filter:blur(5px)';
+        const rows = (window.HHL_CUTSCENE_LOG || []).slice().reverse().map(it =>
+          '<div style="padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px">' +
+            '<b style="color:#f5dca0">' + it.hero + ' · ' + it.skill + '</b> <span style="color:#9eb3a8">(' + it.ts + ')</span>' +
+            '<div style="color:#cfc6b4;font-size:11.5px;margin-top:2px">' + (it.kicker || '') + (it.sub ? ' — ' + it.sub : '') + '</div>' +
+          '</div>'
+        ).join('') || '<p style="color:#aaa;font-size:12px">Chưa có cắt cảnh chiến đấu nào trong phiên này.</p>';
+        modal.innerHTML =
+          '<div style="max-width:520px;width:100%;max-height:80vh;overflow:auto;padding:18px;border-radius:12px;border:1px solid rgba(212,175,99,.5);background:#141719;color:#f2e6cf">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;font-family:serif;color:#f6dfa6">📜 NHẬT KÝ CẮT CẢNH (L)</h3><button type="button" id="v22-clog-close" style="padding:5px 10px;border-radius:7px;border:1px solid #c9a45c;background:#262119;color:#f5e5c0;cursor:pointer">Đóng</button></div>' +
+            rows +
+          '</div>';
+        document.body.appendChild(modal);
+        modal.onclick = e => { if (e.target === modal) modal.remove(); };
+        modal.querySelector('#v22-clog-close').onclick = () => modal.remove();
+      };
+      window.HHL_OPEN_CUTSCENE_LOG = openCutsceneLogModal;
+
       document.getElementById('v11-cinema')?.remove();
       const root = document.createElement('div');
       root.id = 'v11-cinema';
       root.className = 'v13-' + mode;
-      root.innerHTML = '<canvas></canvas><div class="v11-cinema-title"><small></small><strong></strong></div><button class="v11-skip" type="button">Bỏ qua ⏭</button>';
+      root.innerHTML = '<canvas></canvas><div class="v11-cinema-title"><small></small><strong></strong></div><div style="position:fixed;top:14px;right:14px;z-index:5;display:flex;gap:8px"><button class="v11-log-btn" type="button" style="padding:6px 11px;border-radius:8px;border:1px solid rgba(212,175,99,.55);background:rgba(14,18,17,.88);color:#f3e2bc;font-size:12px;cursor:pointer">📜 Nhật ký (L)</button><button class="v11-skip" type="button" style="position:static">Bỏ qua (Esc) ⏭</button></div>';
       document.body.append(root);
 
       const cv = root.firstChild;
@@ -468,6 +503,7 @@
       const W = innerWidth, H = innerHeight, r = Math.min(W, H);
       const dpr = Math.min(LOW_POWER_VISUAL ? 1.25 : 1.5, devicePixelRatio || 1);
       const big = mode !== 'basic';
+      const reducedMotion = document.body.classList.contains('hhl-reduced-motion');
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       const g = cv.getContext('2d');
@@ -493,8 +529,8 @@
         return { c, w: sil(c, '#fff'), k: sil(c, '#000') };
       });
 
-      const minDur = spd >= 4 ? (mode === 'ult' ? 900 : 620) : (big ? 1550 : 520);
-      const dur = Math.max(minDur, ({ basic: 980, skill: 3100, ult: 4600 }[mode] || 2000) / spd);
+      const minDur = reducedMotion ? 420 : (spd >= 4 ? (mode === 'ult' ? 900 : 620) : (big ? 1550 : 520));
+      const dur = reducedMotion ? 560 : Math.max(minDur, ({ basic: 980, skill: 3100, ult: 4600 }[mode] || 2000) / spd);
       const I = big ? 0.68 : 0.52;
       const cutAudio = { intro: false, dash: false, impact: false, after: false };
       const cutSound = k => { if (typeof MUTE !== 'undefined' && MUTE) return; try { if (typeof sfx === 'function') sfx(k); } catch (_) {} };
@@ -507,13 +543,21 @@
           over = true;
           cancelAnimationFrame(frame);
           clearTimeout(guard);
-          removeEventListener('keydown', onEsc, true);
+          removeEventListener('keydown', onKey, true);
           root.remove();
           resolve();
         };
-        const onEsc = e => { if (e.key === 'Escape') { e.stopPropagation(); finish(); } };
+        const onKey = e => {
+          if (e.key === 'Escape') { e.stopPropagation(); finish(); }
+          else if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey) {
+            e.stopPropagation();
+            openCutsceneLogModal();
+          }
+        };
+        root.querySelector('.v11-log-btn').onclick = openCutsceneLogModal;
+        root.querySelector('.v11-skip').onclick = e => { e.stopPropagation(); finish(); };
         root.onclick = finish;
-        addEventListener('keydown', onEsc, true);
+        addEventListener('keydown', onKey, true);
         const guard = setTimeout(finish, dur + 950);
 
         const draw = now => {
@@ -528,10 +572,10 @@
 
           try {
             const hit = cl((t - I) / 0.22);
-            const shk = t > I ? (1 - hit) * r * (mode === 'ult' ? 0.045 : 0.028) : 0;
+            const shk = reducedMotion ? 0 : (t > I ? (1 - hit) * r * (mode === 'ult' ? 0.045 : 0.028) : 0);
             const sx = Math.sin(t * 210) * shk, sy = Math.cos(t * 245) * shk;
-            const zoom = big ? (t < 0.16 ? 1.15 : t < 0.45 ? mix(1.22, 1.05, (t - 0.16) / 0.29) : t < I ? mix(1.05, 1.16, (t - 0.45) / (I - 0.45)) : mix(1.22, 1.02, hit)) : 1.04;
-            const roll = big ? Math.sin(t * Math.PI * 2) * (mode === 'ult' ? 0.045 : 0.025) : 0;
+            const zoom = reducedMotion ? 1.0 : (big ? (t < 0.16 ? 1.15 : t < 0.45 ? mix(1.22, 1.05, (t - 0.16) / 0.29) : t < I ? mix(1.05, 1.16, (t - 0.45) / (I - 0.45)) : mix(1.22, 1.02, hit)) : 1.04);
+            const roll = reducedMotion ? 0 : (big ? Math.sin(t * Math.PI * 2) * (mode === 'ult' ? 0.045 : 0.025) : 0);
 
             g.setTransform(dpr, 0, 0, dpr, 0, 0);
             // Rich atmospheric gradient backdrop

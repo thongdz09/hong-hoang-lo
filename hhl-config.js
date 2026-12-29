@@ -1,0 +1,81 @@
+/* Hồng Hoang Lộ — Single Source of Truth Configuration (V22).
+   Unifies hero definitions, realm limits, fragment caps, and save versioning
+   across all narrative, combat, and progression modules. */
+(function (global) {
+  'use strict';
+
+  const HERO_ROSTER = Object.freeze([
+    Object.freeze({ index: 0, id: 'Hàn Phong',   name: 'Hàn Phong',   role: 'Kiếm Tu', daoPath: 'Thanh Liên Kiếm Đạo', coreMechanic: 'Kiếm Ý Luân Hồi',    element: 'Mộc',  chapter: 0, place: 'Thanh Khâu Cổ Lâm' }),
+    Object.freeze({ index: 1, id: 'Liễu Nguyệt', name: 'Liễu Nguyệt', role: 'Y Tu',    daoPath: 'Thủy Nguyệt Y Đạo',   coreMechanic: 'Thủy Nguyệt Hồi Âm', element: 'Thủy', chapter: 1, place: 'Hàn Uyên Băng Cốc' }),
+    Object.freeze({ index: 2, id: 'Thạch Cương', name: 'Thạch Cương', role: 'Thể Tu',  daoPath: 'Trấn Nhạc Thể Đạo',   coreMechanic: 'Trấn Nhạc Bất Động', element: 'Thổ',  chapter: 3, place: 'Vạn Cốt Hoang Nguyên' }),
+    Object.freeze({ index: 3, id: 'Diệm Linh',   name: 'Diệm Linh',   role: 'Pháp Tu', daoPath: 'Xích Viêm Pháp Đạo',  coreMechanic: 'Tam Muội Tân Lô',    element: 'Hỏa',  chapter: 2, place: 'Xích Viêm Hỏa Vực' }),
+    Object.freeze({ index: 4, id: 'Tạ Vân Chi',  name: 'Tạ Vân Chi',  role: 'Trận Tu', daoPath: 'Cửu Cung Trận Đạo',   coreMechanic: 'Cửu Cung Thiên Đồ',  element: 'Kim',  chapter: 5, place: 'Cửu Thiên Lôi Trì' })
+  ]);
+
+  const HERO_NAMES = Object.freeze(HERO_ROSTER.map(h => h.name));
+  const HERO_INDICES = Object.freeze(HERO_ROSTER.map(h => h.index));
+  const RECRUIT_ORDER = Object.freeze([
+    Object.freeze({ name: 'Hàn Phong',   chapter: 0, place: 'Thanh Khâu Cổ Lâm' }),
+    Object.freeze({ name: 'Liễu Nguyệt', chapter: 1, place: 'Hàn Uyên Băng Cốc' }),
+    Object.freeze({ name: 'Diệm Linh',   chapter: 2, place: 'Xích Viêm Hỏa Vực' }),
+    Object.freeze({ name: 'Thạch Cương', chapter: 3, place: 'Vạn Cốt Hoang Nguyên' }),
+    Object.freeze({ name: 'Tạ Vân Chi',  chapter: 5, place: 'Cửu Thiên Lôi Trì' })
+  ]);
+
+  const REALM_NAMES = Object.freeze([
+    'Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Đăng Thiên',
+    'Hợp Thể', 'Đại Thừa', 'Độ Kiếp', 'Chân Tiên', 'Kim Tiên', 'Thái Ất', 'Đại La', 'Hỗn Nguyên'
+  ]);
+
+  const ZONES = Object.freeze([
+    'Thanh Khâu Cổ Lâm',
+    'Hàn Uyên Băng Cốc',
+    'Xích Viêm Hỏa Vực',
+    'Vạn Cốt Hoang Nguyên',
+    'U Minh Huyết Hải',
+    'Cửu Thiên Lôi Trì',
+    'Táng Tiên Cấm Địa'
+  ]);
+
+  const SAVE_VERSION = 22;
+  const LEGACY_SAVE_VERSION = 9;
+  const MAX_PARTY_SIZE = HERO_ROSTER.length;
+  const MAX_REALMS = REALM_NAMES.length;
+  const SUB_STAGES_PER_REALM = 9;
+  const MAX_CULT_LEVEL = MAX_REALMS * SUB_STAGES_PER_REALM; // 126
+  const MAX_FRAGMENTS = 7;
+  const MAX_FLOORS = 49;
+  const MAX_AUDIO_VOICES = 8;
+
+  const HHL_CONFIG = Object.freeze({
+    VERSION: '22.0.0',
+    SAVE_VERSION,
+    LEGACY_SAVE_VERSION,
+    HERO_ROSTER,
+    HERO_NAMES,
+    HERO_INDICES,
+    RECRUIT_ORDER,
+    REALM_NAMES,
+    ZONES,
+    MAX_PARTY_SIZE,
+    MAX_REALMS,
+    SUB_STAGES_PER_REALM,
+    MAX_CULT_LEVEL,
+    MAX_FRAGMENTS,
+    MAX_FLOORS,
+    MAX_AUDIO_VOICES,
+    isHeroName(name) {
+      return HERO_NAMES.includes(name);
+    },
+    heroIndexByName(name) {
+      return HERO_NAMES.indexOf(name);
+    },
+    heroMeta(nameOrIndex) {
+      if (typeof nameOrIndex === 'number') return HERO_ROSTER[nameOrIndex] || null;
+      return HERO_ROSTER.find(h => h.name === nameOrIndex || h.id === nameOrIndex) || null;
+    }
+  });
+
+  global.HHL_CONFIG = HHL_CONFIG;
+  global.SAVE_VERSION = SAVE_VERSION;
+})(typeof window !== 'undefined' ? window : globalThis);

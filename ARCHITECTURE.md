@@ -1,0 +1,94 @@
+# Kiến Trúc Hệ Thống — Hồng Hoang Lộ (V22)
+
+Tài liệu mô tả cấu trúc module, thứ tự nạp script, luồng dữ liệu Save/Load V22 và cơ chế State Bus `window.HHL_HOOKS`.
+
+---
+
+## 1. Sơ Đồ Kiến Trúc Module
+
+```mermaid
+flowchart TD
+  HTML["index.html (Core Engine: Map, Combat, Sprites, UI Shell)"]
+  CFG["hhl-config.js (Single Source of Truth: Heroes, Realms, SAVE_VERSION=22)"]
+  HOOKS["hhl-hooks.js (Central Prioritized State Bus: window.HHL_HOOKS)"]
+  V16["thien-danh-v16.js (V12 Campaign + V16 Chronicles & Core Invariants)"]
+  V15["thien-danh-expanded.js (20 Companion Quests, 4-Step Recruitment, 14 Scenes)"]
+  VN["dialogue-ui.js (VN Stage, 512px Cel-Shaded NPC Studio, 3-Tier Vietnamese TTS)"]
+  CODEX["codex.js (Archive & Lore Browser)"]
+  RULES["story-rules.js (Story Invariants via HHL_HOOKS)"]
+  V20["gameplay-update-v20.js (Guqin/Flute BGM, Smart Auto-Battle, BFS Compass, Element Preview)"]
+  DAO["dao-evolution-v21.js (14 Realms × 9 Sub-Stages Dao Mechanics & #v21-dao-bar)"]
+  CIN["cutscene-cinema-v21.js (2.5D Dao-Synced Cutscenes, Skip Esc & Cutscene Log L)"]
+  PLAT["hhl-platform-v22.js (migrateSave, validateState, Seed PRNG, 8-Voice Audio, Lazy Assets, Telemetry)"]
+  UX["hhl-ux-v22.js (Audio Gate, Onboarding, Progressive UI, Run Summary, Dao Can, Settings, JSON Backup, Error Boundary)"]
+  SW["sw.js + manifest.webmanifest (Offline PWA Cache)"]
+
+  HTML --> CFG --> HOOKS --> V16 --> V15 --> VN --> CODEX --> RULES --> V20 --> DAO --> CIN --> PLAT --> UX
+  PLAT -.-> SW
+```
+
+---
+
+## 2. Thứ Tự Nạp Non-Blocking (`defer`)
+
+Toàn bộ script mở rộng ở cuối `index.html` sử dụng thuộc tính `defer` để tải song song không chặn render ban đầu, đồng thời vẫn thực thi tuần tự chính xác trước sự kiện `DOMContentLoaded`:
+
+1. `hhl-config.js` — Định nghĩa `window.HHL_CONFIG` & `SAVE_VERSION = 22`.
+2. `hhl-hooks.js` — Khởi tạo State Bus `window.HHL_HOOKS`.
+3. `thien-danh-v16.js` → `thien-danh-expanded.js` → `dialogue-ui.js` → `codex.js` → `story-rules.js`.
+4. `gameplay-update-v20.js` → `dao-evolution-v21.js` → `cutscene-cinema-v21.js`.
+5. `hhl-platform-v22.js` → `hhl-ux-v22.js`.
+
+---
+
+## 3. Luồng Dữ Liệu Save / Load & Toàn Vẹn Trạng Thái (V22)
+
+```mermaid
+sequenceDiagram
+  participant User
+  participant UX as hhl-ux-v22.js
+  participant Platform as hhl-platform-v22.js
+  participant Core as index.html (S)
+
+  User->>UX: Nhấn "Tiếp tục" hoặc Nhập JSON
+  UX->>Platform: v9GetSave() -> migrateSave(raw)
+  Platform->>Platform: Chuẩn hóa schema V9..V21 -> SAVE_VERSION=22
+  Platform->>Platform: validateState(game, { repair: true })
+  alt Lỗi nghiêm trọng (fatal)
+    Platform-->>User: Hiện hộp thoại Lỗi Toàn Vẹn + Chặn vào game + Cho Xuất JSON
+  else Hợp lệ (hoặc đã tự sửa cảnh báo nhẹ)
+    Platform->>Core: Khôi phục S, Seed HUD, Lazy Assets hồi hiện tại
+    Platform->>UX: Emit HHL_HOOKS('afterLoad')
+  end
+```
+
+---
+
+## 4. Danh Sách Sự Kiện `window.HHL_HOOKS`
+
+| Sự kiện | Thời điểm kích hoạt | Payload chính |
+|---|---|---|
+| `beforeMove` | Trước khi di chuyển 1 ô (có thể hủy qua `ctx.cancelled = true`) | `{ state, dx, dy, fromX, fromY }` |
+| `afterMove` | Sau khi đổi tọa độ thành công | `{ state, fromX, fromY, toX, toY }` |
+| `beforeSave` | Trước khi ghi `V9_SAVE` xuống `localStorage` | `{ key, save }` |
+| `afterMigrateSave` | Sau khi `migrateSave()` nâng cấp bản lưu | `{ save, fromVersion, toVersion }` |
+| `afterValidateState` | Sau khi `validateState()` kiểm tra bất biến | `{ state, result }` |
+| `beforeLoad` / `afterLoad` | Trước/sau khi khôi phục run từ bản lưu | `{ save/state, validation }` |
+| `onRunStart` | Khi khởi tạo hành trình mới (sau khi gắn Seed) | `{ state, seed, protagonist }` |
+| `onFloorEnter` / `onChapterChange` | Khi lên tầng / chuyển khu vực | `{ state, floor / from, to }` |
+| `onBattleStart` / `onBattleEnd` | Khi bắt đầu / kết thúc chiến đấu | `{ state, combat / won }` |
+| `onAudioUnlocked` | Khi người chơi bấm mở khóa âm thanh | `{ unlocked: true }` |
+| `onError` | Khi một hook hoặc runtime gặp lỗi | `{ source, error }` |
+
+---
+
+## 5. Module Hóa Dài Hạn (`src/modules/` + Vite)
+
+- Các tiện ích thuần túy đã được tách thành ES Modules chuẩn dưới [`src/modules/`](src/modules/):
+  - `src/modules/combat-engine.js`: công thức sát thương, ngũ hành tương khắc, hệ số 14 Đại Cảnh Giới, `createSideEffectGuard`.
+  - `src/modules/map-renderer.js`: Seed PRNG (`hashSeed`, `mulberry32`) và thuật toán BFS tìm đường ngắn nhất.
+  - `src/modules/ui-components.js`: định dạng thời lượng, escape HTML, tính thưởng Đạo Căn.
+  - `src/modules/game-loop.js`: `createHookBus` và bộ sắp xếp thứ tự lượt theo tốc độ.
+- Repo duy trì **song song hai chế độ**:
+  - **Chạy trực tiếp trên GitHub Pages** không cần bước build (mở thẳng `index.html`).
+  - **Phát triển hiện đại với Vite + Playwright** (`npm run dev`, `npm run build`, `npm test`, `npm run test:e2e`).
