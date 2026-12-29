@@ -772,6 +772,13 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
       }
 
       if (C.res && C.cur) {
+        try {
+          if (window.HHL_DAO_V21 && typeof window.HHL_DAO_V21.autoPrepareTurn === 'function') {
+            window.HHL_DAO_V21.autoPrepareTurn(C.cur);
+          }
+        } catch (err) {
+          console.warn('[HHL] autoPrepareTurn', err);
+        }
         const act = chooseAction(C.cur);
         if (typeof doAct === 'function') doAct(act);
       }

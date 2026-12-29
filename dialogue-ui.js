@@ -406,18 +406,33 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 2. Visual Novel Character Portraits, Biome Atmosphere & Emotion Engine
+   * 2. Donghua / Xianxia Anime Character Portrait Studio & Biome Atmosphere
    * ------------------------------------------------------------------------*/
+  const SKIN_TONES={
+    fair:   {base:'#f8e4d4',mid:'#ebd0bc',shade:'#cfa992',blush:'#e89b96',lip:'#cf847c'},
+    warm:   {base:'#f2d5bc',mid:'#e1bc9c',shade:'#bd9170',blush:'#df8f84',lip:'#c2796e'},
+    tanned: {base:'#dfba98',mid:'#ca9e78',shade:'#a17552',blush:'#c77d6d',lip:'#a86557'},
+    spirit: {base:'#eaf2f6',mid:'#d3e2ea',shade:'#a9c0ce',blush:'#b2c9de',lip:'#9fb9cc'}
+  };
+
   const NPC_PROFILES={
-    'Tịch Lam':      {accent:'#7dc8c8',trim:'#dff9f9',robe:'#1e3d42',cloak:'#10252a',hair:'#dce8f0',eye:'#9cf4ff',prop:'scroll',  badge:'史', desc:'Sử Quan Chuông Vỡ'},
-    'Thiên Khắc':    {accent:'#e8b954',trim:'#fff1be',robe:'#3a2a12',cloak:'#1c1409',hair:'#f3e2b8',eye:'#ffd866',prop:'halo',    badge:'天', desc:'Chấp Pháp Khắc Danh'},
-    'Tạ Huyền':      {accent:'#9c88e8',trim:'#e5deff',robe:'#242042',cloak:'#121024',hair:'#c7c5dc',eye:'#bdaeff',prop:'compass', badge:'陣', desc:'Kiến Trúc Sư Tầng Lõi'},
-    'Kỷ Trầm':       {accent:'#68b38f',trim:'#ccf5df',robe:'#193028',cloak:'#0e1b17',hair:'#23292b',eye:'#89f0c0',prop:'seal',    badge:'執', desc:'Chấp Danh Sứ'},
-    'Ninh Chiêu':    {accent:'#9db7e0',trim:'#e8f1ff',robe:'#252e42',cloak:'#121824',hair:'#dce3f2',eye:'#b6d8ff',prop:'lantern', badge:'名', desc:'Đầu Danh Nhân Chứng'},
-    'Tàn Thanh':     {accent:'#79b478',trim:'#d5f5d0',robe:'#1e3622',cloak:'#102013',hair:'#343a33',eye:'#9be894',prop:'bell',    badge:'鐘', desc:'Người Giữ Nghi Lễ'},
-    'Cửu Đăng':      {accent:'#e38449',trim:'#ffdec2',robe:'#452115',cloak:'#220f09',hair:'#35221a',eye:'#ffad66',prop:'lantern', badge:'燈', desc:'Người Lưu Trữ Lò Lửa'},
-    'Bạch Tố Cầm':   {accent:'#84c5e8',trim:'#e0f5ff',robe:'#24394a',cloak:'#13202b',hair:'#ebf3f8',eye:'#a6e2ff',prop:'scroll',  badge:'琴', desc:'Dấu Tích Sáng Lập'},
-    'Từ Mặc':        {accent:'#b5996b',trim:'#f0e0be',robe:'#332b22',cloak:'#191511',hair:'#4a4239',eye:'#e0c48b',prop:'scroll',  badge:'墨', desc:'Hồi Âm Thứ Mười Ba'}
+    'Tịch Lam':       {archetype:'maiden_long', skin:'spirit', isSpirit:true,  accent:'#7ad4d4',trim:'#e2ffff',robe:'#1f444c',cloak:'#10252c',hair:'#dfe9f2',hairHi:'#ffffff',eye:'#5ce8ff',brow:'gentle', mouth:'serene',   ornament:'lotus',   prop:'bell',    desc:'Sử Quan Chuông Vỡ'},
+    'Tàn Thanh':      {archetype:'elder_sage',  skin:'warm',   isSpirit:false, accent:'#79b97e',trim:'#dcf5d4',robe:'#24422a',cloak:'#122416',hair:'#b8c2be',hairHi:'#eef5f2',eye:'#c49a4c',brow:'elder',  mouth:'serene',   ornament:'pin',     prop:'bell',    desc:'Người Giữ Nghi Lễ'},
+    'Lục Nương':      {archetype:'village_bun', skin:'warm',   isSpirit:false, accent:'#cfa167',trim:'#f6e2be',robe:'#3f4859',cloak:'#222833',hair:'#2b2422',hairHi:'#544743',eye:'#6b4b38',brow:'gentle', mouth:'worried',  ornament:'comb',    prop:'lantern', desc:'Người Dân Trấn Mộc Tê'},
+    'Thiên Khắc':     {archetype:'noble_crown', skin:'spirit', isSpirit:true,  accent:'#e8b854',trim:'#fff1be',robe:'#3c2b12',cloak:'#1a1207',hair:'#f2e2b6',hairHi:'#fffbe6',eye:'#ffcf4d',brow:'sharp',  mouth:'stern',    ornament:'imperial',prop:'halo',    desc:'Ý Chí Quy Luật Cân Bằng'},
+    'Tạ Huyền':       {archetype:'noble_crown', skin:'fair',   isSpirit:true,  accent:'#9c88e8',trim:'#e8e0ff',robe:'#252048',cloak:'#120f26',hair:'#cfcce3',hairHi:'#f5f3ff',eye:'#a68eff',brow:'sharp',  mouth:'serene',   ornament:'coronet', prop:'compass', desc:'Kiến Trúc Sư Tầng Lõi'},
+    'Kỷ Trầm':        {archetype:'noble_crown', skin:'warm',   isSpirit:false, accent:'#68b38f',trim:'#ccf5df',robe:'#1c352c',cloak:'#0e1c17',hair:'#1e2528',hairHi:'#465359',eye:'#52b88a',brow:'furrowed',mouth:'stern',   ornament:'coronet', prop:'seal',    desc:'Chấp Danh Sứ'},
+    'Ninh Chiêu':     {archetype:'archivist_bob',skin:'spirit',isSpirit:true,  accent:'#95b6e8',trim:'#e8f2ff',robe:'#27334a',cloak:'#141b29',hair:'#2c3445',hairHi:'#6a7a99',eye:'#8fc6ff',brow:'gentle', mouth:'serene',   ornament:'ribbon',  prop:'lantern', desc:'Đầu Danh Nhân Chứng'},
+    'Cửu Đăng':       {archetype:'elder_sage',  skin:'tanned', isSpirit:false, accent:'#e38449',trim:'#ffdec2',robe:'#4a2316',cloak:'#241009',hair:'#6e584e',hairHi:'#a88f82',eye:'#e8843c',brow:'elder',  mouth:'smile',    ornament:'band',    prop:'lantern', desc:'Người Lưu Trữ Lò Lửa'},
+    'Bạch Tố Cầm':    {archetype:'maiden_long', skin:'spirit', isSpirit:true,  accent:'#84c5e8',trim:'#e8f9ff',robe:'#264459',cloak:'#132430',hair:'#eef7fc',hairHi:'#ffffff',eye:'#73d4ff',brow:'gentle', mouth:'serene',   ornament:'tiara',   prop:'prism',   desc:'Người Sáng Lập · Lưu Ảnh'},
+    'Từ Mặc':         {archetype:'veteran_short',skin:'tanned',isSpirit:true,  accent:'#c2a170',trim:'#f5e4c2',robe:'#3b3226',cloak:'#1c1812',hair:'#524c45',hairHi:'#877f75',eye:'#c99a52',brow:'furrowed',mouth:'stern',   ornament:'scar',    prop:'shield',  desc:'Người Thứ Mười Ba'},
+    'Mặc Thư':        {archetype:'elder_sage',  skin:'fair',   isSpirit:true,  accent:'#c4a46b',trim:'#f5e7c6',robe:'#302920',cloak:'#17140f',hair:'#24201c',hairHi:'#544c44',eye:'#c49a4a',brow:'gentle', mouth:'serene',   ornament:'pin',     prop:'scroll',  desc:'Người Sáng Lập · Tàng Danh'},
+    'Tố Hà':          {archetype:'maiden_long', skin:'fair',   isSpirit:true,  accent:'#d9758b',trim:'#ffe0e8',robe:'#3d1f2d',cloak:'#1d0e16',hair:'#2e1c26',hairHi:'#6b4258',eye:'#f08aa2',brow:'gentle', mouth:'worried',  ornament:'lotus',   prop:'lantern', desc:'Người Sáng Lập · Hồi Âm'},
+    'Lôi Quân Hạo':   {archetype:'noble_crown', skin:'warm',   isSpirit:true,  accent:'#9084e8',trim:'#e5e0ff',robe:'#24214a',cloak:'#100f26',hair:'#302d59',hairHi:'#7a74bd',eye:'#b5a3ff',brow:'sharp',  mouth:'stern',    ornament:'coronet', prop:'halo',    desc:'Người Sáng Lập · Giới Hạn'},
+    'Xích Ly':        {archetype:'maiden_long', skin:'warm',   isSpirit:true,  accent:'#eb7b3f',trim:'#ffe0bd',robe:'#4f2014',cloak:'#260e08',hair:'#5e2116',hairHi:'#ad4632',eye:'#ff9a47',brow:'sharp',  mouth:'smile',    ornament:'tiara',   prop:'lantern', desc:'Người Sáng Lập · Chuyển Hóa'},
+    'Vân Tịch':       {archetype:'maiden_long', skin:'fair',   isSpirit:true,  accent:'#6fd4a0',trim:'#dcffee',robe:'#1f4739',cloak:'#0f261e',hair:'#1e302b',hairHi:'#4f7a6d',eye:'#69e6ad',brow:'gentle', mouth:'serene',   ornament:'lotus',   prop:'scroll',  desc:'Người Sáng Lập · Khai Danh'},
+    'Liễu An':        {archetype:'young_twin',  skin:'spirit', isSpirit:true,  accent:'#7ad2eb',trim:'#e6fbff',robe:'#2a4c5e',cloak:'#152933',hair:'#2b3d4a',hairHi:'#67889e',eye:'#7de0ff',brow:'gentle', mouth:'worried',  ornament:'ribbon',  prop:'lantern', desc:'Hồi Âm Của Em Gái'},
+    'Tàn Danh':       {archetype:'noble_crown', skin:'spirit', isSpirit:true,  accent:'#d95e5e',trim:'#ffd8c2',robe:'#2b181b',cloak:'#12090b',hair:'#3a3538',hairHi:'#7d7378',eye:'#ff6b57',brow:'sharp',  mouth:'stern',    ornament:'cracked', prop:'halo',    desc:'Tàn Niệm Bị Xóa Tên'}
   };
 
   const BIOME_ATMOSPHERE={
@@ -440,142 +455,369 @@
     return BIOME_ATMOSPHERE.forest;
   }
 
-  function makeEchoBellSvgUri(p){
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280">
-      <defs>
-        <radialGradient id="eg" cx="50%" cy="46%" r="54%">
-          <stop offset="0%" stop-color="${p.accent}" stop-opacity=".48"/>
-          <stop offset="55%" stop-color="${p.accent}" stop-opacity=".14"/>
-          <stop offset="100%" stop-color="${p.accent}" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="bellBody" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#3b4d4a"/>
-          <stop offset="50%" stop-color="#192425"/>
-          <stop offset="100%" stop-color="#0d1315"/>
-        </linearGradient>
-      </defs>
-      <circle cx="120" cy="134" r="106" fill="url(#eg)"/>
-      <circle cx="120" cy="134" r="88" fill="none" stroke="${p.accent}" stroke-width="1.2" stroke-dasharray="6 7" opacity=".55"/>
-      <circle cx="120" cy="134" r="72" fill="none" stroke="${p.trim}" stroke-width="1.4" opacity=".38"/>
-      <ellipse cx="120" cy="212" rx="64" ry="14" fill="none" stroke="${p.accent}" stroke-width="2" opacity=".62"/>
-      <ellipse cx="120" cy="212" rx="84" ry="20" fill="none" stroke="${p.trim}" stroke-width="1.2" opacity=".32"/>
-      <path d="M108 66 Q120 44 132 66" fill="none" stroke="${p.trim}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M96 74 Q120 62 144 74 L166 184 Q120 202 74 184 Z" fill="url(#bellBody)" stroke="${p.trim}" stroke-width="2.4"/>
-      <path d="M74 184 Q120 202 166 184 L172 194 Q120 214 68 194 Z" fill="#2a2216" stroke="${p.accent}" stroke-width="2"/>
-      <path d="M114 82 L126 112 L110 138 L129 164 L118 192" fill="none" stroke="${p.trim}" stroke-width="2.8" stroke-linecap="round" opacity=".95"/>
-      <path d="M114 82 L126 112 L110 138 L129 164 L118 192" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".9"/>
-      <text x="120" y="144" text-anchor="middle" font-size="30" font-family="serif" fill="${p.trim}" opacity=".85">${p.badge||'鐘'}</text>
-      <circle cx="72" cy="108" r="3" fill="${p.trim}" opacity=".8"/>
-      <circle cx="174" cy="116" r="2.5" fill="${p.accent}" opacity=".85"/>
-      <circle cx="164" cy="80" r="2" fill="#fff" opacity=".7"/>
-    </svg>`;
+  function shadeHex(hex,amt){
+    const h=String(hex||'#445566').replace('#','');
+    if(h.length!==6)return hex;
+    const n=parseInt(h,16);
+    const clamp=v=>Math.max(0,Math.min(255,v));
+    const r=clamp(((n>>16)&255)+amt),g=clamp(((n>>8)&255)+amt),b=clamp((n&255)+amt);
+    return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+  }
+
+  function makeNpcPortraitUri(name,profile){
+    const p=profile||{archetype:'archivist_bob',skin:'warm',isSpirit:false,accent:'#c9a45c',trim:'#f5e2b5',robe:'#2b333d',cloak:'#15191f',hair:'#24201e',hairHi:'#544b46',eye:'#78a8c4',brow:'gentle',mouth:'serene',ornament:'pin',prop:'scroll'};
+    // Use the exact same 512x512 cel-shaded Donghua/Xianxia rendering engine as the playable heroes!
+    if(typeof document!=='undefined'&&typeof aCelFill==='function'&&typeof aDrawAnimeFaceV2==='function'){
+      try{
+        const cv=document.createElement('canvas');
+        cv.width=cv.height=512;
+        const c=cv.getContext('2d');
+        c.scale(2,2); // Logical 256 x 256 matching aHeroHan/aHeroLiu/etc.
+
+        const isFemale=p.archetype==='maiden_long'||p.archetype==='village_bun'||p.archetype==='young_twin'||p.archetype==='archivist_bob';
+        const isElder=p.archetype==='elder_sage';
+        const isNoble=p.archetype==='noble_crown';
+        const isYoung=p.archetype==='young_twin';
+        const skinMap={
+          fair:  {base:'#fff4ed',mid:'#fae0d0',shade:'#e3b2a6',blush:'#f592a8',line:'#5c3133',lip:'#cc6672'},
+          warm:  {base:'#ffeede',mid:'#f7d6bc',shade:'#dea990',blush:'#ee9390',line:'#5a322b',lip:'#b86058'},
+          tanned:{base:'#f6d8b9',mid:'#e5bc96',shade:'#c48e6c',blush:'#d98672',line:'#4b2a1e',lip:'#9c503e'},
+          spirit:{base:'#f2fbff',mid:'#dceef7',shade:'#aec9db',blush:'#b2c9de',line:'#3a4d61',lip:'#8ea8be'}
+        };
+        const sk=skinMap[p.skin]||skinMap.warm;
+        const line=shadeHex(p.cloak,-18);
+        const robeL=shadeHex(p.robe,28);
+        const robeD=p.cloak;
+        const gold=p.trim||'#edd078';
+        const acc=p.accent||'#78c8b8';
+        const eyeTop=shadeHex(p.eye,-55),eyeMid=p.eye,eyeBot=shadeHex(p.eye,55);
+
+        // 1. Celestial Xianxia Aura & Back-Prop Halo
+        const auraR=p.isSpirit||isNoble?114:98;
+        const auraG=aRad(c,128,118,12,128,128,auraR,[[0,acc+'52'],[0.48,acc+'22'],[0.82,acc+'08'],[1,acc+'00']]);
+        c.fillStyle=auraG; c.fillRect(0,0,256,256);
+
+        if(p.isSpirit||p.prop==='halo'||p.prop==='compass'||p.prop==='bell'||isNoble){
+          c.save(); c.translate(128,78); c.globalAlpha=p.isSpirit?0.72:0.52;
+          c.strokeStyle=aGrad(c,-48,-48,48,48,[[0,gold],[0.5,acc],[1,gold]]);
+          c.lineWidth=2.2; c.beginPath(); c.arc(0,0,52,0,Math.PI*2); c.stroke();
+          c.lineWidth=1.0; c.setLineDash([6,6]); c.beginPath(); c.arc(0,0,60,0,Math.PI*2); c.stroke();
+          c.setLineDash([]);
+          for(let k=0;k<8;k++){
+            const an=k*Math.PI/4;
+            c.save(); c.translate(Math.cos(an)*52,Math.sin(an)*52); c.rotate(an);
+            c.fillStyle=k%2===0?gold:acc;
+            c.beginPath(); c.moveTo(-3.6,0); c.lineTo(0,-2.8); c.lineTo(4.6,0); c.lineTo(0,2.8); c.closePath(); c.fill();
+            c.restore();
+          }
+          if(p.prop==='compass'){
+            c.strokeStyle=gold; c.lineWidth=1.2;
+            c.beginPath(); c.moveTo(-44,0); c.lineTo(44,0); c.moveTo(0,-44); c.lineTo(0,44); c.stroke();
+            c.beginPath(); c.arc(0,0,34,0,Math.PI*2); c.stroke();
+          }
+          c.restore();
+        }
+        // Subtle spirit orbit ribbon
+        c.save(); c.translate(128,162); c.rotate(-0.12); c.globalAlpha=p.isSpirit?0.40:0.24;
+        c.strokeStyle=gold; c.lineWidth=1.3; c.beginPath(); c.ellipse(0,0,84,26,0,0,Math.PI*2); c.stroke(); c.restore();
+
+        if(p.isSpirit)c.globalAlpha=0.95;
+
+        // 2. Back Hair & Flowing Xianxia Silk Scarf/Cloak
+        const hGrad=aGrad(c,88,32,168,200,[[0,p.hairHi],[0.38,p.hair],[1,shadeHex(p.hair,-32)]]);
+        if(p.archetype==='maiden_long'){
+          aCelFill(c,cc=>{
+            cc.moveTo(96,54); cc.bezierCurveTo(64,104,54,168,48,224);
+            cc.quadraticCurveTo(86,216,104,230); cc.lineTo(152,230);
+            cc.quadraticCurveTo(170,216,208,224); cc.bezierCurveTo(202,168,192,104,160,54); cc.closePath();
+          },hGrad,'rgba(0,0,0,0.28)',p.hairHi+'44',line,1.8,5,4);
+        }else if(p.archetype==='young_twin'){
+          for(const s of [-1,1]){
+            aCelFill(c,cc=>{
+              cc.moveTo(128+s*22,64); cc.bezierCurveTo(128+s*56,82,128+s*64,132,128+s*48,168);
+              cc.quadraticCurveTo(128+s*34,152,128+s*26,116); cc.closePath();
+            },hGrad,'rgba(0,0,0,0.26)',p.hairHi+'44',line,1.7,4,3);
+          }
+          aCelFill(c,cc=>{cc.ellipse(128,74,30,30,0,0,Math.PI*2);},hGrad,'rgba(0,0,0,0.22)',null,line,1.6);
+        }else if(p.archetype==='village_bun'){
+          aCelFill(c,cc=>{cc.ellipse(128,38,18,15,0,0,Math.PI*2);},hGrad,'rgba(0,0,0,0.25)',p.hairHi+'55',line,1.7);
+          aCelFill(c,cc=>{
+            cc.moveTo(98,64); cc.bezierCurveTo(90,104,96,136,108,144);
+            cc.lineTo(148,144); cc.bezierCurveTo(160,136,166,104,158,64); cc.closePath();
+          },hGrad,'rgba(0,0,0,0.24)',null,line,1.6);
+        }else if(p.archetype==='archivist_bob'){
+          if(p.ornament==='pin'){
+            aCelFill(c,cc=>{cc.ellipse(128,43,12,10,0,0,Math.PI*2);},hGrad,'rgba(0,0,0,0.25)',p.hairHi+'55',line,1.5);
+          }
+          aCelFill(c,cc=>{
+            cc.moveTo(94,64); cc.bezierCurveTo(84,110,86,154,96,174);
+            cc.quadraticCurveTo(128,182,160,174); cc.bezierCurveTo(170,154,172,110,162,64); cc.closePath();
+          },hGrad,'rgba(0,0,0,0.26)',p.hairHi+'44',line,1.7,4,3);
+        }else if(isNoble||isElder){
+          aCelFill(c,cc=>{cc.ellipse(128,37,14,12,0,0,Math.PI*2);},hGrad,'rgba(0,0,0,0.25)',p.hairHi+'55',line,1.6);
+          aCelFill(c,cc=>{
+            cc.moveTo(98,58); cc.bezierCurveTo(72,102,64,162,62,216);
+            cc.quadraticCurveTo(96,210,128,218); cc.quadraticCurveTo(160,210,194,216);
+            cc.bezierCurveTo(192,162,184,102,158,58); cc.closePath();
+          },hGrad,'rgba(0,0,0,0.28)',p.hairHi+'38',line,1.8,5,4);
+        }else{
+          aCelFill(c,cc=>{
+            cc.moveTo(96,56); cc.bezierCurveTo(88,92,90,122,102,134);
+            cc.lineTo(154,134); cc.bezierCurveTo(166,122,168,92,160,56); cc.closePath();
+          },hGrad,'rgba(0,0,0,0.25)',null,line,1.6);
+        }
+
+        // Flowing back mantle & celestial scarf
+        aCelFill(c,cc=>{
+          cc.moveTo(98,112); cc.bezierCurveTo(64,136,44,180,38,228);
+          cc.quadraticCurveTo(74,218,96,232); cc.lineTo(160,232);
+          cc.quadraticCurveTo(182,218,218,228); cc.bezierCurveTo(212,180,192,136,158,112); cc.closePath();
+        },aGrad(c,48,112,208,232,[[0,robeL],[0.5,p.robe],[1,robeD]]),'rgba(0,0,0,0.32)',acc+'38',line,1.8,6,4);
+
+        if(isFemale||p.isSpirit){
+          // Floating Xianxia silk scarf behind shoulders
+          aCelFill(c,cc=>{
+            cc.moveTo(86,118); cc.bezierCurveTo(46,128,28,158,24,198);
+            cc.bezierCurveTo(44,178,66,154,96,136); cc.closePath();
+          },aGrad(c,24,118,96,198,[[0,'#fffdf6'],[0.6,gold],[1,acc]]),null,null,line,1.3);
+          aCelFill(c,cc=>{
+            cc.moveTo(170,118); cc.bezierCurveTo(210,128,228,158,232,198);
+            cc.bezierCurveTo(212,178,190,154,160,136); cc.closePath();
+          },aGrad(c,160,118,232,198,[[0,'#fffdf6'],[0.6,gold],[1,acc]]),null,null,line,1.3);
+        }
+
+        // 3. Boots & Layered Hanfu Skirt / Tunic
+        if(!isFemale){
+          aCelFill(c,cc=>{cc.moveTo(106,214);cc.lineTo(124,214);cc.lineTo(122,238);cc.quadraticCurveTo(104,242,96,236);cc.closePath();},'#181b20',null,null,'#0d0e12',1.6);
+          aCelFill(c,cc=>{cc.moveTo(132,214);cc.lineTo(150,214);cc.lineTo(160,236);cc.quadraticCurveTo(150,242,134,238);cc.closePath();},'#181b20',null,null,'#0d0e12',1.6);
+        }
+        // Flowing Hanfu lower panels (ivory inner + main outer panels + cloud embroidery)
+        aCelFill(c,cc=>{
+          cc.moveTo(106,148); cc.lineTo(150,148);
+          cc.bezierCurveTo(162,182,172,214,174,236);
+          cc.quadraticCurveTo(128,244,82,236);
+          cc.bezierCurveTo(84,214,94,182,106,148); cc.closePath();
+        },aGrad(c,92,150,164,238,[[0,'#f8f4ea'],[0.55,'#dfd7c8'],[1,shadeHex(p.robe,18)]]),'rgba(0,0,0,0.20)',null,line,1.6);
+        aCelFill(c,cc=>{
+          cc.moveTo(102,150); cc.lineTo(124,150); cc.bezierCurveTo(118,186,108,214,84,232); cc.quadraticCurveTo(84,200,96,166); cc.closePath();
+        },aGrad(c,84,150,124,232,[[0,robeL],[0.55,p.robe],[1,robeD]]),'rgba(0,0,0,0.24)',acc+'28',line,1.6);
+        aCelFill(c,cc=>{
+          cc.moveTo(132,150); cc.lineTo(154,150); cc.bezierCurveTo(160,186,170,214,174,232); cc.quadraticCurveTo(152,220,138,196); cc.closePath();
+        },aGrad(c,132,150,174,232,[[0,robeL],[0.55,p.robe],[1,robeD]]),'rgba(0,0,0,0.24)',acc+'28',line,1.6);
+        aCloud(c,152,208,6.0,gold,1.25);
+
+        // 4. Fitted Upper Hanfu Torso, Crossed Y-Collar, Pauldrons & Ornate Belt
+        const shW=isFemale||isYoung?22:26;
+        aCelFill(c,cc=>{
+          cc.moveTo(128-shW,112); cc.quadraticCurveTo(128,104,128+shW,112);
+          cc.lineTo(128+shW+2,152); cc.lineTo(128-shW-2,152); cc.closePath();
+        },aGrad(c,104,108,154,154,[[0,robeL],[0.55,p.robe],[1,robeD]]),'rgba(0,0,0,0.24)',acc+'30',line,1.8);
+        // Ivory crossed Hanfu lapel + golden embroidery edge
+        aPath(c,cc=>{cc.moveTo(116,108);cc.lineTo(128,136);cc.lineTo(140,108);cc.lineTo(134,106);cc.lineTo(128,122);cc.lineTo(122,106);cc.closePath();});
+        aFillStroke(c,'#faf5eb',line,1.3);
+        aPath(c,cc=>{cc.moveTo(116,109);cc.lineTo(138,148);cc.moveTo(140,109);cc.lineTo(126,135);});
+        aFillStroke(c,null,gold,2.1);
+
+        // Layered shoulder mantle / ornate trim for nobles & sages
+        if(isNoble||isElder||p.isSpirit){
+          for(const s of [-1,1]){
+            aCelFill(c,cc=>{
+              cc.moveTo(128+s*14,109); cc.quadraticCurveTo(128+s*28,102,128+s*36,114);
+              cc.lineTo(128+s*32,126); cc.quadraticCurveTo(128+s*22,128,128+s*14,120); cc.closePath();
+            },aGrad(c,100,104,156,126,[[0,gold],[0.6,acc],[1,robeD]]),null,null,line,1.5);
+          }
+        }
+        // Waist sash, jade clasp gem & swaying tassel
+        aCelFill(c,cc=>{
+          cc.moveTo(102,146); cc.quadraticCurveTo(128,153,154,146);
+          cc.lineTo(153,159); cc.quadraticCurveTo(128,165,103,159); cc.closePath();
+        },aGrad(c,102,146,154,162,[[0,'#fce49b'],[0.5,gold],[1,'#8c6122']]),null,null,'#4d3210',1.6);
+        aGem(c,128,154,6.0,acc,'#ffffff',robeD,gold);
+        aTassel(c,128,161,28,acc,gold,-2.5);
+
+        // 5. Wide Flowing Hanfu Sleeves & Hands
+        // Left sleeve (resting / gesture)
+        aCelFill(c,cc=>{
+          cc.moveTo(128-shW,114); cc.bezierCurveTo(80,124,68,148,74,174);
+          cc.quadraticCurveTo(92,172,102,158); cc.quadraticCurveTo(108,138,114,122); cc.closePath();
+        },aGrad(c,72,114,114,174,[[0,robeL],[0.6,p.robe],[1,robeD]]),'rgba(0,0,0,0.22)',acc+'28',line,1.7,4,3);
+        aPath(c,cc=>{cc.moveTo(76,166);cc.quadraticCurveTo(90,164,100,154);}); aFillStroke(c,null,gold,2.5);
+        aPath(c,cc=>{cc.ellipse(84,174,6.0,5.2,0.2,0,Math.PI*2);}); aFillStroke(c,sk.mid,sk.line,1.4);
+
+        // Right sleeve (holding signature prop!)
+        aCelFill(c,cc=>{
+          cc.moveTo(128+shW,114); cc.bezierCurveTo(176,124,188,148,182,174);
+          cc.quadraticCurveTo(164,172,154,158); cc.quadraticCurveTo(148,138,142,122); cc.closePath();
+        },aGrad(c,142,114,184,174,[[0,robeL],[0.6,p.robe],[1,robeD]]),'rgba(0,0,0,0.22)',acc+'28',line,1.7,4,3);
+        aPath(c,cc=>{cc.moveTo(180,166);cc.quadraticCurveTo(166,164,156,154);}); aFillStroke(c,null,gold,2.5);
+        aPath(c,cc=>{cc.ellipse(172,174,6.0,5.2,-0.2,0,Math.PI*2);}); aFillStroke(c,sk.mid,sk.line,1.4);
+
+        // 6. Neck + Crisp Anime Face via index.html's aDrawAnimeFaceV2!
+        aCelFill(c,cc=>{cc.moveTo(121,95);cc.lineTo(135,95);cc.lineTo(137,113);cc.lineTo(119,113);cc.closePath();},sk.mid,sk.shade,null,sk.line,1.4,3,2);
+        const eyeStyleMap={sharp:'sharp',furrowed:'stern',elder:'wise',gentle:isFemale?'gentle':'wise'};
+        const mouthMap={smile:'serene',serene:'serene',worried:'firm',stern:'firm',curious:'serene'};
+        const drawBrows=aDrawAnimeFaceV2({hd:c,ey:null},{
+          cx:128,cy:76,w:isFemale?23.5:24.8,h:isYoung?24.5:25.8,
+          jaw:isFemale?'soft':(isNoble?'sharp':'strong'),
+          skin:sk,irisTop:eyeTop,irisMid:eyeMid,irisBot:eyeBot,
+          browCol:shadeHex(p.hair,-15),
+          eyeStyle:eyeStyleMap[p.brow]||(isFemale?'gentle':'sharp'),
+          mouth:mouthMap[p.mouth]||'serene',
+          blushAlpha:isFemale?0.34:(isElder?0.10:0.16),
+          eyeScale:isYoung?1.08:(isElder?0.90:1.0),
+          foreheadMark:(p.isSpirit||isNoble)?(cc,fx,fy)=>{
+            cc.save(); cc.translate(fx,fy);
+            cc.fillStyle=acc; cc.beginPath(); cc.moveTo(0,-5); cc.lineTo(3.2,0); cc.lineTo(0,5); cc.lineTo(-3.2,0); cc.closePath(); cc.fill();
+            cc.fillStyle='#fffbe8'; cc.beginPath(); cc.arc(0,0,1.4,0,Math.PI*2); cc.fill();
+            cc.restore();
+          }:null
+        });
+
+        // Subtle scar or elder beard
+        if(p.ornament==='scar'){
+          aPath(c,cc=>{cc.moveTo(141,70);cc.lineTo(147,91);}); aFillStroke(c,null,'#a45a4d',1.6);
+        }else if(p.ornament==='cracked'){
+          aPath(c,cc=>{cc.moveTo(114,62);cc.lineTo(121,76);cc.lineTo(116,86);cc.lineTo(122,96);}); aFillStroke(c,null,acc,1.7);
+        }
+        if(isElder){
+          aCelFill(c,cc=>{
+            cc.moveTo(114,96); cc.quadraticCurveTo(128,104,142,96);
+            cc.bezierCurveTo(142,116,135,126,128,130); cc.bezierCurveTo(121,126,114,116,114,96); cc.closePath();
+          },aGrad(c,128,96,128,130,[[0,p.hairHi],[0.55,p.hair],[1,shadeHex(p.hair,-22)]]),'rgba(0,0,0,0.2)',null,line,1.3);
+          aPath(c,cc=>{cc.moveTo(119,93);cc.quadraticCurveTo(128,89,137,93);}); aFillStroke(c,null,p.hair,2.4);
+        }
+
+        // 7. Sculpted Front Hair, Bangs, Side Locks & Specular Cel Highlights
+        const bangGrad=aGrad(c,100,40,156,118,[[0,p.hairHi],[0.38,p.hair],[1,shadeHex(p.hair,-28)]]);
+        aCelFill(c,cc=>{
+          cc.moveTo(100,76);
+          cc.bezierCurveTo(100,42,156,42,156,76);
+          cc.quadraticCurveTo(149,62,143,78);
+          cc.quadraticCurveTo(138,60,130,78);
+          cc.quadraticCurveTo(124,58,116,78);
+          cc.quadraticCurveTo(110,62,100,76); cc.closePath();
+        },bangGrad,'rgba(0,0,0,0.24)',p.hairHi+'55',line,1.7,3,2);
+        // Side framing hair locks
+        const lockLen=isFemale?138:(isNoble||isElder?122:108);
+        for(const s of [-1,1]){
+          aCelFill(c,cc=>{
+            cc.moveTo(128+s*24,66);
+            cc.bezierCurveTo(128+s*33,88,128+s*31,lockLen-14,128+s*22,lockLen);
+            cc.bezierCurveTo(128+s*24,lockLen-18,128+s*21,88,128+s*18,74); cc.closePath();
+          },bangGrad,'rgba(0,0,0,0.22)',null,line,1.5);
+        }
+        // Anime hair shine halo arc
+        c.save(); c.globalAlpha=0.52; c.strokeStyle='#fff5da'; c.lineWidth=1.4; c.lineCap='round';
+        c.beginPath(); c.moveTo(109,58); c.quadraticCurveTo(116,50,124,52); c.moveTo(134,52); c.quadraticCurveTo(142,50,147,58); c.stroke();
+        c.restore();
+
+        // Draw translucent brows OVER bangs (authentic donghua look!)
+        if(typeof drawBrows==='function')drawBrows();
+
+        // 8. Hairpin / Crown / Lotus Tiara / Comb / Headband
+        if(p.ornament==='imperial'||p.ornament==='coronet'){
+          aCelFill(c,cc=>{
+            cc.moveTo(113,48); cc.lineTo(117,30); cc.lineTo(124,39); cc.lineTo(128,24);
+            cc.lineTo(132,39); cc.lineTo(139,30); cc.lineTo(143,48); cc.closePath();
+          },aGrad(c,114,24,142,48,[[0,'#fff5c4'],[0.5,gold],[1,'#8f621e']]),null,null,'#4d3210',1.5);
+          aGem(c,128,41,4.2,acc,'#fff',robeD,gold);
+        }else if(p.ornament==='lotus'||p.ornament==='tiara'){
+          aPetal(c,128,42,7,11,0,acc,line);
+          aPetal(c,118,45,6,9,-0.5,gold,line);
+          aPetal(c,138,45,6,9,0.5,gold,line);
+          aGem(c,128,45,3.8,'#fff8e0','#fff',acc,gold);
+        }else if(p.ornament==='comb'){
+          aCelFill(c,cc=>{cc.moveTo(112,44);cc.quadraticCurveTo(128,31,144,44);cc.lineTo(141,49);cc.quadraticCurveTo(128,40,115,49);cc.closePath();},
+            aGrad(c,112,34,144,48,[[0,'#f5d293'],[0.5,'#b87c3e'],[1,'#69401a']]),null,null,'#3b220c',1.4);
+          aPath(c,cc=>{cc.moveTo(106,38);cc.lineTo(152,33);}); aFillStroke(c,null,gold,2.2);
+          aGem(c,152,33,3.6,acc,'#fff',robeD,gold);
+        }else if(p.ornament==='pin'){
+          aPath(c,cc=>{cc.moveTo(104,41);cc.lineTo(154,35);}); aFillStroke(c,null,gold,2.4);
+          aGem(c,154,35,4.0,acc,'#fff',robeD,gold);
+        }else if(p.ornament==='band'){
+          aCelFill(c,cc=>{cc.moveTo(103,60);cc.quadraticCurveTo(128,53,153,60);cc.lineTo(152,66);cc.quadraticCurveTo(128,59,104,66);cc.closePath();},
+            acc,null,null,line,1.3);
+          aGem(c,128,60,3.4,gold,'#fff',robeD,line);
+        }else if(p.ornament==='ribbon'){
+          aCelFill(c,cc=>{cc.moveTo(104,68);cc.quadraticCurveTo(90,74,94,90);cc.quadraticCurveTo(102,82,108,74);cc.closePath();},gold,null,null,line,1.2);
+          aCelFill(c,cc=>{cc.moveTo(152,68);cc.quadraticCurveTo(166,74,162,90);cc.quadraticCurveTo(154,82,148,74);cc.closePath();},gold,null,null,line,1.2);
+        }
+
+        // 9. Held Signature Prop (Right Hand — never blocking face!)
+        if(p.prop==='lantern'){
+          // Glowing Xianxia spirit lantern hung from a delicate bronze rod
+          aPath(c,cc=>{cc.moveTo(172,174);cc.lineTo(192,138);cc.lineTo(208,144);}); aFillStroke(c,null,'#755228',2.2);
+          c.save(); c.fillStyle=aRad(c,208,168,2,208,168,28,[[0,'#fff9d6cc'],[0.45,acc+'66'],[1,acc+'00']]);
+          c.beginPath(); c.arc(208,168,28,0,Math.PI*2); c.fill(); c.restore();
+          aCelFill(c,cc=>{cc.roundRect(198,154,20,28,7);},aGrad(c,198,154,218,182,[[0,'#fff9de'],[0.5,gold],[1,acc]]),null,null,'#5a3b18',1.6);
+          aPath(c,cc=>{cc.moveTo(196,154);cc.lineTo(220,154);cc.moveTo(196,182);cc.lineTo(220,182);}); aFillStroke(c,null,'#4d3210',2.6);
+          aTassel(c,208,184,18,acc,gold,2);
+        }else if(p.prop==='scroll'){
+          // Rolled glowing chronicle scroll
+          c.save(); c.translate(184,166); c.rotate(-0.26);
+          aCelFill(c,cc=>{cc.roundRect(-8,-30,16,60,3);},aGrad(c,-8,-30,8,30,[[0,'#fff8e6'],[0.55,'#e8d7b0'],[1,'#bfa574']]),null,null,'#5c4220',1.5);
+          aCelFill(c,cc=>{cc.roundRect(-11,-34,22,6,2.5);},gold,null,null,'#4d3210',1.3);
+          aCelFill(c,cc=>{cc.roundRect(-11,28,22,6,2.5);},gold,null,null,'#4d3210',1.3);
+          aPath(c,cc=>{cc.moveTo(-4,-16);cc.lineTo(4,-16);cc.moveTo(-4,-6);cc.lineTo(4,-6);cc.moveTo(-4,4);cc.lineTo(4,4);}); aFillStroke(c,null,acc,1.5);
+          c.restore();
+        }else if(p.prop==='bell'){
+          // Ornate ancient ritual staff with hanging cracked spirit bell
+          aPath(c,cc=>{cc.moveTo(176,236);cc.lineTo(188,78);}); aFillStroke(c,null,'#3b2a1a',4.2);
+          aPath(c,cc=>{cc.moveTo(176,236);cc.lineTo(188,78);}); aFillStroke(c,null,gold,1.6);
+          aPath(c,cc=>{cc.arc(194,82,12,Math.PI,Math.PI*2.2);}); aFillStroke(c,null,gold,2.2);
+          aCelFill(c,cc=>{cc.moveTo(194,92);cc.bezierCurveTo(184,96,182,114,179,120);cc.lineTo(209,120);cc.bezierCurveTo(206,114,204,96,194,92);cc.closePath();},
+            aGrad(c,180,92,208,120,[[0,'#f7e2a6'],[0.5,acc],[1,robeD]]),null,null,line,1.5);
+          aSparkle(c,194,106,6,'#fffbe8',gold);
+        }else if(p.prop==='seal'||p.prop==='shield'){
+          // Jade decree tablet / guardian buckler
+          aCelFill(c,cc=>{cc.roundRect(172,138,24,42,5);},aGrad(c,172,138,196,180,[[0,'#e8fff4'],[0.45,acc],[1,robeD]]),null,null,gold,1.8);
+          aGem(c,184,158,6,gold,'#fff',robeD,line);
+        }else if(p.prop==='prism'){
+          // Orbiting ice crystals
+          for(const [px,py,sc] of [[56,112,1],[200,104,1.15],[196,162,0.85]]){
+            aCelFill(c,cc=>{cc.moveTo(px,py-16*sc);cc.lineTo(px+9*sc,py);cc.lineTo(px,py+16*sc);cc.lineTo(px-9*sc,py);cc.closePath();},
+              aGrad(c,px-8,py-14,px+8,py+14,[[0,'#ffffff'],[0.45,'#9be7ff'],[1,'#3a88b5']]),null,null,'#1f4d6e',1.3);
+          }
+        }
+
+        // 10. Floating Xianxia Spirit Sparkles (matches hero fx layer!)
+        aSparkle(c,52,96,7.5,gold,'#fff');
+        aSparkle(c,206,82,6.5,acc,'#fff');
+        aSparkle(c,62,196,5.0,acc,'#fff');
+        aSparkle(c,196,204,6.0,gold,'#fff');
+
+        return cv.toDataURL('image/png');
+      }catch(err){
+        console.warn('[HHL Dialogue] Canvas NPC portrait fallback:',err);
+      }
+    }
+    // Minimal SVG fallback if canvas unavailable
+    const sk=SKIN_TONES[p.skin]||SKIN_TONES.warm;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><circle cx="128" cy="128" r="110" fill="${p.accent}" opacity=".22"/><circle cx="128" cy="86" r="30" fill="${sk.mid}" stroke="#222" stroke-width="2"/><path d="M72 246 L90 132 Q128 118 166 132 L184 246 Z" fill="${p.robe}" stroke="${p.trim}" stroke-width="2"/></svg>`;
     return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   }
 
-  function makeNpcSvgUri(name,profile){
-    const p=profile||{accent:'#c9a45c',trim:'#f5e2b5',robe:'#2b251c',cloak:'#16130e',hair:'#171411',eye:'#f5d88c',prop:'scroll',badge:'道'};
-    if(p.isEcho)return makeEchoBellSvgUri(p);
-    let propMarkup='';
-    if(p.prop==='halo'){
-      propMarkup=`<circle cx="120" cy="96" r="66" fill="none" stroke="${p.accent}" stroke-width="2.2" stroke-dasharray="11 6" opacity=".82"/>
-      <circle cx="120" cy="96" r="78" fill="none" stroke="${p.trim}" stroke-width="1.1" opacity=".42"/>`;
-    }else if(p.prop==='scroll'){
-      propMarkup=`<g transform="translate(172,162) rotate(-14)">
-        <rect x="-12" y="-36" width="24" height="68" rx="4" fill="#d9cca8" stroke="${p.accent}" stroke-width="2"/>
-        <rect x="-16" y="-40" width="32" height="7" rx="3" fill="${p.accent}"/>
-        <rect x="-16" y="28" width="32" height="7" rx="3" fill="${p.accent}"/>
-        <line x1="-4" y1="-22" x2="-4" y2="18" stroke="#453b2d" stroke-width="1.6" stroke-dasharray="4 3"/>
-        <line x1="4" y1="-16" x2="4" y2="18" stroke="#453b2d" stroke-width="1.6" stroke-dasharray="3 3"/>
-      </g>`;
-    }else if(p.prop==='lantern'){
-      propMarkup=`<g transform="translate(176,144)">
-        <line x1="0" y1="-44" x2="0" y2="-16" stroke="${p.trim}" stroke-width="1.8"/>
-        <ellipse cx="0" cy="6" rx="22" ry="28" fill="${p.accent}" opacity=".32"/>
-        <rect x="-12" y="-14" width="24" height="34" rx="9" fill="${p.trim}" fill-opacity=".86" stroke="${p.accent}" stroke-width="2.2"/>
-        <circle cx="0" cy="3" r="6" fill="#fffbe8"/>
-      </g>`;
-    }else if(p.prop==='compass'){
-      propMarkup=`<g transform="translate(174,154)">
-        <circle cx="0" cy="0" r="28" fill="none" stroke="${p.accent}" stroke-width="2" opacity=".88"/>
-        <circle cx="0" cy="0" r="18" fill="none" stroke="${p.trim}" stroke-width="1.2" opacity=".55"/>
-        <polygon points="0,-22 5,0 0,22 -5,0" fill="${p.trim}" opacity=".92"/>
-        <polygon points="-22,0 0,-5 22,0 0,5" fill="${p.accent}" opacity=".72"/>
-      </g>`;
-    }else if(p.prop==='seal'||p.prop==='bell'){
-      propMarkup=`<g transform="translate(174,158)">
-        <rect x="-15" y="-24" width="30" height="46" rx="7" fill="${p.cloak}" stroke="${p.accent}" stroke-width="2.2"/>
-        <text x="0" y="7" text-anchor="middle" font-size="19" font-family="serif" fill="${p.trim}">${p.badge||'道'}</text>
-      </g>`;
+  function inferNpcProfile(name,role){
+    const s=(String(name||'')+' '+String(role||'')).toLowerCase();
+    const isSpirit=/hồi âm|ảnh lưu|dấu lưu|dấu tích|vọng|linh hồn|tàn niệm/.test(s);
+    if(/đứa trẻ|em bé|thiếu nữ/.test(s))return {archetype:'young_twin',skin:isSpirit?'spirit':'fair',isSpirit,accent:'#8bc4d4',trim:'#e8f8ff',robe:'#2f4954',cloak:'#19282e',hair:'#2b2624',hairHi:'#5e544e',eye:'#6b8fa3',brow:'gentle',mouth:'curious',ornament:'ribbon',prop:'lantern'};
+    if(/thư lại|giữ sổ|chép trận|chép danh|sử quan/.test(s))return {archetype:'archivist_bob',skin:isSpirit?'spirit':'fair',isSpirit,accent:'#7db4c4',trim:'#f0dfba',robe:'#293d4d',cloak:'#13202b',hair:'#1e252e',hairHi:'#4e5f73',eye:'#68a6c4',brow:'gentle',mouth:'serene',ornament:'pin',prop:'scroll'};
+    if(/lão|trưởng|thợ|chủ quán|người giữ|gác|lái đò|sổ|trú đông|hát rong/.test(s)){
+      const elder=/lão|trưởng|giữ lò|gác bia|lái đò/.test(s);
+      return {archetype:elder?'elder_sage':'veteran_short',skin:isSpirit?'spirit':'tanned',isSpirit,accent:'#d1a55e',trim:'#f5e2b8',robe:'#473828',cloak:'#241c13',hair:elder?'#9c9790':'#2f2925',hairHi:elder?'#d9d4cc':'#5c5047',eye:'#9e7a48',brow:elder?'elder':'gentle',mouth:'serene',ornament:'band',prop:'lantern'};
     }
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280">
-      <defs>
-        <radialGradient id="g" cx="50%" cy="38%" r="56%">
-          <stop offset="0%" stop-color="${p.accent}" stop-opacity=".46"/>
-          <stop offset="62%" stop-color="${p.accent}" stop-opacity=".1"/>
-          <stop offset="100%" stop-color="${p.accent}" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="rb" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${p.robe}"/>
-          <stop offset="100%" stop-color="${p.cloak}"/>
-        </linearGradient>
-        <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1b2226"/>
-          <stop offset="65%" stop-color="#0d1114"/>
-          <stop offset="100%" stop-color="#07090b"/>
-        </linearGradient>
-        <linearGradient id="faceShadow" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#161a1e"/>
-          <stop offset="52%" stop-color="#2c292b"/>
-          <stop offset="100%" stop-color="#4e433e"/>
-        </linearGradient>
-      </defs>
-      <circle cx="120" cy="116" r="102" fill="url(#g)"/>
-      <circle cx="120" cy="108" r="64" fill="none" stroke="${p.accent}" stroke-width="1.2" opacity=".42"/>
-      ${propMarkup}
-      <!-- Flowing xianxia celestial silk ribbon -->
-      <path d="M36 226 Q62 150 92 162 T148 162 Q178 150 204 226" fill="none" stroke="${p.trim}" stroke-width="3" opacity=".42"/>
-      <!-- Outer shrouded cloak & shoulders -->
-      <path d="M30 280 L52 184 Q80 156 120 154 Q160 156 188 184 L210 280Z" fill="url(#rb)" stroke="${p.accent}" stroke-width="2.2"/>
-      <path d="M62 280 L76 178 Q98 164 120 164 Q142 164 164 178 L178 280Z" fill="${p.cloak}" opacity=".75"/>
-      <!-- Gilded crossed Hanfu lapels -->
-      <path d="M88 158 L124 226 L152 158" fill="none" stroke="${p.trim}" stroke-width="3.6" stroke-linecap="round"/>
-      <path d="M98 166 L120 208 L142 166" fill="none" stroke="${p.accent}" stroke-width="1.8" opacity=".82"/>
-      <!-- Shadowed hair / mystical hood -->
-      <path d="M62 126 Q68 48 120 42 Q172 48 178 126 Q184 176 168 220 L72 220 Q56 176 62 126Z" fill="url(#hood)" stroke="${p.accent}" stroke-width="1.6" stroke-opacity=".65"/>
-      <!-- Ornate hair crown / jade hairpin -->
-      <path d="M104 48 L120 26 L136 48 Z" fill="${p.accent}" stroke="${p.trim}" stroke-width="1.5"/>
-      <line x1="86" y1="46" x2="154" y2="46" stroke="${p.trim}" stroke-width="2" opacity=".75"/>
-      <circle cx="120" cy="40" r="3.6" fill="#fff6d6"/>
-      <!-- Shadowed veiled face with luminous xianxia eyes -->
-      <path d="M91 102 Q91 140 120 148 Q149 140 149 102 Q144 76 120 74 Q96 76 91 102Z" fill="url(#faceShadow)"/>
-      <path d="M84 98 Q100 66 120 70 Q140 66 156 98 Q138 86 120 90 Q102 86 84 98Z" fill="#0d1114"/>
-      <path d="M97 109 Q106 105 113 110 Q106 113 97 109Z" fill="${p.eye}"/>
-      <path d="M143 109 Q134 105 127 110 Q134 113 143 109Z" fill="${p.eye}"/>
-      <circle cx="106" cy="109" r="1.7" fill="#ffffff"/>
-      <circle cx="134" cy="109" r="1.7" fill="#ffffff"/>
-      <!-- Subtle lower silk veil & seal badge -->
-      <path d="M93 122 Q120 132 147 122 L143 144 Q120 156 97 144Z" fill="${p.robe}" fill-opacity=".86" stroke="${p.trim}" stroke-width="1.1" stroke-opacity=".55"/>
-      <circle cx="120" cy="242" r="15" fill="${p.cloak}" stroke="${p.trim}" stroke-width="1.4" opacity=".88"/>
-      <text x="120" y="248" text-anchor="middle" font-size="16" font-family="serif" fill="${p.trim}">${p.badge||'道'}</text>
-    </svg>`;
-    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    if(/nương|bà|cô|nữ/.test(s))return {archetype:'village_bun',skin:isSpirit?'spirit':'warm',isSpirit,accent:'#cfa46b',trim:'#f5e2bc',robe:'#3c4a5c',cloak:'#1f2733',hair:'#282322',hairHi:'#544845',eye:'#7d5b42',brow:'gentle',mouth:'serene',ornament:'comb',prop:'lantern'};
+    return {archetype:'archivist_bob',skin:isSpirit?'spirit':'warm',isSpirit,accent:'#7db4c4',trim:'#e8f6fa',robe:'#24323d',cloak:'#121a20',hair:'#23262b',hairHi:'#4f5761',eye:'#73acc2',brow:'gentle',mouth:'serene',ornament:'pin',prop:'scroll'};
   }
 
   const npcUriCache={};
   function resolveSpeakerVisual(rawSpeaker,role){
-    const name=resolveSpeakerName(rawSpeaker);
-    const isNarrator=!name||name==='Người dẫn chuyện';
-    if(isNarrator){
-      return {
-        name:'Người dẫn chuyện',
-        role:role||'Dẫn chuyện',
-        isNarrator:true,
-        isProtagonist:false,
-        img:null,
-        color:'#c9a45c',
-        trim:'#f5e2b5',
-        short:'✧'
-      };
+    let name=resolveSpeakerName(rawSpeaker);
+    // Completely eliminate "Người dẫn chuyện": fallback to Protagonist inner thought or Tịch Lam!
+    if(!name||name==='Người dẫn chuyện'){
+      const isChronicle=/biên niên|lịch sử|hồ sơ|thiên danh|biến cố/i.test(role||'');
+      name=isChronicle?'Tịch Lam':resolveProtagonistName();
+      role=isChronicle?'Sử quan trong chuông':'Nội tâm';
     }
     const protagonist=resolveProtagonistName();
     let heroIdx=-1,hero=null;
@@ -591,7 +833,7 @@
       return {
         name:hero.n,
         role:role||hero.r,
-        isNarrator:false,
+        isThought:/nội tâm|suy nghĩ/i.test(role||''),
         isProtagonist:hero.n===protagonist,
         img:spr,
         color:elCol,
@@ -599,30 +841,18 @@
         short:hero.n.slice(0,2)
       };
     }
-    const isEcho=/giọng nói|thì thầm|hồi âm|chuông|bản ghi|vọng lại/i.test(name);
     const exactProfile=NPC_PROFILES[name]||Object.entries(NPC_PROFILES).find(([k])=>name.includes(k))?.[1];
-    const fallbackProfile={
-      accent:isEcho?'#7ed4be':(/nhân chứng|người dân|sống sót|trưởng đoàn/i.test(role||name)?'#cfa86a':'#7db4c4'),
-      trim:isEcho?'#e8fff7':'#f5e4be',
-      robe:/nhân chứng|người dân/i.test(role||name)?'#362a1e':'#1c2730',
-      cloak:'#101417',
-      hair:'#171412',
-      eye:isEcho?'#9cffdf':'#a8e8ff',
-      prop:/thủ lĩnh|tướng|quân/i.test(role||name)?'halo':(/nhân chứng|lưu trữ/i.test(role||name)?'lantern':'scroll'),
-      badge:isEcho?'鐘':(Array.from(name)[0]||'道'),
-      isEcho
-    };
-    const prof=exactProfile||fallbackProfile;
-    if(!npcUriCache[name])npcUriCache[name]=makeNpcSvgUri(name,prof);
+    const prof=exactProfile||inferNpcProfile(name,role);
+    if(!npcUriCache[name])npcUriCache[name]=makeNpcPortraitUri(name,prof);
     return {
       name,
       role:role||prof.desc||'Nhân vật',
-      isNarrator:false,
+      isThought:false,
       isProtagonist:false,
       img:npcUriCache[name],
       color:prof.accent,
       trim:prof.trim,
-      short:prof.badge||'✧'
+      short:Array.from(name)[0]||'✧'
     };
   }
 
@@ -638,30 +868,45 @@
       return {id:'mystic',tag:'◈ Trầm ngâm'};
     }
     if(/\?/.test(s))return {id:'curious',tag:'◇ Nghi vấn'};
-    if(/dẫn chuyện/i.test(role||''))return {id:'narrate',tag:''};
+    if(/nội tâm|suy nghĩ/i.test(role||''))return {id:'mystic',tag:'◇ Nội tâm'};
     return {id:'calm',tag:''};
   }
 
   /* --------------------------------------------------------------------------
-   * 3. Text Splitting & Story Panel Routing
+   * 3. Natural Dialogue Extraction (Zero Narrator Dumps!)
    * ------------------------------------------------------------------------*/
   function splitSentences(text){
     const s=clean(text);
     if(!s)return [];
-    const parts=s.split(/(?<=[.!?])\s+/u).map(x=>x.trim()).filter(Boolean);
+    // Keep natural character lines intact up to 215 chars so VN dialogue flows smoothly without choppy 2-word breaks.
+    if(s.length<=215)return [s];
+    // Strip outer balanced quotes only when splitting a very long speech into multiple beats.
+    const quoted=/^[“"](.+)[”"]$/u.exec(s);
+    const inner=quoted?quoted[1].trim():s;
+    // Never split on ellipsis (...) — only split on true sentence endings (!, ?, or single .).
+    const matches=inner.match(/(?:[^.!?]|(?:\.{2,}))+(?:(?<!\.)\.(?!\.)|[!?]+|$)/gu)||[inner];
+    const cleanParts=matches.map(x=>x.trim()).filter(Boolean);
     const out=[];
-    for(const part of (parts.length?parts:[s])){
-      if(part.length<=155){out.push(part);continue;}
-      let rest=part;
-      while(rest.length>155){
-        let cut=rest.lastIndexOf(' ',155);
-        if(cut<65)cut=155;
-        out.push(rest.slice(0,cut).trim());
+    let buf='';
+    for(const part of cleanParts){
+      if(!buf){buf=part;}
+      else if((buf+' '+part).length<=195){buf+=' '+part;}
+      else{out.push(buf);buf=part;}
+    }
+    if(buf)out.push(buf);
+    const finalOut=[];
+    for(const chunk of out){
+      if(chunk.length<=215){finalOut.push(quoted?('“'+chunk+'”'):chunk);continue;}
+      let rest=chunk;
+      while(rest.length>200){
+        let cut=rest.lastIndexOf(' ',195);
+        if(cut<70)cut=195;
+        finalOut.push(quoted?('“'+rest.slice(0,cut).trim()+'”'):rest.slice(0,cut).trim());
         rest=rest.slice(cut).trim();
       }
-      if(rest)out.push(rest);
+      if(rest)finalOut.push(quoted?('“'+rest+'”'):rest);
     }
-    return out;
+    return finalOut;
   }
 
   function pushText(lines,speaker,role,text){
@@ -672,47 +917,72 @@
     if(matches.length){
       let cursor=0;
       for(const m of matches){
-        const before=s.slice(cursor,m.index).replace(/[;,\s]+$/,'').trim();
-        if(before)splitSentences(before).forEach(t=>lines.push({speaker:'Người dẫn chuyện',role:'Dẫn chuyện',text:t}));
         splitSentences(m[2]).forEach(t=>lines.push({speaker:clean(m[1]),role:'Đối thoại',text:t}));
         cursor=m.index+m[0].length;
       }
-      const tail=s.slice(cursor).trim();
-      if(tail)splitSentences(tail).forEach(t=>lines.push({speaker:'Người dẫn chuyện',role:'Dẫn chuyện',text:t}));
       return;
     }
-    splitSentences(s).forEach(t=>lines.push({speaker:speaker||'Người dẫn chuyện',role:role||'Dẫn chuyện',text:t}));
+    const targetSpeaker=(!speaker||speaker==='Người dẫn chuyện')?resolveProtagonistName():speaker;
+    const targetRole=(!speaker||speaker==='Người dẫn chuyện')?'Nội tâm':(role||'Đối thoại');
+    splitSentences(s).forEach(t=>lines.push({speaker:targetSpeaker,role:targetRole,text:t}));
+  }
+
+  function isMetaHintText(text,node){
+    if(node?.dataset?.vnHint)return true;
+    return /^(Hãy tìm dấu |Cuộc gặp mới chỉ mở đầu|Lời kể chưa đủ|Vật chứng đã được kiểm tra|Chỉ khi đã nghe nhân chứng|Cảnh này đã được lưu|Lựa chọn này được ghi|Kết thúc thế giới được khóa|Chọn cách xử lý mảnh|HÀNH TRÌNH KẾT GIAO|ĐỐI THOẠI · HỒI|GẶP GỠ ·|ĐIỀU TRA ·|KẾT GIAO ·|HỒI [IVX0-9]+ ·)/i.test(text);
   }
 
   function extractLines(nodes,title){
-    const lines=[];
+    const structured=[];
+    const fallback=[];
+    const hints=[];
+
     for(const node of (nodes||[])){
       if(!node||!node.textContent)continue;
+      if(node.dataset?.vnHint){
+        hints.push(clean(node.textContent));
+        continue;
+      }
       const dialogue=node.classList?.contains('v15-dialogue-line')?node:null;
       if(dialogue){
         const speaker=dialogue.querySelector('b')?.textContent||'Nhân vật';
         const role=dialogue.querySelector('small')?.textContent||'Đồng hành';
         const text=dialogue.querySelector('p')?.textContent||'';
-        pushText(lines,speaker,role,text);
+        // Skip pseudo-narrator chronicle summaries if actual characters are speaking
+        if(/^Biên Niên V16$/i.test(clean(speaker))){
+          hints.push(clean(text));
+          continue;
+        }
+        pushText(structured,speaker,role,text);
         continue;
       }
       if(node.classList?.contains('hhl-dialogue')){
         const speaker=node.querySelector('.hhl-dialogue-names strong')?.textContent||'Nhân vật';
         const role=node.querySelector('.hhl-dialogue-names small')?.textContent||'Đối thoại';
-        node.querySelectorAll('.hhl-dialogue-lines p').forEach(p=>pushText(lines,speaker,role,p.textContent||''));
+        node.querySelectorAll('.hhl-dialogue-lines p').forEach(p=>pushText(structured,speaker,role,p.textContent||''));
         continue;
       }
       const text=clean(node.textContent);
       if(!text)continue;
-      if(node.classList?.contains('sm') && text.length<90 && text===text.toLocaleUpperCase('vi'))continue;
-      pushText(lines,'Người dẫn chuyện','Dẫn chuyện',text);
+      if(isMetaHintText(text,node)){
+        if(!/^(HÀNH TRÌNH KẾT GIAO|ĐỐI THOẠI · HỒI|GẶP GỠ ·|ĐIỀU TRA ·|KẾT GIAO ·|HỒI [IVX0-9]+ ·)/i.test(text)){
+          hints.push(text);
+        }
+        continue;
+      }
+      if(node.classList?.contains('sm')&&text.length<95&&text===text.toLocaleUpperCase('vi'))continue;
+      pushText(fallback,null,null,text);
     }
-    return lines;
+
+    // If this scene already has natural character dialogue, drop redundant narrator exposition dumps!
+    const finalLines=structured.length?structured:fallback;
+    finalLines._metaHint=hints.join(' · ');
+    return finalLines;
   }
 
   function isMenuOrBoardPanel(title){
     const name=String(title||'').trim();
-    return /^(BIÊN NIÊN|DI SẢN BẢY NGƯỜI SÁNG LẬP|KỶ TRẦM · CHẤP DANH SỨ|TUYẾN ẨN · NINH CHIÊU|CỔNG CHƯA CHẤP NHẬN|BẢN ĐỒ KHÁM PHÁ|ĐỘI HÌNH|QUẢN LÝ|MÊ TRẬN KÝ TỰ|ĐẠO ẤN CƠ DUYÊN|BẢNG TƯƠNG KHẮC|LỤC ĐẠO TU VI|ĐẠO NGHIỆP|HỢP LUYỆN|THƯ VIỆN 8 BỘ|TÀNG THƯ|ĐAN HỒI NGUYÊN|HỎA LÔI PHÙ|TỤ LINH TRẬN PHÙ|HOÀN HỒN ĐAN|PHẦN THƯỞNG|CỬA HÀNG|TIỆM|QUẦY|ĐẠO LỆNH|DỒN HỎA LỰC|PHÁ TRẬN|HỒ SƠ TU VI|TÚI ĐỒ|HỢP NHẤT|ĐỘT PHÁ|BỘ TRANG BỊ|CHIÊU MỘ|CHỌN )/i.test(name);
+    return /^(BIÊN NIÊN|DI SẢN BẢY NGƯỜI SÁNG LẬP|KỶ TRẦM · CHẤP DANH SỨ|TUYẾN ẨN · NINH CHIÊU|CỔNG CHƯA CHẤP NHẬN|BẢN ĐỒ KHÁM PHÁ|ĐỘI HÌNH|QUẢN LÝ|MÊ TRẬN KÝ TỰ|ĐẠO ẤN CƠ DUYÊN|BẢNG TƯƠNG KHẮC|LỤC ĐẠO TU VI|ĐẠO NGHIỆP|HỢP LUYỆN|THƯ VIỆN 8 BỘ|TÀNG THƯ|ĐAN HỒI NGUYÊN|HỎA LÔI PHÙ|TỤ LINH TRẬN PHÙ|HOÀN HỒN ĐAN|PHẦN THƯỞNG|CỬA HÀNG|TIỆM|QUẦY|ĐẠO LỆNH|DỒN HỎA LỰC|PHÁ TRẬN|HỒ SƠ ĐẠO PHÁP|HỒ SƠ TU VI|TÚI ĐỒ|HỢP NHẤT|ĐỘT PHÁ|BỘ TRANG BỊ|CHIÊU MỘ|CHỌN )/i.test(name);
   }
 
   function isStoryPanel(title,nodes){
@@ -791,11 +1061,19 @@
       }
     };
 
-    if(vis.isNarrator){
-      // Keep any characters already in the scene softly dimmed for VN continuity
-      if(active.leftChar)mountPortrait(leftSlot,active.leftChar,false);
+    if(vis.isProtagonist){
+      active.leftChar=vis;
+      mountPortrait(leftSlot,active.leftChar,true);
       if(active.rightChar)mountPortrait(rightSlot,active.rightChar,false);
-    }else if(vis.isProtagonist){
+    }else if(active.leftChar&&active.leftChar.name===vis.name){
+      active.leftChar=vis;
+      mountPortrait(leftSlot,active.leftChar,true);
+      if(active.rightChar)mountPortrait(rightSlot,active.rightChar,false);
+    }else if(active.rightChar&&active.rightChar.name===vis.name){
+      active.rightChar=vis;
+      mountPortrait(rightSlot,active.rightChar,true);
+      if(active.leftChar)mountPortrait(leftSlot,active.leftChar,false);
+    }else if(!active.leftChar){
       active.leftChar=vis;
       mountPortrait(leftSlot,active.leftChar,true);
       if(active.rightChar)mountPortrait(rightSlot,active.rightChar,false);
@@ -870,7 +1148,7 @@
     const frame=root.querySelector('.hhl-talk-frame');
     frame.style.setProperty('--talk-accent',vis.color);
     frame.style.setProperty('--talk-trim',vis.trim);
-    frame.classList.toggle('is-narrator',vis.isNarrator);
+    frame.classList.toggle('is-narrator',!!vis.isThought);
 
     updateStageSlots(vis,mood);
 
@@ -884,7 +1162,7 @@
       moodEl.textContent=mood.tag||'';
       moodEl.hidden=!mood.tag;
     }
-    if(nameplate)nameplate.classList.toggle('narrator',vis.isNarrator);
+    if(nameplate)nameplate.classList.toggle('narrator',!!vis.isThought);
 
     root.querySelector('.hhl-talk-count').textContent=(index+1)+' / '+lines.length;
     root.querySelector('.hhl-talk-progress-fill').style.width=((index+1)/lines.length*100)+'%';
@@ -942,12 +1220,17 @@
     const a=active;
     const choices=a.root.querySelector('.hhl-talk-choices');
     const choicesWrap=a.root.querySelector('.hhl-vn-choices-wrap');
+    const hintEl=a.root.querySelector('.hhl-vn-choices-hint');
     const next=a.root.querySelector('.hhl-talk-next');
     const skip=a.root.querySelector('.hhl-talk-skip');
     if(skip)skip.hidden=true;
     next.hidden=true;
     choices.hidden=false;
     if(choicesWrap)choicesWrap.hidden=false;
+    if(hintEl){
+      hintEl.textContent=a.metaHint||'';
+      hintEl.hidden=!a.metaHint;
+    }
     choices.replaceChildren();
     if(!a.buttons.length){
       const b=document.createElement('button');
@@ -998,7 +1281,7 @@
     const frame=active.root.querySelector('.hhl-talk-frame');
     frame.style.setProperty('--talk-accent',vis.color);
     frame.style.setProperty('--talk-trim',vis.trim);
-    frame.classList.toggle('is-narrator',vis.isNarrator);
+    frame.classList.toggle('is-narrator',!!vis.isThought);
     updateStageSlots(vis,mood);
     active.root.querySelector('.hhl-talk-name').textContent=vis.name;
     active.root.querySelector('.hhl-talk-role').textContent=vis.role;
@@ -1084,7 +1367,8 @@
   }
 
   function show(title,lines,buttons,onDone){
-    if(!Array.isArray(lines)||!lines.length)lines=[{speaker:'Người dẫn chuyện',role:'Dẫn chuyện',text:String(title||'Bạn tiếp tục hành trình.')}];
+    const metaHint=lines?._metaHint||'';
+    if(!Array.isArray(lines)||!lines.length)lines=[{speaker:resolveProtagonistName(),role:'Nội tâm',text:String(title||'Ta tiếp tục bước đi.')}];
     removeOverlay();
     if(typeof S!=='undefined'&&S)S.open=true;
     const panel=$id('panel');if(panel)panel.hidden=true;
@@ -1118,7 +1402,7 @@
       '<div class="hhl-vn-stage">'+
         '<div class="hhl-vn-slot hhl-vn-slot-left"><div class="hhl-vn-aura"></div><div class="hhl-vn-figure"></div><span class="hhl-vn-char-shadow-label"></span></div>'+
         '<div class="hhl-vn-slot hhl-vn-slot-right"><div class="hhl-vn-aura"></div><div class="hhl-vn-figure"></div><span class="hhl-vn-char-shadow-label"></span></div>'+
-        '<div class="hhl-vn-choices-wrap" hidden><div class="hhl-vn-choices-title">✦ LỰA CHỌN CỦA NGƯƠI ✦</div><div class="hhl-talk-choices" hidden></div></div>'+
+        '<div class="hhl-vn-choices-wrap" hidden><div class="hhl-vn-choices-title">✦ LỰA CHỌN CỦA NGƯƠI ✦</div><div class="hhl-vn-choices-hint" hidden></div><div class="hhl-talk-choices" hidden></div></div>'+
       '</div>'+
       '<section class="hhl-talk-frame" role="dialog" aria-modal="true" aria-label="Đối thoại Visual Novel">'+
         '<div class="hhl-vn-nameplate"><span class="hhl-vn-name-orn">◆</span><b class="hhl-talk-name"></b><small class="hhl-talk-role"></small><span class="hhl-vn-mood" hidden></span></div>'+
@@ -1143,7 +1427,7 @@
     document.body.appendChild(root);
     root.querySelector('.hhl-vn-realm').textContent='✦ '+biome.label;
     root.querySelector('.hhl-talk-scene').textContent=String(title||'ĐỐI THOẠI');
-    active={root,lines,index:0,buttons:buttons||[],onDone,leftChar:null,rightChar:null,currentVoicePromise:null};
+    active={root,lines,metaHint,index:0,buttons:buttons||[],onDone,leftChar:null,rightChar:null,currentVoicePromise:null};
 
     // Pre-seed protagonist silhouette softly if they speak in this scene
     const hasProtag=lines.some(l=>resolveSpeakerVisual(l.speaker,l.role).isProtagonist);
@@ -1186,7 +1470,7 @@
       unlockAudioChannel();
       const status=root.querySelector('.hhl-talk-voice-status');
       if(status)status.hidden=false;
-      const line=active?.lines?.[active.index]||{speaker:'Người dẫn chuyện',role:'Kiểm tra giọng đọc'};
+      const line=active?.lines?.[active.index]||{speaker:resolveProtagonistName(),role:'Kiểm tra giọng đọc'};
       speakLine({speaker:line.speaker,role:'Kiểm tra giọng Việt',text:'Xin chào. Đây là giọng đọc tiếng Việt trong Hồng Hoang Lộ.'},true);
     };
     autoButton.onclick=e=>{
@@ -1263,7 +1547,7 @@
 
   window.HHLTalk={
     show,
-    quick:(title,speaker,role,text)=>show(title,[{speaker:speaker||'Người dẫn chuyện',role:role||'Nhặt được vật phẩm',text:text}],[]),
+    quick:(title,speaker,role,text)=>show(title,[{speaker:speaker||resolveProtagonistName(),role:role||'Ghi nhận',text:text}],[]),
     close:finishDialogue,
     forceClear:removeOverlay
   };
@@ -1325,7 +1609,7 @@
     '.hhl-vn-slot.mood-mystic{animation:hhlVnBreath 3.6s ease-in-out infinite}',
     '.hhl-vn-aura{position:absolute;bottom:14%;width:clamp(150px,22vw,240px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--char-accent,#c9a45c) 38%,transparent),transparent 68%);opacity:.55;transition:opacity .35s,transform .35s;pointer-events:none}',
     '.hhl-vn-figure{position:relative;display:flex;align-items:flex-end;justify-content:center;animation:hhlVnBreath 4.2s ease-in-out infinite}',
-    '.hhl-vn-figure img{height:clamp(185px,37vh,340px);width:auto;max-width:100%;object-fit:contain;object-position:center bottom;display:block}',
+    '.hhl-vn-figure img{height:clamp(195px,39vh,355px);width:auto;max-width:100%;object-fit:contain;object-position:center bottom;display:block}',
     '.hhl-vn-slot-left .hhl-vn-figure img{transform:scaleX(1)}',
     '.hhl-vn-char-shadow-label{display:none}',
     '.hhl-vn-stage.fx-intense{animation:hhlVnStageShake .34s ease}',
@@ -1335,9 +1619,11 @@
     '@keyframes hhlVnStageShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}45%{transform:translate(5px,-2px)}70%{transform:translate(-3px,1px)}}',
 
     /* Floating VN Choice Banners (Center Stage) */
-    '.hhl-vn-choices-wrap{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(6,10,14,.62),transparent 76%)}',
+    '.hhl-vn-choices-wrap{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(6,10,14,.66),transparent 78%)}',
     '.hhl-vn-choices-wrap[hidden]{display:none!important}',
     '.hhl-vn-choices-title{font:800 11px/1 Georgia,serif;letter-spacing:.22em;color:#f3d896;text-shadow:0 2px 10px #000;margin-bottom:2px}',
+    '.hhl-vn-choices-hint{max-width:600px;text-align:center;padding:5px 12px;border-radius:8px;background:rgba(18,22,26,.82);border:1px solid rgba(214,178,104,.35);color:#d8c8a2;font:600 11.5px/1.45 system-ui}',
+    '.hhl-vn-choices-hint[hidden]{display:none!important}',
     '.hhl-talk-choices{display:flex;flex-direction:column;gap:9px;width:min(620px,100%);max-height:54vh;overflow:auto;padding:2px}',
     '.hhl-talk-choices[hidden]{display:none!important}',
     '.hhl-talk-choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;min-height:46px;border-radius:11px;border:1px solid rgba(154,198,184,.58);background:linear-gradient(90deg,rgba(16,32,33,.94),rgba(20,25,30,.92) 72%,rgba(34,27,18,.92));color:#edf8f2;font:700 14px/1.38 Georgia,serif;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.12);transition:transform .16s,border-color .16s,box-shadow .16s,background .16s;animation:hhlChoiceIn .26s ease both}',

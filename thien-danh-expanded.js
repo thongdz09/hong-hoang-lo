@@ -49,28 +49,28 @@
   const V15_TASKS=[
     {id:'H1',hero:'Hàn Phong',chapter:0,local:1,title:'Thẻ Gỗ Không Tên',objective:'Tìm nguồn gốc tấm thẻ gỗ và xác định vì sao nó xuất hiện gần Chuông Khai Mạch.',
      opening:'Trong rễ cây cổ thụ có một thẻ gỗ đã bị cạo sạch tên. Hàn Phong nhận ra cách khắc thuộc về Họ Giữ Danh, nhưng không thể nhớ ai đã trao nó cho mình.',
-     dialogue:[['Hàn Phong','Kiếm tu · người nhận ra nét khắc','“Ta đã nhìn thấy kiểu khắc này trong mơ. Nó thuộc về một nơi mà ta không nhớ nổi.”'],['Liễu Nguyệt','Người nghe hồi âm','“Trên thẻ vẫn còn một tiếng gọi rất yếu. Nó không phải ký ức của cậu, mà là lời nhắn của người từng giữ nó.”']],
+     dialogue:[['Hàn Phong','Kiếm tu','“Khoan đã... dưới gốc cổ thụ này có một tấm thẻ gỗ bị cạo sạch tên. Nét đục ở mép gỗ... ta từng thấy trong mơ, nó là dấu của Họ Giữ Danh.”'],['Tàn Thanh','Người Giữ Nghi Lễ','“Đừng vội vứt đi. Thẻ mất chữ nhưng thớ gỗ vẫn giữ hơi người khắc—nghe kỹ xem, bên trong còn tiếng vọng rất yếu.”'],['Liễu Nguyệt','Người nghe hồi âm','“Trên thẻ vẫn còn một tiếng gọi mờ nhạt. Không phải ký ức của cậu, mà là lời nhắn người cũ cố gửi lại.”']],
      choices:[{id:'record',label:'Ghi lại vết khắc và nghe hồi âm trước',flag:'records',trust:2},{id:'private',label:'Giữ tấm thẻ bên mình, chưa để ai chạm vào',flag:'truth',trust:1}],reward:'Hàn Phong nhớ lại một câu dặn về việc lưu danh chứng, nhưng không khôi phục được ký ức gia đình.'},
     {id:'L1',hero:'Liễu Nguyệt',chapter:1,local:6,title:'Tiếng Gọi Trong Bình',objective:'Xác định giọng nói trong chiếc bình hồi âm.',
      opening:'Chiếc bình Liễu Nguyệt mang theo khẽ rung. Từ đáy bình vang lên một tiếng gọi rất nhỏ, bị ngắt quãng như truyền qua nhiều lớp nước.',
-     dialogue:[['Liễu Nguyệt','Y tu · người giữ bình hồi âm','“Đó là giọng Liễu An. Ta chắc chắn. Nhưng tiếng gọi không cho ta biết em đang ở đâu.”'],['Hàn Phong','Đồng đội','“Đừng ép chiếc bình trả lời. Có thể nó chỉ giữ được một phần âm thanh.”']],
+     dialogue:[['Liễu Nguyệt','Y tu · Người giữ bình','“Suỵt—chiếc bình vừa rung lên kìa! Dưới đáy có tiếng gọi rất nhỏ, đứt quãng như truyền qua mấy tầng nước... Là giọng Liễu An, ta không thể nghe nhầm!”'],['Tịch Lam','Sử quan trong chuông','“Đừng rót thêm linh lực ép nó nói tiếp. Tiếng gọi này chỉ là một mảnh hồi âm kẹt lại, không cho biết em cô đang ở đâu đâu.”'],['Hàn Phong','Đồng đội','“Cứ ghi lại từng nhịp trước đã. Ép chiếc bình quá tay khéo vỡ mất âm cuối đấy.”']],
      choices:[{id:'listen',label:'Lắng nghe và ghi lại từng âm tiết',flag:'records',trust:2},{id:'seal',label:'Niêm phong tạm thời để giữ tiếng gọi nguyên vẹn',flag:'pact',trust:1}],reward:'Bình hồi âm trở thành vật dẫn cho tuyến truyện của Liễu Nguyệt; chưa thể xác định vị trí Liễu An.'},
     {id:'T1',hero:'Thạch Cương',chapter:3,local:6,title:'Mười Ba Vết Khắc',objective:'Xác định vì sao phù văn có mười ba dấu chân trong khi hồ sơ chỉ ghi mười hai người bảo vệ.',
      opening:'Trên nền đá có mười ba dấu chân được khắc thành vòng. Bản ghi bên cạnh chỉ xác nhận mười hai người. Dấu cuối không có tên, nhưng Thạch Cương nhận ra vị trí của người đứng cạnh mình.',
-     dialogue:[['Thạch Cương','Thể tu · người giữ lời thề','“Ta nhớ có người đứng bên trái. Hồ sơ nói không có ai. Ta không muốn tự bịa ra một cái tên để lấp chỗ trống.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Dấu thứ mười ba không phải nét thừa. Nó đã bị xóa khỏi bản ghi sau khi trận pháp khép lại.”']],
+     dialogue:[['Thạch Cương','Thể tu · Người giữ lời thề','“Cúi xuống nền đá mà đếm đi—một vòng tròn mười ba dấu chân khắc sâu vào thạch trận! Thế mà bảng tên bên cạnh chỉ ghi đúng mười hai người!”'],['Người Gác Trạm','Nhân chứng Trấn Nhạc','“Chỗ trống ngay bên trái dấu chân ngài... nét đục còn sắc nguyên, đâu phải đá nứt tự nhiên.”'],['Tạ Vân Chi','Người đọc Thiên Đồ','“Dấu thứ mười ba không phải nét thừa. Ai đó đã gạch nó khỏi bản ghi ngay sau khi trận pháp khép lại.”']],
      choices:[{id:'trace',label:'Đối chiếu dấu chân với phù văn gốc',flag:'truth',trust:2},{id:'preserve',label:'Chép lại cả mười ba dấu, chưa kết luận danh tính',flag:'records',trust:1}],reward:'Thạch Cương nhớ lại mình từng tham gia một nghi thức tại Trấn Nhạc.'},
     {id:'D1',hero:'Diệm Linh',chapter:2,local:6,title:'Bản Vẽ Bị Thiêu',objective:'Tìm nguồn gốc mảnh bản vẽ có ký hiệu giống công thức Diệm Linh từng nghiên cứu.',
      opening:'Một mảnh bản vẽ cháy sém nằm dưới lớp rêu. Ký hiệu tuần hoàn trên đó giống một phần công thức Diệm Linh từng cải tiến, nhưng các đường dẫn năng lượng đã bị sửa theo hướng một chiều.',
-     dialogue:[['Diệm Linh','Người nghiên cứu lò luyện','“Đây là nét vẽ của một hệ thống cũ. Ta từng cải tiến một phần cấu trúc tương tự, nhưng không biết nó được dùng để làm gì.”'],['Thạch Cương','Người đặt giới hạn','“Không biết mục đích không xóa được trách nhiệm. Ta cần biết công thức đã gây ra điều gì.”']],
+     dialogue:[['Diệm Linh','Hỏa tu · Nhà nghiên cứu','“Góc giấy cháy dưới lớp rêu này... Mạch dẫn tuần hoàn vẽ trên đó giống hệt công thức năm xưa ta cải tiến! Nhưng ai đó đã bẻ hết đường hồi thành mạch một chiều!”'],['Cửu Đăng','Người Lưu Trữ','“Cô nương nhận ra nét vẽ của mình rồi chứ? Không biết người ta đem nó đi đâu không xóa được chuyện mạch này đã chạy suốt mấy chục năm.”'],['Thạch Cương','Người đặt giới hạn','“Trước khi kết luận ai sửa nó, ta cần biết chính xác công thức này đã gây ra chuyện gì.”']],
      choices:[{id:'compare',label:'Công khai bản vẽ để cả đội kiểm chứng',flag:'records',trust:2},{id:'hold',label:'Giữ bản vẽ, tìm thêm chứng cứ trước khi kết luận',flag:'truth',trust:1}],reward:'Đội xác định công thức của Diệm Linh có liên hệ với một hệ thống cổ; chưa thể kết luận nó là thiết kế hoàn chỉnh.'},
     {id:'V1',hero:'Tạ Vân Chi',chapter:5,local:6,title:'Bản Đồ Không Có Điểm Đến',objective:'Tìm lý do Thiên Đồ thay đổi khi Chuông Khai Mạch vang lên.',
      opening:'Thiên Đồ tự dịch chuyển các đường mực. Những con đường vốn không giao nhau bỗng cùng hướng về một khoảng trắng dưới Thanh Khâu.',
-     dialogue:[['Tạ Vân Chi','Người nhìn thấy các nhánh tương lai','“Bản đồ không chỉ đường đến một nơi. Nó đang chỉ ra một cấu trúc mà lịch sử đã bỏ quên.”'],['Hàn Phong','Người mang dấu vết Ô Trống','“Nếu nó muốn ta đi theo, ta càng cần biết ai đã vẽ đường.”']],
+     dialogue:[['Tạ Vân Chi','Trận sư · Người đọc Thiên Đồ','“Lạ thật... nét mực trên Thiên Đồ lại tự trôi rồi. Những nhánh vốn chẳng hề cắt nhau nay đều chĩa thẳng về một khoảng trắng dưới Thanh Khâu.”'],['Tịch Lam','Sử quan trong chuông','“Nó không chỉ đường đến một vùng đất đâu, Vân Chi—nó đang chỉ ra một phần kết cấu mà sử sách cố tình bỏ sót.”'],['Hàn Phong','Người mang dấu vết Ô Trống','“Nếu tấm bản đồ muốn kéo ta đi hướng ấy, ta càng phải biết ai là người cầm bút vẽ ra nó.”']],
      choices:[{id:'record',label:'Ghi lại mọi biến đổi của Thiên Đồ',flag:'records',trust:2},{id:'trace',label:'Lần theo điểm giao nhau trên bản đồ',flag:'truth',trust:1}],reward:'Vân Chi phát hiện Thiên Đồ có liên hệ với một cấu trúc cổ ở Thanh Khâu.'},
 
     {id:'H2',hero:'Hàn Phong',chapter:1,local:1,title:'Căn Nhà Không Có Người',objective:'Tìm danh chứng còn sót lại trong căn nhà được cho là thuộc về Họ Giữ Danh.',
      opening:'Căn nhà không có người ở, nhưng đồ vật vẫn được sắp xếp như thể chủ nhân chỉ vừa rời đi. Hồ sơ trong ngăn bàn đều trống. Một vỏ kiếm cũ khớp với thanh kiếm Hàn Phong đang mang; cạnh đó là chiếc ghế nhỏ bị lệch.',
-     dialogue:[['Hàn Phong','Kiếm tu','Hàn Phong vô thức sửa chiếc ghế. Cậu không nhớ nó thuộc về ai, nhưng bàn tay lại biết phải đặt chân ghế vào đâu.'],['Liễu Nguyệt','Y tu','“Đừng tự rút ký ức từ thẻ danh chứng. Nếu nó còn nối với Tầng Lõi, họ có thể lần theo dấu của chúng ta.”']],
+     dialogue:[['Hàn Phong','Kiếm tu','“Căn nhà này không có lấy một bóng người, ngăn kéo toàn giấy trắng... Vậy mà cái vỏ kiếm cũ trên bàn vừa khít lưỡi kiếm của ta. Khoan đã—tay ta vừa tự chỉnh chân chiếc ghế gỗ bị lệch kia như đã làm cả trăm lần...”'],['Tịch Lam','Sử quan trong chuông','“Bàn tay nhớ trước cả đầu óc đấy, Hàn Phong. Tấm thẻ danh chứng đặt cạnh vỏ kiếm còn ấm linh khí—nhưng chạm bừa vào nó có thể đánh động Tầng Lõi.”'],['Liễu Nguyệt','Y tu','“Đừng tự rút ký ức từ thẻ danh chứng. Nếu nó còn nối với Tầng Lõi, họ sẽ lần theo dấu của chúng ta ngay lập tức.”']],
      choices:[{id:'activate',label:'Kích hoạt thẻ danh chứng để lấy lại một mảnh ký ức',flag:'truth',trust:1,effect:'traceDebt'},{id:'compare',label:'Đối chiếu vỏ kiếm và hồ sơ mà không kích hoạt thẻ',flag:'records',trust:2}],reward:'Đội xác định gia tộc Hàn Phong từng lưu trữ dữ liệu danh chứng. Kích hoạt thẻ sẽ để lại dấu truy vết ở khu vực kế tiếp.'},
     {id:'L2',hero:'Liễu Nguyệt',chapter:1,local:7,title:'Một Ký Ức, Hai Người Giữ',objective:'Tìm cách khôi phục ký ức của Liễu An mà không làm tan hồi âm của linh hồn khác.',
      opening:'Một linh hồn trong băng đang giữ mảnh ký ức có giọng nói của Liễu An. Diệm Linh muốn đo cấu trúc trước khi can thiệp; Liễu Nguyệt muốn kéo em gái ra ngay.',
@@ -288,11 +288,14 @@
     }
   }
 
-  function v15StoryTag(text){return P_('p',text,'sm');}
+  function v15StoryTag(text){const p=P_('p',text,'sm');p.dataset.vnHint='1';return p;}
+  function v15Hint(text){const p=P_('p',text,'sm');p.dataset.vnHint='1';return p;}
   function v15DialogueNode(speaker,role,line){
     if(line===undefined){line=role;role='Đồng hành';}
+    const lead=S?.v12?.protagonist||'Hàn Phong';
+    const sp=speaker==='Nhân vật chính'?lead:(speaker||'Nhân vật');
     const box=document.createElement('section');box.className='v15-dialogue-line';
-    const b=document.createElement('b');b.textContent=speaker||'Nhân vật';
+    const b=document.createElement('b');b.textContent=sp;
     const small=document.createElement('small');small.textContent=role||'Đồng hành';
     const p=document.createElement('p');p.textContent=line||'';
     box.append(b,small,p);return box;
@@ -306,7 +309,7 @@
     const id=st.sceneQueue.shift();if(!id)return;
     const scene=V15_SCENES.find(x=>x.id===id);if(!scene)return;
     st.activeScene=id;v15Save();
-    const nodes=[P_('p',scene.tag,'sm'),...scene.lines.filter(l=>!V15_HEROES.includes(l[0])||v15PartyHasHero(l[0])).map(l=>v15DialogueNode(l[0],l[1]||'Đồng hành',l[2])),P_('p','Cảnh này đã được lưu vào biên niên sử. Lựa chọn trước đó vẫn được giữ nguyên.','sm')];
+    const nodes=[...scene.lines.filter(l=>!V15_HEROES.includes(l[0])||v15PartyHasHero(l[0])).map(l=>v15DialogueNode(l[0],l[1]||'Đồng hành',l[2])),v15Hint(scene.tag+' · Cảnh này đã được lưu vào Biên Niên.')];
     openPanel(scene.title,nodes,[{l:'Tiếp tục',f:()=>{
       const current=v15State();if(current){current.scenes.push(id);current.activeScene=null;}
       v15Save();closePanel();setTimeout(v15PlayNextScene,90);
@@ -425,15 +428,15 @@
     const {recruit,phase,story}=info;
     const stage=kind==='R'?(phase===0?'intro':'invitation'):kind==='U'?'witness':'proof';
     const title=stage==='intro'?'CUỘC GẶP ĐẦU':stage==='witness'?'LỜI KỂ CỦA NHÂN CHỨNG':stage==='proof'?'VẬT CHỨNG ĐƯỢC XÁC MINH':'LỜI MỜI ĐỒNG HÀNH';
-    const tag=stage==='intro'?'GẶP GỠ · CHƯA PHẢI ĐỒNG ĐỘI':stage==='witness'?'ĐIỀU TRA · NHÂN CHỨNG':stage==='proof'?'ĐIỀU TRA · ĐỐI CHIẾU VẬT CHỨNG':'KẾT GIAO · QUYẾT ĐỊNH TỰ NGUYỆN';
     const lines=story[stage]||[];
-    const nodes=[v15StoryTag('HÀNH TRÌNH KẾT GIAO · '+name.toUpperCase()+' · '+(phase+1)+'/4'),
-      v15StoryTag(tag),
+    const hintText=stage==='intro'?'Bước kế tiếp: tìm dấu W (Nhân chứng) trên bản đồ để kiểm chứng câu chuyện của '+name+'.':
+      stage==='witness'?'Bước kế tiếp: tìm dấu P (Vật chứng) để đối chiếu lời kể.':
+      stage==='proof'?'Vật chứng đã xác minh. Tìm dấu G để quay lại nói chuyện với '+name+'.':
+      'Kết giao hoàn tất bước chuẩn bị · Mời '+name+' gia nhập đội.';
+    const nodes=[
       ...lines.map(d=>v15DialogueNode(d[0]==='Nhân vật chính'?(S.v12.protagonist||'Nhân vật chính'):d[0],d[1],d[2])),
-      P_('p',stage==='intro'?'Cuộc gặp mới chỉ mở đầu câu chuyện. Hãy tìm dấu W (Nhân chứng) ở tầng kế tiếp hoặc trên bản đồ; nhân vật chưa gia nhập đội.':
-        stage==='witness'?'Lời kể chưa đủ. Hãy tìm dấu P (Vật chứng) để xác minh điều đã xảy ra.':
-        stage==='proof'?'Vật chứng đã được kiểm tra. Hãy tìm dấu G để quay lại nói chuyện với nhân vật và nghe quyết định cuối cùng.':
-        'Chỉ khi đã nghe nhân chứng, xác minh vật chứng và hiểu lựa chọn của họ, bạn mới có thể mời họ vào đội.','sm')];
+      v15Hint('Hành trình kết giao · '+name+' ('+(phase+1)+'/4) · '+hintText)
+    ];
     if(stage==='intro'){
       openPanel(title,nodes,[
         {l:'Ở lại tìm hiểu câu chuyện',f:()=>{
@@ -524,11 +527,8 @@
     const floor=S.floor||1,task=v15TaskAtFloor(floor);
     if(!task){S.marks[y][x]=null;paint();return;}
     const nodes=[
-      P_('p','TUYẾN NHÂN VẬT · '+task.hero.toUpperCase()+' · '+task.id,'sm'),
-      P_('p',task.opening,'item'),
       ...task.dialogue.filter(d=>!V15_HEROES.includes(d[0])||v15PartyHasHero(d[0])).map(d=>v15DialogueNode(d[0],d[1],d[2])),
-      P_('p','Mục tiêu: '+task.objective,'sm'),
-      P_('p','Lựa chọn này sẽ được lưu vào hồ sơ nhân vật và có thể ảnh hưởng đến điều kiện kết thúc.','sm')
+      v15Hint('Tuyến '+task.hero+' · '+task.objective)
     ];
     openPanel(task.title,nodes,task.choices.map(choice=>({l:choice.label,f:()=>v15CompleteTask(task,choice,x,y)})));
     // Bind the story-choice buttons explicitly after rendering. This prevents stale
@@ -609,8 +609,8 @@
   v12OpenReverseName=function(){
     if(!v15State()?.reverseNameConsent){
       openPanel('CHƯA ĐỦ ĐỒNG THUẬN',[
-        P_('p','Nghi Thức Phản Danh không thể chỉ dựa vào quyền truy cập Tầng Lõi. Ít nhất một đồng đội phải hiểu cái giá và tự nguyện đồng thuận.','item'),
-        P_('p','Hãy hoàn thành tuyến Hàn Phong hoặc Lời Thề Mở của Thạch Cương để ghi nhận sự đồng thuận.','sm')
+        v15DialogueNode('Tạ Huyền','Kiến trúc sư Tầng Lõi','“Nghi Thức Phản Danh không thể tự ý khởi động chỉ vì ngươi mở được Tầng Lõi. Phải có ít nhất một đồng đội hiểu rõ cái giá và tự nguyện gật đầu đồng thuận cùng ngươi.”'),
+        v15Hint('Cần hoàn thành tuyến Hàn Phong (H3/H4) hoặc Lời Thề Mở của Thạch Cương (T4) để ghi nhận đồng thuận.')
       ],[
         {l:'Quay lại Tầng Lõi',f:v12CoreReveal},
         {l:'Rời Tầng Lõi để điều tra',f:()=>{if(S?.v9)S.v9.pending=null;closePanel();v15Save();}}
@@ -899,11 +899,10 @@
   }
   function v15ReplayTask(taskId){
     const task=V15_TASKS.find(t=>t.id===taskId);if(!task||v15TaskDone(task.id))return;
-    const nodes=[P_('p','HỒ SƠ NHIỆM VỤ · '+task.hero.toUpperCase()+' · '+task.id,'sm'),
-      P_('p',task.opening,'item'),
+    const nodes=[
       ...task.dialogue.filter(d=>!V15_HEROES.includes(d[0])||v15PartyHasHero(d[0])).map(d=>v15DialogueNode(d[0],d[1],d[2])),
-      P_('p','Mục tiêu: '+task.objective,'sm'),
-      P_('p','Đây là bản ghi được mở lại để tránh bỏ lỡ nhiệm vụ trong bản lưu cũ. Lựa chọn vẫn có hệ quả và sẽ được lưu vào biên niên.','sm')];
+      v15Hint('Hồ sơ tuyến '+task.hero+' · '+task.objective)
+    ];
     openPanel(task.title,nodes,task.choices.map(choice=>({l:choice.label,f:()=>v15CompleteTask(task,choice,undefined,undefined)})));
   }
   function v15ExplainGate(missing){
