@@ -88,13 +88,17 @@ Một lượt chơi vận hành theo chu trình:
 | `cutscene.js` | Lớp hiệu ứng điện ảnh cho các cảnh kỹ năng/tuyệt kỹ (đồng bộ theo tốc độ trận) |
 | `story-rules.js` | Các quy tắc nhất quán bổ sung theo `story.md` (mục 1, 6–8) |
 | `gameplay-update-v20.js` | Bản cập nhật V20: nhạc nền cổ phong động, Tự đánh thông minh & phím tắt `1–6`, La bàn Đạo Lộ BFS, dự báo Khắc chế/Phản ứng Tứ Tượng, túi đồ tự mặc tối ưu/phân giải nhanh và Toast thành tựu |
+| `presentation-v21.css` | Hệ thống trình bày V21 (*Hắc Sơn Mặc Ngọc*): phông chữ Việt cổ phong, bố cục 2 cột không tràn màn hình desktop/mobile, chiến trường sơn thủy và hộp thoại chân dung |
+| `audio-studio-v21.js` | Động cơ âm thanh cổ phong V21 (*Thiên Âm Cổ Vận*): hồi âm stereo hall reverb, Cổ Cầm/Đàn Tranh Karplus-Strong, Sáo Trúc vibrato, Chuông Ngọc, Trống Chiến, âm thanh môi trường 7 bí cảnh, hiệu ứng SFX nhiều lớp và bộ cân chỉnh âm lượng |
+| `presentation-v21.js` | Tầng tích hợp hình ảnh V21: nền 7 bí cảnh vẽ tay + hạt khí quyển Canvas 2D động, chân dung đồng hành/đối thoại/tuyệt kỹ, bộ icon SVG đồng bộ, nâng cấp bản đồ 2.5D & biểu tượng pháp bảo |
+| `assets/` | Kho tranh vẽ tay tối ưu WebP: key art màn hình chính, 7 chiến trường bí cảnh (`assets/bg/`) và chân dung 5 nhân vật chính, Người dẫn chuyện, Nhân chứng, Cổ nhân (`assets/portraits/`) |
 | `narrative.js` | Tệp cốt truyện V1 đời cũ (không còn nạp trong `index.html` để tránh xung đột với V15/V16) |
 | `story.md` | Hồ sơ cốt truyện, thế giới, nhân vật và các kết thúc |
 | `cot-truyen.patch` | Patch gốc từ hồ sơ người dùng; dùng để đối chiếu |
 
 ### Lưu ý về thứ tự tải script
 
-Các script được nạp ở cuối `index.html` theo thứ tự phụ thuộc: `progressive-party.js` → `cutscene.js` → `thien-danh-v16.js` → `thien-danh-expanded.js` → `dialogue-ui.js` → `codex.js` → `story-rules.js` → `gameplay-update-v20.js`. Không nạp lại `narrative.js` (V1 cũ) vì sẽ xung đột dấu bản đồ và trạng thái mở thoại với V15/V16.
+Các script được nạp ở cuối `index.html` theo thứ tự phụ thuộc: `progressive-party.js` → `cutscene.js` → `thien-danh-v16.js` → `thien-danh-expanded.js` → `dialogue-ui.js` → `codex.js` → `story-rules.js` → `gameplay-update-v20.js` → `audio-studio-v21.js` → `presentation-v21.js`. Không nạp lại `narrative.js` (V1 cũ) vì sẽ xung đột dấu bản đồ và trạng thái mở thoại với V15/V16.
 
 ## Đóng góp và báo lỗi
 

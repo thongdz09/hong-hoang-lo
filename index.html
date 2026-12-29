@@ -7,7 +7,10 @@
 <title>Hồng Hoang Lộ · Thiên Danh Biến</title>
 <meta name="description" content="Hồng Hoang Lộ · Roguelike tu tiên pha cốt truyện Thiên Danh Biến qua bảy khu vực.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161b18'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23d8b46c' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' font-family='serif' fill='%23f5d996'%3E%E9%81%93%3C/text%3E%3C/svg%3E">
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/bg/title-keyart.webp">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#efe6d2;--panel:#e2d6bb;--ink:#2a2116;--acc:#9c2f22;--gold:#8a6a2c;--hp:#a8432e;--en:#b98b2e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f0d0b;--panel:#1d1915;--ink:#e9e0cc;--acc:#c4452f;--gold:#c9a45c;--hp:#c4452f;--en:#c9a45c}}
@@ -10326,11 +10329,17 @@ cutIn=async function(src,name,skill,col,ms,target,mode){
       if(big&&t<.16){const q=t/.16,bH=Math.min(W*.46,H*.36),bW=bH*2.3,top=H/2-bH/2,sk=bH*.18;
         g.fillStyle='#030205';g.fillRect(0,0,W,H);g.save();g.beginPath();g.moveTo(0,top+sk);g.lineTo(W,top-sk*.3);g.lineTo(W,top+bH-sk);g.lineTo(0,top+bH+sk*.3);g.clip();
         g.fillStyle=p[1];g.fillRect(0,0,W,H);
+        const paintedEye=window.HHL_PORTRAIT_CACHE&&window.HHL_PORTRAIT_CACHE[i];
         const s=1.04+q*.12,dw=bW*s,dh=bH*s,ex=(W-dw)/2+(1-sm(q*3))*W*.6,ey=(H-dh)/2,lid=part(key,'ey');
-        const crop=im=>g.drawImage(im,im.width*.385,im.height*.265,im.width*.23,im.height*.1,ex,ey,dw,dh);
-        crop(img);if(q<.55&&lid.naturalWidth)crop(lid);
+        if(paintedEye&&paintedEye.complete&&paintedEye.naturalWidth){
+          const pw=Math.max(W*1.04,dw*1.15),ph=dh*1.15,px=(W-pw)/2+(1-sm(q*3))*W*.35,py=(H-ph)/2;
+          g.drawImage(paintedEye,paintedEye.naturalWidth*.16,paintedEye.naturalHeight*.24,paintedEye.naturalWidth*.68,paintedEye.naturalHeight*.22,px,py,pw,ph);
+        }else{
+          const crop=im=>g.drawImage(im,im.width*.385,im.height*.265,im.width*.23,im.height*.1,ex,ey,dw,dh);
+          crop(img);if(q<.55&&lid.naturalWidth)crop(lid);
+        }
         g.globalAlpha=.35;for(let k=0;k<16;k++){const ly=top+v11Rand(k)*bH,lx=W-((v11Rand(k+5)+t*14)%1)*W*1.6;v11Line(g,lx,ly,lx+W*.35,ly,p[3],1.5);}g.globalAlpha=1;
-        if(q>.55){const f=Math.sin(cl((q-.55)/.45)*Math.PI);g.globalCompositeOperation='lighter';for(const n of[.31,.7]){const u=ex+dw*n,v=ey+dh*.52;v11Glow(g,u,v,bH*.16*f,p[2]);v11Line(g,u-bW*.2*f,v,u+bW*.2*f,v,'#fff',2);v11Line(g,u,v-bH*.3*f,u,v+bH*.3*f,'#fff',1.5);}g.globalCompositeOperation='source-over';}
+        if(q>.55){const f=Math.sin(cl((q-.55)/.45)*Math.PI);g.globalCompositeOperation='lighter';for(const n of[.36,.64]){const u=ex+dw*n,v=ey+dh*.52;v11Glow(g,u,v,bH*.16*f,p[2]);v11Line(g,u-bW*.2*f,v,u+bW*.2*f,v,'#fff',2);v11Line(g,u,v-bH*.3*f,u,v+bH*.3*f,'#fff',1.5);}g.globalCompositeOperation='source-over';}
         g.restore();v11Line(g,0,top+sk,W,top-sk*.3,p[3],3);v11Line(g,0,top+bH+sk*.3,W,top+bH-sk,p[3],3);}
       // tên chiêu đập xuống
       if(big&&t>I+.06){const q=sm((t-I-.06)/.09),fs=Math.min(W*.095,56);g.save();g.translate(W/2,H*.8);g.scale(2.4-1.4*q,2.4-1.4*q);g.globalAlpha=q*cl((1-t)*12);g.font='900 '+fs+'px serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=fs*.16;g.strokeStyle=p[0];g.strokeText(skill,0,0,W*.92);g.shadowColor=p[2];g.shadowBlur=24;g.fillStyle=p[3];g.fillText(skill,0,0,W*.92);g.restore();}
@@ -11404,6 +11413,9 @@ body:has(#battle:not([hidden])).v9-active.game-started .wrap{padding-top:8px!imp
   #start-screen .start-portrait{width:54px!important;height:54px!important}
 }
 </style>
+<link rel="stylesheet" href="presentation-v21.css?v=hhl-v21b-20261229">
+<script src="audio-studio-v21.js?v=hhl-v21b-20261229"></script>
+<script src="presentation-v21.js?v=hhl-v21b-20261229"></script>
 </body>
 
 

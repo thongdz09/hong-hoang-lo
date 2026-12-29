@@ -28,22 +28,38 @@ const ring=(g,x,y,r,w,col,sy=1)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();
 const dot=(g,x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU);g.fill()};
 
 function intro(img,name,skill,col,ult){return(g,W,H,t)=>{
-  const S=Math.min(W,H),e=out(t*2.2),x=W*.5,y=H*.43;
-  g.fillStyle='#05060cee';g.fillRect(0,0,W,H);
-  g.globalAlpha=.3;g.fillStyle=col;g.beginPath();
-  g.moveTo(0,H*.68);g.lineTo(W*e,H*.2);g.lineTo(W*e,H*.52);g.lineTo(0,H);g.fill();g.globalAlpha=1;
-  for(let i=0;i<50;i++){const px=(rnd(i)*W+t*W*(2+rnd(i+9)*3))%(W*1.4)-W*.2;line(g,px,rnd(i+5)*H,px+S*.2,rnd(i+5)*H,1+rnd(i+2)*2,'#ffffff40')}
-  g.shadowColor=col;g.shadowBlur=18;
-  for(let k=0;k<(ult?3:2);k++)ring(g,x,y,S*(.25+k*.08)*e,2,col);
-  g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.font=`${S*.06}px serif`;
-  [...'☰☱☲☳☴☵☶☷'].forEach((c,i)=>{const a=i*TAU/8+t*2;g.fillText(c,x+Math.cos(a)*S*.37*e,y+Math.sin(a)*S*.37*e)});
-  if(img.complete&&img.naturalWidth){const h=S*(.68+t*.08),w=h*img.naturalWidth/img.naturalHeight;g.drawImage(img,x-w/2-(1-e)*W,y-h/2,w,h)}
-  for(let i=0;i<60;i++){const q=(t*2+rnd(i))%1,a=rnd(i+7)*TAU,r=S*.6*(1-q);dot(g,x+Math.cos(a)*r,y+Math.sin(a)*r,q*4,col)}
-  g.font=`900 ${Math.min(S*.09,W*1.5/skill.length)}px serif`;
+  const S=Math.min(W,H),e=out(t*2.2),x=W*.5,y=H*.44;
+  g.fillStyle='#06080af0';g.fillRect(0,0,W,H);
+  g.globalAlpha=.26;g.fillStyle=col;g.beginPath();
+  g.moveTo(0,H*.72);g.lineTo(W*e,H*.18);g.lineTo(W*e,H*.56);g.lineTo(0,H);g.fill();g.globalAlpha=1;
+  for(let i=0;i<50;i++){const px=(rnd(i)*W+t*W*(2+rnd(i+9)*3))%(W*1.4)-W*.2;line(g,px,rnd(i+5)*H,px+S*.22,rnd(i+5)*H,1+rnd(i+2)*1.8,'#ffecc230')}
+  g.shadowColor=col;g.shadowBlur=22;
+  for(let k=0;k<(ult?3:2);k++)ring(g,x,y,S*(.28+k*.085)*e,1.8,col);
+  g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.font=`${S*.055}px serif`;
+  [...'☰☱☲☳☴☵☶☷'].forEach((c,i)=>{const a=i*TAU/8+t*1.8;g.fillText(c,x+Math.cos(a)*S*.40*e,y+Math.sin(a)*S*.40*e)});
+  if(img.complete&&img.naturalWidth){
+    const h=S*(.66+t*.06),w=h*img.naturalWidth/img.naturalHeight;
+    const dx=x-w/2-(1-e)*W*.55,dy=y-h/2;
+    g.save();
+    g.beginPath();
+    g.roundRect(dx,dy,w,h,18);
+    g.clip();
+    g.drawImage(img,dx,dy,w,h);
+    const fade=g.createLinearGradient(0,dy,0,dy+h);
+    fade.addColorStop(0,'rgba(6,8,10,0.18)');
+    fade.addColorStop(0.68,'rgba(6,8,10,0)');
+    fade.addColorStop(1,'rgba(6,8,10,0.72)');
+    g.fillStyle=fade;g.fillRect(dx,dy,w,h);
+    g.restore();
+    g.strokeStyle=col;g.lineWidth=2.5;
+    g.beginPath();g.roundRect(dx,dy,w,h,18);g.stroke();
+  }
+  for(let i=0;i<55;i++){const q=(t*2+rnd(i))%1,a=rnd(i+7)*TAU,r=S*.58*(1-q);dot(g,x+Math.cos(a)*r,y+Math.sin(a)*r,q*3.5,col)}
+  g.font=`700 ${Math.min(S*.092,W*1.45/Math.max(6,skill.length))}px "Cormorant Garamond","Noto Serif",serif`;
   const cw=[...skill].map(c=>g.measureText(c).width);let cx=x-cw.reduce((a,b)=>a+b,0)/2;
-  [...skill].forEach((c,i)=>{const p=out(t*5-1-i*.08);if(p>0){const yy=H*.8-(1-p)*S*.2;g.globalAlpha=p;g.lineWidth=6;g.strokeStyle='#000';g.strokeText(c,cx+cw[i]/2,yy);g.fillStyle='#fff7df';g.fillText(c,cx+cw[i]/2,yy)}cx+=cw[i]});
-  g.globalAlpha=1;g.font=`600 ${S*.04}px serif`;g.fillStyle=col;g.fillText(name,x,H*.88);
-  if(ult&&t>.9){g.globalAlpha=(t-.9)*10;g.fillStyle='#fff';g.fillRect(0,0,W,H)}
+  [...skill].forEach((c,i)=>{const p=out(t*5-1-i*.08);if(p>0){const yy=H*.82-(1-p)*S*.16;g.globalAlpha=p;g.lineWidth=6;g.strokeStyle='#050608';g.strokeText(c,cx+cw[i]/2,yy);g.fillStyle='#fff4d6';g.fillText(c,cx+cw[i]/2,yy)}cx+=cw[i]});
+  g.globalAlpha=1;g.font=`600 ${S*.036}px "Be Vietnam Pro","Noto Serif",sans-serif`;g.fillStyle='#e5c782';g.fillText(name.toUpperCase(),x,H*.90);
+  if(ult&&t>.9){g.globalAlpha=(t-.9)*10;g.fillStyle='#fff6df';g.fillRect(0,0,W,H)}
 }}
 
 /* Tuyệt chiêu riêng: 0 kiếm, 1 sen thủy, 2 núi, 3 hỏa, 4 trận đồ */
@@ -83,7 +99,9 @@ cutIn=async function(src,name,skill,col,ms,target,mode){
   const k=HEROES.findIndex(h=>h.n===name);
   const speed=Number(globalThis.HHL9_SPEED)||2;
   if(k<0||(mode!=='skill'&&mode!=='ult')||speed>=4||matchMedia('(prefers-reduced-motion: reduce)').matches)return base.apply(this,arguments);
-  const ult=mode==='ult',img=new Image();img.src=src;skipped=false;
+  const ult=mode==='ult',img=new Image();
+  const paintedSrc=typeof window.HHL_HERO_PORTRAIT==='function'?window.HHL_HERO_PORTRAIT(k):src;
+  img.src=paintedSrc||src;skipped=false;
   const scale=Math.max(1,speed);
   const L=layer();
   try{
