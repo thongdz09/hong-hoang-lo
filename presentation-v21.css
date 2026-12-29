@@ -1,0 +1,1860 @@
+/* ============================================================================
+ * Hồng Hoang Lộ · V21 Presentation Overhaul ("Hắc Sơn Mặc Ngọc")
+ * Hệ thống giao diện cổ phong Thủy Mặc · Sơn Mài · Ngọc Bích · Kim Cổ
+ * Không phá vỡ cấu trúc DOM lõi hay logic lưu trữ / chiến đấu.
+ * ========================================================================== */
+
+:root {
+  --v21-font-display: "Cormorant Garamond", "Playfair Display", "Noto Serif", Georgia, serif;
+  --v21-font-ui: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --v21-font-story: "Noto Serif", Georgia, "Times New Roman", serif;
+
+  --v21-ink-0: #090b0c;
+  --v21-ink-1: #111415;
+  --v21-ink-2: #181c1d;
+  --v21-lacquer: #1d1610;
+  --v21-lacquer-2: #281e15;
+  --v21-parchment: #f3ead6;
+  --v21-parchment-dim: #bfb296;
+  --v21-muted: #8f846f;
+
+  --v21-gold: #d9b56a;
+  --v21-gold-bright: #f4da9b;
+  --v21-gold-dim: rgba(217, 181, 106, 0.28);
+  --v21-gold-line: rgba(217, 181, 106, 0.22);
+
+  --v21-jade: #5ea58d;
+  --v21-jade-bright: #9be0c8;
+  --v21-cinnabar: #b94432;
+  --v21-cinnabar-bright: #e46650;
+  --v21-azure: #5ea2c9;
+
+  --v21-radius-sm: 8px;
+  --v21-radius-md: 12px;
+  --v21-radius-lg: 16px;
+  --v21-shadow-deep: 0 18px 48px rgba(0, 0, 0, 0.65);
+  --v21-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* --- Global Typography & Surface Reset (Overrides V11 Segoe UI !important) --- */
+html, body {
+  background-color: var(--v21-ink-0) !important;
+  color: var(--v21-parchment) !important;
+}
+
+body, button, input, select, textarea, dialog, #panel .pc, #panel .pc * {
+  font-family: var(--v21-font-ui) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-image:
+    var(--v21-grain),
+    radial-gradient(ellipse at 50% -10%, rgba(74, 54, 30, 0.34), transparent 52%),
+    radial-gradient(ellipse at 12% 95%, rgba(30, 56, 48, 0.24), transparent 46%),
+    linear-gradient(180deg, #0d1011 0%, #090b0c 100%) !important;
+  background-attachment: fixed !important;
+}
+
+h1, h2, .start-title, .menu-heading, #panel #ptitle, .v11-cinema-title strong,
+.hhl-talk-name, .hhl-codex-card h2, #banner, .worldtxt b, #zone-name {
+  font-family: var(--v21-font-display) !important;
+  font-weight: 700 !important;
+}
+
+.hhl-talk-text, .hhl-codex-body, .log, #blog, .start-subtitle {
+  font-family: var(--v21-font-story) !important;
+}
+
+/* Custom crisp SVG icon span inside buttons */
+.hhl-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--v21-gold-bright);
+  opacity: 0.92;
+}
+.hhl-ico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hhl-btn-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+/* Tactile button craftsmanship */
+button {
+  transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.2s ease, background 0.18s ease, filter 0.16s ease !important;
+}
+button:hover:not(:disabled) {
+  border-color: rgba(244, 218, 155, 0.65);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: rgba(8, 10, 11, 0.55); }
+::-webkit-scrollbar-thumb {
+  background: rgba(217, 181, 106, 0.28);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(217, 181, 106, 0.48); }
+
+/* ============================================================================
+ * 1. START / HOME / SAVE / SETTINGS / CHARACTER SELECTION SCREENS
+ * ========================================================================== */
+#start-screen {
+  background:
+    linear-gradient(180deg, rgba(7, 9, 10, 0.58) 0%, rgba(9, 11, 12, 0.72) 48%, rgba(7, 8, 9, 0.92) 100%),
+    url("assets/bg/title-keyart.webp") center center / cover no-repeat !important;
+  overflow-x: hidden;
+}
+
+#start-screen::before {
+  inset: 14px !important;
+  border: 1px solid rgba(217, 181, 106, 0.20) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.65);
+  z-index: 1;
+}
+#start-screen::after {
+  inset: 22px !important;
+  border: 1px solid rgba(217, 181, 106, 0.08) !important;
+  border-radius: 11px !important;
+  z-index: 1;
+}
+
+#v21-start-particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.78;
+}
+
+#start-screen .start-shell {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 1180px) !important;
+  max-width: 1180px !important;
+  padding: 12px 18px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#start-screen .start-heading {
+  gap: 4px !important;
+  margin-bottom: 2px;
+}
+
+#start-screen .start-seal {
+  width: 52px !important;
+  height: 52px !important;
+  font-family: var(--v21-font-display) !important;
+  font-size: 26px !important;
+  border: 1.5px solid rgba(244, 218, 155, 0.78) !important;
+  outline: 1px solid rgba(217, 181, 106, 0.25) !important;
+  outline-offset: 5px !important;
+  background: radial-gradient(circle at 35% 30%, #3d2c19, #120e0a 78%) !important;
+  box-shadow: 0 0 28px rgba(217, 181, 106, 0.28), inset 0 0 14px rgba(0, 0, 0, 0.65);
+  margin-bottom: 8px !important;
+}
+
+#start-screen .start-kicker {
+  font-family: var(--v21-font-ui) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.28em !important;
+  color: var(--v21-gold) !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+#start-screen .start-title {
+  font-size: clamp(38px, 5.2vw, 62px) !important;
+  letter-spacing: 0.14em !important;
+  line-height: 1.08 !important;
+  color: var(--v21-gold-bright) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--v21-gold-bright) !important;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.92), 0 0 36px rgba(217, 181, 106, 0.26) !important;
+  filter: none !important;
+}
+
+#start-screen .start-subtitle {
+  font-size: clamp(13px, 1.35vw, 15.5px) !important;
+  letter-spacing: 0.16em !important;
+  color: #ddd0b3 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+#start-screen .start-divider {
+  margin: 12px auto 14px !important;
+  width: min(420px, 72%) !important;
+}
+
+/* Home, Save & Settings glass-lacquer monolith */
+#start-screen .menu-view {
+  width: min(100%, 580px) !important;
+  max-width: 580px !important;
+  padding: clamp(18px, 2.4vw, 28px) !important;
+  border: 1px solid rgba(217, 181, 106, 0.34) !important;
+  border-radius: 16px !important;
+  background:
+    var(--v21-grain),
+    linear-gradient(160deg, rgba(24, 21, 17, 0.86) 0%, rgba(12, 14, 15, 0.93) 100%) !important;
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 236, 190, 0.12),
+    inset 0 0 0 1px rgba(217, 181, 106, 0.08) !important;
+}
+
+#start-screen .menu-heading {
+  font-size: clamp(22px, 2.5vw, 30px) !important;
+  color: var(--v21-gold-bright) !important;
+  letter-spacing: 0.04em !important;
+  margin: 6px 0 8px !important;
+}
+
+#start-screen .menu-intro {
+  color: var(--v21-parchment-dim) !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  margin-bottom: 18px !important;
+}
+
+#start-screen .start-menu-actions {
+  width: min(100%, 360px) !important;
+  max-width: 360px !important;
+  gap: 10px !important;
+  margin: 16px auto 10px !important;
+}
+
+#start-screen .start-begin {
+  border-radius: 10px !important;
+  letter-spacing: 0.06em !important;
+  font-weight: 600 !important;
+  font-size: 14.5px !important;
+}
+
+#start-screen .menu-primary,
+#start-screen #start-begin {
+  background: linear-gradient(180deg, #a63d2b 0%, #762519 65%, #511810 100%) !important;
+  border: 1px solid rgba(244, 210, 134, 0.75) !important;
+  color: #fff4d8 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.28),
+    0 8px 24px rgba(130, 38, 24, 0.45) !important;
+}
+#start-screen .menu-primary:hover:not(:disabled),
+#start-screen #start-begin:hover:not(:disabled) {
+  background: linear-gradient(180deg, #bc4834 0%, #892c1e 65%, #5e1d13 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 210, 0.35),
+    0 10px 28px rgba(185, 68, 50, 0.55) !important;
+  transform: translateY(-1px);
+}
+
+#start-screen .menu-secondary {
+  background: linear-gradient(180deg, rgba(46, 38, 29, 0.92), rgba(24, 21, 18, 0.96)) !important;
+  border: 1px solid rgba(217, 181, 106, 0.34) !important;
+  color: var(--v21-parchment) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.08), 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+#start-screen .menu-secondary:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(64, 52, 37, 0.95), rgba(32, 27, 21, 0.98)) !important;
+  border-color: rgba(244, 218, 155, 0.65) !important;
+}
+
+/* Fix alignment of Export/Import save buttons on Save screen */
+#start-save-menu .v9-tools {
+  justify-content: center !important;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(217, 181, 106, 0.16);
+  gap: 10px !important;
+}
+#start-save-menu .v9-tools button {
+  min-width: 148px;
+  background: rgba(18, 22, 22, 0.85) !important;
+  border: 1px solid rgba(217, 181, 106, 0.32) !important;
+  border-radius: 8px !important;
+  color: var(--v21-parchment-dim) !important;
+  font-size: 12.5px !important;
+}
+#start-save-menu .v9-tools button:hover {
+  border-color: var(--v21-gold) !important;
+  color: var(--v21-gold-bright) !important;
+}
+
+/* Audio Mixer in Settings */
+.v21-mixer {
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid rgba(217, 181, 106, 0.24);
+  border-radius: 10px;
+  background: rgba(10, 12, 13, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v21-mixer-title {
+  font-family: var(--v21-font-display) !important;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: var(--v21-gold-bright);
+  border-bottom: 1px solid rgba(217, 181, 106, 0.15);
+  padding-bottom: 6px;
+}
+.v21-slider-row {
+  display: grid;
+  grid-template-columns: minmax(145px, 1.1fr) minmax(100px, 1.4fr) 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--v21-parchment-dim);
+}
+.v21-slider-row b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--v21-gold-bright);
+  font-size: 12px;
+}
+.v21-slider-row input[type="range"] {
+  accent-color: var(--v21-gold);
+  width: 100%;
+  cursor: pointer;
+}
+
+/* --- Character Selection Showcase (Fits 100% cleanly at 1280x800!) --- */
+#start-screen:has(#start-selection:not([hidden])) .start-heading {
+  flex-direction: row !important;
+  justify-content: center;
+  gap: 14px !important;
+  margin-bottom: 0;
+}
+#start-screen:has(#start-selection:not([hidden])) .start-seal {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 19px !important;
+  margin: 0 !important;
+  outline-offset: 3px !important;
+}
+#start-screen:has(#start-selection:not([hidden])) .start-title {
+  font-size: clamp(26px, 3vw, 36px) !important;
+}
+#start-screen:has(#start-selection:not([hidden])) .start-kicker,
+#start-screen:has(#start-selection:not([hidden])) .start-subtitle,
+#start-screen:has(#start-selection:not([hidden])) .start-divider {
+  display: none !important;
+}
+
+#start-screen #start-selection.menu-view {
+  width: min(100%, 1150px) !important;
+  max-width: 1150px !important;
+  padding: 16px 20px 16px !important;
+  margin-top: 10px;
+}
+
+#start-selection .start-section-head {
+  margin-bottom: 12px !important;
+  align-items: center;
+}
+#start-selection .start-section-head h2 {
+  font-size: clamp(22px, 2.2vw, 28px) !important;
+  margin: 2px 0 2px !important;
+}
+#start-selection .start-instruction {
+  font-size: 12.5px !important;
+  color: var(--v21-parchment-dim) !important;
+}
+
+#start-selection .start-heroes {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+#start-selection .start-hero {
+  position: relative;
+  padding: 0 !important;
+  border: 1px solid rgba(217, 181, 106, 0.24) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(180deg, #1b1815 0%, #101213 100%) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45) !important;
+  outline: none;
+}
+
+#start-selection .start-hero:hover {
+  border-color: rgba(244, 218, 155, 0.62) !important;
+  transform: translateY(-4px) !important;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.62) !important;
+}
+
+#start-selection .start-hero:focus-visible {
+  outline: 2px solid var(--v21-gold-bright) !important;
+  outline-offset: 2px;
+}
+
+#start-selection .start-hero.selected {
+  border: 1.5px solid var(--v21-gold-bright) !important;
+  background: linear-gradient(180deg, #272017 0%, #141310 100%) !important;
+  box-shadow:
+    0 0 0 1px rgba(244, 218, 155, 0.35),
+    0 14px 36px rgba(217, 181, 106, 0.22),
+    0 14px 32px rgba(0, 0, 0, 0.68) !important;
+  transform: translateY(-3px);
+}
+
+#start-selection .start-hero-mark {
+  top: 9px !important;
+  right: 9px !important;
+  z-index: 4;
+  width: 24px !important;
+  height: 24px !important;
+  background: rgba(11, 13, 14, 0.78) !important;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(217, 181, 106, 0.45) !important;
+}
+#start-selection .start-hero.selected .start-hero-mark {
+  background: linear-gradient(180deg, #f3d792, #a87b33) !important;
+  border-color: #fff2cc !important;
+  color: #1c1307 !important;
+}
+
+#start-selection .v21-hero-el-pill {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 4;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: rgba(10, 12, 13, 0.78);
+  border: 1px solid var(--hero-el, #d9b56a);
+  color: #f6ecd7;
+  backdrop-filter: blur(4px);
+}
+
+#start-selection .start-portrait {
+  position: relative;
+  width: 100% !important;
+  height: clamp(188px, 24vh, 232px) !important;
+  border-bottom: 1px solid rgba(217, 181, 106, 0.22) !important;
+  background: #0d1011 !important;
+  overflow: hidden !important;
+}
+#start-selection .start-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 11, 12, 0.1) 0%, transparent 45%, rgba(16, 18, 19, 0.94) 100%);
+  pointer-events: none;
+}
+#start-selection .start-portrait img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: 50% 14% !important;
+  filter: none !important;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#start-selection .start-hero:hover .start-portrait img,
+#start-selection .start-hero.selected .start-portrait img {
+  transform: scale(1.05);
+}
+
+#start-selection .start-hero-copy {
+  padding: 8px 11px 11px !important;
+  gap: 3px !important;
+}
+#start-selection .start-hero-name {
+  font-family: var(--v21-font-display) !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1.1;
+  color: var(--v21-gold-bright) !important;
+}
+#start-selection .start-hero-role {
+  font-size: 10.5px !important;
+  color: var(--v21-jade-bright) !important;
+  font-weight: 600;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+}
+#start-selection .start-hero-path {
+  font-size: 11px !important;
+  color: var(--v21-gold) !important;
+  min-height: 0 !important;
+}
+#start-selection .start-hero-style {
+  font-size: 10.5px !important;
+  color: var(--v21-parchment-dim) !important;
+  min-height: 30px !important;
+  line-height: 1.38 !important;
+  margin-top: 2px;
+}
+#start-selection .start-hero-stats {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  margin-top: 6px !important;
+}
+#start-selection .start-hero-stats i {
+  font-size: 10px !important;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  padding: 3px 4px !important;
+  background: rgba(9, 11, 12, 0.58) !important;
+  border: 1px solid rgba(217, 181, 106, 0.16) !important;
+  border-radius: 5px !important;
+  color: #e4d4b2 !important;
+}
+
+#start-selection .start-notice {
+  margin: 10px 0 8px !important;
+  font-size: 12px !important;
+  color: #d4c39e !important;
+}
+#start-selection .v21-pick-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#start-selection #start-begin {
+  margin: 0 !important;
+  width: min(100%, 310px) !important;
+  min-height: 46px !important;
+}
+#start-selection #roster-back {
+  margin: 0 !important;
+  min-height: 46px !important;
+  min-width: 124px !important;
+}
+#start-selection .start-footnote {
+  margin-top: 8px !important;
+}
+
+/* ============================================================================
+ * 2. EXPLORATION HUD & ABOVE-THE-FOLD DESKTOP COMMAND STAGE
+ * ========================================================================== */
+.v9-active.game-started .wrap {
+  max-width: 1360px !important;
+  width: min(100%, 1360px) !important;
+  box-sizing: border-box;
+}
+
+/* Unified sleek top utility buttons (no awkward sticky bar clipping the map!) */
+.v9-active.game-started #v12-session-tools {
+  position: static !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 6px !important;
+  box-shadow: none !important;
+}
+#v12-session-tools button, #v20-bgm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px !important;
+  min-height: 32px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(217, 181, 106, 0.30) !important;
+  background: linear-gradient(180deg, rgba(34, 29, 23, 0.92), rgba(17, 19, 20, 0.95)) !important;
+  color: var(--v21-parchment) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+#v12-session-tools button:hover:not(:disabled), #v20-bgm-btn:hover:not(:disabled) {
+  border-color: var(--v21-gold-bright) !important;
+  color: var(--v21-gold-bright) !important;
+}
+
+/* Header Brand + Resource Badges */
+.v9-active.game-started .wrap > header {
+  border-bottom: 0 !important;
+  padding: 0 !important;
+  gap: 12px !important;
+}
+.v9-active.game-started .wrap > header h1 {
+  font-size: clamp(22px, 2vw, 28px) !important;
+  letter-spacing: 0.08em !important;
+  color: var(--v21-gold-bright) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--v21-gold-bright) !important;
+  filter: none !important;
+  text-shadow: 0 2px 12px rgba(217, 181, 106, 0.22);
+  white-space: nowrap;
+}
+.stats span {
+  background: rgba(17, 20, 21, 0.85) !important;
+  border: 1px solid rgba(217, 181, 106, 0.26) !important;
+  padding: 3px 10px !important;
+  font-size: 12px !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--v21-parchment-dim) !important;
+}
+.stats b {
+  color: var(--v21-gold-bright) !important;
+  font-weight: 700;
+}
+
+/* Worldline Biome Banner with Painted Biome Strip Background */
+.v9-active.game-started #worldline {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(217, 181, 106, 0.30) !important;
+  border-left: 3px solid var(--zone-color, var(--v21-gold)) !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  background:
+    linear-gradient(90deg, rgba(13, 16, 17, 0.90) 0%, rgba(16, 19, 18, 0.72) 55%, rgba(12, 14, 15, 0.92) 100%),
+    var(--v21-zone-bg, none) center center / cover no-repeat !important;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.08), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+#worldline .worldtxt b {
+  font-size: 18px !important;
+  line-height: 1.15;
+  color: var(--v21-gold-bright) !important;
+  letter-spacing: 0.04em;
+}
+#worldline .worldtxt small {
+  font-size: 11px !important;
+  color: #d1c4a8 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#worldline .worldprog b {
+  font-size: 11.5px !important;
+  color: var(--v21-gold-bright) !important;
+}
+#worldline .worldprog small {
+  font-size: 10px !important;
+  color: #afa287 !important;
+}
+
+/* Compass Bar (V20) */
+#v20-compass {
+  padding: 7px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(94, 165, 141, 0.38) !important;
+  background: linear-gradient(95deg, rgba(17, 29, 26, 0.92), rgba(22, 19, 15, 0.92)) !important;
+  box-shadow: inset 0 1px 0 rgba(155, 224, 200, 0.1);
+}
+#v20-compass:hover {
+  border-color: var(--v21-jade-bright) !important;
+}
+.v20-compass-arrow {
+  width: 24px !important;
+  height: 24px !important;
+  background: radial-gradient(circle, #2a473e, #121c19) !important;
+  border-color: var(--v21-jade-bright) !important;
+  color: #e6fff5 !important;
+}
+.v20-compass-text {
+  font-size: 12px !important;
+  color: var(--v21-parchment) !important;
+}
+.v20-compass-mode {
+  background: rgba(9, 11, 12, 0.65) !important;
+  border-color: rgba(217, 181, 106, 0.34) !important;
+  color: var(--v21-gold-bright) !important;
+}
+
+/* Telemetry strips (V12 Story / V16 / V11 Pressure) */
+.v9-active #v12-story-hud,
+.v9-active #v16-story-hud,
+.v9-active #v11-pressure {
+  border-radius: 8px !important;
+  border: 1px solid rgba(217, 181, 106, 0.20) !important;
+  background: rgba(17, 20, 21, 0.84) !important;
+  color: #dfd0b0 !important;
+  font-size: 10.5px !important;
+  line-height: 1.35 !important;
+  padding: 5px 10px !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v9-active #v11-pressure {
+  border-color: rgba(185, 68, 50, 0.32) !important;
+  color: #f0c2a0 !important;
+}
+
+/* Exploration Party Cards — Compact Horizontal Portrait Strip! */
+body.game-started:has(#battle[hidden]) #party {
+  display: flex !important;
+  flex-wrap: nowrap;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100%;
+  overflow-x: auto;
+}
+body.game-started:has(#battle[hidden]) #party .card {
+  flex: 1 1 210px !important;
+  max-width: 280px !important;
+  min-width: 195px !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 7px 11px !important;
+  border: 1px solid rgba(217, 181, 106, 0.28) !important;
+  border-radius: 11px !important;
+  background: linear-gradient(135deg, rgba(29, 24, 18, 0.92), rgba(14, 17, 18, 0.95)) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 236, 190, 0.08) !important;
+  display: grid !important;
+  grid-template-columns: 48px minmax(0, 1fr) !important;
+  grid-template-rows: auto auto auto auto !important;
+  column-gap: 10px !important;
+  row-gap: 2px !important;
+  align-items: center !important;
+  text-align: left !important;
+  cursor: pointer;
+}
+body.game-started:has(#battle[hidden]) #party .card:hover {
+  border-color: var(--v21-gold-bright) !important;
+  transform: translateY(-1px);
+}
+body.game-started:has(#battle[hidden]) #party .card::before {
+  display: none !important;
+}
+body.game-started:has(#battle[hidden]) #party .card .rig {
+  display: none !important;
+}
+body.game-started:has(#battle[hidden]) #party .card .v21-exp-avatar {
+  grid-column: 1;
+  grid-row: 1 / 5;
+  width: 48px;
+  height: 58px;
+  border-radius: 9px;
+  object-fit: cover;
+  object-position: 50% 14%;
+  border: 1.5px solid rgba(217, 181, 106, 0.58);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  display: block;
+  animation: none !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+}
+body.game-started:has(#battle[hidden]) #party .card .nm {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 13.5px !important;
+  font-weight: 700;
+  color: var(--v21-gold-bright) !important;
+  margin: 0 !important;
+}
+body.game-started:has(#battle[hidden]) #party .card .rl {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 10px !important;
+  color: var(--v21-jade-bright) !important;
+}
+body.game-started:has(#battle[hidden]) #party .card .speed {
+  display: none !important;
+}
+body.game-started:has(#battle[hidden]) #party .card .bar.hp {
+  grid-column: 2;
+  grid-row: 3;
+  width: 100% !important;
+  height: 6px !important;
+  margin-top: 3px !important;
+}
+body.game-started:has(#battle[hidden]) #party .card .bar.en,
+body.game-started:has(#battle[hidden]) #party .card .bar.xp {
+  display: none !important;
+}
+body.game-started:has(#battle[hidden]) #party .card .st {
+  grid-column: 2;
+  grid-row: 4;
+  font-size: 10px !important;
+  min-height: 0 !important;
+  color: #e6b896 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Map Stage Container with Docked Minimap Overlay */
+.v21-map-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid rgba(217, 181, 106, 0.36);
+  background: linear-gradient(160deg, rgba(30, 24, 17, 0.9), rgba(10, 12, 13, 0.96));
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 236, 190, 0.14);
+}
+.v21-map-stage canvas#map {
+  border: 1px solid rgba(217, 181, 106, 0.22) !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+.v21-map-stage #v10-mini:not([hidden]) {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  left: auto !important;
+  width: 108px !important;
+  height: 108px !important;
+  z-index: 6 !important;
+  border: 1.5px solid rgba(244, 218, 155, 0.65) !important;
+  border-radius: 10px !important;
+  background: rgba(9, 11, 12, 0.90) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72) !important;
+  opacity: 0.94;
+  transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+}
+.v21-map-stage #v10-mini:not([hidden]):hover {
+  opacity: 1;
+  transform: scale(1.04);
+  border-color: #fff0c4 !important;
+}
+
+/* Desktop >= 960px Above-the-Fold 2-Column Exploration Layout */
+@media (min-width: 960px) {
+  body.v9-active.game-started:has(#battle[hidden]) .wrap {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto;
+    align-items: center;
+    padding: 10px 20px 14px !important;
+    gap: 7px 14px !important;
+    min-height: 0 !important;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > header {
+    grid-column: 1 / 8;
+    grid-row: 1;
+    order: 0 !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #v12-session-tools {
+    grid-column: 8 / 13;
+    grid-row: 1;
+    order: 0 !important;
+    justify-content: flex-end;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #worldline {
+    grid-column: 1 / 7;
+    grid-row: 2;
+    order: 0 !important;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #v20-compass {
+    grid-column: 7 / 13;
+    grid-row: 2;
+    order: 0 !important;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #v12-story-hud {
+    grid-column: 1 / 6;
+    grid-row: 3;
+    order: 0 !important;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #v16-story-hud {
+    grid-column: 6 / 9;
+    grid-row: 3;
+    order: 0 !important;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #v11-pressure {
+    grid-column: 9 / 13;
+    grid-row: 3;
+    order: 0 !important;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #party {
+    grid-column: 1 / 13;
+    grid-row: 4;
+    order: 0 !important;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #map-area:not([hidden]) {
+    grid-column: 1 / 13;
+    grid-row: 5;
+    order: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(450px, 505px) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(150px, 1fr) auto auto !important;
+    gap: 10px 18px !important;
+    align-items: stretch !important;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) #map-area .v21-map-stage {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: start;
+    justify-self: center;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) #map-area canvas#map {
+    width: min(492px, 100%) !important;
+    max-width: 492px !important;
+    height: auto !important;
+    aspect-ratio: 1;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) #map-area .log {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 155px;
+    max-height: 210px;
+    overflow-y: auto;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) #map-area .controls {
+    grid-column: 2;
+    grid-row: 2;
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: center !important;
+    padding: 12px 14px;
+    border: 1px solid rgba(217, 181, 106, 0.22);
+    border-radius: 12px;
+    background: linear-gradient(160deg, rgba(24, 21, 17, 0.85), rgba(13, 16, 17, 0.92));
+  }
+  body.v9-active.game-started:has(#battle[hidden]) #map-area .hint {
+    grid-column: 2;
+    grid-row: 3;
+    text-align: left !important;
+    font-size: 11px !important;
+    line-height: 1.5;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(15, 18, 19, 0.65);
+    border: 1px solid rgba(217, 181, 106, 0.12);
+    opacity: 0.85 !important;
+  }
+}
+
+/* Exploration Log & Symmetrical Action Dock */
+.log, #blog {
+  background:
+    var(--v21-grain),
+    linear-gradient(180deg, rgba(14, 17, 18, 0.92), rgba(19, 16, 13, 0.90)) !important;
+  border: 1px solid rgba(217, 181, 106, 0.24) !important;
+  border-radius: 12px !important;
+  padding: 11px 14px !important;
+  font-size: 13.5px !important;
+  line-height: 1.58 !important;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.45) !important;
+}
+.log div {
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(217, 181, 106, 0.06);
+  opacity: 0.68 !important;
+  color: var(--v21-parchment-dim);
+}
+.log div:first-child {
+  opacity: 1 !important;
+  color: var(--v21-gold-bright) !important;
+  font-weight: 600;
+}
+
+.dpad {
+  gap: 6px !important;
+}
+.dpad button {
+  background: radial-gradient(circle at 38% 32%, #3a2d20, #161412 80%) !important;
+  border: 1px solid rgba(217, 181, 106, 0.42) !important;
+  color: var(--v21-gold-bright) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.16), 0 4px 10px rgba(0, 0, 0, 0.48) !important;
+}
+.dpad button:hover {
+  border-color: var(--v21-gold-bright) !important;
+  box-shadow: 0 0 14px rgba(217, 181, 106, 0.30) !important;
+}
+
+.side {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.side button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+  min-height: 40px !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(217, 181, 106, 0.30) !important;
+  background: linear-gradient(180deg, rgba(38, 30, 22, 0.92), rgba(20, 18, 16, 0.96)) !important;
+  color: var(--v21-parchment) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+.side button:hover:not(:disabled) {
+  border-color: var(--v21-gold-bright) !important;
+  background: linear-gradient(180deg, rgba(56, 44, 30, 0.96), rgba(28, 24, 19, 0.98)) !important;
+  transform: translateY(-1px);
+}
+/* Make an odd last button (7th button like Dấu tích V16) span neatly across 2 cols so zero orphan gap! */
+.side button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-content: center !important;
+}
+
+/* ============================================================================
+ * 3. BATTLE ARENA — PANORAMIC PAINTED BIOMES & ZERO OVERFLOW AT 1280x800
+ * ========================================================================== */
+body.v9-active.game-started:has(#battle:not([hidden])) .wrap {
+  max-width: 1280px !important;
+  width: min(100%, 1280px) !important;
+  padding: 8px 16px 10px !important;
+  gap: 6px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center;
+}
+
+body.v9-active.game-started:has(#battle:not([hidden])) #tbar {
+  grid-column: 1;
+  grid-row: 1;
+  order: 0 !important;
+  justify-content: flex-start !important;
+  padding: 5px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(217, 181, 106, 0.28) !important;
+  background: linear-gradient(90deg, rgba(16, 19, 20, 0.95), rgba(30, 24, 17, 0.92)) !important;
+}
+body.v9-active.game-started:has(#battle:not([hidden])) #v12-session-tools {
+  grid-column: 2;
+  grid-row: 1;
+  order: 0 !important;
+}
+body.v9-active.game-started:has(#battle:not([hidden])) #battle {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  order: 0 !important;
+  padding: 10px 12px !important;
+  gap: 7px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(217, 181, 106, 0.38) !important;
+  background:
+    var(--v21-grain),
+    linear-gradient(180deg, rgba(18, 20, 20, 0.96), rgba(10, 11, 12, 0.99)) !important;
+  box-shadow: var(--v21-shadow-deep) !important;
+}
+
+/* Turn Timeline Portraits */
+body:has(#battle:not([hidden])) #tb {
+  min-height: 40px !important;
+  gap: 8px !important;
+}
+body:has(#battle:not([hidden])) .tt {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 8px !important;
+  object-fit: cover !important;
+  object-position: 50% 15% !important;
+  border: 1.5px solid rgba(217, 181, 106, 0.48) !important;
+  background: #121516 !important;
+}
+body:has(#battle:not([hidden])) .tt.h {
+  border-color: var(--v21-jade-bright) !important;
+}
+body:has(#battle:not([hidden])) .tt.cur {
+  transform: translateY(-2px) scale(1.12) !important;
+  border-color: var(--v21-gold-bright) !important;
+  box-shadow: 0 0 0 2px rgba(92, 69, 37, 0.8), 0 0 16px rgba(244, 218, 155, 0.65) !important;
+}
+
+/* Merge Battle Speed + Battle Header neatly */
+#v9-battle-speed {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 8;
+  padding: 0 !important;
+  font-size: 11px !important;
+}
+#v9-battle-speed button {
+  min-height: 26px !important;
+  padding: 2px 9px !important;
+  font-size: 11px !important;
+  border-radius: 6px !important;
+}
+#battle .battle-head {
+  padding-right: 190px !important;
+  min-height: 26px !important;
+}
+#battle-zone {
+  font-family: var(--v21-font-display) !important;
+  font-size: 17px !important;
+  letter-spacing: 0.08em !important;
+  color: var(--v21-gold-bright) !important;
+}
+#battle-round-label {
+  font-size: 10px !important;
+  color: var(--v21-parchment-dim) !important;
+}
+
+/* Painted Panoramic Battlefield */
+#battlefield {
+  position: relative !important;
+  height: clamp(290px, 39vh, 360px) !important;
+  min-height: 280px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(217, 181, 106, 0.34) !important;
+  background: #0a0c0d !important;
+  box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Hide legacy flat SVG blob backdrop & giant watermark triangle */
+#battlefield .hhl-scene3d,
+#battlefield .arena-emblem {
+  display: none !important;
+}
+
+.v21-biome-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.v21-biome-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  display: block;
+  transform: scale(1.03);
+  filter: saturate(1.05) contrast(1.04) brightness(0.92);
+  transition: opacity 0.45s ease;
+  animation: v21BiomeDrift 28s ease-in-out infinite alternate;
+}
+@keyframes v21BiomeDrift {
+  from { transform: scale(1.03) translate3d(-0.6%, 0, 0); }
+  to   { transform: scale(1.06) translate3d(0.6%, -0.5%, 0); }
+}
+
+.v21-biome-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 8, 9, 0.44) 0%, rgba(6, 8, 9, 0.05) 36%, rgba(6, 8, 9, 0.18) 68%, rgba(5, 7, 8, 0.78) 100%),
+    radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(4, 6, 7, 0.62) 100%);
+}
+
+#v21-battle-atmo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Clean flat perspective — NO awkward crooked tilted cards! */
+.allies-team, .enemies-team {
+  transform: none !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  z-index: 5 !important;
+}
+#battlefield .lane-label {
+  font-size: 9.5px !important;
+  letter-spacing: 0.20em !important;
+  color: rgba(244, 218, 155, 0.85) !important;
+  background: rgba(8, 10, 11, 0.55);
+  border: 1px solid rgba(217, 181, 106, 0.22);
+  border-radius: 99px;
+  padding: 2px 10px !important;
+  align-self: flex-start;
+  backdrop-filter: blur(4px);
+}
+#arena-enemies .lane-label {
+  align-self: flex-end;
+}
+
+/* Grounded Celestial Dao Aura & Clean Status Plates under Combatants */
+body:has(#battle:not([hidden])) #party .card,
+#foes .card {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+body:has(#battle:not([hidden])) #party .card::before,
+#foes .card::before {
+  content: "" !important;
+  display: block !important;
+  width: 82% !important;
+  max-width: 165px;
+  height: 26px !important;
+  bottom: 46px !important;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50% !important;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.72) 0%, color-mix(in srgb, var(--glow, #d9b56a) 28%, transparent) 55%, transparent 75%) !important;
+  border: 1px solid color-mix(in srgb, var(--glow, #d9b56a) 35%, transparent);
+}
+
+/* Remove ugly yellow rectangle box around Elite & Targeted enemies — use sleek floating crest & aura! */
+#foes .card.elite {
+  border: 0 !important;
+  filter: none !important;
+}
+#foes .card.elite .rig {
+  filter: drop-shadow(0 0 14px rgba(244, 198, 92, 0.55)) drop-shadow(0 10px 10px rgba(0, 0, 0, 0.78)) !important;
+}
+#foes .card.elite::after {
+  top: 6px !important;
+  padding: 2px 8px !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  border-radius: 99px !important;
+  border: 1px solid #fff0be !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+}
+
+#foes .card.tgt {
+  outline: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+#foes .card.tgt .rig {
+  filter: drop-shadow(0 0 18px rgba(255, 214, 114, 0.92)) drop-shadow(0 0 32px rgba(228, 102, 80, 0.55)) !important;
+  transform: translateY(-4px) scale(1.05);
+}
+#foes .card.tgt::before {
+  border: 2px solid #ffd87a !important;
+  box-shadow: 0 0 18px rgba(255, 216, 122, 0.75), inset 0 0 12px rgba(255, 216, 122, 0.45) !important;
+  animation: v21ReticlePulse 1.1s ease-in-out infinite;
+}
+#foes .card.tgt::after {
+  content: "✦ CHỌN MỤC TIÊU" !important;
+  top: 4px !important;
+  padding: 3px 10px !important;
+  border-radius: 99px !important;
+  background: linear-gradient(180deg, #9c3322, #5c1910) !important;
+  border: 1px solid #ffe093 !important;
+  color: #fff6dc !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.72), 0 0 14px rgba(255, 208, 102, 0.45);
+}
+@keyframes v21ReticlePulse {
+  0%, 100% { transform: translateX(-50%) scale(0.96); opacity: 0.85; }
+  50%      { transform: translateX(-50%) scale(1.06); opacity: 1; }
+}
+
+/* Crisp Combatant Name & Bar Readability over Painted Art */
+body:has(#battle:not([hidden])) #party .card .nm,
+#foes .card .nm {
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: rgba(8, 10, 11, 0.72);
+  backdrop-filter: blur(3px);
+  font-size: 11.5px !important;
+  font-weight: 600;
+  color: #fff4d8 !important;
+  text-shadow: 0 1px 4px #000 !important;
+}
+#foes .card .bar.hp,
+body:has(#battle:not([hidden])) #party .card .bar {
+  max-width: 170px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85) !important;
+}
+
+/* Replace harsh purple on Tactical Resource Bar with Celadon Jade! */
+.battle-resources {
+  padding: 6px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(217, 181, 106, 0.24) !important;
+  background: rgba(13, 16, 17, 0.86) !important;
+}
+.resource-bar.dao i {
+  background: linear-gradient(90deg, #a6782e, #e5be6a, #fff0ba) !important;
+  box-shadow: 0 0 10px rgba(229, 190, 106, 0.55) !important;
+}
+.resource-bar.tac i {
+  background: linear-gradient(90deg, #2d7362, #5fb89c, #a7eed6) !important;
+  box-shadow: 0 0 10px rgba(95, 184, 156, 0.55) !important;
+}
+.battle-boons {
+  border-left-color: var(--v21-jade) !important;
+  background: rgba(45, 115, 98, 0.16) !important;
+  color: #c8f0e2 !important;
+}
+
+/* Battle Command Deck (6 skills) */
+#battle .acts {
+  gap: 7px !important;
+}
+#battle .acts button {
+  min-height: 54px !important;
+  padding: 7px 12px 7px 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(217, 181, 106, 0.28) !important;
+  background: linear-gradient(180deg, rgba(35, 29, 22, 0.94), rgba(18, 17, 15, 0.98)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.10), 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+#battle .acts button:hover:not(:disabled) {
+  border-color: var(--v21-gold-bright) !important;
+  background: linear-gradient(180deg, rgba(54, 42, 28, 0.96), rgba(26, 22, 17, 0.98)) !important;
+  transform: translateY(-1px);
+}
+#battle .acts button b {
+  font-size: 13px !important;
+  color: var(--v21-gold-bright) !important;
+}
+#battle .acts button small {
+  font-size: 10.5px !important;
+  color: #c9bc9f !important;
+}
+#battle .acts .act-combo::before { background: var(--v21-gold-bright) !important; }
+#battle .acts .act-combo:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.22), 0 0 16px rgba(217, 181, 106, 0.30) !important;
+}
+#battle .acts .act-tactic::before { background: var(--v21-jade-bright) !important; }
+#battle .acts .act-ult::before { background: var(--v21-cinnabar-bright) !important; }
+#battle .acts .act-skill::before { background: var(--v21-azure) !important; }
+
+#battle .log, #blog {
+  min-height: 62px !important;
+  max-height: 82px !important;
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+}
+
+/* ============================================================================
+ * 4. VISUAL NOVEL DIALOGUE OVERLAY WITH PAINTED CHARACTER PORTRAITS & BIOME BG
+ * ========================================================================== */
+.hhl-talk-backdrop {
+  background:
+    linear-gradient(180deg, rgba(6, 9, 11, 0.56) 0%, rgba(7, 10, 12, 0.72) 55%, rgba(4, 6, 8, 0.94) 100%),
+    var(--v21-vn-bg, url("assets/bg/biome-forest.webp")) center center / cover no-repeat !important;
+  backdrop-filter: blur(4px) !important;
+}
+.hhl-vn-figure img.v21-vn-painted {
+  height: clamp(205px, 38vh, 330px) !important;
+  width: auto !important;
+  aspect-ratio: 3 / 4;
+  object-fit: cover !important;
+  object-position: 50% 14% !important;
+  border-radius: 16px 16px 10px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--char-accent, #d9b56a) 72%, rgba(244, 218, 155, 0.45));
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.78),
+    0 0 28px color-mix(in srgb, var(--char-accent, #d9b56a) 28%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+}
+.hhl-talk-frame {
+  border: 1px solid rgba(217, 181, 106, 0.56) !important;
+  border-radius: 18px !important;
+  background:
+    var(--v21-grain),
+    linear-gradient(155deg, rgba(20, 24, 25, 0.96), rgba(11, 14, 16, 0.98) 65%, rgba(24, 19, 14, 0.98)) !important;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(244, 218, 155, 0.12),
+    inset 0 1px 0 rgba(255, 240, 200, 0.16) !important;
+}
+.hhl-talk-name {
+  font-size: 22px !important;
+  color: var(--v21-gold-bright) !important;
+  letter-spacing: 0.03em !important;
+}
+.hhl-talk-role {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(94, 165, 141, 0.14);
+  border: 1px solid rgba(94, 165, 141, 0.34);
+  color: var(--v21-jade-bright) !important;
+  font-size: 10px !important;
+  font-weight: 600;
+}
+.hhl-talk-text {
+  font-size: clamp(15.5px, 1.55vw, 18.5px) !important;
+  line-height: 1.8 !important;
+  color: #f6efe0 !important;
+}
+/* Harmonized balanced choices (keep vertical flex stack for floating VN banners!) */
+.hhl-talk-choice {
+  background: linear-gradient(100deg, rgba(32, 29, 23, 0.95), rgba(16, 20, 21, 0.97)) !important;
+  border: 1px solid rgba(217, 181, 106, 0.42) !important;
+  border-radius: 11px !important;
+  color: var(--v21-parchment) !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+}
+.hhl-talk-choice:hover:not(:disabled) {
+  border-color: var(--v21-gold-bright) !important;
+  background: linear-gradient(100deg, rgba(64, 48, 30, 0.96), rgba(26, 24, 20, 0.98)) !important;
+  filter: none !important;
+}
+.hhl-talk-choice-primary {
+  border-color: rgba(244, 218, 155, 0.68) !important;
+  background: linear-gradient(100deg, rgba(64, 44, 24, 0.96), rgba(28, 21, 15, 0.98)) !important;
+}
+
+/* ============================================================================
+ * 5. MODALS (#panel, ĐẠO ẤN BOON CARDS, INVENTORY, BIG MAP, CODEX)
+ * ========================================================================== */
+#panel {
+  background: rgba(4, 6, 7, 0.78) !important;
+  backdrop-filter: blur(6px);
+}
+#panel .pc {
+  border: 1.5px solid rgba(217, 181, 106, 0.56) !important;
+  border-radius: 16px !important;
+  background:
+    var(--v21-grain),
+    linear-gradient(165deg, #1f1b16 0%, #121516 100%) !important;
+  box-shadow:
+    0 24px 72px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 240, 200, 0.12) !important;
+  padding: 18px 20px !important;
+}
+#panel #ptitle {
+  font-size: 25px !important;
+  color: var(--v21-gold-bright) !important;
+  letter-spacing: 0.06em !important;
+  border-bottom: 1px solid rgba(217, 181, 106, 0.24) !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 12px !important;
+}
+
+/* Enhanced Clickable Boon Cards (Đạo Ấn) */
+.v21-boon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.v21-boon-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  padding: 14px 15px !important;
+  border: 1px solid rgba(217, 181, 106, 0.36) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(160deg, rgba(44, 34, 22, 0.90), rgba(17, 19, 20, 0.96)) !important;
+  cursor: pointer;
+}
+.v21-boon-option:hover {
+  border-color: var(--v21-gold-bright) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(217, 181, 106, 0.22) !important;
+}
+.v21-boon-option b {
+  font-family: var(--v21-font-display) !important;
+  font-size: 19px;
+  color: var(--v21-gold-bright);
+}
+.v21-boon-option p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--v21-parchment-dim);
+  flex: 1;
+}
+.v21-boon-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: linear-gradient(180deg, #8f3726, #5c2015);
+  border: 1px solid rgba(244, 218, 155, 0.58);
+  color: #fff2d2;
+}
+
+/* Enhanced Big Map Modal Legend */
+.v21-fullmap-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.v21-fullmap-canvas {
+  width: min(100%, 420px);
+  height: auto;
+  border-radius: 12px;
+  border: 1.5px solid rgba(217, 181, 106, 0.52);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  background: #090b0c;
+}
+.v21-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  font-size: 11.5px;
+  color: var(--v21-parchment-dim);
+}
+.v21-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v21-map-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+/* Inventory Hero Tabs with Painted Portraits */
+.htab img {
+  width: 48px !important;
+  height: 48px !important;
+  object-fit: cover !important;
+  object-position: 50% 15% !important;
+  border-radius: 10px !important;
+  border: 1.5px solid rgba(217, 181, 106, 0.55) !important;
+}
+
+/* Codex Archive Polish */
+.hhl-codex-card {
+  border: 1.5px solid rgba(217, 181, 106, 0.52) !important;
+  background:
+    var(--v21-grain),
+    linear-gradient(155deg, #1b2221 0%, #101517 65%, #1d1812 100%) !important;
+}
+.hhl-codex-card h2 {
+  font-size: clamp(24px, 3.6vw, 32px) !important;
+  color: var(--v21-gold-bright) !important;
+}
+
+/* ============================================================================
+ * 6. MOBILE & COMPACT VIEWPORT ADAPTATION (< 960px)
+ * ========================================================================== */
+@media (max-width: 959px) {
+  #start-screen:has(#start-selection:not([hidden])) .start-heading,
+  #start-screen:has(#start-settings:not([hidden])) .start-heading {
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  #start-selection .start-heroes {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+  #start-selection .start-hero:last-child {
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: 112px minmax(0, 1fr) !important;
+    align-items: stretch;
+  }
+  #start-selection .start-hero:last-child .start-portrait {
+    height: 100% !important;
+    min-height: 140px;
+    border-bottom: 0 !important;
+    border-right: 1px solid rgba(217, 181, 106, 0.22);
+  }
+  #start-selection .start-portrait {
+    height: 155px !important;
+  }
+
+  .v9-active.game-started .wrap {
+    padding-top: 8px !important;
+  }
+  .v9-active.game-started #v12-session-tools {
+    padding-left: 0 !important;
+    justify-content: flex-end !important;
+  }
+  .v21-map-stage {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .v9-active.game-started #map-area .v21-map-stage canvas#v10-mini:not([hidden]) {
+    width: 86px !important;
+    height: 86px !important;
+    max-width: 86px !important;
+    max-height: 86px !important;
+    top: 10px !important;
+    right: 10px !important;
+    left: auto !important;
+  }
+  body.v9-active.game-started:has(#battle:not([hidden])) .wrap {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #v9-battle-speed {
+    position: static;
+    margin-bottom: 4px;
+  }
+  #battle .battle-head {
+    padding-right: 0 !important;
+  }
+  #battlefield {
+    height: 238px !important;
+    min-height: 220px !important;
+  }
+  .battle-tools {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+  }
+  .battle-tools > span {
+    display: none !important;
+  }
+  .battle-tools button,
+  #v20-auto-btn,
+  #v20-elem-btn {
+    white-space: nowrap !important;
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+    font-size: 11.5px !important;
+    flex: 0 1 auto !important;
+  }
+  .battle-tools button span {
+    max-width: none !important;
+  }
+  .hhl-talk-main {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .hhl-talk-portrait {
+    width: 78px !important;
+    height: 98px !important;
+    justify-self: start !important;
+  }
+  .v21-slider-row {
+    grid-template-columns: 1fr 1fr 38px;
+  }
+}
+
+/* ============================================================================
+ * 7. V21.1 SURGICAL POLISH PASS (Minimap Size, Battle Avatar, Modals, Settings)
+ * ========================================================================== */
+
+/* Prevent legacy .battle-tools span max-width from ever clipping button labels */
+.battle-tools button span {
+  max-width: none !important;
+  text-align: left !important;
+}
+
+/* Hide exploration-only painted avatar everywhere except Exploration mode! */
+.v21-exp-avatar {
+  display: none !important;
+}
+body.game-started:has(#battle[hidden]) #party .card .v21-exp-avatar {
+  display: block !important;
+}
+
+/* Ironclad specificity override so #v10-mini stays a crisp 112x112 corner overlay on #map */
+.v21-map-stage {
+  overflow: hidden !important;
+}
+.v9-active.game-started #map-area .v21-map-stage canvas#v10-mini:not([hidden]) {
+  position: absolute !important;
+  top: 13px !important;
+  right: 13px !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 112px !important;
+  height: 112px !important;
+  max-width: 112px !important;
+  max-height: 112px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: 1 !important;
+  z-index: 8 !important;
+  border: 1.5px solid rgba(244, 218, 155, 0.72) !important;
+  border-radius: 10px !important;
+  background: rgba(9, 11, 12, 0.92) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78) !important;
+  image-rendering: auto !important;
+}
+
+/* Compact Settings header & rows so ALL toggles + 3 audio sliders fit cleanly inside 1280x800 */
+#start-screen:has(#start-settings:not([hidden])) .start-heading {
+  flex-direction: row !important;
+  justify-content: center;
+  gap: 14px !important;
+  margin-bottom: 0;
+}
+#start-screen:has(#start-settings:not([hidden])) .start-seal {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 19px !important;
+  margin: 0 !important;
+  outline-offset: 3px !important;
+}
+#start-screen:has(#start-settings:not([hidden])) .start-title {
+  font-size: clamp(26px, 3vw, 36px) !important;
+}
+#start-screen:has(#start-settings:not([hidden])) .start-kicker,
+#start-screen:has(#start-settings:not([hidden])) .start-subtitle,
+#start-screen:has(#start-settings:not([hidden])) .start-divider {
+  display: none !important;
+}
+#start-screen #start-settings.menu-view {
+  width: min(100%, 660px) !important;
+  max-width: 660px !important;
+  padding: 16px 22px 18px !important;
+  margin-top: 10px;
+}
+#start-settings .menu-heading {
+  margin: 2px 0 10px !important;
+  font-size: 24px !important;
+}
+#start-settings .settings-row {
+  margin: 7px 0 !important;
+  padding: 9px 14px !important;
+  border-radius: 10px !important;
+  background: rgba(11, 14, 15, 0.62) !important;
+  border: 1px solid rgba(217, 181, 106, 0.22) !important;
+}
+#start-settings .settings-toggle {
+  min-height: 36px !important;
+  padding: 5px 12px !important;
+}
+#start-settings .v9-speed {
+  margin: 7px 0 !important;
+  padding: 9px 14px !important;
+  border-radius: 10px !important;
+  background: rgba(11, 14, 15, 0.62) !important;
+  border: 1px solid rgba(217, 181, 106, 0.22) !important;
+  justify-content: space-between !important;
+}
+#start-settings .v21-mixer {
+  margin: 9px 0 4px !important;
+  padding: 11px 14px !important;
+  gap: 8px !important;
+}
+#start-settings #settings-back {
+  margin-top: 12px !important;
+  min-height: 38px !important;
+}
+
+/* Keep unselected hover gentle vs unmistakable .selected gold card on Character Select */
+#start-selection .start-hero:not(.selected):hover {
+  border-color: rgba(217, 181, 106, 0.44) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Prevent horizontal clipping on Exploration top biome description & telemetry pills */
+#worldline .worldtxt small {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.32 !important;
+}
+#v11-pressure:empty {
+  display: none !important;
+}
+@media (min-width: 960px) {
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #v12-story-hud {
+    grid-column: 1 / 6 !important;
+    font-size: 10px !important;
+    letter-spacing: 0.02em !important;
+    padding: 5px 8px !important;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #v16-story-hud {
+    grid-column: 6 / 10 !important;
+    font-size: 9.5px !important;
+    letter-spacing: 0.02em !important;
+    padding: 5px 8px !important;
+  }
+  body.v9-active.game-started:has(#battle[hidden]) .wrap > #v11-pressure {
+    grid-column: 10 / 13 !important;
+    font-size: 9.5px !important;
+    letter-spacing: 0.01em !important;
+    padding: 5px 8px !important;
+  }
+}
+
+/* Symmetrical 3-column Đạo Ấn Boon Modal on desktop */
+#panel .pc:has(.v21-boon-grid) {
+  width: min(100%, 820px) !important;
+  max-width: 820px !important;
+}
+@media (min-width: 720px) {
+  .v21-boon-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Wider, cleaner, zero-overflow Desktop Inventory Modal */
+@media (min-width: 860px) {
+  #panel .pc:has(.inv) {
+    width: min(100%, 980px) !important;
+    max-width: 980px !important;
+    max-height: 92vh !important;
+    padding: 14px 18px !important;
+  }
+  #panel .pc:has(.inv) #ptitle {
+    font-size: 22px !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 8px !important;
+  }
+  #panel .pc:has(.inv) .slots {
+    margin: 6px 0 !important;
+  }
+  #panel .pc:has(.inv) .slot {
+    min-height: 82px !important;
+    padding: 5px 4px !important;
+  }
+  #panel .pc:has(.inv) .igrid {
+    max-height: 24vh !important;
+  }
+  #panel .pc:has(.inv) .htab {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 5px 8px !important;
+    text-align: left !important;
+  }
+  #panel .pc:has(.inv) .htab span {
+    align-items: flex-start !important;
+  }
+  #panel .pc:has(.inv) .htab img {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  #panel .pc:has(.inv) .btns button {
+    min-height: 34px !important;
+    font-size: 12px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v21-biome-art, .v21-talk-img, #foes .card.tgt::before {
+    animation: none !important;
+  }
+}

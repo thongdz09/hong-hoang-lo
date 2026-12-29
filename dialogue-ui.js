@@ -173,7 +173,7 @@
       const guard=setTimeout(()=>done(false,new Error('timeout')),14000);
       audio.onended=()=>done(true);
       audio.onerror=()=>done(false,new Error('load-failed'));
-      audio.volume=.96;
+      audio.volume=typeof window.HHL_VOICE_VOL==='number'?Math.max(0,Math.min(1,window.HHL_VOICE_VOL)):.95;
       audio.src=url;
       audio.playbackRate=rate;
       const p=audio.play();
@@ -328,7 +328,7 @@
       utterance.lang=voice.lang||'vi-VN';
       utterance.rate=speakerRate(line.speaker,line.role);
       utterance.pitch=speakerPitch(line.speaker);
-      utterance.volume=.96;
+      utterance.volume=typeof window.HHL_VOICE_VOL==='number'?Math.max(0,Math.min(1,window.HHL_VOICE_VOL)):.95;
       let started=false,settled=false;
       const finish=(ok,err)=>{
         if(settled)return;
@@ -828,7 +828,8 @@
       }
     }catch(_){}
     if(hero){
-      const spr=(typeof SPRU!=='undefined'&&SPRU['h'+heroIdx])?SPRU['h'+heroIdx]:null;
+      const painted=(typeof window.HHL_HERO_PORTRAIT==='function')?window.HHL_HERO_PORTRAIT(heroIdx):null;
+      const spr=painted||((typeof SPRU!=='undefined'&&SPRU['h'+heroIdx])?SPRU['h'+heroIdx]:null);
       const elCol=(typeof EL!=='undefined'&&EL[hero.el])?EL[hero.el]:(hero.robe||'#b99a62');
       return {
         name:hero.n,
@@ -836,6 +837,7 @@
         isThought:/nội tâm|suy nghĩ/i.test(role||''),
         isProtagonist:hero.n===protagonist,
         img:spr,
+        isPainted:!!painted,
         color:elCol,
         trim:hero.sash||'#f2d69c',
         short:hero.n.slice(0,2)
@@ -1047,6 +1049,7 @@
       }
       if(img.src!==info.img)img.src=info.img;
       img.alt=info.name;
+      img.classList.toggle('v21-vn-painted',!!info.isPainted);
       const tag=slot.querySelector('.hhl-vn-char-shadow-label');
       if(tag)tag.textContent=info.name;
       slot.dataset.char=info.name;

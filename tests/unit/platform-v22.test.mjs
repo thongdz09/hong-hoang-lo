@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-import { elementalMultiplier, computeDamage, realmCurveMultiplier, createSideEffectGuard } from '../../src/modules/combat-engine.js';
+import { elementalMultiplier, computeDamage, realmCurveMultiplier, evoLayerCurveMultiplier, createSideEffectGuard } from '../../src/modules/combat-engine.js';
 import { hashSeed, mulberry32, findShortestPath } from '../../src/modules/map-renderer.js';
 import { formatRunDuration, computeDaoCanReward } from '../../src/modules/ui-components.js';
 import { createHookBus, sortTurnOrder } from '../../src/modules/game-loop.js';
@@ -21,9 +21,10 @@ function createSandbox() {
     Object,
     Set,
     Map,
+    WeakSet,
     RegExp,
     Error,
-    setTimeout: (fn) => { return 1; },
+    setTimeout: () => 1,
     clearTimeout: () => {},
     localStorage: {
       getItem: (k) => (storage.has(k) ? storage.get(k) : null),
@@ -49,14 +50,17 @@ function createSandbox() {
   return sandbox;
 }
 
-test('1.5 HHL_CONFIG unifies hero roster and constants', () => {
+test('1.5 HHL_CONFIG unifies 5 heroes & 6 Đại Cảnh Giới compressing 14 evolution layers', () => {
   const sb = createSandbox();
   assert.equal(sb.HHL_CONFIG.SAVE_VERSION, 22);
   assert.equal(sb.HHL_CONFIG.HERO_NAMES.length, 5);
   assert.deepEqual(Array.from(sb.HHL_CONFIG.HERO_INDICES), [0, 1, 2, 3, 4]);
-  assert.equal(sb.HHL_CONFIG.MAX_REALMS, 14);
-  assert.equal(sb.HHL_CONFIG.MAX_CULT_LEVEL, 126);
+  assert.equal(sb.HHL_CONFIG.MAX_REALMS, 6);
+  assert.equal(sb.HHL_CONFIG.TOTAL_EVO_LAYERS, 14);
+  assert.equal(sb.HHL_CONFIG.MAX_CULT_LEVEL, 54);
+  assert.deepEqual(Array.from(sb.HHL_CONFIG.REALM_NAMES), ['Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Đăng Thiên']);
   assert.equal(sb.HHL_CONFIG.MAX_FRAGMENTS, 7);
+  assert.equal(sb.HHL_CONFIG.CHAPTER_BIOME_ASSETS.length, 7);
 });
 
 test('2.1 HHL_HOOKS runs prioritized hooks and supports cancellation', () => {
@@ -70,7 +74,7 @@ test('2.1 HHL_HOOKS runs prioritized hooks and supports cancellation', () => {
   assert.equal(ctx.cancelled, true);
 });
 
-test('1.1 migrateSave upgrades legacy V9 saves to SAVE_VERSION=22 safely', () => {
+test('1.1 migrateSave upgrades legacy V9/14-realm saves to SAVE_VERSION=22 (6-realm 54-level scale)', () => {
   const sb = createSandbox();
   const legacySave = {
     version: 9,
@@ -78,7 +82,7 @@ test('1.1 migrateSave upgrades legacy V9 saves to SAVE_VERSION=22 safely', () =>
     savedAt: 1700000000000,
     game: {
       floor: 3,
-      party: [{ n: 'Hàn Phong', max: 240, cur: 200, lv: 3, cult: { lv: 150, xp: 12 } }],
+      party: [{ n: 'Hàn Phong', max: 240, cur: 200, lv: 3, cult: { lv: 126, xp: 12 } }],
       v12: { protagonist: 'Hàn Phong', fragments: [0, 0, 1, 99], companion_trust: { 'Hàn Phong': 2 } },
       g: [[0, 0, 0], [0, 1, 0], [0, 0, 0]],
       p: { x: 1, y: 1 }
@@ -88,7 +92,7 @@ test('1.1 migrateSave upgrades legacy V9 saves to SAVE_VERSION=22 safely', () =>
   assert.equal(migrated.saveVersion, 22);
   assert.equal(migrated.version, 9);
   assert.equal(migrated.migratedFrom, 9);
-  assert.equal(migrated.game.party[0].cult.lv, 126); // clamped to 14*9
+  assert.equal(migrated.game.party[0].cult.lv, 54); // compressed & clamped to 6*9 = 54 (Đăng Thiên Viên mãn)
   assert.deepEqual(Array.from(migrated.game.v12.fragments), [0, 1]); // deduped & capped
   assert.ok(migrated.game.runSeed && migrated.game.runSeed.length >= 4);
   assert.equal(migrated.game.v12.recruited['Hàn Phong'], true);
@@ -131,11 +135,13 @@ test('2.3 Seed PRNG is deterministic for identical string seeds', () => {
   assert.notDeepEqual(seqA1, seqB1);
 });
 
-test('4.1 Modular ES modules (combat, map BFS, UI, game-loop) work accurately', () => {
+test('4.1 Modular ES modules (combat 6-realm curve, map BFS, UI, game-loop) work accurately', () => {
   assert.equal(elementalMultiplier('Hỏa', 'Mộc'), 1.25);
   assert.equal(elementalMultiplier('Mộc', 'Hỏa'), 0.85);
   assert.ok(computeDamage({ atk: 100, def: 20, defIgnore: 0.25, crit: true }) > computeDamage({ atk: 100, def: 20 }));
-  assert.ok(realmCurveMultiplier(13) > realmCurveMultiplier(0) * 4);
+  assert.ok(realmCurveMultiplier(5) > realmCurveMultiplier(0) * 4);
+  assert.equal(realmCurveMultiplier(5), realmCurveMultiplier(13)); // capped cleanly at tier 5 (Đăng Thiên)
+  assert.ok(evoLayerCurveMultiplier(13) > evoLayerCurveMultiplier(0) * 4);
 
   const guard = createSideEffectGuard();
   let calls = 0;

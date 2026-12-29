@@ -294,6 +294,7 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
     }
 
     function tick() {
+      if (window.__HHL_AUDIO_V21) return;
       const nextKey = resolveThemeKey();
       if (nextKey !== currentKey) {
         currentKey = nextKey;
@@ -338,6 +339,10 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
     }
 
     function syncButtons() {
+      if (window.HHLAudioV21 && typeof window.HHLAudioV21.syncButtons === 'function') {
+        window.HHLAudioV21.syncButtons();
+        return;
+      }
       const mutedAll = typeof MUTE !== 'undefined' && MUTE;
       const on = enabled && !mutedAll;
       const topBtn = document.getElementById('v20-bgm-btn');
@@ -350,6 +355,7 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
     }
 
     function unlockAndStart() {
+      if (window.__HHL_AUDIO_V21) return;
       unlocked = true;
       ensureAudio();
       if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});

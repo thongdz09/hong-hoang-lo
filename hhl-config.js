@@ -23,8 +23,7 @@
   ]);
 
   const REALM_NAMES = Object.freeze([
-    'Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Đăng Thiên',
-    'Hợp Thể', 'Đại Thừa', 'Độ Kiếp', 'Chân Tiên', 'Kim Tiên', 'Thái Ất', 'Đại La', 'Hỗn Nguyên'
+    'Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Đăng Thiên'
   ]);
 
   const ZONES = Object.freeze([
@@ -37,12 +36,23 @@
     'Táng Tiên Cấm Địa'
   ]);
 
+  const CHAPTER_BIOME_ASSETS = Object.freeze([
+    'assets/bg/biome-forest.webp',
+    'assets/bg/biome-ice.webp',
+    'assets/bg/biome-lava.webp',
+    'assets/bg/biome-ruins.webp',
+    'assets/bg/biome-blood.webp',
+    'assets/bg/biome-storm.webp',
+    'assets/bg/biome-void.webp'
+  ]);
+
   const SAVE_VERSION = 22;
   const LEGACY_SAVE_VERSION = 9;
   const MAX_PARTY_SIZE = HERO_ROSTER.length;
-  const MAX_REALMS = REALM_NAMES.length;
+  const MAX_REALMS = REALM_NAMES.length; // 6 Đại Cảnh Giới
+  const TOTAL_EVO_LAYERS = 14;           // Nén trọn 14 tầng tiến hóa vào 6 Đại Cảnh Giới
   const SUB_STAGES_PER_REALM = 9;
-  const MAX_CULT_LEVEL = MAX_REALMS * SUB_STAGES_PER_REALM; // 126
+  const MAX_CULT_LEVEL = MAX_REALMS * SUB_STAGES_PER_REALM; // 54
   const MAX_FRAGMENTS = 7;
   const MAX_FLOORS = 49;
   const MAX_AUDIO_VOICES = 8;
@@ -57,8 +67,10 @@
     RECRUIT_ORDER,
     REALM_NAMES,
     ZONES,
+    CHAPTER_BIOME_ASSETS,
     MAX_PARTY_SIZE,
     MAX_REALMS,
+    TOTAL_EVO_LAYERS,
     SUB_STAGES_PER_REALM,
     MAX_CULT_LEVEL,
     MAX_FRAGMENTS,

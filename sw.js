@@ -1,11 +1,16 @@
 /* Hồng Hoang Lộ — Offline Service Worker (V22).
-   Caches core HTML/JS/manifest assets for 100% offline play on mobile & desktop
-   using Network-First for index.html and Stale-While-Revalidate for versioned scripts. */
-const CACHE_NAME = 'hong-hoang-lo-v22-20261229-r2';
+   Caches core HTML/CSS/JS/manifest & title artwork for 100% offline play on mobile & desktop,
+   using Network-First (with offline cache fallback) for HTML/JS/CSS and Stale-While-Revalidate
+   for chapter WebP backgrounds & portraits (loaded lazily by chapter). */
+const CACHE_NAME = 'hong-hoang-lo-v22-20261229-r3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './presentation-v21.css',
+  './dao-evolution-v22.css',
+  './assets/bg/title-keyart.webp',
+  './cutscene.js',
   './hhl-config.js',
   './hhl-hooks.js',
   './thien-danh-v16.js',
@@ -14,8 +19,10 @@ const CORE_ASSETS = [
   './codex.js',
   './story-rules.js',
   './gameplay-update-v20.js',
-  './dao-evolution-v21.js',
-  './cutscene-cinema-v21.js',
+  './audio-studio-v21.js',
+  './presentation-v21.js',
+  './dao-evolution-v22.js',
+  './cinema-v22.js',
   './hhl-platform-v22.js',
   './hhl-ux-v22.js'
 ];
@@ -42,9 +49,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML & JS so fresh deploys stay version-consistent online,
+  // Network-first for HTML, JS, and CSS so fresh deploys stay version-consistent online,
   // falling back seamlessly to cached copies when offline.
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('.js')) {
+  if (
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css')
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -59,7 +72,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for images, audio, manifests, and static media
+  // Stale-while-revalidate for chapter WebP images, portraits, audio, and manifests
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req).then((res) => {

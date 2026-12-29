@@ -26,9 +26,14 @@ export function computeDamage({ atk = 20, def = 10, mult = 1.0, defIgnore = 0, c
 }
 
 export function realmCurveMultiplier(realmTier) {
-  const t = Math.max(0, Math.min(13, Math.floor(Number(realmTier) || 0)));
-  // Smooth exponential curve matching 14 Đại Cảnh Giới (Luyện Khí → Hỗn Nguyên)
-  return Number((1 + t * 0.22 + Math.pow(t, 1.45) * 0.045).toFixed(3));
+  const t = Math.max(0, Math.min(5, Math.floor(Number(realmTier) || 0)));
+  // Smooth exponential curve matching 6 Đại Cảnh Giới (Luyện Khí → Đăng Thiên) compressing all 14 evolution layers
+  return Number((1 + t * 0.38 + Math.pow(t, 1.55) * 0.161).toFixed(3));
+}
+
+export function evoLayerCurveMultiplier(evoLayer) {
+  const l = Math.max(0, Math.min(13, Math.floor(Number(evoLayer) || 0)));
+  return Number((1 + l * 0.21 + Math.pow(l, 1.35) * 0.035).toFixed(3));
 }
 
 export function createSideEffectGuard() {

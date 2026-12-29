@@ -20,7 +20,7 @@
     HERO_NAMES: ['Hàn Phong', 'Liễu Nguyệt', 'Thạch Cương', 'Diệm Linh', 'Tạ Vân Chi'],
     HERO_INDICES: [0, 1, 2, 3, 4],
     MAX_PARTY_SIZE: 5,
-    MAX_CULT_LEVEL: 126,
+    MAX_CULT_LEVEL: 54,
     MAX_FRAGMENTS: 7,
     MAX_FLOORS: 49,
     MAX_AUDIO_VOICES: 8
@@ -203,6 +203,9 @@
       h.lv = clampNum(h.lv, 1, 99, 1);
       h.eq = h.eq && typeof h.eq === 'object' ? h.eq : { w: null, a: null, f: null };
       h.cult = h.cult && typeof h.cult === 'object' ? h.cult : { lv: 1, xp: 0 };
+      if (Number(h.cult.lv) > CFG.MAX_CULT_LEVEL) {
+        h.cult.lv = Math.max(1, Math.min(CFG.MAX_CULT_LEVEL, Math.round((Number(h.cult.lv) / 126) * CFG.MAX_CULT_LEVEL)));
+      }
       h.cult.lv = clampNum(h.cult.lv, 1, CFG.MAX_CULT_LEVEL, 1);
       h.cult.xp = Math.max(0, Number(h.cult.xp) || 0);
       h.max = Math.max(1, Number(h.max) || Number(h.base?.hp) || 120);
@@ -411,6 +414,52 @@
     return result;
   }
 
+  const AUTO_BACKUP_KEY = 'hong-hoang-lo-v22-autobackup';
+
+  function saveAutoBackupFromKey(storageKey) {
+    try {
+      const existing = localStorage.getItem(storageKey);
+      if (!existing || existing.length < 20) return false;
+      const parsed = JSON.parse(existing);
+      if (!parsed || !parsed.game || !Array.isArray(parsed.game.party) || !parsed.game.party.length) return false;
+      localStorage.setItem(AUTO_BACKUP_KEY, existing);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function getAutoBackup() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(AUTO_BACKUP_KEY) || 'null');
+      return raw ? migrateSave(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function hasAutoBackup() {
+    return !!getAutoBackup();
+  }
+
+  function restoreAutoBackup() {
+    const backup = getAutoBackup();
+    if (!backup) return { ok: false, error: 'Chưa có bản sao lưu tự động khả dụng.' };
+    const check = validateState(backup.game, { repair: true });
+    if (check.fatal) return { ok: false, error: 'Bản sao lưu tự động cũng không hợp lệ.' };
+    try {
+      const key = typeof V9_SAVE !== 'undefined' ? V9_SAVE : 'hong-hoang-lo-v9-save';
+      const json = JSON.stringify(backup);
+      if (typeof v9Memory !== 'undefined') v9Memory[key] = json;
+      localStorage.setItem(key, json);
+      if (typeof refreshSaveStatus === 'function') refreshSaveStatus();
+      if (typeof msg === 'function') msg('⟳ Đã khôi phục bản sao lưu tự động trước đó thành công!');
+      return { ok: true, save: backup };
+    } catch (err) {
+      return { ok: false, error: String(err?.message || err) };
+    }
+  }
+
   function showIntegrityErrorModal(result) {
     const existing = document.getElementById('hhl-integrity-modal');
     if (existing) existing.remove();
@@ -420,17 +469,31 @@
     wrap.setAttribute('role', 'alertdialog');
     wrap.setAttribute('aria-modal', 'true');
     const items = (result.errors || []).map(e => '<li>' + escapeHtml(e) + '</li>').join('');
+    const canRestoreBackup = hasAutoBackup();
     wrap.innerHTML =
       '<div class="v22-modal-card v22-modal-danger">' +
         '<h3>⚠ PHÁT HIỆN LỖI TOÀN VẸN BẢN LƯU</h3>' +
         '<p class="v22-modal-lead">Hệ thống đã chặn tiếp tục để tránh kẹt mềm (softlock) hoặc hỏng tiến trình. Chi tiết các bất biến bị vi phạm:</p>' +
         '<ul class="v22-error-list">' + items + '</ul>' +
         '<div class="v22-modal-actions">' +
+          (canRestoreBackup ? '<button type="button" id="v22-int-restore" class="primary">⟳ Khôi phục bản sao lưu tự động</button>' : '') +
           '<button type="button" id="v22-int-export">⬇ Xuất bản lưu lỗi (JSON)</button>' +
-          '<button type="button" id="v22-int-home" class="primary">🏠 Về màn hình chính</button>' +
+          '<button type="button" id="v22-int-home"' + (canRestoreBackup ? '' : ' class="primary"') + '>🏠 Về màn hình chính</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(wrap);
+    const restoreBtn = wrap.querySelector('#v22-int-restore');
+    if (restoreBtn) {
+      restoreBtn.onclick = () => {
+        const res = restoreAutoBackup();
+        if (res.ok) {
+          wrap.remove();
+          if (typeof v9Continue === 'function') v9Continue();
+        } else {
+          alert(res.error);
+        }
+      };
+    }
     wrap.querySelector('#v22-int-export').onclick = () => {
       if (global.HHL_UX_V22 && typeof global.HHL_UX_V22.exportSaveJSON === 'function') {
         global.HHL_UX_V22.exportSaveJSON(true);
@@ -510,6 +573,9 @@
 
     function applyBgmVolume() {
       try {
+        if (window.HHLAudioV21 && typeof window.HHLAudioV21.setBgmVolume === 'function') {
+          window.HHLAudioV21.setBgmVolume(bgmVol);
+        }
         if (window.HHL20 && window.HHL20.bgm && typeof window.HHL20.bgm.setVolume === 'function') {
           window.HHL20.bgm.setVolume(bgmVol);
         }
@@ -520,6 +586,14 @@
           AudioManager._bgmMasterGain.gain.setTargetAtTime(MUTE ? 0 : Math.max(0.0001, bgmVol * 0.22), AC.currentTime, 0.08);
         } catch (_) {}
       }
+    }
+
+    function applySfxVolume() {
+      try {
+        if (window.HHLAudioV21 && typeof window.HHLAudioV21.setSfxVolume === 'function') {
+          window.HHLAudioV21.setSfxVolume(sfxVol);
+        }
+      } catch (_) {}
     }
 
     function unlock() {
@@ -534,10 +608,13 @@
           const el = ensureFallbackWav();
           if (el) el.play().catch(() => {});
         }
-        if (window.HHL20 && window.HHL20.bgm && !MUTE) {
+        if (window.HHLAudioV21 && typeof window.HHLAudioV21.unlock === 'function' && !MUTE) {
+          window.HHLAudioV21.unlock();
+        } else if (window.HHL20 && window.HHL20.bgm && !MUTE) {
           if (typeof window.HHL20.bgm.start === 'function') window.HHL20.bgm.start();
         }
         applyBgmVolume();
+        applySfxVolume();
       } catch (err) {
         console.warn('[HHL Audio] unlock fallback:', err);
       }
@@ -563,6 +640,18 @@
         if (sfxVol <= 0.01) return;
         if (!supportsWebAudio()) {
           playFallbackClick();
+          return;
+        }
+        // Preserve Studio Acoustic SFX (V21 Karplus-Strong / Guqin / Drum) under strict 8-voice polyphony cap
+        if (window.HHLAudioV21 && typeof window.HHLAudioV21.sfx === 'function') {
+          if (activeVoices >= MAX_VOICES) return;
+          const release = acquireVoice(0.28, null);
+          try {
+            window.HHLAudioV21.sfx(k);
+          } catch (_) {
+            release();
+            playFallbackClick();
+          }
           return;
         }
         try {
@@ -644,6 +733,7 @@
       },
       setSfxVolume(v) {
         sfxVol = clampNum(v, 0, 1, 0.85);
+        applySfxVolume();
       },
       installPolyphonySafeSfx,
       supportsWebAudio
@@ -656,8 +746,23 @@
   const AssetManager = (() => {
     let activeChapter = -1;
     const loadedChapters = new Set();
+    const defaultBiomes = Array.isArray(CFG.CHAPTER_BIOME_ASSETS) ? CFG.CHAPTER_BIOME_ASSETS : [
+      'assets/bg/biome-forest.webp',
+      'assets/bg/biome-ice.webp',
+      'assets/bg/biome-lava.webp',
+      'assets/bg/biome-ruins.webp',
+      'assets/bg/biome-blood.webp',
+      'assets/bg/biome-storm.webp',
+      'assets/bg/biome-void.webp'
+    ];
     const chapterAssetUrls = {
-      0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: []
+      0: [defaultBiomes[0]].filter(Boolean),
+      1: [defaultBiomes[1]].filter(Boolean),
+      2: [defaultBiomes[2]].filter(Boolean),
+      3: [defaultBiomes[3]].filter(Boolean),
+      4: [defaultBiomes[4]].filter(Boolean),
+      5: [defaultBiomes[5]].filter(Boolean),
+      6: [defaultBiomes[6]].filter(Boolean)
     };
 
     function registerChapterAssets(chapterIdx, urls) {
@@ -859,12 +964,14 @@
     AudioManager.installPolyphonySafeSfx();
     mountSeedInputOnSelection();
 
-    // 7a. Wrap v9Store & v9GetSave for automatic SAVE_VERSION = 22 stamping & migration
+    // 7a. Wrap v9Store & v9GetSave for automatic SAVE_VERSION = 22 stamping, pre-overwrite backup & migration
     if (typeof window.v9Store === 'function' && !window.v9Store.__v22Wrapped) {
       const baseStore = window.v9Store;
       const wrappedStore = function (key, value) {
         let toStore = value;
         if (typeof V9_SAVE !== 'undefined' && key === V9_SAVE && value && typeof value === 'object') {
+          // 1.3 Automatic rolling backup of previous valid save before overwriting
+          saveAutoBackupFromKey(key);
           value.saveVersion = SAVE_VERSION;
           if (value.game) {
             value.game.runSeed = value.game.runSeed || SeedSystem.getCurrentSeed();
@@ -892,11 +999,11 @@
         try {
           raw = JSON.parse((typeof v9Memory !== 'undefined' ? v9Memory[V9_SAVE] : null) || localStorage.getItem(V9_SAVE) || 'null');
         } catch (_) {
-          raw = baseGetSave();
+          raw = baseGetSave() || getAutoBackup();
         }
         if (!raw) return null;
         const migrated = migrateSave(raw);
-        if (!migrated) return null;
+        if (!migrated) return getAutoBackup();
         return migrated;
       };
       wrappedGetSave.__v22Wrapped = true;
@@ -1073,7 +1180,7 @@
 
     // 7h. Register Offline Service Worker (2.4) safely on https or loopback
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js?v=hhl-v22-20261229').catch(err => {
+      navigator.serviceWorker.register('./sw.js?v=hhl-v22-20261229r3').catch(err => {
         console.info('[HHL SW] Service Worker registration skipped:', err?.message || err);
       });
     }
@@ -1081,7 +1188,7 @@
     // 7i. Lazy images observer for codex/gallery panels
     AssetManager.applyLazyToImages(document);
 
-    console.info('[HHL Platform V22] Save v' + SAVE_VERSION + ', validateState, Seed PRNG, 8-voice Audio, Lazy Assets & Telemetry ready.');
+    console.info('[HHL Platform V22] Save v' + SAVE_VERSION + ', Auto-Backup, validateState, Seed PRNG, 8-voice Audio, Lazy WebP Assets & Telemetry ready.');
   }
 
   // Expose public APIs cleanly
@@ -1095,6 +1202,10 @@
     SAVE_VERSION,
     migrateSave,
     validateState,
+    sanitizeSavePayload,
+    hasAutoBackup,
+    getAutoBackup,
+    restoreAutoBackup,
     showIntegrityErrorModal,
     mountSeedHUD,
     SeedSystem,

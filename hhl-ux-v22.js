@@ -29,6 +29,7 @@
   const DEFAULT_SETTINGS = {
     bgmVol: 0.72,
     sfxVol: 0.85,
+    voiceVol: 0.95,
     textSpeed: 'normal', // 'slow' | 'normal' | 'fast' | 'instant'
     reducedMotion: false,
     fontScale: 1.0,      // 0.9 | 1.0 | 1.12 | 1.24
@@ -81,11 +82,12 @@
   };
 
   function applySettings() {
-    // Volumes
+    // Volumes (BGM, SFX, Voice)
     if (global.HHL_AUDIO) {
       global.HHL_AUDIO.setBgmVolume(settings.bgmVol);
       global.HHL_AUDIO.setSfxVolume(settings.sfxVol);
     }
+    global.HHL_VOICE_VOL = typeof settings.voiceVol === 'number' ? Math.max(0, Math.min(1, settings.voiceVol)) : 0.95;
     // Text speed for dialogue-ui.js
     global.HHL_TEXT_SPEED_MS = TEXT_SPEED_MS[settings.textSpeed] ?? 18;
     // Reduced motion
@@ -437,9 +439,9 @@
       body: 'Khi gặp yêu thú, trận đánh xoay quanh <b>6 nhóm lệnh</b> (phím tắt <code>1–6</code>):<br><b>1. Tấn Công</b> (hồi điểm Đạo Thuật) · <b>2. Kỹ Năng</b> · <b>3. Tuyệt Kỹ</b> (100 Linh Lực) · <b>4. Hộ Thể</b> · <b>5. Hợp Kích</b> (khi có ≥2 người) · <b>6. Chiến Thuật</b>. Nhấn <code>A</code> để bật Tự Đánh thông minh.'
     },
     {
-      title: '3/4 · Tiến Hóa Đạo Pháp · 14 Đại Cảnh Giới',
+      title: '3/4 · Tiến Hóa Đạo Pháp · 6 Đại Cảnh Giới (Nén 14 Tầng)',
       target: '.side',
-      body: 'Mỗi Đại Cảnh Giới (từ <b>Luyện Khí</b> đến <b>Hỗn Nguyên</b>) mở khóa <b>cơ chế chiến đấu mới</b> thay vì chỉ tăng chỉ số. Mở <b>🧘 Tu vi</b> để xem đủ 14 Đại Cảnh Giới, chọn <b>Hướng Khai Ngộ</b> và đổi thiết lập khởi trận; trong chiến đấu, dùng thanh <b>Đạo Pháp</b> ngay trên bộ nút kỹ năng.'
+      body: '6 Đại Cảnh Giới (<b>Luyện Khí → Đăng Thiên</b>) nén trọn <b>14 tầng cơ chế chiến đấu</b> theo mốc Sơ kỳ / Trung kỳ / Hậu kỳ. Mở <b>🧘 Tu vi</b> để xem đủ 6 Đại Cảnh Giới & chọn <b>Đạo Ấn</b>; trong trận, dùng thanh <b>Đạo Pháp</b> ngay trên bộ nút kỹ năng.'
     },
     {
       title: '4/4 · Thiên Danh, Seed & Đạo Căn vĩnh viễn',
@@ -513,12 +515,12 @@
   }
 
   function buildAdvice(state, won) {
-    if (won) return 'Hành trình viên mãn! Hãy thử nhập một Seed mới hoặc chọn nhân vật chính khác để mở nhánh cốt truyện và Hướng Khai Ngộ mới.';
+    if (won) return 'Hành trình viên mãn! Hãy thử nhập một Seed mới hoặc chọn nhân vật chính khác để mở nhánh cốt truyện và Đạo Ấn mới.';
     const tips = [];
     const party = state?.party || [];
     const avgCult = party.length ? Math.round(party.reduce((a, h) => a + (h.cult?.lv || 1), 0) / party.length) : 1;
     if (party.length < 2 && (state.floor || 1) >= 3) tips.push('Hãy hoàn thành chuỗi kết giao (G → W → P → G) để chiêu mộ thêm đồng đội hỗ trợ và mở Hợp Kích.');
-    if (avgCult < (state.floor || 1) * 2) tips.push('Ưu tiên luyện Tu Vi & chọn Hướng Khai Ngộ trong Hồ Sơ Đạo Pháp để mở khóa cơ chế mới sớm hơn.');
+    if (avgCult < (state.floor || 1) * 2) tips.push('Ưu tiên luyện Tu Vi & chọn Đạo Ấn trong Hồ Sơ Tu Vi để mở khóa các tầng tiến hóa sớm hơn.');
     if ((state.v9?.tonics || 0) > 0) tips.push('Bạn vẫn còn ' + state.v9.tonics + ' Đan Hồi Nguyên chưa dùng — nhớ bấm Túi đồ trong trận khi máu thấp.');
     if (!tips.length) tips.push('Tận dụng thanh Đạo Pháp trong chiến đấu (Hộ Kiếm / Hộ Thể / Tương khắc ngũ hành) trước lượt tụ lực của yêu thú, và dùng Đạo Căn vừa nhận để gia trì căn cơ.');
     return tips.join(' ');
@@ -552,9 +554,10 @@
 
     const heroRows = (S.party || []).map(h => {
       const realm = typeof cultInfo === 'function' ? cultInfo(h.cult?.lv || 1).short : ('Lv ' + (h.lv || 1));
-      const snap = global.HHL_DAO_V21 && typeof global.HHL_DAO_V21.getHeroDaoSnapshot === 'function'
-        ? global.HHL_DAO_V21.getHeroDaoSnapshot(h) : null;
-      const buildTag = snap?.buildName ? (' · ' + snap.buildName) : '';
+      const ctx22 = global.HHLDaoV22 && typeof global.HHLDaoV22.getHeroContext === 'function'
+        ? global.HHLDaoV22.getHeroContext(h) : null;
+      const anName = ctx22?.path?.daoAn?.find?.(x => x.id === ctx22?.dao?.selectedAn)?.n || ctx22?.realm?.name || '';
+      const buildTag = anName ? (' · ' + anName) : '';
       return '<li><b>' + h.n + '</b> (' + realm + buildTag + ') — HP ' + Math.max(0, h.cur || 0) + '/' + (h.max || 0) + ' · Công ' + (h.atk || 0) + ' · Thủ ' + (h.def || 0) + '</li>';
     }).join('');
 
@@ -597,12 +600,15 @@
   function buildSettingsFormHTML(prefix) {
     const p = prefix ? ('v22-' + prefix + '-') : 'v22-';
     const telOn = global.HHL_TELEMETRY ? global.HHL_TELEMETRY.isEnabled() : false;
+    const voicePct = Math.round((typeof settings.voiceVol === 'number' ? settings.voiceVol : 0.95) * 100);
     return (
       '<div class="v22-settings-grid">' +
         '<label class="v22-set-row"><span>🎵 Âm lượng Nhạc nền (BGM): <b id="' + p + 'bgm-val" data-v22-out="bgm">' + Math.round(settings.bgmVol * 100) + '%</b></span>' +
           '<input id="' + p + 'bgm-range" data-v22-field="bgm" type="range" min="0" max="100" value="' + Math.round(settings.bgmVol * 100) + '"></label>' +
         '<label class="v22-set-row"><span>🔊 Âm lượng Hiệu ứng (SFX): <b id="' + p + 'sfx-val" data-v22-out="sfx">' + Math.round(settings.sfxVol * 100) + '%</b></span>' +
           '<input id="' + p + 'sfx-range" data-v22-field="sfx" type="range" min="0" max="100" value="' + Math.round(settings.sfxVol * 100) + '"></label>' +
+        '<label class="v22-set-row"><span>🎙 Âm lượng Giọng đọc (Lồng tiếng): <b id="' + p + 'voice-val" data-v22-out="voice">' + voicePct + '%</b></span>' +
+          '<input id="' + p + 'voice-range" data-v22-field="voice" type="range" min="0" max="100" value="' + voicePct + '"></label>' +
         '<label class="v22-set-row"><span>💬 Tốc độ chữ thoại</span>' +
           '<select id="' + p + 'text-speed" data-v22-field="textSpeed">' +
             '<option value="slow"' + (settings.textSpeed === 'slow' ? ' selected' : '') + '>Chậm</option>' +
@@ -623,12 +629,13 @@
             '<option value="en"' + (settings.lang === 'en' ? ' selected' : '') + '>English (UI Labels)</option>' +
           '</select></label>' +
         '<label class="v22-set-check"><input id="' + p + 'reduced-motion" data-v22-field="reducedMotion" type="checkbox"' + (settings.reducedMotion ? ' checked' : '') + '> <span>🛡 Giảm hiệu ứng chuyển động & rung lắc (Accessibility)</span></label>' +
-        '<label class="v22-set-check"><input id="' + p + 'progressive-ui" data-v22-field="progressiveUI" type="checkbox"' + (settings.progressiveUI ? ' checked' : '') + '> <span>✨ Hiện dần nút nâng cao theo tiến độ hồi (Progressive Disclosure)</span></label>' +
+        '<label class="v22-set-check"><input id="' + p + 'progressive-ui" data-v22-field="progressiveUI" type="checkbox"' + (settings.progressiveUI ? ' checked' : '') + '> <span>✨ Hiện dần tính năng nâng cao theo tiến độ (Progressive Disclosure)</span></label>' +
         '<label class="v22-set-check"><input id="' + p + 'telemetry-opt" data-v22-field="telemetry" type="checkbox"' + (telOn ? ' checked' : '') + '> <span>📊 Ghi thống kê cân bằng ẩn danh cục bộ (chỉ lưu trên máy bạn)</span></label>' +
       '</div>' +
       '<div class="v22-settings-tools">' +
         '<button type="button" id="' + p + 'set-export" data-v22-action="export">⬇ Xuất bản lưu (JSON)</button>' +
         '<button type="button" id="' + p + 'set-import" data-v22-action="import">⬆ Nhập bản lưu (JSON)</button>' +
+        '<button type="button" id="' + p + 'set-restore-bak" data-v22-action="restoreBackup">⟳ Khôi phục sao lưu tự động</button>' +
         '<button type="button" id="' + p + 'set-onboard" data-v22-action="onboard">📖 Xem lại hướng dẫn</button>' +
         '<button type="button" id="' + p + 'set-telemetry" data-v22-action="telemetry">📊 Xem thống kê</button>' +
       '</div>' +
@@ -638,10 +645,13 @@
 
   function syncSettingsForms() {
     const telOn = global.HHL_TELEMETRY ? global.HHL_TELEMETRY.isEnabled() : false;
+    const voicePct = Math.round((typeof settings.voiceVol === 'number' ? settings.voiceVol : 0.95) * 100);
     document.querySelectorAll('[data-v22-field="bgm"]').forEach(el => { el.value = String(Math.round(settings.bgmVol * 100)); });
     document.querySelectorAll('[data-v22-out="bgm"]').forEach(el => { el.textContent = Math.round(settings.bgmVol * 100) + '%'; });
     document.querySelectorAll('[data-v22-field="sfx"]').forEach(el => { el.value = String(Math.round(settings.sfxVol * 100)); });
     document.querySelectorAll('[data-v22-out="sfx"]').forEach(el => { el.textContent = Math.round(settings.sfxVol * 100) + '%'; });
+    document.querySelectorAll('[data-v22-field="voice"]').forEach(el => { el.value = String(voicePct); });
+    document.querySelectorAll('[data-v22-out="voice"]').forEach(el => { el.textContent = voicePct + '%'; });
     document.querySelectorAll('[data-v22-field="textSpeed"]').forEach(el => { el.value = settings.textSpeed; });
     document.querySelectorAll('[data-v22-field="fontScale"]').forEach(el => { el.value = String(settings.fontScale || 1); });
     document.querySelectorAll('[data-v22-field="lang"]').forEach(el => { el.value = settings.lang; });
@@ -655,6 +665,8 @@
     if (bgmR) bgmR.oninput = () => { settings.bgmVol = Number(bgmR.value) / 100; saveSettings(); syncSettingsForms(); };
     const sfxR = root.querySelector('[data-v22-field="sfx"]');
     if (sfxR) sfxR.oninput = () => { settings.sfxVol = Number(sfxR.value) / 100; saveSettings(); syncSettingsForms(); };
+    const voxR = root.querySelector('[data-v22-field="voice"]');
+    if (voxR) voxR.oninput = () => { settings.voiceVol = Number(voxR.value) / 100; saveSettings(); syncSettingsForms(); };
     const spd = root.querySelector('[data-v22-field="textSpeed"]');
     if (spd) spd.onchange = () => { settings.textSpeed = spd.value; saveSettings(); syncSettingsForms(); };
     const fsc = root.querySelector('[data-v22-field="fontScale"]');
@@ -671,6 +683,14 @@
     if (exp) exp.onclick = () => exportSaveJSON(false);
     const imp = root.querySelector('[data-v22-action="import"]');
     if (imp) imp.onclick = triggerImportSaveFile;
+    const bak = root.querySelector('[data-v22-action="restoreBackup"]');
+    if (bak) bak.onclick = () => {
+      const statusEl = root.querySelector('.v22-settings-status');
+      const res = global.HHL_PLATFORM_V22 && typeof global.HHL_PLATFORM_V22.restoreAutoBackup === 'function'
+        ? global.HHL_PLATFORM_V22.restoreAutoBackup()
+        : { ok: false, error: 'Chưa có bản sao lưu tự động.' };
+      if (statusEl) statusEl.textContent = res.ok ? '✓ Đã khôi phục bản sao lưu tự động! Bấm "Tiếp tục" để tải lại.' : ('⚠ ' + res.error);
+    };
     const ob = root.querySelector('[data-v22-action="onboard"]');
     if (ob) ob.onclick = () => {
       document.getElementById('v22-settings-modal')?.remove();
@@ -778,6 +798,7 @@
     // 3. Upgrade Start Settings screen (#start-settings) with full V22 controls (unique prefixed IDs)
     const settingsPane = document.getElementById('start-settings');
     if (settingsPane && !document.getElementById('v22-start-settings-ext')) {
+      document.getElementById('v21-audio-mixer')?.remove();
       const ext = document.createElement('div');
       ext.id = 'v22-start-settings-ext';
       ext.innerHTML = buildSettingsFormHTML('start');
@@ -966,8 +987,85 @@
       .v22-rs-party ul{margin:4px 0 0;padding-left:18px;line-height:1.5}
       body.v22-progressive .v22-disclosed-soft{opacity:.58}
       body.v22-progressive .v22-solo-hidden{opacity:.42}
+      #v22-ctx-tip{position:fixed;right:16px;bottom:16px;z-index:11200;max-width:340px;padding:12px 14px;border-radius:12px;border:1px solid rgba(224,185,108,.62);background:linear-gradient(160deg,rgba(26,22,16,.96),rgba(13,19,18,.97));color:#f3e7cf;box-shadow:0 14px 36px rgba(0,0,0,.72);font-size:12.5px;line-height:1.48}
+      #v22-ctx-tip .v22-ct-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+      #v22-ctx-tip b{color:#f7dfa0;font-size:12.5px}
+      #v22-ctx-tip p{margin:0 0 8px;color:#dfd4be}
+      #v22-ctx-tip button{padding:4px 10px;border-radius:7px;border:1px solid rgba(216,175,91,.5);background:rgba(216,175,91,.16);color:#f7dfa0;font-size:11.5px;font-weight:700;cursor:pointer}
     `;
     document.head.appendChild(st);
+  }
+
+  /* --------------------------------------------------------------------------
+   * 10b. Contextual Tips Engine (Item 8 — Non-Blocking Situational Hints)
+   * ------------------------------------------------------------------------*/
+  const CTX_TIPS_KEY = 'hhl_ctx_tips_v22';
+  const CTX_TIPS = {
+    low_hp: {
+      title: '💡 Gợi ý · Sinh lực xuống thấp',
+      body: 'Sinh lực đang dưới 40%! Bạn có thể mở <b>Túi đồ</b> dùng <b>Đan Hồi Nguyên</b> hoặc bấm <b>4. Hộ Thể / Hộ Kiếm</b> để giảm sát thương đòn kế tiếp.'
+    },
+    enemy_charge: {
+      title: '⚠ Gợi ý · Yêu thú đang tụ lực',
+      body: 'Kẻ địch sắp tung đòn mạnh! Hãy ưu tiên đánh bằng <b>Phá Kiếm / Kỹ Năng khắc hệ</b> để phá Thanh Thế hoặc dựng <b>Hộ Thể</b> trước lượt ra chiêu.'
+    },
+    ult_ready: {
+      title: '✦ Gợi ý · Tuyệt Kỹ đã sẵn sàng',
+      body: 'Linh Lực đã đạt <b>100</b>! Nhấn phím <b>3</b> (hoặc nút <b>Tuyệt Kỹ</b>) để giải phóng tuyệt chiêu Đạo Pháp lật ngược thế trận.'
+    },
+    evo_unlock: {
+      title: '🧘 Gợi ý · Khai mở tầng Đạo Pháp mới',
+      body: 'Nhân vật vừa mở khóa tầng tiến hóa mới trong <b>6 Đại Cảnh Giới</b>! Mở <b>🧘 Tu vi → Hồ sơ Đạo Pháp</b> để xem cơ chế mới và chọn <b>Đạo Ấn</b>.'
+    },
+    party_two: {
+      title: '⚔ Gợi ý · Đã mở khóa Hợp Kích',
+      body: 'Đội hình đã có từ 2 tu sĩ! Bạn có thể dùng lệnh <b>5. Hợp Kích</b> và tận dụng tương tác chéo giữa các đồng đội trong chiến đấu.'
+    }
+  };
+
+  let seenCtxTips = {};
+  try { seenCtxTips = JSON.parse(localStorage.getItem(CTX_TIPS_KEY) || '{}') || {}; } catch (_) { seenCtxTips = {}; }
+  let ctxTipHideTimer = 0;
+
+  function showContextualTip(id) {
+    const tip = CTX_TIPS[id];
+    if (!tip || seenCtxTips[id]) return false;
+    if (document.getElementById('v22-ctx-tip') || document.getElementById('v22-onboard-overlay') || document.getElementById('hhl-talk-overlay')) return false;
+    seenCtxTips[id] = true;
+    try { localStorage.setItem(CTX_TIPS_KEY, JSON.stringify(seenCtxTips)); } catch (_) {}
+
+    const box = document.createElement('aside');
+    box.id = 'v22-ctx-tip';
+    box.setAttribute('role', 'status');
+    box.innerHTML =
+      '<div class="v22-ct-head"><b>' + tip.title + '</b><button type="button" id="v22-ct-ok">Đã hiểu ✓</button></div>' +
+      '<p>' + tip.body + '</p>';
+    document.body.appendChild(box);
+    const dismiss = () => {
+      if (ctxTipHideTimer) { clearTimeout(ctxTipHideTimer); ctxTipHideTimer = 0; }
+      box.remove();
+    };
+    box.querySelector('#v22-ct-ok').onclick = dismiss;
+    ctxTipHideTimer = setTimeout(dismiss, 11000);
+    return true;
+  }
+
+  function checkContextualTips() {
+    if (typeof S === 'undefined' || !S || !document.body.classList.contains('game-started')) return;
+    if (document.getElementById('v22-ctx-tip') || document.getElementById('v22-onboard-overlay') || document.getElementById('hhl-talk-overlay')) return;
+    const party = Array.isArray(S.party) ? S.party : [];
+    if (typeof C !== 'undefined' && C && !C.over) {
+      const lowHero = party.find(h => h && h.cur > 0 && h.max > 0 && (h.cur / h.max) < 0.4);
+      if (lowHero && showContextualTip('low_hp')) return;
+      const chargingFoe = (C.foes || []).find(f => f && f.cur > 0 && (f.intent === 'charge' || f.intent === 'aoe'));
+      if (chargingFoe && showContextualTip('enemy_charge')) return;
+      const ultHero = party.find(h => h && h.cur > 0 && (h.en || 0) >= 100);
+      if (ultHero && showContextualTip('ult_ready')) return;
+    } else {
+      if (party.length >= 2 && showContextualTip('party_two')) return;
+      const evolvedHero = party.find(h => h && (h.cult?.lv || 1) >= 10);
+      if (evolvedHero && showContextualTip('evo_unlock')) return;
+    }
   }
 
   function bootUX() {
@@ -1025,7 +1123,7 @@
       if (typeof window.v12FinishRun === 'function') window.v12FinishRun = wrappedFinish;
     }
 
-    // Wrap paint lightly to keep Progressive Disclosure & in-game settings button synced
+    // Wrap paint lightly to keep Progressive Disclosure, contextual tips & top-bar settings button synced
     if (typeof window.paint === 'function' && !window.paint.__v22UXWrapped) {
       const basePaint = window.paint;
       const wrappedPaint = function () {
@@ -1033,6 +1131,7 @@
         if (document.body.classList.contains('game-started')) {
           installInGameSettingsButton();
           applyProgressiveDisclosure();
+          checkContextualTips();
         }
         return out;
       };
@@ -1040,7 +1139,7 @@
       window.paint = wrappedPaint;
     }
 
-    console.info('[HHL UX V22] Audio Gate, Onboarding, Progressive UI, Run Summary, Đạo Căn, Settings, JSON Backup & Error Boundary ready.');
+    console.info('[HHL UX V22] Audio Gate, Onboarding, Contextual Tips, Progressive UI, Run Summary, Đạo Căn, Settings (BGM/SFX/Voice), JSON Backup & Error Boundary ready.');
   }
 
   global.HHL_UX_V22 = {
@@ -1051,6 +1150,8 @@
     openSettingsModal,
     openOnboarding,
     openTelemetryModal,
+    showContextualTip,
+    resetContextualTips: () => { seenCtxTips = {}; try { localStorage.removeItem(CTX_TIPS_KEY); } catch (_) {} },
     exportSaveJSON,
     importSaveJSONText,
     triggerImportSaveFile,
