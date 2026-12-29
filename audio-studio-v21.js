@@ -1005,11 +1005,25 @@
         break;
       }
       case 'win': {
-        // Victorious Guzheng cascade + resonant temple chime
+        // Victorious Guzheng cascade + resonant temple chime + Ogg stinger layer
+        playStinger('victory');
         [392.00, 440.00, 587.33, 659.25, 880.00].forEach((f, i) => {
           playGuzheng(f, 1.35, 0.20, { delay: i * 0.085, bright: 0.72, pan: -0.35 + i * 0.17, dest: sfxBus });
         });
         playJadeChime(1174.66, 1.9, 0.13, { delay: 0.40, dest: sfxBus });
+        break;
+      }
+      case 'breakthrough': {
+        if (!playStinger('breakthrough')) {
+          playBronzeGong(146.83, 2.2, 0.28, { dest: sfxBus });
+          [293.66, 440.0, 587.33, 880.0].forEach((f, i) => playJadeChime(f, 1.4, 0.12, { delay: i * 0.09, dest: sfxBus }));
+        }
+        break;
+      }
+      case 'chapter': {
+        if (!playStinger('chapter')) {
+          playBronzeGong(130.81, 2.0, 0.22, { dest: sfxBus });
+        }
         break;
       }
       case 'lose': {
@@ -1032,6 +1046,57 @@
         playJadeChime(659.25, 0.4, 0.08, { dest: sfxBus });
       }
     }
+  }
+
+  // Lazy-loaded compressed Ogg Vorbis acoustic stingers routed through Studio Web Audio sfxBus
+  const STINGER_URLS = {
+    breakthrough: 'assets/audio/stinger-breakthrough.ogg',
+    ult:          'assets/audio/stinger-ult.ogg',
+    chapter:      'assets/audio/stinger-chapter.ogg',
+    victory:      'assets/audio/stinger-victory.ogg'
+  };
+  const stingerBuffers = {};
+  const stingerLoading = {};
+  let stingerFailedCount = 0;
+
+  function playDecodedBuffer(buf) {
+    if (!buf || !ctx || !sfxBus || isGloballyMuted() || prefs.sfxVol <= 0.005) return false;
+    try {
+      const src = ctx.createBufferSource();
+      const g = ctx.createGain();
+      src.buffer = buf;
+      g.gain.value = 0.72;
+      src.connect(g);
+      g.connect(sfxBus);
+      src.start(ctx.currentTime);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function playStinger(key) {
+    if (isGloballyMuted() || prefs.sfxVol <= 0.005 || !unlocked || stingerFailedCount >= 4) return false;
+    if (!ensureContext() || typeof fetch !== 'function') return false;
+    const url = (window.HHL_STORY_REGISTRY?.AUDIO_STINGERS?.[key]) || STINGER_URLS[key];
+    if (!url) return false;
+    if (stingerBuffers[key]) return playDecodedBuffer(stingerBuffers[key]);
+    if (!stingerLoading[key]) {
+      stingerLoading[key] = fetch(url, { credentials: 'same-origin' })
+        .then(res => (res && res.ok ? res.arrayBuffer() : null))
+        .then(ab => (ab && ctx ? ctx.decodeAudioData(ab).catch(() => null) : null))
+        .then(buf => {
+          if (buf) {
+            stingerBuffers[key] = buf;
+            playDecodedBuffer(buf);
+          } else {
+            stingerFailedCount++;
+          }
+        })
+        .catch(() => { stingerFailedCount++; })
+        .finally(() => { delete stingerLoading[key]; });
+    }
+    return false;
   }
 
   /* --------------------------------------------------------------------------
@@ -1221,9 +1286,16 @@
       else if (unlocked) syncAmbientSoundscape();
     });
 
+    if (window.HHL_HOOKS && typeof window.HHL_HOOKS.register === 'function') {
+      window.HHL_HOOKS.register('onChapterChange', 'v23-chapter-stinger', () => {
+        playStinger('chapter');
+      }, 60);
+    }
+
     window.HHLAudioV21 = {
-      version: '22.0',
+      version: '23.0',
       sfx: studioSfx,
+      playStinger,
       toggleBgm,
       setBgmEnabled,
       setAmbEnabled,
@@ -1251,7 +1323,7 @@
       biome: resolveBiomeKey,
       prefs: () => ({ ...prefs })
     };
-    console.info('Hồng Hoang Lộ V21 Audio Studio (Thiên Âm Cổ Vận) đã nạp.');
+    console.info('Hồng Hoang Lộ Audio Studio (Thiên Âm Cổ Vận + Ogg Stingers) đã nạp.');
   }
 
   if (document.readyState === 'loading') {

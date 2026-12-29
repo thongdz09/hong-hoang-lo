@@ -127,11 +127,11 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
 }
 /* V20 Achievement & Battle Toast */
 #v20-toast-host{
-  position:fixed;top:14px;right:14px;z-index:10090;display:flex;flex-direction:column;gap:8px;
+  position:fixed;top:60px;right:14px;z-index:10090;display:flex;flex-direction:column;gap:8px;
   max-width:min(340px,calc(100vw - 28px));pointer-events:none;
 }
 .v20-toast{
-  pointer-events:auto;padding:10px 13px;border-radius:10px;
+  pointer-events:none;padding:10px 13px;border-radius:10px;
   border:1px solid #e0b861;background:linear-gradient(135deg,rgba(36,27,15,.97),rgba(19,24,20,.96));
   box-shadow:0 10px 28px rgba(0,0,0,.62),0 0 18px rgba(224,184,97,.26);
   color:#f7e7c4;font:600 12px/1.4 system-ui;

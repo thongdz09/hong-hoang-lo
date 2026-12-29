@@ -365,6 +365,94 @@
     input.click();
   }
 
+  function crc32Short(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(36).toUpperCase().padStart(6, '0');
+  }
+
+  function encodeSaveCode() {
+    let activeSave = null;
+    try {
+      activeSave = typeof v9GetSave === 'function' ? v9GetSave() : JSON.parse(localStorage.getItem('hong-hoang-lo-v9-save') || 'null');
+    } catch (_) {}
+    const payload = {
+      format: 'hong-hoang-lo-backup',
+      saveVersion: CFG.SAVE_VERSION || 22,
+      exportedAt: new Date().toISOString(),
+      activeSave,
+      daoCan: loadDaoCan(),
+      settings: { ...settings }
+    };
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = btoa(bin);
+    return 'HHL22.' + crc32Short(b64) + '.' + b64;
+  }
+
+  function decodeSaveCode(rawCode) {
+    const clean = String(rawCode || '').trim().replace(/\s+/g, '');
+    if (!clean) return { ok: false, error: 'Vui lòng dán mã Save trước khi nhập.' };
+    if (clean.startsWith('{')) return importSaveJSONText(clean);
+    const parts = clean.split('.');
+    if (parts.length !== 3 || parts[0] !== 'HHL22') {
+      return { ok: false, error: 'Định dạng mã Save không hợp lệ (cần bắt đầu bằng HHL22.).' };
+    }
+    if (crc32Short(parts[2]) !== parts[1]) {
+      return { ok: false, error: 'Mã Save bị thiếu ký tự hoặc sai mã kiểm tra (checksum).' };
+    }
+    try {
+      const bin = atob(parts[2]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      return importSaveJSONText(json);
+    } catch (_) {
+      return { ok: false, error: 'Không thể giải mã chuỗi Base64 của mã Save.' };
+    }
+  }
+
+  function openSaveCodeModal() {
+    document.getElementById('v23-savecode-modal')?.remove();
+    const code = encodeSaveCode();
+    const wrap = document.createElement('div');
+    wrap.id = 'v23-savecode-modal';
+    wrap.className = 'v22-modal-backdrop';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML =
+      '<div class="v22-modal-card">' +
+        '<h3>📋 XUẤT / NHẬP MÃ SAVE NHANH (CHUYỂN THIẾT BỊ)</h3>' +
+        '<p class="v22-modal-lead">Sao chép mã bên dưới để sao lưu nhanh sang điện thoại/máy tính khác, hoặc dán mã Save vào ô rồi bấm <b>Nhập mã Save</b>.</p>' +
+        '<textarea id="v23-savecode-text" rows="5" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid rgba(206,168,98,.45);background:#0c1011;color:#e7efd8;font-family:monospace;font-size:11.5px;resize:vertical"></textarea>' +
+        '<p id="v23-savecode-status" class="v22-settings-status"></p>' +
+        '<div class="v22-modal-actions">' +
+          '<button type="button" id="v23-sc-copy">📋 Sao chép mã Save</button>' +
+          '<button type="button" id="v23-sc-import" class="primary">📥 Nhập mã Save này</button>' +
+          '<button type="button" id="v23-sc-close">Đóng</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    const ta = wrap.querySelector('#v23-savecode-text');
+    const st = wrap.querySelector('#v23-savecode-status');
+    ta.value = code;
+    wrap.querySelector('#v23-sc-copy').onclick = () => {
+      ta.select();
+      try { navigator.clipboard?.writeText(ta.value); } catch (_) {}
+      st.textContent = '✓ Đã sao chép mã Save V22 (' + ta.value.length + ' ký tự).';
+    };
+    wrap.querySelector('#v23-sc-import').onclick = () => {
+      const res = decodeSaveCode(ta.value);
+      st.textContent = res.ok ? ('✓ ' + res.message) : ('⚠ ' + res.error);
+    };
+    wrap.querySelector('#v23-sc-close').onclick = () => wrap.remove();
+  }
+
   /* --------------------------------------------------------------------------
    * 5. "Click to Start" Audio Unlock Gate (1.3)
    * ------------------------------------------------------------------------*/
@@ -635,6 +723,7 @@
       '<div class="v22-settings-tools">' +
         '<button type="button" id="' + p + 'set-export" data-v22-action="export">⬇ Xuất bản lưu (JSON)</button>' +
         '<button type="button" id="' + p + 'set-import" data-v22-action="import">⬆ Nhập bản lưu (JSON)</button>' +
+        '<button type="button" id="' + p + 'set-savecode" data-v22-action="saveCode">📋 Mã Save (Copy/Paste)</button>' +
         '<button type="button" id="' + p + 'set-restore-bak" data-v22-action="restoreBackup">⟳ Khôi phục sao lưu tự động</button>' +
         '<button type="button" id="' + p + 'set-onboard" data-v22-action="onboard">📖 Xem lại hướng dẫn</button>' +
         '<button type="button" id="' + p + 'set-telemetry" data-v22-action="telemetry">📊 Xem thống kê</button>' +
@@ -683,6 +772,8 @@
     if (exp) exp.onclick = () => exportSaveJSON(false);
     const imp = root.querySelector('[data-v22-action="import"]');
     if (imp) imp.onclick = triggerImportSaveFile;
+    const sc = root.querySelector('[data-v22-action="saveCode"]');
+    if (sc) sc.onclick = openSaveCodeModal;
     const bak = root.querySelector('[data-v22-action="restoreBackup"]');
     if (bak) bak.onclick = () => {
       const statusEl = root.querySelector('.v22-settings-status');
@@ -774,7 +865,7 @@
       homeActions.appendChild(btn);
     }
 
-    // 2. Replace legacy V9 export/import bar with upgraded V22 JSON Export / Import buttons in Save Menu (#start-save-menu)
+    // 2. Replace legacy V9 export/import bar with upgraded V22 JSON + Save Code buttons in Save Menu (#start-save-menu)
     document.querySelectorAll('#start-save-menu .v9-tools').forEach(el => el.remove());
     const saveActions = document.querySelector('#start-save-menu .start-menu-actions');
     if (saveActions && !document.getElementById('v22-export-save-btn')) {
@@ -793,6 +884,14 @@
       impBtn.textContent = '⬆ Nhập bản lưu (JSON)';
       impBtn.onclick = triggerImportSaveFile;
       saveActions.insertBefore(impBtn, document.getElementById('save-back') || null);
+
+      const codeBtn = document.createElement('button');
+      codeBtn.id = 'v23-savecode-btn';
+      codeBtn.type = 'button';
+      codeBtn.className = 'start-begin menu-secondary';
+      codeBtn.textContent = '📋 Xuất / Nhập Mã Save';
+      codeBtn.onclick = openSaveCodeModal;
+      saveActions.insertBefore(codeBtn, document.getElementById('save-back') || null);
     }
 
     // 3. Upgrade Start Settings screen (#start-settings) with full V22 controls (unique prefixed IDs)
@@ -1155,6 +1254,9 @@
     exportSaveJSON,
     importSaveJSONText,
     triggerImportSaveFile,
+    encodeSaveCode,
+    decodeSaveCode,
+    openSaveCodeModal,
     getDiagnostics: () => errorLogBuffer.slice()
   };
 

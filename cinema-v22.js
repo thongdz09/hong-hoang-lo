@@ -1313,6 +1313,8 @@
   function playBreakthrough(hero, realmLabel, evoData) {
     if (!hero || !evoData) return;
     if (document.getElementById('v22-breakthrough-fx')) return;
+    try { window.HHLAudioV21?.playStinger?.('breakthrough'); } catch (_) {}
+    recordCinemaLog({ speaker: hero.n, title: 'Đột Phá · ' + (realmLabel || ''), subtitle: evoData.name || '' });
     const idx = typeof HEROES !== 'undefined' ? HEROES.findIndex(x => x.n === hero.n) : 0;
     const th = HERO_THEMES[Math.max(0, idx)] || HERO_THEMES[0];
     const portrait = typeof window.HHL_HERO_PORTRAIT === 'function' ? window.HHL_HERO_PORTRAIT(hero) : '';

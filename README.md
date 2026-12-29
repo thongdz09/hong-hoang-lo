@@ -77,34 +77,36 @@ Một lượt chơi vận hành theo chu trình:
 
 ## Cấu trúc mã nguồn
 
-| Tệp | Vai trò |
+| Tệp / Thư mục | Vai trò |
 |---|---|
-| `index.html` | Trang game, giao diện nền, logic chính, bản đồ 2.5D, chiến đấu, menu và lưu trữ |
-| `thien-danh-v16.js` | Hệ thống cốt truyện nền V12 và mở rộng gameplay Thiên Danh V16 |
-| `thien-danh-expanded.js` | 20 nhiệm vụ cá nhân, 14 cảnh hội thoại, 21 hội thoại chính truyện và chuỗi kết giao 4 bước (V15) |
+| `index.html` | Khung HTML gọn nhẹ (~13 KB), tải toàn bộ CSS ngoài và script `defer` không chặn render |
+| `src/core/` & `src/styles/` | Lõi game engine, bản đồ 2.5D, chiến đấu, chiến dịch V12 & stylesheet đã tách gọn khỏi `index.html` |
+| `src/data/story-registry.js` | Nguồn dữ liệu chung cho 7 hồi, 5 kết cục thế giới, ảnh Boss `.webp`, bộ icon SVG và đường dẫn âm thanh `.ogg` |
+| `src/modules/` | Các ES Module thuần dùng chung cho Vite và kiểm thử (`combat-engine.js`, `map-renderer.js`, `ui-components.js`, `game-loop.js`) |
+| `thien-danh-v16.js` / `thien-danh-expanded.js` | Hệ thống cốt truyện nền V12, mở rộng V16, 20 nhiệm vụ cá nhân, 14 cảnh hội thoại và chuỗi kết giao 4 bước |
 | `progressive-party.js` | Quy tắc bắt đầu với một nhân vật và giao diện theo dõi quan hệ đồng hành |
-| `dialogue-ui.js` | Giao diện hội thoại kiểu visual novel, nút bỏ qua nhanh và điều khiển giọng đọc tiếng Việt |
+| `dialogue-ui.js` | Giao diện Visual Novel lược bỏ Người dẫn chuyện, chân dung vẽ tay nhân vật chính + NPC 512px và lồng tiếng 3 tầng |
 | `codex.js` | Bách khoa thuật ngữ cốt truyện có thể bấm trực tiếp trong hội thoại và từ màn hình chính |
-| `cutscene.js` | Lớp hiệu ứng điện ảnh cho các cảnh kỹ năng/tuyệt kỹ (đồng bộ theo tốc độ trận) |
-| `story-rules.js` | Các quy tắc nhất quán bổ sung theo `story.md` (mục 1, 6–8) |
-| `gameplay-update-v20.js` | Bản cập nhật V20: Tự đánh thông minh & phím tắt `1–6`, La bàn Đạo Lộ BFS, dự báo Khắc chế/Phản ứng Tứ Tượng, túi đồ tự mặc tối ưu/phân giải nhanh và Toast thành tựu |
-| `presentation-v21.css` / `presentation-v21.js` | Hệ thống trình bày V21 (*Hắc Sơn Mặc Ngọc*): phông chữ Việt cổ phong, 7 nền chiến trường vẽ tay WebP + hạt khí quyển Canvas 2D động, chân dung đồng hành/tuyệt kỹ và bộ icon SVG đồng bộ |
-| `audio-studio-v21.js` | Động cơ âm thanh cổ phong V21 (*Thiên Âm Cổ Vận*): hồi âm stereo hall reverb, Cổ Cầm/Đàn Tranh Karplus-Strong, Sáo Trúc vibrato, Chuông Ngọc, Trống Chiến và âm thanh môi trường 7 bí cảnh |
-| `dao-evolution-v22.js` / `dao-evolution-v22.css` | Hệ thống Tiến Hóa Đạo Pháp V22: nén trọn toàn bộ **14 tầng tiến hóa** của 5 nhân vật vào **6 Đại Cảnh Giới** (*Luyện Khí → Đăng Thiên*, 54 tầng tu vi) theo mốc Sơ kỳ / Trung kỳ / Hậu kỳ, 3 Đạo Ấn mỗi nhân vật & thanh Đạo Pháp chiến đấu |
-| `cinema-v22.js` | Động cơ Cutscene điện ảnh 3 hồi 2.39:1: cận cảnh đôi mắt anamorphic, chân dung thủy mặc V21, VFX khớp cơ chế Đạo Pháp, bỏ qua nhanh (`Esc`), Nhật ký hoạt cảnh (`L`) & hỗ trợ Giảm chuyển động |
-| `hhl-config.js` / `hhl-hooks.js` | Nguồn cấu hình duy nhất (5 nhân vật, 6 Đại Cảnh Giới / 14 tầng tiến hóa, `SAVE_VERSION = 22`) và State Bus trung tâm `window.HHL_HOOKS` |
-| `hhl-platform-v22.js` | Save Versioning + `migrateSave`, sao lưu tự động trước khi ghi đè, kiểm tra toàn vẹn `validateState`, Seed PRNG xác định, giới hạn 8 voice + fallback âm thanh, lazy-load WebP theo hồi & Telemetry cục bộ |
-| `hhl-ux-v22.js` | Màn hình mở khóa âm thanh, Onboarding 4 bước, Gợi ý theo ngữ cảnh, Progressive Disclosure, Tổng kết hành trình, Đạo Căn Điện, Cài đặt & Trợ năng (BGM/SFX/Giọng đọc riêng), Xuất/Nhập JSON & Error Boundary |
-| `sw.js` / `manifest.webmanifest` | Service Worker chơi Offline (PWA) — Network-First kèm fallback offline cho HTML/JS/CSS và cache lười cho ảnh WebP |
-| `assets/` | Kho tranh vẽ tay tối ưu WebP: key art màn hình chính, 7 chiến trường bí cảnh (`assets/bg/`) và chân dung nhân vật (`assets/portraits/`) |
-| `docs/POWER_CURVE.md` / `ARCHITECTURE.md` / `CONTRIBUTING.md` | Bảng cân bằng 6 Đại Cảnh Giới (nén 14 tầng tiến hóa), kiến trúc module và hướng dẫn đóng góp |
-| `narrative.js` | Tệp cốt truyện V1 đời cũ (không còn nạp trong `index.html` để tránh xung đột với V15/V16) |
+| `cutscene.js` / `cinema-v22.js` | Cutscene điện ảnh 3 hồi 2.39:1, cận cảnh mắt, VFX khớp Đạo Pháp, bỏ qua (`Esc`), Nhật ký (`L`) & Giảm chuyển động |
+| `story-rules.js` | Các quy tắc nhất quán cốt truyện đăng ký qua State Bus `HHL_HOOKS` |
+| `gameplay-update-v20.js` | Tự đánh thông minh & phím tắt `1–6`, La bàn Đạo Lộ BFS, dự báo Khắc chế/Tứ Tượng, túi đồ tự mặc & Toast thành tựu |
+| `presentation-v21.css` / `presentation-v21.js` | Hệ thống trình bày *Hắc Sơn Mặc Ngọc*: nền 7 bí cảnh vẽ tay WebP, hạt khí quyển Canvas 2D, chân dung & sprite Boss `.webp` |
+| `audio-studio-v21.js` | *Thiên Âm Cổ Vận*: hồi âm stereo hall reverb, Cổ Cầm/Đàn Tranh Karplus-Strong, Sáo Trúc, Trống Chiến & 4 stinger `.ogg` rời |
+| `dao-evolution-v22.js` / `dao-evolution-v22.css` | Tiến Hóa Đạo Pháp: nén trọn **14 tầng tiến hóa** của 5 nhân vật vào **6 Đại Cảnh Giới** (*Luyện Khí → Đăng Thiên*, 54 tầng tu vi) |
+| `hhl-config.js` / `hhl-hooks.js` | Nguồn cấu hình duy nhất (5 nhân vật, 6 Đại Cảnh Giới / 14 tầng, `SAVE_VERSION = 22`) và State Bus `window.HHL_HOOKS` |
+| `hhl-platform-v22.js` | Save Versioning + `migrateSave`, tự động sao lưu trước khi ghi đè, `validateState`, Seed PRNG, giới hạn 8 voice, lazy-load WebP & Telemetry |
+| `hhl-ux-v22.js` | Audio Gate, Onboarding 4 bước, Gợi ý ngữ cảnh, Progressive Disclosure, Tổng kết hành trình, Đạo Căn Điện, Cài đặt (BGM/SFX/Giọng đọc), Xuất/Nhập JSON & Mã Save (`HHL22.`), Error Boundary |
+| `hhl-memories-v23.js` | **Hồi Ức Phân Cảnh** (xem lại cảnh VN đã mở), bản đồ nhánh lựa chọn & 5 kết cục thế giới, cùng **8 Thành Tựu Ẩn** thưởng Đạo Căn |
+| `sw.js` / `manifest.webmanifest` | PWA chơi Offline (chỉ precache màn hình tiêu đề + Hồi I; các biome, sprite Boss & stinger sau tải lười theo nhu cầu) |
+| `assets/` | Kho tài nguyên tối ưu: `icons/` (PWA 192/512 PNG + 15 SVG cảnh giới/kỹ năng/pháp bảo), `sprites/` (4 Boss `.webp`), `bg/` (8 nền `.webp`), `portraits/` (8 chân dung `.webp`), `audio/` (4 stinger `.ogg`) |
+| `scripts/sim-balance.mjs` & `tests/` | Mô phỏng cân bằng tự động 5 nhân vật × 6 Đại Cảnh Giới (`npm run sim:balance`), unit test (`npm test`) & Playwright E2E |
+| `docs/POWER_CURVE.md` / `ARCHITECTURE.md` / `CONTRIBUTING.md` | Bảng cân bằng 6 Đại Cảnh Giới, kiến trúc hệ thống và hướng dẫn đóng góp |
 | `story.md` | Hồ sơ cốt truyện, thế giới, nhân vật và các kết thúc |
-| `cot-truyen.patch` | Patch gốc từ hồ sơ người dùng; dùng để đối chiếu |
 
-### Lưu ý về thứ tự tải script
+### Kiểm thử & Chạy cục bộ
 
-Các script mở rộng ở cuối `index.html` được nạp bất đồng bộ bằng `defer` theo thứ tự phụ thuộc: `hhl-config.js` → `hhl-hooks.js` → `thien-danh-v16.js` → `thien-danh-expanded.js` → `dialogue-ui.js` → `codex.js` → `story-rules.js` → `gameplay-update-v20.js` → `audio-studio-v21.js` → `presentation-v21.js` → `dao-evolution-v22.js` → `cinema-v22.js` → `hhl-platform-v22.js` → `hhl-ux-v22.js`. Không nạp lại `narrative.js` (V1 cũ) vì sẽ xung đột dấu bản đồ và trạng thái mở thoại với V15/V16.
+- Chạy trực tiếp không cần build: mở `index.html` qua máy chủ tĩnh bất kỳ (tương thích 100% GitHub Pages).
+- Kiểm tra cú pháp + unit test + mô phỏng cân bằng 6 Đại Cảnh Giới: `npm test` (hoặc riêng `npm run sim:balance`).
 
 ## Đóng góp và báo lỗi
 

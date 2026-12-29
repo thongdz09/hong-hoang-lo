@@ -1175,8 +1175,44 @@
     };
   }
 
+  function injectBattleBossSprites() {
+    try {
+      if (typeof C === 'undefined' || !C || !Array.isArray(C.foes)) return;
+      const host = document.getElementById('foes');
+      if (!host) return;
+      const terrain = (typeof S !== 'undefined' && S && typeof zoneAt === 'function')
+        ? (zoneAt(S.floor || 1)?.terrain || 'forest') : 'forest';
+      const resolveBoss = window.HHL_STORY_REGISTRY && typeof window.HHL_STORY_REGISTRY.resolveBossSprite === 'function'
+        ? window.HHL_STORY_REGISTRY.resolveBossSprite : null;
+      if (!resolveBoss) return;
+      C.foes.forEach((f, idx) => {
+        if (!f || !f.boss) return;
+        const card = host.children[idx];
+        const rig = card && card.querySelector('.rig');
+        if (!card || !rig) return;
+        const src = resolveBoss(f.n, terrain);
+        let img = rig.querySelector('img.v23-boss-sprite');
+        if (!img) {
+          img = document.createElement('img');
+          img.className = 'v23-boss-sprite';
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:10px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.78));pointer-events:none;z-index:4';
+          img.onerror = () => { img.remove(); };
+          rig.style.position = 'relative';
+          rig.appendChild(img);
+        }
+        if (img.dataset.src !== src) {
+          img.dataset.src = src;
+          img.src = src;
+          img.alt = f.n || 'Thủ Lĩnh';
+        }
+      });
+    } catch (_) {}
+  }
+
   /* --------------------------------------------------------------------------
-   * 10. Sync Biome Banner & Exploration Avatars on Every paint()
+   * 10. Sync Biome Banner, Boss Sprites & Exploration Avatars on Every paint()
    * ------------------------------------------------------------------------*/
   function syncWorldlineAndIcons() {
     try {
@@ -1187,6 +1223,7 @@
         if (wl) wl.style.setProperty('--v21-zone-bg', `url("${bg}")`);
       }
       injectExplorationPartyAvatars();
+      injectBattleBossSprites();
       dockMapStageAndMinimap();
       decorateUIButtons();
     } catch (_) {}

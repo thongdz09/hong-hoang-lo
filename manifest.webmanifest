@@ -1,7 +1,7 @@
 {
   "name": "Hồng Hoang Lộ · Thiên Danh Biến",
   "short_name": "Hồng Hoang Lộ",
-  "description": "Roguelike tu tiên pha cốt truyện Thiên Danh Biến với 14 Đại Cảnh Giới Đạo Pháp và chế độ chơi ngoại tuyến.",
+  "description": "Roguelike tu tiên pha cốt truyện Thiên Danh Biến với 6 Đại Cảnh Giới (nén trọn 14 tầng tiến hóa Đạo Pháp) và chế độ chơi ngoại tuyến.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b1110",
@@ -9,9 +9,16 @@
   "lang": "vi",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23141c19'/%3E%3Ccircle cx='96' cy='96' r='76' fill='none' stroke='%23d8b46c' stroke-width='8'/%3E%3Ctext x='96' y='124' text-anchor='middle' font-size='96' font-family='serif' fill='%23f5d996'%3E%E9%81%93%3C/text%3E%3C/svg%3E",
+      "src": "assets/icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

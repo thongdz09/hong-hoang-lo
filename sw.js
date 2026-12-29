@@ -1,15 +1,26 @@
-/* Hồng Hoang Lộ — Offline Service Worker (V22).
-   Caches core HTML/CSS/JS/manifest & title artwork for 100% offline play on mobile & desktop,
-   using Network-First (with offline cache fallback) for HTML/JS/CSS and Stale-While-Revalidate
-   for chapter WebP backgrounds & portraits (loaded lazily by chapter). */
-const CACHE_NAME = 'hong-hoang-lo-v22-20261229-r3';
+/* Hồng Hoang Lộ — Mobile-Optimized Offline Service Worker (V23).
+   Precaches ONLY the lean Title Screen + Chapter 1 shell so first mobile load stays fast;
+   later biome WebPs, boss battle sprites, portraits & acoustic Ogg stingers lazy-cache on demand! */
+const CACHE_NAME = 'hong-hoang-lo-v23r2-20261229';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './assets/icons/icon-192.png',
+  './assets/bg/title-keyart.webp',
+  './assets/bg/biome-forest.webp',
+  './src/styles/core-base.css',
+  './src/styles/core-ui.css',
+  './src/styles/ui-polish.css',
   './presentation-v21.css',
   './dao-evolution-v22.css',
-  './assets/bg/title-keyart.webp',
+  './src/core/engine-core.js',
+  './src/core/campaign-v12.js',
+  './src/core/core-patches.js',
+  './src/core/han-phong-sword.js',
+  './src/core/boot-guards.js',
+  './src/data/story-registry.js',
+  './progressive-party.js',
   './cutscene.js',
   './hhl-config.js',
   './hhl-hooks.js',
@@ -24,7 +35,8 @@ const CORE_ASSETS = [
   './dao-evolution-v22.js',
   './cinema-v22.js',
   './hhl-platform-v22.js',
-  './hhl-ux-v22.js'
+  './hhl-ux-v22.js',
+  './hhl-memories-v23.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -59,7 +71,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.css')
   ) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -72,7 +84,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for chapter WebP images, portraits, audio, and manifests
+  // Lazy Stale-While-Revalidate for chapter WebPs, boss sprites, SVG icons, and Ogg audio stingers
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req).then((res) => {

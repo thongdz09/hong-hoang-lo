@@ -1382,6 +1382,11 @@
   function show(title,lines,buttons,onDone){
     const metaHint=lines?._metaHint||'';
     if(!Array.isArray(lines)||!lines.length)lines=[{speaker:resolveProtagonistName(),role:'Nội tâm',text:String(title||'Ta tiếp tục bước đi.')}];
+    try{
+      if(window.HHL_HOOKS&&typeof window.HHL_HOOKS.run==='function'){
+        window.HHL_HOOKS.run('onDialogueShow',{title,lines});
+      }
+    }catch(_){}
     removeOverlay();
     if(typeof S!=='undefined'&&S)S.open=true;
     const panel=$id('panel');if(panel)panel.hidden=true;

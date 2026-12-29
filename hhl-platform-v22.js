@@ -1171,7 +1171,7 @@
             if (aliveBoss) S.runStats.lastKiller = aliveBoss.n;
           }
         }
-        HOOKS.run('onBattleEnd', { won: !!won, state: typeof S !== 'undefined' ? S : null });
+        HOOKS.run('onBattleEnd', { won: !!won, state: typeof S !== 'undefined' ? S : null, combat: typeof C !== 'undefined' ? C : null });
         return baseEndBattle.apply(this, arguments);
       };
       wrappedEndBattle.__v22Wrapped = true;
@@ -1180,7 +1180,7 @@
 
     // 7h. Register Offline Service Worker (2.4) safely on https or loopback
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js?v=hhl-v22-20261229r3').catch(err => {
+      navigator.serviceWorker.register('./sw.js?v=hhl-v23r2-20261229').catch(err => {
         console.info('[HHL SW] Service Worker registration skipped:', err?.message || err);
       });
     }
