@@ -567,11 +567,13 @@
         '<label><span>Chủ Kinh</span><select data-dt-inv-root ' + (locked || !rootOwned.length ? 'disabled' : '') + '>' +
           (rootOwned.length ? rootOptions : '<option value="">Chưa có bí tịch Đạo Căn Nguyên</option>') +
         '</select></label>' +
-        '<button type="button" data-dt-inv-equip-root ' + (locked || !rootOwned.length ? 'disabled' : '') + '>Lắp Chủ Kinh</button>' +
+        '<div class="dt24-inv-button-pair"><button type="button" data-dt-inv-equip-root ' + (locked || !rootOwned.length ? 'disabled' : '') + '>Lắp Chủ Kinh</button>' +
+        '<button type="button" data-dt-inv-remove-root ' + (locked || !mainManual ? 'disabled' : '') + '>Tháo</button></div>' +
         '<label><span>Đạo Phụ</span><select data-dt-inv-free ' + (locked || !freeOwned.length ? 'disabled' : '') + '>' +
           (freeOwned.length ? freeOptions : '<option value="">Chưa có bí tịch Đạo Tự Do</option>') +
         '</select></label>' +
-        '<button type="button" data-dt-inv-equip-free ' + (locked || !freeOwned.length ? 'disabled' : '') + '>Lắp Đạo Phụ</button>' +
+        '<div class="dt24-inv-button-pair"><button type="button" data-dt-inv-equip-free ' + (locked || !freeOwned.length ? 'disabled' : '') + '>Lắp Đạo Phụ</button>' +
+        '<button type="button" data-dt-inv-remove-free ' + (locked || !subManual ? 'disabled' : '') + '>Tháo</button></div>' +
       '</div>' +
       '<div class="dt24-inv-foot">' +
         '<span>' + (locked ? 'Đang giao chiến · Không thể đổi công pháp' : 'EXP và cấp bậc bí tịch được giữ nguyên khi tháo/lắp') + '</span>' +
@@ -594,6 +596,10 @@
       if (!id) return;
       finish(DT.equipManual(hero, id, 'subDaoMain', S), 'Đã lắp Đạo Phụ.');
     };
+    const removeRootBtn = section.querySelector('[data-dt-inv-remove-root]');
+    if (removeRootBtn) removeRootBtn.onclick = () => finish(DT.unequipManual(hero, 'main', null, S), 'Đã tháo Chủ Kinh.');
+    const removeFreeBtn = section.querySelector('[data-dt-inv-remove-free]');
+    if (removeFreeBtn) removeFreeBtn.onclick = () => finish(DT.unequipManual(hero, 'subDaoMain', null, S), 'Đã tháo Đạo Phụ.');
     const codexBtn = section.querySelector('[data-dt-inv-open-codex]');
     if (codexBtn) codexBtn.onclick = () => openDaoTang('library', hero.heroId || hero.n);
     return section;
