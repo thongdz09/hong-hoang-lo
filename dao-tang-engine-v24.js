@@ -290,6 +290,10 @@
       if (Number.isFinite(h.max)) {
         h.cur = oldCur <= 0 ? 0 : Math.max(1, Math.min(h.max, Math.round(h.max * hpRatio)));
       }
+    }
+    const debtNeedsSave = !!(hd.realmGateDebt && !hd.realmGateDebt.persisted);
+    if (isLiveState && (changed || debtNeedsSave)) {
+      if (hd.realmGateDebt) hd.realmGateDebt.persisted = true;
       if (typeof v9SaveHub === 'function') {
         try { v9SaveHub(); } catch (_) {}
       }
