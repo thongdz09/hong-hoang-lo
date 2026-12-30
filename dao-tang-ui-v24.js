@@ -567,6 +567,9 @@
       const e = hd.manuals[m.id];
       return '<option value="' + esc(m.id) + '"' + (hd.subDaoMainId === m.id ? ' selected' : '') + '>[' + esc(q.badge) + '] ' + esc(m.name) + ' · ' + esc(d.name) + '</option>';
     }).join('');
+    const realmDebtInfo = hd.realmGateDebt && typeof cultInfo === 'function'
+      ? '<div class="dt24-inv-debt">◈ Tiến trình tu vi cũ tới <b>' + esc(cultInfo(hd.realmGateDebt.level).realm) + '</b> đã được bảo lưu. Khi Chủ Kinh đạt từng cấp yêu cầu, tu vi sẽ tự khôi phục đến cổng kế tiếp.</div>'
+      : '';
     const section = document.createElement('section');
     section.className = 'dt24-inventory-card';
     section.innerHTML =
@@ -582,7 +585,7 @@
           '<span>' + (subManual && subEntry ? esc(DATA.getRankInfo(subEntry.rank || 1).name) + ' · Cấp ' + (subEntry.rank || 1) + '/5' : 'Lắp từ bí tịch Đạo Tự Do đã nhặt') +
           (resonance ? ' · Cộng Minh ' + resonance.activeTier + '/5' : '') + '</span>' +
         '</div>' +
-      '</div>' +
+      '</div>' + realmDebtInfo +
       '<div class="dt24-inv-controls">' +
         '<label><span>Chủ Kinh</span><select data-dt-inv-root ' + (locked || !rootOwned.length ? 'disabled' : '') + '>' +
           (rootOwned.length ? rootOptions : '<option value="">Chưa có bí tịch Đạo Căn Nguyên</option>') +
