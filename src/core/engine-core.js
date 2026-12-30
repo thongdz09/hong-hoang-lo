@@ -1644,8 +1644,7 @@ function dmgFoe(f,d,cls=''){
     loot([f]);
     // Grant Dao Tang EXP on this exact kill; battle-end code is only a fallback.
     try{
-      const reward=window.HHL_DAOTANG?.awardCombatExpForFoeKill?.(f,S,C);
-      if(reward&&reward.totalExpGained>0)paint();
+      window.HHL_DAOTANG?.awardCombatExpForFoeKill?.(f,S,C);
     }catch(err){console.warn('[HHL DaoTang] per-kill EXP award failed:',err);}
   }
 }
