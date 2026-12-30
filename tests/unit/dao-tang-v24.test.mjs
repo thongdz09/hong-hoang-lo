@@ -486,3 +486,31 @@ test('V26.4 core death handler calls Dao Tang EXP on each foe kill', () => {
   assert.ok(core.includes("window.HHL_DAOTANG?.awardCombatExpForFoeKill?.(f,S,C)"),
     'dmgFoe calls the per-kill EXP API at the death point');
 });
+
+
+test('V26.4 a full pack of defeated foes fills Rank 2 EXP and exposes the manual breakthrough', () => {
+  const sb = makeSandbox();
+  const DT = sb.HHL_DAOTANG;
+  const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 1, xp: 0, base: { atk: 100, def: 60, spd: 80, hp: 300 }, eq: {}, cur: 300, max: 300, en: 0 };
+  sb.S = { floor: 2, gold: 0, mats: 0, party: [hero], reserve: [] };
+  DT.ensureState(sb.S);
+  DT.grantManualOrShard(hero, 'tl_ban_nguyen', 2, sb.S, true);
+  DT.equipManual(hero, 'tl_ban_nguyen', 'main', sb.S);
+  const hd = DT.ensureHeroDaoTang(hero, sb.S);
+  const rankTwoRule = DT.DATA.getBreakthroughRule('tl_ban_nguyen', 2);
+  hd.manuals.tl_ban_nguyen.metrics[rankTwoRule.metric] = rankTwoRule.target;
+
+  const foes = Array.from({ length: 4 }, (_, i) => ({ n: 'Yêu Thú ' + (i + 1), hp: 0, max: 180, def: 12 }));
+  sb.C = { foes };
+  let lastAward = null;
+  for (const foe of foes) lastAward = DT.awardCombatExpForFoeKill(foe, sb.S, sb.C);
+
+  assert.equal(hd.manuals.tl_ban_nguyen.exp, 100, 'Four floor-2 normal kills fill the 100 EXP Rank 2 cap');
+  assert.ok(lastAward.readyToBreak.includes('Hàn Phong · ' + DT.DATA.MANUAL_BY_ID.tl_ban_nguyen.name),
+    'The final kill reports that the equipped manual is ready to break through');
+
+  sb.C = null;
+  const br = DT.breakthroughManual(hero, 'tl_ban_nguyen', sb.S);
+  assert.equal(br.ok, true, 'Once EXP and its unique combat condition are ready, the normal breakthrough action succeeds');
+  assert.equal(hd.manuals.tl_ban_nguyen.rank, 2);
+});
