@@ -87,7 +87,7 @@ Một lượt chơi vận hành theo chu trình:
 | `progressive-party.js` | Quy tắc bắt đầu với một nhân vật và giao diện theo dõi quan hệ đồng hành |
 | `dialogue-ui.js` | Giao diện Visual Novel lược bỏ Người dẫn chuyện, chân dung vẽ tay nhân vật chính + NPC 512px và lồng tiếng 3 tầng |
 | `codex.js` | Bách khoa thuật ngữ cốt truyện có thể bấm trực tiếp trong hội thoại và từ màn hình chính |
-| `cutscene.js` / `cinema-v22.js` | Cutscene điện ảnh 3 hồi 2.39:1, cận cảnh mắt, VFX khớp Đạo Pháp, bỏ qua (`Esc`), Nhật ký (`L`) & Giảm chuyển động |
+| `cutscene.js` / `cinema-v22.js` | Cutscene điện ảnh 3 hồi 2.39:1 (tuyệt kỹ & **Đột Phá Đại Cảnh Giới** cho đủ 6 cảnh giới với hoạt cảnh riêng, xem lại được trong Tu Vi), cận cảnh mắt, VFX khớp Đạo Pháp, bỏ qua (`Esc`), Nhật ký (`L`) & Giảm chuyển động |
 | `story-rules.js` | Các quy tắc nhất quán cốt truyện đăng ký qua State Bus `HHL_HOOKS` |
 | `gameplay-update-v20.js` | Tự đánh thông minh & phím tắt `1–6`, La bàn Đạo Lộ BFS, dự báo Khắc chế/Tứ Tượng, túi đồ tự mặc & Toast thành tựu |
 | `presentation-v21.css` / `presentation-v21.js` | Hệ thống trình bày *Hắc Sơn Mặc Ngọc*: nền 7 bí cảnh vẽ tay WebP, hạt khí quyển Canvas 2D, chân dung & sprite Boss `.webp` |

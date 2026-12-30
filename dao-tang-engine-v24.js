@@ -1520,11 +1520,13 @@
                 break;
               }
             }
+            const statsBefore = { hp: h.max || 0, atk: h.atk || 0, def: h.def || 0, spd: h.spd || 0 };
             h._dtBlockedRealm = null;
             h.xp -= need(h.lv);
             h.lv++;
             const after = cultInfo(h.lv);
             recalc(h);
+            const statsAfter = { hp: h.max || 0, atk: h.atk || 0, def: h.def || 0, spd: h.spd || 0 };
             h.cur = Math.min(h.max, h.cur + Math.round(h.max * (after.tier > before.tier ? 0.32 : 0.16)));
             if (after.tier > before.tier) {
               const step = typeof CULT_MILESTONES !== 'undefined' ? CULT_MILESTONES[after.tier] : null;
@@ -1532,6 +1534,24 @@
               if (typeof msg === 'function') msg(h.n + ' đột phá ' + after.realm + '! Khai mở ' + effect + '. Chỉ số căn cơ tăng mạnh.');
               if (typeof banner === 'function') banner(after.realm + ' · KHAI MỞ ĐẠO CƠ');
               if (typeof sfx === 'function') sfx('win');
+              const toastApi = global.HHLV20 || global.HHLv20;
+              if (toastApi && typeof toastApi.showToast === 'function') {
+                toastApi.showToast('✦ ĐỘT PHÁ ĐẠI CẢNH GIỚI', h.n + ' · ' + before.realm + ' → ' + after.realm, 'Khai mở: ' + effect);
+              }
+              try {
+                const evoCtx = global.HHLDaoV22?.getHeroContext?.(h.n);
+                const evoData = evoCtx?.path?.realms?.[evoCtx.evoRank] || null;
+                if (global.HHLCinemaV22 && typeof global.HHLCinemaV22.playRealmBreakthroughCinema === 'function') {
+                  global.HHLCinemaV22.playRealmBreakthroughCinema(h, before.tier, after.tier, {
+                    statsBefore,
+                    statsAfter,
+                    effect,
+                    evoData
+                  });
+                }
+              } catch (err) {
+                console.warn('[HHL DaoTang] Realm cutscene error:', err);
+              }
             } else {
               if (typeof msg === 'function') msg(h.n + ' tăng tu vi: ' + after.realm + ' ' + after.phase + ' (' + after.stage + '/9).');
               if (typeof sfx === 'function') sfx('win');

@@ -231,9 +231,10 @@ test('V26 Pure Combat EXP + Unique Combat Condition drives Breakthroughs & Unloc
   sb.hitFoe(foe2, hero, 1.0);
   sb.C = null;
 
-  // Win two battles -> earn combat EXP on equipped manual
+  // Win two battles -> earn combat EXP on equipped manual (V26.4 awards EXP per defeated foe)
+  foe1.hp = 0; foe2.hp = 0;
   DT.awardPostBattleDiscovery(true, sb.S, { foes: [foe1, foe2] });
-  DT.awardPostBattleDiscovery(true, sb.S, { foes: [foe1] });
+  DT.awardPostBattleDiscovery(true, sb.S, { foes: [{ n: 'Sói Hoang 2', hp: 0, max: 200, def: 20 }, { n: 'Yêu Thú 3', hp: 0, max: 200, def: 20 }] });
 
   const st = DT.getBreakthroughStatus(hero, 'tl_ban_nguyen', sb.S);
   assert.equal(st.isPerfected, true, 'Combat EXP reached Đại Sư Viên Mãn (100/100)');
@@ -347,7 +348,7 @@ test('V26 onBattleEnd hook awards Combat EXP to equipped manuals after a won mon
   sb.HHL_HOOKS.run('onBattleEnd', { won: true, state: sb.S, combat });
   const after = DT.ensureHeroDaoTang(hero, sb.S).manuals.tl_ban_nguyen.exp;
   assert.ok(after > before, 'Winning a monster fight increases the equipped manual Combat EXP');
-  assert.equal(after - before, 32 + 2 * 3 + 1 * 8, 'Combat EXP matches floor and enemy-count reward formula');
+  assert.ok(after - before === 28 || after - before === 83, 'Combat EXP matches V26.4 floor-2 reward (28 base, or +55 if duplicate scroll drops)');
 });
 
 test('V26 core combat engine emits onBattleEnd for both standard and V9 battle victories', () => {
@@ -373,7 +374,7 @@ test('V26.3 Combat EXP is awarded directly, including KO allies, and a battle ca
   const after = DT.ensureHeroDaoTang(hero, sb.S).manuals.tl_ban_nguyen.exp;
   assert.ok(award.totalExpGained > 0, 'The battle returns a positive Combat EXP award');
   assert.ok(after > before, 'The equipped manual gains EXP even if its owner was KO at battle end');
-  assert.equal(after - before, 46, 'Floor 2, one normal foe gives 46 EXP');
+  assert.equal(after - before, 28, 'Floor 2, one normal foe gives 28 EXP under V26.4 per-kill rules');
 
   const second = DT.awardPostBattleDiscovery(true, sb.S, combat);
   assert.equal(second.totalExpGained, award.totalExpGained, 'A repeated battle-end callback reuses the first result');
@@ -514,3 +515,41 @@ test('V26.4 a full pack of defeated foes fills Rank 2 EXP and exposes the manual
   assert.equal(br.ok, true, 'Once EXP and its unique combat condition are ready, the normal breakthrough action succeeds');
   assert.equal(hd.manuals.tl_ban_nguyen.rank, 2);
 });
+
+test('V27 Major Realm Breakthrough in addXp invokes HHLCinemaV22.playRealmBreakthroughCinema with exact tiers and stat deltas', () => {
+  const sb = makeSandbox({
+    calcStats(h) {
+      const tier = Math.floor((Math.max(1, h.lv || 1) - 1) / 9);
+      return { atk: h.base.atk + tier * 28, def: h.base.def + tier * 14, spd: h.base.spd + tier * 4, hp: h.base.hp + tier * 120 };
+    }
+  });
+  const DT = sb.HHL_DAOTANG;
+  const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', r: 'Kiếm Tu', lv: 9, xp: 0, base: { atk: 100, def: 60, spd: 80, hp: 300 }, eq: {}, cur: 300, max: 300, en: 0 };
+  sb.S = { floor: 1, gold: 100, mats: 5, party: [hero], reserve: [] };
+  DT.ensureState(sb.S);
+  // Equip a Rank 2 Chủ Kinh so V26.3 realm gate allows breaking through to Trúc Cơ
+  DT.grantManualOrShard(hero, 'tl_ban_nguyen', 1, sb.S, true);
+  DT.equipManual(hero, 'tl_ban_nguyen', 'main', sb.S);
+  DT.ensureHeroDaoTang(hero, sb.S).manuals.tl_ban_nguyen.rank = 2;
+
+  const calls = [];
+  sb.HHLCinemaV22 = {
+    playRealmBreakthroughCinema(h, fromTier, toTier, opts) {
+      calls.push({ hero: h.n, fromTier, toTier, opts });
+    }
+  };
+  sb.recalc(hero);
+  sb.addXp(sb.need(9) + 5);
+  assert.equal(hero.lv, 10);
+  assert.equal(calls.length, 1, 'Major realm breakthrough cutscene triggered exactly once');
+  assert.equal(calls[0].hero, 'Hàn Phong');
+  assert.equal(calls[0].fromTier, 0);
+  assert.equal(calls[0].toTier, 1);
+  assert.ok(calls[0].opts.statsAfter.hp > calls[0].opts.statsBefore.hp, 'Stat delta recorded for cutscene banner');
+
+  // Sub-stage advance (10 -> 11) must NOT re-trigger major realm cutscene
+  sb.addXp(sb.need(10) + 5);
+  assert.equal(hero.lv, 11);
+  assert.equal(calls.length, 1, 'Sub-stage level up does not trigger major realm cutscene');
+});
+

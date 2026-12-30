@@ -1308,13 +1308,478 @@
   }
 
   /* --------------------------------------------------------------------------
-   * Breakthrough Ceremony Flourish (Non-blocking Cinematic Banner)
+   * V27: Full 3-Act Anamorphic 2.39:1 Đại Cảnh Giới Breakthrough Cutscene
    * ------------------------------------------------------------------------*/
-  function playBreakthrough(hero, realmLabel, evoData) {
-    if (!hero || !evoData) return;
+  const REALM_CINEMA_PRESETS = [
+    {
+      tier: 0, realm: 'Luyện Khí', motto: 'ĐẠO MẠCH SƠ KHAI', seal: '氣',
+      bg: '#04120f', mid: '#0e3c30', primary: '#72e6c8', secondary: '#ffe18c', accent: '#aef7ff',
+      runes: ['氣', '靈', '脈', '初', '開', '元', '清', '道']
+    },
+    {
+      tier: 1, realm: 'Trúc Cơ', motto: 'TRÚC CƠ ĐỊNH ĐẠO', seal: '基',
+      bg: '#041410', mid: '#124a38', primary: '#5cf4b8', secondary: '#ffe088', accent: '#8df5ff',
+      runes: ['基', '蓮', '定', '道', '靈', '台', '固', '本']
+    },
+    {
+      tier: 2, realm: 'Kim Đan', motto: 'KIM ĐAN TỤ THẾ', seal: '丹',
+      bg: '#160e04', mid: '#56360c', primary: '#ffd166', secondary: '#ff9b42', accent: '#fff2b8',
+      runes: ['丹', '金', '乾', '坤', '離', '坎', '震', '巽']
+    },
+    {
+      tier: 3, realm: 'Nguyên Anh', motto: 'NGUYÊN ANH XUẤT KHIẾU', seal: '嬰',
+      bg: '#060c1a', mid: '#173664', primary: '#7de6ff', secondary: '#d6b3ff', accent: '#fff4d6',
+      runes: ['嬰', '元', '神', '魂', '星', '辰', '破', '殼']
+    },
+    {
+      tier: 4, realm: 'Hóa Thần', motto: 'HÓA THẦN NGỰ ĐẠO', seal: '神',
+      bg: '#0d0618', mid: '#3a1a66', primary: '#cf9eff', secondary: '#ffe28a', accent: '#7ce8ff',
+      runes: ['神', '化', '域', '御', '天', '機', '法', '相']
+    },
+    {
+      tier: 5, realm: 'Đăng Thiên', motto: 'ĐĂNG THIÊN HỢP ĐẠO', seal: '天',
+      bg: '#140f06', mid: '#5c4514', primary: '#fff1b8', secondary: '#7de6ff', accent: '#ffcf66',
+      runes: ['天', '登', '合', '道', '九', '霄', '劫', '聖']
+    }
+  ];
+
+  function drawTribulationBolt(g, x1, y1, x2, y2, col, width, seed) {
+    const steps = 9;
+    g.save();
+    g.strokeStyle = col;
+    g.lineWidth = width;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.shadowColor = col;
+    g.shadowBlur = 18;
+    g.beginPath();
+    g.moveTo(x1, y1);
+    for (let i = 1; i < steps; i++) {
+      const f = i / steps;
+      const jitter = (hash(seed + i * 7.3) - 0.5) * 64;
+      g.lineTo(x1 + (x2 - x1) * f + jitter, y1 + (y2 - y1) * f + jitter * 0.25);
+    }
+    g.lineTo(x2, y2);
+    g.stroke();
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = Math.max(1, width * 0.36);
+    g.stroke();
+    g.restore();
+  }
+
+  function drawRealmAscensionChoreo(g, W, H, t, tier, preset, heroTheme) {
+    const Smin = Math.min(W, H);
+    const cx = W * 0.62;
+    const cy = H * 0.47;
+    const act2 = seg(t, 0.24, 0.64);
+    const impact = seg(t, 0.64, 1.0);
+    const charge = easeOut(act2);
+    const burst = easeOut(impact);
+
+    // 1. Expanding sacred Dao-ring mandala behind focal point
+    const baseR = Smin * (0.20 + charge * 0.14 + burst * 0.08);
+    drawGlow(g, cx, cy, baseR * 1.9, preset.primary, 0.42 + burst * 0.35);
+    drawEllipseRing(g, cx, cy, baseR * 1.24, baseR * 1.24, 1.8, preset.secondary + '99', t * 0.8, [12, 8]);
+    drawEllipseRing(g, cx, cy, baseR * 0.96, baseR * 0.96, 2.4, preset.primary + 'cc', -t * 1.2);
+    drawEllipseRing(g, cx, cy, baseR * 1.48, baseR * 0.52, 1.6, preset.accent + '88', -0.22);
+
+    // 2. Orbiting realm calligraphy runes
+    g.save();
+    g.font = `700 ${Math.max(14, Math.round(Smin * 0.036))}px "Cormorant Garamond","Noto Serif",serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const runes = preset.runes || ['道', '天', '元', '靈', '破', '境', '昇', '華'];
+    runes.forEach((ch, idx) => {
+      const ang = idx * TAU / runes.length + t * (2.2 + tier * 0.35);
+      const rx = cx + Math.cos(ang) * baseR * 1.12;
+      const ry = cy + Math.sin(ang) * baseR * 1.12;
+      g.globalAlpha = (0.35 + charge * 0.6) * (1 - seg(t, 0.92, 1));
+      g.fillStyle = idx % 2 === 0 ? preset.secondary : '#fff7e0';
+      g.shadowColor = preset.primary;
+      g.shadowBlur = 10;
+      g.fillText(ch, rx, ry);
+    });
+    g.restore();
+
+    // 3. Realm-specific centerpiece choreography
+    if (tier <= 1) {
+      // Luyện Khí / Trúc Cơ: Rising Jade Dao Foundation Pillar + Blooming Spirit Lotus
+      const pillarH = H * (0.25 + charge * 0.65);
+      const pillarW = Smin * (0.08 + burst * 0.08);
+      const pGr = g.createLinearGradient(cx - pillarW, cy, cx + pillarW, cy);
+      pGr.addColorStop(0, 'rgba(0,0,0,0)');
+      pGr.addColorStop(0.5, preset.primary + 'cc');
+      pGr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      g.fillStyle = pGr;
+      g.fillRect(cx - pillarW, cy - pillarH * 0.55, pillarW * 2, pillarH);
+      // 8-petal glowing lotus base
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU + t * 0.7;
+        g.save();
+        g.translate(cx, cy + baseR * 0.22);
+        g.rotate(a);
+        g.strokeStyle = i % 2 === 0 ? preset.primary : preset.secondary;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.ellipse(0, -baseR * 0.36 * charge, baseR * 0.14, baseR * 0.38 * charge, 0, 0, TAU);
+        g.stroke();
+        g.restore();
+      }
+      g.restore();
+    } else if (tier === 2) {
+      // Kim Đan: Twin Yin-Yang streams condensing into a blazing Golden Core orb
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (let arm = 0; arm < 2; arm++) {
+        for (let k = 0; k < 18; k++) {
+          const frac = k / 18;
+          const dist = baseR * (1.5 - charge * 1.15) * (1 - frac * 0.65);
+          const ang = arm * Math.PI + frac * 4.2 + t * 6.5;
+          const px = cx + Math.cos(ang) * dist;
+          const py = cy + Math.sin(ang) * dist;
+          drawGlow(g, px, py, Smin * 0.032, arm === 0 ? '#ffd166' : '#ff8c42', 0.75);
+        }
+      }
+      const coreR = Smin * (0.06 + charge * 0.08 + burst * 0.05);
+      const cGr = g.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+      cGr.addColorStop(0, '#ffffff');
+      cGr.addColorStop(0.45, '#ffe588');
+      cGr.addColorStop(0.8, '#ff9c38');
+      cGr.addColorStop(1, 'rgba(255,140,40,0)');
+      g.fillStyle = cGr;
+      g.beginPath();
+      g.arc(cx, cy, coreR, 0, TAU);
+      g.fill();
+      g.restore();
+    } else if (tier === 3) {
+      // Nguyên Anh: Cracking Golden Core shell -> Luminous Astral Nascent Soul emerging
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      if (impact < 0.25) {
+        // Golden shell vibrating & cracking
+        const vib = Math.sin(t * 95) * 4 * act2;
+        drawEllipseRing(g, cx + vib, cy, Smin * 0.14, Smin * 0.14, 4, '#ffd166', t);
+      } else {
+        // Shattered gold fragments flying outward
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * TAU + 0.3;
+          const dist = Smin * (0.14 + burst * 0.36);
+          g.fillStyle = '#ffd166cc';
+          g.beginPath();
+          g.arc(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 4 * (1 - burst * 0.6), 0, TAU);
+          g.fill();
+        }
+      }
+      // Astral Nascent Soul silhouette & twin starlight halos
+      const soulR = Smin * (0.08 + burst * 0.08);
+      drawGlow(g, cx, cy, soulR * 2.5, '#7de6ff', 0.85);
+      drawEllipseRing(g, cx, cy, soulR * 1.6, soulR * 0.55, 2.2, '#d6b3ff', 0.35 + t * 1.6);
+      drawEllipseRing(g, cx, cy, soulR * 1.6, soulR * 0.55, 2.2, '#7de6ff', -0.35 - t * 1.6);
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(cx, cy - soulR * 0.35, soulR * 0.32, 0, TAU);
+      g.ellipse(cx, cy + soulR * 0.25, soulR * 0.36, soulR * 0.52, 0, 0, TAU);
+      g.fill();
+      g.restore();
+    } else if (tier === 4) {
+      // Hóa Thần: Sky-rending purple-gold Divine Domain + lightning rifts
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 6; i++) {
+        const ang = i * (TAU / 6) + t * 0.45;
+        const len = baseR * (1.2 + burst * 0.8);
+        drawLine(g, cx, cy, cx + Math.cos(ang) * len, cy + Math.sin(ang) * len, 2.4, preset.primary + 'aa');
+      }
+      if (t > 0.40 && t < 0.88) {
+        drawTribulationBolt(g, cx - Smin * 0.28, 0, cx, cy, '#d59eff', 3.4, Math.floor(t * 24));
+        drawTribulationBolt(g, cx + Smin * 0.26, 0, cx, cy, '#7ce8ff', 2.6, Math.floor(t * 24) + 17);
+      }
+      drawGlow(g, cx, cy, Smin * (0.16 + burst * 0.14), '#ffe28a', 0.78);
+      g.restore();
+    } else {
+      // Đăng Thiên (tier >= 5): Golden Heavenly Gate + Nine-Heavens Tribulation Lightning
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      const gateW = Smin * 0.34 * charge;
+      const gateH = Smin * 0.44 * charge;
+      // Twin golden celestial pillars
+      g.strokeStyle = '#fff1b8';
+      g.lineWidth = 4;
+      g.shadowColor = '#ffd166';
+      g.shadowBlur = 20;
+      g.strokeRect(cx - gateW, cy - gateH * 0.55, gateW * 0.16, gateH);
+      g.strokeRect(cx + gateW * 0.84, cy - gateH * 0.55, gateW * 0.16, gateH);
+      // Curved Heavenly Arch beam
+      g.beginPath();
+      g.moveTo(cx - gateW * 1.25, cy - gateH * 0.52);
+      g.quadraticCurveTo(cx, cy - gateH * 0.86, cx + gateW * 1.25, cy - gateH * 0.52);
+      g.stroke();
+      // Sky-splitting lightning bolts converging on the gate
+      if (t > 0.32 && t < 0.90) {
+        drawTribulationBolt(g, cx - Smin * 0.34, 0, cx, cy - gateH * 0.15, '#7de6ff', 4.2, Math.floor(t * 26) + 3);
+        drawTribulationBolt(g, cx + Smin * 0.34, 0, cx, cy - gateH * 0.15, '#ffe896', 3.8, Math.floor(t * 26) + 19);
+        if (impact > 0.02) {
+          drawTribulationBolt(g, cx, 0, cx, cy, '#ffffff', 5.2, Math.floor(t * 30) + 41);
+        }
+      }
+      drawGlow(g, cx, cy, Smin * (0.20 + burst * 0.22), '#fff1b8', 0.9);
+      g.restore();
+    }
+
+    // 4. Giant central Seal Stamp pulsing at breakthrough climax
+    const sealScale = 0.65 + burst * 0.45;
+    const sealAlpha = clamp(seg(t, 0.44, 0.64)) * (1 - seg(t, 0.92, 1));
+    if (sealAlpha > 0.01) {
+      drawSealStamp(g, cx, cy, Math.max(46, Smin * 0.11 * sealScale), preset.seal, preset.primary, sealAlpha * 0.92);
+    }
+
+    // 5. Act III Breaking-Chains Radial Shockwave Rings
+    if (impact > 0) {
+      for (let r = 0; r < 3; r++) {
+        const rp = clamp((impact - r * 0.08) / 0.72);
+        if (rp <= 0 || rp >= 1) continue;
+        const rad = Smin * (0.10 + easeOut(rp) * (0.62 + r * 0.16));
+        g.save();
+        g.globalAlpha = (1 - rp) * 0.85;
+        drawEllipseRing(g, cx, cy, rad, rad, Math.max(1.5, (1 - rp) * 6), r === 0 ? '#ffffff' : (r === 1 ? preset.primary : preset.secondary));
+        g.restore();
+      }
+      // Horizontal anamorphic breakthrough lens flare
+      const flareVis = Math.sin(seg(impact, 0, 0.62) * Math.PI);
+      if (flareVis > 0.02) {
+        drawAnamorphicFlare(g, cx, cy, W * 0.56 * flareVis, 5 * flareVis, preset.primary, 0.95);
+        drawAnamorphicFlare(g, cx, cy, W * 0.34 * flareVis, 2.8 * flareVis, heroTheme.primary, 0.8);
+      }
+    }
+  }
+
+  function drawRealmBreakthroughTitle(g, W, H, heroName, fromRealm, toRealm, motto, effectText, statLine, preset, t) {
+    const enter = easeOut(seg(t, 0.62, 0.76));
+    const exit = 1 - seg(t, 0.93, 1.0);
+    const vis = enter * exit;
+    if (vis <= 0.01) return;
+    const Smin = Math.min(W, H);
+    const yBase = H * 0.77;
+
+    g.save();
+    g.globalAlpha = vis;
+
+    // Translucent imperial ink ribbon behind calligraphy
+    const ribH = Math.max(106, Smin * 0.21);
+    const rib = g.createLinearGradient(0, yBase - ribH * 0.55, W, yBase - ribH * 0.55);
+    rib.addColorStop(0, 'rgba(6,8,12,0)');
+    rib.addColorStop(0.18, 'rgba(6,8,12,0.86)');
+    rib.addColorStop(0.82, 'rgba(6,8,12,0.86)');
+    rib.addColorStop(1, 'rgba(6,8,12,0)');
+    g.fillStyle = rib;
+    g.fillRect(0, yBase - ribH * 0.52, W, ribH);
+    drawLine(g, W * 0.14, yBase - ribH * 0.52, W * 0.86, yBase - ribH * 0.52, 1.8, preset.secondary + 'cc');
+    drawLine(g, W * 0.14, yBase + ribH * 0.48, W * 0.86, yBase + ribH * 0.48, 1.8, preset.primary + 'aa');
+
+    // Kicker: HERO · OLD -> NEW
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `800 ${Math.max(11, Math.round(Smin * 0.021))}px "Be Vietnam Pro",sans-serif`;
+    g.fillStyle = preset.secondary;
+    g.fillText(`✦ ĐỘT PHÁ ĐẠI CẢNH GIỚI · ${heroName.toUpperCase()} · ${fromRealm.toUpperCase()} → ${toRealm.toUpperCase()} ✦`, W * 0.5, yBase - ribH * 0.30);
+
+    // Grand Realm Calligraphy
+    const titleSize = Math.max(30, Math.round(Smin * 0.076));
+    g.font = `700 ${titleSize}px "Cormorant Garamond","Noto Serif",Georgia,serif`;
+    g.shadowColor = preset.primary;
+    g.shadowBlur = 24;
+    g.fillStyle = '#fff7e0';
+    g.fillText(`${toRealm.toUpperCase()} · ${motto}`, W * 0.5, yBase + 2);
+    g.shadowBlur = 0;
+
+    // Effect & stat surge line
+    g.font = `600 ${Math.max(12, Math.round(Smin * 0.022))}px "Be Vietnam Pro",sans-serif`;
+    g.fillStyle = '#e7d9bc';
+    const detailLine = [effectText, statLine].filter(Boolean).join('  ·  ');
+    if (detailLine) {
+      g.fillText(detailLine.slice(0, 96), W * 0.5, yBase + ribH * 0.31);
+    }
+    g.restore();
+  }
+
+  const _realmBreakQueue = [];
+  let _realmBreakActive = false;
+
+  function drainRealmBreakQueue() {
+    if (_realmBreakActive || !_realmBreakQueue.length) return;
+    const item = _realmBreakQueue.shift();
+    _realmBreakActive = true;
+    runSingleRealmBreakthroughCinema(item.hero, item.fromTier, item.toTier, item.opts)
+      .catch(err => console.warn('[V27 RealmCinema] error:', err))
+      .finally(() => {
+        _realmBreakActive = false;
+        item.resolve();
+        if (_realmBreakQueue.length) setTimeout(drainRealmBreakQueue, 120);
+      });
+  }
+
+  function playRealmBreakthroughCinema(hero, fromTier, toTier, opts = {}) {
+    if (!hero) return Promise.resolve();
+    return new Promise(resolve => {
+      _realmBreakQueue.push({ hero, fromTier, toTier, opts, resolve });
+      drainRealmBreakQueue();
+    });
+  }
+
+  function runSingleRealmBreakthroughCinema(hero, fromTier, toTier, opts = {}) {
+    const safeTo = Math.max(0, Math.min(5, Number(toTier) || 0));
+    const safeFrom = Math.max(0, Math.min(5, Number(fromTier != null ? fromTier : Math.max(0, safeTo - 1))));
+    const preset = REALM_CINEMA_PRESETS[safeTo] || REALM_CINEMA_PRESETS[1];
+    const fromPreset = REALM_CINEMA_PRESETS[safeFrom] || REALM_CINEMA_PRESETS[0];
+    const heroIdx = typeof HEROES !== 'undefined' ? HEROES.findIndex(x => x.n === hero.n) : 0;
+    const heroTheme = HERO_THEMES[Math.max(0, heroIdx)] || HERO_THEMES[0];
+    const mergedTheme = {
+      bg: preset.bg,
+      mid: preset.mid,
+      primary: preset.primary,
+      secondary: preset.secondary,
+      accent: preset.accent,
+      seal: preset.seal,
+      ink: heroTheme.ink
+    };
+    const portrait = getHeroPortraitImg(Math.max(0, heroIdx));
+    const biomeImg = getBiomeImage();
+    const milestone = typeof CULT_MILESTONES !== 'undefined' ? CULT_MILESTONES[safeTo] : null;
+    const effectName = opts.effect || (milestone ? (milestone.theme?.[hero.r] || milestone.theme?.['Mặc định'] || milestone.name) : preset.motto);
+    const evoName = opts.evoData?.name ? `Khai ngộ: ${opts.evoData.name}` : `Khai mở: ${effectName}`;
+    let statLine = '';
+    if (opts.statsBefore && opts.statsAfter) {
+      const dHp = (opts.statsAfter.hp || 0) - (opts.statsBefore.hp || 0);
+      const dAtk = (opts.statsAfter.atk || 0) - (opts.statsBefore.atk || 0);
+      const dDef = (opts.statsAfter.def || 0) - (opts.statsBefore.def || 0);
+      const dSpd = (opts.statsAfter.spd || 0) - (opts.statsBefore.spd || 0);
+      const parts = [];
+      if (dHp > 0) parts.push(`+${dHp} Máu`);
+      if (dAtk > 0) parts.push(`+${dAtk} Công`);
+      if (dDef > 0) parts.push(`+${dDef} Thủ`);
+      if (dSpd > 0) parts.push(`+${dSpd} Tốc`);
+      statLine = parts.join(' · ');
+    }
+
+    const logMeta = {
+      speaker: hero.n,
+      title: `Đột Phá Đại Cảnh Giới · ${fromPreset.realm} → ${preset.realm}`,
+      subtitle: [evoName, statLine].filter(Boolean).join(' · ')
+    };
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.body?.classList?.contains('hhl-reduced-motion');
+    if (reduced) {
+      try { window.HHLAudioV21?.playStinger?.('breakthrough'); } catch (_) {}
+      return runCanvasCinema(1150, (g, W, H) => {
+        drawBackdrop(g, W, H, mergedTheme, biomeImg, 0.5, true);
+        drawPaintedHeroFrame(g, W, H, portrait, mergedTheme, 0.55, true, 0);
+        drawRealmAscensionChoreo(g, W, H, 0.78, safeTo, preset, heroTheme);
+        drawRealmBreakthroughTitle(g, W, H, hero.n, fromPreset.realm, preset.realm, preset.motto, evoName, statLine, preset, 0.80);
+        drawLetterbox(g, W, H, 1, preset.secondary);
+      }, logMeta);
+    }
+
+    const speed = Number(globalThis.HHL9_SPEED) || 2;
+    const dur = speed >= 4 ? 1750 : Math.max(2400, Math.round(3400 / Math.max(1, speed * 0.55)));
+    const eyeCtx = {
+      realmName: 'ĐỘT PHÁ ĐẠI CẢNH GIỚI',
+      phaseName: `${fromPreset.realm} → ${preset.realm}`,
+      path: { title: preset.motto }
+    };
+
+    return runCanvasCinema(dur, (g, W, H, t, cues) => {
+      if (!cues.open && t >= 0.03) { cues.open = true; playCue('alert'); }
+      if (!cues.charge && t >= 0.28) { cues.charge = true; playCue('skill'); }
+      if (!cues.peak && t >= 0.63) {
+        cues.peak = true;
+        try { window.HHLAudioV21?.playStinger?.('breakthrough'); } catch (_) {}
+        playCue('ult');
+      }
+      if (!cues.after && t >= 0.76) { cues.after = true; playCue('win'); }
+
+      const Smin = Math.min(W, H);
+      const impact = seg(t, 0.64, 1.0);
+      const shakeAmp = impact > 0 ? Math.pow(1 - impact, 2) * Smin * 0.036 : 0;
+      const sx = Math.sin(t * 220) * shakeAmp;
+      const sy = Math.cos(t * 275) * shakeAmp;
+      const zoom = 1 + Math.sin(seg(t, 0.22, 0.68) * Math.PI) * 0.085;
+
+      g.save();
+      g.translate(W / 2 + sx, H / 2 + sy);
+      g.scale(zoom, zoom);
+      g.translate(-W / 2, -H / 2);
+
+      // Deep realm sky backdrop
+      drawBackdrop(g, W, H, mergedTheme, biomeImg, t, true);
+
+      // Converging spirit particles (inward vortex Act I-II, upward ascension Act III)
+      for (let i = 0; i < 46; i++) {
+        const ang = hash(i + 1) * TAU + t * (2.6 + hash(i + 5));
+        const baseD = (0.15 + hash(i + 2) * 0.55) * Math.max(W, H);
+        const dist = impact > 0
+          ? baseD * (0.25 + easeOut(impact) * 0.95)
+          : baseD * (1 - easeInOut(seg(t, 0, 0.64)) * 0.78);
+        const px = W * 0.62 + Math.cos(ang) * dist;
+        const py = H * 0.47 + Math.sin(ang) * dist * 0.72 - impact * H * 0.18 * hash(i + 3);
+        g.fillStyle = i % 3 === 0 ? preset.secondary + 'cc' : (i % 2 === 0 ? preset.primary + 'aa' : '#ffffffaa');
+        g.beginPath();
+        g.arc(px, py, 1.6 + hash(i + 4) * 3.1, 0, TAU);
+        g.fill();
+      }
+
+      // Act I (0.00 -> 0.26): Dramatic Eye Close-Up Strip
+      if (t < 0.27) {
+        drawActOneEyeStrip(g, W, H, portrait, mergedTheme, t * 0.85, eyeCtx);
+      }
+
+      // Act II & III (0.22 -> 1.00): Painted Hero Bust + Realm Ascension Choreography
+      if (t >= 0.21) {
+        drawPaintedHeroFrame(g, W, H, portrait, mergedTheme, t, true);
+        drawRealmAscensionChoreo(g, W, H, t, safeTo, preset, heroTheme);
+      }
+
+      g.restore();
+
+      // Hit-Stop Donghua Impact Flash right at breakthrough climax (0.64)
+      if (t >= 0.63 && t <= 0.70) {
+        const fVis = Math.sin(seg(t, 0.63, 0.70) * Math.PI);
+        g.save();
+        g.globalAlpha = fVis * 0.92;
+        g.fillStyle = t < 0.665 ? '#ffffff' : preset.primary;
+        g.fillRect(0, 0, W, H);
+        g.restore();
+      }
+
+      // Soft cinema vignette
+      const vg = g.createRadialGradient(W / 2, H / 2, Smin * 0.34, W / 2, H / 2, Math.hypot(W, H) * 0.64);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(0,0,0,0.72)');
+      g.fillStyle = vg;
+      g.fillRect(0, 0, W, H);
+
+      // Act III Grand Realm Title + Stat Surge
+      drawRealmBreakthroughTitle(g, W, H, hero.n, fromPreset.realm, preset.realm, preset.motto, evoName, statLine, preset, t);
+
+      // Anamorphic 2.39:1 Letterbox Bars
+      const lb = easeOut(seg(t, 0, 0.09)) * (1 - seg(t, 0.93, 1.0));
+      drawLetterbox(g, W, H, lb, preset.secondary);
+    }, logMeta);
+  }
+
+  /* --------------------------------------------------------------------------
+   * Breakthrough Ceremony Flourish (Major Realm -> Full Cutscene; Sub-Layer -> Banner)
+   * ------------------------------------------------------------------------*/
+  function playBreakthrough(hero, realmLabel, evoData, opts) {
+    if (!hero) return;
+    if (opts && opts.isMajorRealm && opts.toTier != null) {
+      return playRealmBreakthroughCinema(hero, opts.fromTier, opts.toTier, { ...opts, evoData });
+    }
+    if (!evoData) return;
     if (document.getElementById('v22-breakthrough-fx')) return;
     try { window.HHLAudioV21?.playStinger?.('breakthrough'); } catch (_) {}
-    recordCinemaLog({ speaker: hero.n, title: 'Đột Phá · ' + (realmLabel || ''), subtitle: evoData.name || '' });
+    recordCinemaLog({ speaker: hero.n, title: 'Khai Ngộ · ' + (realmLabel || ''), subtitle: evoData.name || '' });
     const idx = typeof HEROES !== 'undefined' ? HEROES.findIndex(x => x.n === hero.n) : 0;
     const th = HERO_THEMES[Math.max(0, idx)] || HERO_THEMES[0];
     const portrait = typeof window.HHL_HERO_PORTRAIT === 'function' ? window.HHL_HERO_PORTRAIT(hero) : '';
@@ -1384,8 +1849,60 @@
   /* --------------------------------------------------------------------------
    * Install CutIn Wrapper (Sits cleanly on top of V12 / cutscene.js / hanPhongV2)
    * ------------------------------------------------------------------------*/
+  function enhanceCultivationPanel() {
+    if (typeof openCultivation !== 'function' || openCultivation.__v27CinemaWrapped) return;
+    const prevOpenCult = openCultivation;
+    const wrapped = function () {
+      const out = prevOpenCult.apply(this, arguments);
+      try {
+        const body = document.getElementById('pbody');
+        if (!body || typeof S === 'undefined' || !S?.party) return out;
+        const cards = body.querySelectorAll('.cult-char-card');
+        cards.forEach((card, idx) => {
+          const hero = S.party[idx];
+          if (!hero || card.querySelector('.v27-realm-cinema-bar')) return;
+          const info = typeof cultInfo === 'function' ? cultInfo(hero.lv) : { tier: 0, realm: 'Luyện Khí' };
+          const bar = document.createElement('div');
+          bar.className = 'v27-realm-cinema-bar';
+          bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px;align-items:center';
+          const label = document.createElement('span');
+          label.style.cssText = 'font-size:11px;color:#cbb992';
+          label.textContent = '🎬 Hoạt cảnh Đại Cảnh Giới:';
+          bar.appendChild(label);
+          // Unlocked breakthroughs (tier 1..info.tier), plus preview of next tier (Trúc Cơ when tier===0)
+          const tiers = [];
+          for (let t = 1; t <= Math.min(5, info.tier); t++) tiers.push({ tier: t, preview: false });
+          if (!tiers.length) tiers.push({ tier: 1, preview: true });
+          tiers.forEach(item => {
+            const p = REALM_CINEMA_PRESETS[item.tier];
+            if (!p) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.style.cssText = 'padding:4px 9px;border-radius:7px;border:1px solid rgba(224,186,106,.55);background:rgba(46,34,18,.78);color:#fae6b8;font-size:11px;font-weight:700;cursor:pointer';
+            btn.textContent = item.preview ? `▶ Xem thử ${p.realm}` : `▶ ${p.realm}`;
+            btn.onclick = () => {
+              const step = typeof CULT_MILESTONES !== 'undefined' ? CULT_MILESTONES[item.tier] : null;
+              const eff = step ? (step.theme?.[hero.r] || step.theme?.['Mặc định']) : p.motto;
+              playRealmBreakthroughCinema(hero, Math.max(0, item.tier - 1), item.tier, { effect: eff });
+            };
+            bar.appendChild(btn);
+          });
+          const xpEl = card.querySelector('.cult-milestones');
+          if (xpEl) card.insertBefore(bar, xpEl);
+          else card.appendChild(bar);
+        });
+      } catch (err) {
+        console.warn('[V27 Cinema] enhanceCultivationPanel:', err);
+      }
+      return out;
+    };
+    wrapped.__v27CinemaWrapped = true;
+    openCultivation = wrapped;
+  }
+
   function installCinema() {
     watchHanAwakeningOverlay();
+    enhanceCultivationPanel();
 
     if (typeof cutIn !== 'function') return;
     const prevCutIn = cutIn;
@@ -1415,6 +1932,8 @@
     playComboCinema,
     playEnemyCinema,
     playBreakthrough,
+    playRealmBreakthroughCinema,
+    REALM_CINEMA_PRESETS,
     openCinemaLogModal,
     recordCinemaLog,
     HERO_THEMES

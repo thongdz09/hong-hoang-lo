@@ -1194,7 +1194,7 @@
 
     // 7h. Register Offline Service Worker (2.4) safely on https or loopback
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js?v=hhl-v26.4-per-kill-exp').catch(err => {
+      navigator.serviceWorker.register('./sw.js?v=hhl-v27-realm-cutscene').catch(err => {
         console.info('[HHL SW] Service Worker registration skipped:', err?.message || err);
       });
     }

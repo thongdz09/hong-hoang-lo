@@ -2224,7 +2224,11 @@
                 toast(nowRTier > prev.rTier ? '✦ ĐỘT PHÁ ĐẠI CẢNH GIỚI' : '✦ KHAI NGỘ TẦNG ĐẠO PHÁP', title, `Khai ngộ: ${evoData.khaiNgo}`);
                 msg(`✦ ${h.n} khai mở ${realmTitle} (${evoData.name})! ${evoData.khaiNgo}`);
                 if (window.HHLCinemaV22 && typeof window.HHLCinemaV22.playBreakthrough === 'function') {
-                  window.HHLCinemaV22.playBreakthrough(h, realmTitle, evoData);
+                  window.HHLCinemaV22.playBreakthrough(h, realmTitle, evoData, {
+                    isMajorRealm: nowRTier > prev.rTier,
+                    fromTier: prev.rTier,
+                    toTier: nowRTier
+                  });
                 }
               }
             }

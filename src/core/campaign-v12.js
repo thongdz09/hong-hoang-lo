@@ -471,7 +471,7 @@ function v11UpdateHud(){
 function v11AiTick(){
   v11UpdateHud();
   if(!S||C||S.open||v9ResolvingWin||document.hidden||!document.body.classList.contains('game-started')||!S.g)return;
-  if(document.getElementById('dt24-overlay')||document.getElementById('dt25-bad-ending-modal')||document.getElementById('hhl-talk-overlay')||document.getElementById('v22-settings-modal')||document.getElementById('v23-memories-overlay')||document.getElementById('v22-onboarding-overlay'))return;
+  if(document.getElementById('dt24-overlay')||document.getElementById('v22-cinema-stage')||document.getElementById('dt25-bad-ending-modal')||document.getElementById('hhl-talk-overlay')||document.getElementById('v22-settings-modal')||document.getElementById('v23-memories-overlay')||document.getElementById('v22-onboarding-overlay'))return;
   const v=v11State();v.seconds+=.7;v.tick++;v.noise=Math.max(0,v.noise-.7);
   if(v.seconds>=v.nextWave){v11Spawn(v);v.nextWave=v.seconds+35;v9SaveHub();}
   const cache=new Map(),dist=(x,y)=>{const k=x+','+y;if(!cache.has(k))cache.set(k,v11Distances(S.g,x,y));return cache.get(k);};
