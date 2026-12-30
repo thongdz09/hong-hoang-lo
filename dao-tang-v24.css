@@ -630,9 +630,258 @@
   box-shadow: 0 0 14px rgba(255, 212, 112, .45) !important;
 }
 
+/* ============================================================================
+ * V25 — Thiên Thời Sinh Tử HUD, 3 Phương Thức Tu Luyện & Đột Phá Đặc Hữu
+ * ========================================================================== */
+#dt25-clock-hud {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(114, 212, 166, .45);
+  background: linear-gradient(95deg, rgba(16, 36, 32, .88), rgba(20, 22, 24, .92));
+  color: #e9f2ea;
+  font-size: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+}
+
+#dt25-clock-hud.urgency-warn {
+  border-color: rgba(244, 184, 78, .68);
+  background: linear-gradient(95deg, rgba(64, 42, 14, .88), rgba(24, 20, 14, .94));
+}
+
+#dt25-clock-hud.urgency-critical {
+  border-color: rgba(255, 108, 82, .82);
+  background: linear-gradient(95deg, rgba(92, 22, 18, .92), rgba(28, 14, 14, .95));
+  animation: dt25Pulse 1.8s ease-in-out infinite;
+}
+
+#dt25-clock-hud.urgency-expired {
+  border-color: rgba(215, 72, 72, .85);
+  background: linear-gradient(95deg, rgba(58, 14, 18, .94), rgba(18, 10, 12, .96));
+}
+
+@keyframes dt25Pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 104, 78, 0); }
+  50% { box-shadow: 0 0 16px rgba(255, 104, 78, .42); }
+}
+
+.dt25-clock-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  flex: 1 1 280px;
+}
+
+.dt25-clock-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 700;
+  color: #f9e6b8;
+}
+
+.dt25-clock-days {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(94, 214, 158, .18);
+  border: 1px solid rgba(114, 226, 174, .5);
+  color: #b7ffda;
+}
+
+#dt25-clock-hud.urgency-warn .dt25-clock-days {
+  background: rgba(244, 184, 78, .22);
+  border-color: rgba(244, 184, 78, .65);
+  color: #ffe2a4;
+}
+
+#dt25-clock-hud.urgency-critical .dt25-clock-days,
+#dt25-clock-hud.urgency-expired .dt25-clock-days {
+  background: rgba(255, 92, 74, .24);
+  border-color: rgba(255, 118, 96, .75);
+  color: #ffc5bc;
+}
+
+.dt25-clock-sub {
+  font-size: 11.5px;
+  color: #c8d2ca;
+  line-height: 1.35;
+}
+
+.dt25-clock-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dt25-status-pill {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(244, 188, 92, .6);
+  background: rgba(124, 72, 16, .42);
+  color: #ffe4ad;
+}
+
+.dt25-status-pill.danger {
+  border-color: rgba(255, 112, 92, .72);
+  background: rgba(128, 26, 22, .52);
+  color: #ffc9bf;
+}
+
+.dt25-status-pill.safe {
+  border-color: rgba(112, 224, 170, .55);
+  background: rgba(20, 74, 52, .45);
+  color: #bfffe0;
+}
+
+/* 3 Cultivation Method Cards */
+.dt25-methods-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.dt25-method-card {
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 178, 110, .34);
+  background: linear-gradient(165deg, rgba(26, 33, 32, .85), rgba(15, 18, 20, .92));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dt25-method-card.risky {
+  border-color: rgba(255, 126, 94, .52);
+  background: linear-gradient(165deg, rgba(48, 22, 19, .86), rgba(20, 14, 15, .94));
+}
+
+.dt25-method-card.fast {
+  border-color: rgba(116, 196, 244, .48);
+  background: linear-gradient(165deg, rgba(18, 32, 44, .86), rgba(14, 18, 24, .94));
+}
+
+.dt25-method-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dt25-method-head b {
+  font-size: 13px;
+  color: #fae6b8;
+}
+
+.dt25-method-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+}
+
+.dt25-cost-chip {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: #f2e4c4;
+  font-weight: 600;
+}
+
+.dt25-cost-chip.time-warn {
+  border-color: rgba(255, 116, 92, .7);
+  background: rgba(140, 28, 20, .42);
+  color: #ffc8bc;
+}
+
+.dt25-cost-chip.time-zero {
+  border-color: rgba(114, 226, 174, .6);
+  background: rgba(22, 82, 56, .45);
+  color: #c2ffe0;
+}
+
+/* Viên Mãn & Unique Breakthrough Condition Box */
+.dt25-perfected-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(246, 210, 120, .72);
+  background: linear-gradient(90deg, rgba(112, 82, 24, .44), rgba(26, 42, 34, .75));
+  color: #fff2cc;
+  font-size: 12.5px;
+}
+
+.dt25-break-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(124, 216, 172, .45);
+  background: linear-gradient(160deg, rgba(18, 36, 32, .75), rgba(14, 17, 20, .92));
+}
+
+.dt25-break-box.met {
+  border-color: rgba(248, 210, 114, .78);
+  background: linear-gradient(160deg, rgba(54, 42, 16, .65), rgba(18, 34, 28, .92));
+}
+
+.dt25-btn-danger {
+  border-color: rgba(255, 122, 96, .75) !important;
+  background: linear-gradient(180deg, rgba(154, 44, 30, .9), rgba(92, 22, 18, .95)) !important;
+  color: #ffece6 !important;
+}
+
+/* 7-Chapter Thiên Thời Timeline */
+.dt25-timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dt25-ch-item {
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .03);
+  font-size: 11px;
+  line-height: 1.38;
+}
+
+.dt25-ch-item.current {
+  border-color: #f2cb72;
+  background: rgba(218, 172, 78, .15);
+}
+
+.dt25-ch-item.saved {
+  border-color: rgba(114, 224, 170, .55);
+  background: rgba(24, 76, 54, .28);
+}
+
+.dt25-ch-item.expired {
+  border-color: rgba(245, 98, 84, .68);
+  background: rgba(112, 22, 20, .34);
+}
+
 @media (max-width: 760px) {
   .dt24-two-col,
-  .dt24-progress-triple {
+  .dt24-progress-triple,
+  .dt25-methods-grid {
     grid-template-columns: 1fr;
   }
   .dt24-shell {

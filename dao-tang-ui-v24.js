@@ -79,7 +79,11 @@
     const nextRank = Math.min(DT.maxRankForManual(hero, manualId, S), entry.rank + 1);
     const req = DATA.getRankInfo(nextRank);
     const nextLv = m.levels[nextRank - 1];
+    const rule = DATA.getBreakthroughRule(manualId, nextRank);
     const dao = DATA.DAO_BY_ID[m.daoId];
+    const trialDays = DT.effectiveDaysCost(hero, 1, 'trial', S);
+    const tStatus = DT.getTimeStatus(S);
+    const willExpire = trialDays > 0 && tStatus && tStatus.daysLeft > 0 && tStatus.daysLeft <= trialDays;
 
     document.getElementById('dt24-trial-modal')?.remove();
     const wrap = document.createElement('div');
@@ -87,14 +91,16 @@
     wrap.className = 'dt24-trial-backdrop';
     wrap.innerHTML =
       '<div class="dt24-trial-card">' +
-        '<div class="dt24-manual-meta"><span>⚔ ' + esc(req.trial.toUpperCase()) + ' · ' + esc(dao.name) + '</span><span>Mốc ' + nextRank + '/6 · ' + esc(req.name) + '</span></div>' +
+        '<div class="dt24-manual-meta"><span>⚔ HUYỄN CẢNH THÍ LUYỆN · ' + esc(dao.name) + '</span><span>Mốc ' + nextRank + '/6 · ' + esc(req.name) + '</span></div>' +
         '<h3>' + esc(m.name) + ' — ' + esc(nextLv.passiveName) + '</h3>' +
-        '<p style="font-size:12.5px;line-height:1.55;color:#dfd4be;margin:6px 0">Điều kiện chứng minh: <b>' + esc(nextLv.trialCondition) + '</b>.<br>Bản chất nội tại sắp khai mở: <em>' + esc(nextLv.passiveDesc) + '</em></p>' +
-        '<p style="font-size:12px;color:#a9cbbd;margin:8px 0 0">Trong huyễn cảnh Thí Luyện, đối thủ đang dồn sát khí chuẩn bị phá thế. Ngươi chọn phương thức vận hành nào để chứng minh đã thông hiểu bộ công pháp này?</p>' +
+        '<p style="font-size:12.5px;line-height:1.55;color:#dfd4be;margin:6px 0">Điều kiện đặc hữu: <b>' + esc(rule ? (rule.metricIcon + ' ' + rule.conditionTitle) : nextLv.trialCondition) + '</b>.<br>' +
+        'Chi phí Huyễn Cảnh: <b>20 Linh thạch</b> · <b>' + (trialDays > 0 ? ('-' + trialDays + ' Ngày') : '0 Ngày (Thời Gian Đạo)') + '</b> → Tiến độ <b>+2</b>' +
+        (willExpire ? '<br><span style="color:#ff9c86;font-weight:700">⚠ CẢNH BÁO: Dùng Huyễn Cảnh lúc này sẽ cạn đồng hồ Thiên Thời Hồi hiện tại!</span>' : '') + '</p>' +
+        '<p style="font-size:12px;color:#a9cbbd;margin:8px 0 0">Trong huyễn cảnh Thí Luyện, đối thủ đang dồn sát khí chuẩn bị phá thế. Ngươi chọn phương thức vận hành nào để thực chứng bộ công pháp này?</p>' +
         '<div class="dt24-trial-choices">' +
-          '<button type="button" class="dt24-trial-choice" data-trial-opt="correct">✦ Thuận theo nguyên lý ' + esc(nextLv.passiveName) + ' · vận dụng tài nguyên ' + esc(dao.resource) + ' đúng thời điểm (' + esc(nextLv.fx.cap || '1/vòng') + ').</button>' +
-          '<button type="button" class="dt24-trial-choice" data-trial-opt="solid">◆ Giữ vững căn cơ ' + esc(m.role) + ', quan sát sơ hở rồi tích lũy ' + esc(dao.resource) + ' trước khi phản chế.</button>' +
-          '<button type="button" class="dt24-trial-choice" data-trial-opt="cancel">✕ Tạm rút khỏi Thí Luyện</button>' +
+          '<button type="button" class="dt24-trial-choice" data-trial-opt="correct">✦ Thuận theo nguyên lý ' + esc(nextLv.passiveName) + ' · thực chứng ' + esc(rule ? rule.metricLabel : dao.resource) + ' (' + esc(nextLv.fx.cap || '1/vòng') + ').</button>' +
+          '<button type="button" class="dt24-trial-choice" data-trial-opt="solid">◆ Giữ vững căn cơ ' + esc(m.role) + ', nắm bắt nhịp trận để tích lũy ' + esc(dao.resource) + ' trước khi phản chế.</button>' +
+          '<button type="button" class="dt24-trial-choice" data-trial-opt="cancel">✕ Tạm rút khỏi Huyễn Cảnh (không tốn ngày)</button>' +
         '</div>' +
       '</div>';
 
@@ -105,14 +111,51 @@
         if (opt === 'cancel') return;
         const r = DT.completeTrial(hero, manualId, true, S);
         if (r.ok) {
-          setFeedback('✦ Vượt ' + req.trial + ' thành công! ' + m.name + ': +' + r.gainE + ' Lĩnh ngộ, +' + r.gainM + ' Vận hành, Đạo chứng ' + r.proofs + '/6.', false);
+          const metricTxt = rule ? (' · ' + rule.metricIcon + ' ' + r.metricCurrent + '/' + r.metricTarget) : '';
+          setFeedback('⚔ Hoàn tất Huyễn Cảnh ' + m.name + ' (-' + r.goldCost + ' LT · -' + r.actualDays + ' Ngày): +' + r.gainE + ' LN, +' + r.gainM + ' VH' + metricTxt + '.', false);
         } else {
           setFeedback(r.reason || 'Không thể hoàn tất Thí Luyện.', true);
         }
         renderModal();
+        refreshClockHud();
       };
     });
     document.body.appendChild(wrap);
+  }
+
+  function renderTimelineCard(DT) {
+    const DATA = DT.DATA;
+    const t = DT.getTimeStatus(S);
+    if (!t) return '';
+    const cells = DATA.TIME_CRISES.map(c => {
+      const outcome = t.chapterOutcomes[c.chapter];
+      const isCur = c.chapter === t.chapter;
+      let cls = '';
+      let badge = '🔒 Giới hạn ' + c.maxDays + ' Ngày';
+      if (outcome === 'expired') {
+        cls = ' expired';
+        badge = '☠ Đã tử nạn / Lỡ hẹn';
+      } else if (outcome === 'saved') {
+        cls = ' saved';
+        badge = '✓ Đã cứu trọn';
+      } else if (outcome === 'delayed') {
+        cls = ' current';
+        badge = '⚠ Kịp giờ (trễ nhẹ)';
+      } else if (isCur) {
+        cls = ' current';
+        badge = '⏳ Còn ' + t.daysLeft + '/' + c.maxDays + ' Ngày';
+      }
+      return '<div class="dt25-ch-item' + cls + '">' +
+        '<div style="font-weight:700;color:#f8e2b2">' + esc(c.roman) + ' · ' + esc(c.place) + '</div>' +
+        '<div style="color:#d6e3dc;margin:2px 0">' + esc(c.keyCharacter) + '</div>' +
+        '<div style="font-weight:700;color:' + (outcome === 'expired' ? '#ff9c88' : outcome === 'saved' ? '#9cf4c6' : '#ffe099') + '">' + esc(badge) + '</div>' +
+      '</div>';
+    }).join('');
+    return '<section class="dt24-card" style="margin-bottom:12px">' +
+      '<div class="dt24-card-head"><h3>⏳ Thiên Thời Sinh Tử · Lịch Biến Cố 7 Hồi</h3><span class="dt24-tag">Tổng đã bế quan: ' + t.totalDaysSpent + ' Ngày · Tổn thất: ' + t.deadCharacters.length + '/3</span></div>' +
+      '<div class="dt24-slot-sub">Bế quan tu luyện tốn <b>Linh thạch + Ngày</b>. Lố hạn ở Hồi I–VI khiến nhân vật trọng yếu tử nạn & khóa Kết Cục Tốt; lố hạn ở <b>Hồi VII</b> hoặc mất <b>3 nhân vật</b> sẽ rơi ngay vào <b>Kết Cục Xấu</b>! Chiến đấu thực chiến không tốn ngày và giúp phá giải Bình Cảnh / Tâm Ma.</div>' +
+      '<div class="dt25-timeline">' + cells + '</div>' +
+    '</section>';
   }
 
   function renderOverviewTab(hero, hd, loadout, DT) {
@@ -217,6 +260,7 @@
 
     return blockedHtml +
       '<div class="dt24-two-col">' + rootCard + subCard + '</div>' +
+      renderTimelineCard(DT) +
       '<section class="dt24-card" style="margin-bottom:12px"><div class="dt24-card-head"><h3>📊 Tổng Chỉ Số Công Pháp (Có Trần Cân Bằng · Không Cộng Trùng)</h3><span class="dt24-tag">Áp dụng thực tế trong chiến đấu</span></div><div class="dt24-stat-grid">' + statCells + '</div></section>' +
       '<section class="dt24-card"><div class="dt24-card-head"><h3>⚡ Tất Cả Nội Tại Đang Hoạt Động (' + loadout.activePassives.length + ')</h3><span class="dt24-tag">Mỗi phản ứng tối đa 1 lần/chu kỳ (chống lặp vô hạn)</span></div>' + activePassivesHtml + '</section>';
   }
@@ -335,10 +379,12 @@
     const m = DATA.MANUAL_BY_ID[mid];
     const dao = DATA.DAO_BY_ID[m.daoId];
     const q = DATA.QUALITIES[m.quality];
-    const entry = hd.manuals[mid] || { unlocked: false, shards: 0, rank: 0, enlightenment: 0, mastery: 0, proofs: 0 };
+    const entry = hd.manuals[mid] || { unlocked: false, shards: 0, rank: 0, enlightenment: 0, mastery: 0, proofs: 0, metrics: {} };
     const status = DT.getBreakthroughStatus(hero, mid, S);
     const maxR = DT.maxRankForManual(hero, mid, S);
     const locked = !DT.canModifyLoadout();
+    const tStatus = DT.getTimeStatus(S);
+    const curRankInfo = DATA.getRankInfo(entry.rank || 1);
 
     // Before vs After Stat Comparison (PHẦN VIII!)
     let diffHtml = '';
@@ -357,44 +403,126 @@
     const nextReq = status.nextRank ? DATA.getRankInfo(status.nextRank) : DATA.getRankInfo(maxR);
     const enlPct = Math.min(100, Math.round((entry.enlightenment / Math.max(1, nextReq.enlightenment || 1000)) * 100));
     const mastPct = Math.min(100, Math.round((entry.mastery / Math.max(1, nextReq.mastery || 1000)) * 100));
-    const proofPct = Math.min(100, Math.round((entry.proofs / Math.max(1, nextReq.proofs || 6)) * 100));
+    const metricPct = status.rule ? Math.min(100, Math.round((status.metricCurrent / Math.max(1, status.metricTarget)) * 100)) : 100;
 
-    const actionsHtml = entry.unlocked
-      ? '<div class="dt24-actions" style="margin-top:10px">' +
-          (!status.maxed ? '<button type="button" class="dt24-btn jade" ' + (locked ? 'disabled ' : '') + 'data-practice-manual="' + esc(mid) + '">🧘 Diễn Luyện (+Lĩnh Ngộ & Vận Hành)</button>' : '') +
-          (!status.maxed ? '<button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-trial-manual="' + esc(mid) + '">⚔ Khiêu Chiến ' + esc(nextReq.trial) + ' (+Đạo Chứng)</button>' : '') +
-          (status.canBreak ? '<button type="button" class="dt24-btn primary" ' + (locked ? 'disabled ' : '') + 'data-break-manual="' + esc(mid) + '">✦ ĐỘT PHÁ LÊN ' + esc(status.req.name.toUpperCase()) + '</button>' : '') +
-          '<button type="button" class="dt24-btn" data-goto-tab="library">← Về Thư Viện</button>' +
-        '</div>'
-      : '<div class="dt24-slot-sub" style="margin-top:8px">🔒 Chưa mở khóa (' + (entry.shards || 0) + '/' + q.shards + ' tàn quyển). Nguồn thu thập: <b>' + esc(m.source) + '</b> hoặc ghé <b>Tàng Kinh Bí Các</b>.</div>';
+    // 1. Viên Mãn Status + 3 Cultivation Methods
+    let cultivationHtml = '';
+    if (entry.unlocked && !status.maxed) {
+      if (status.isPerfected) {
+        cultivationHtml =
+          '<div class="dt25-perfected-banner">' +
+            '<b>✦ ĐÃ ĐẠT ' + esc(status.perfectedLabel.toUpperCase()) + '!</b> ' +
+            'Không thể tu luyện thêm ở bậc hiện tại — hãy hoàn thành <b>Điều Kiện Đột Phá Đặc Hữu</b> bên dưới để tiến cấp lên <b>' + esc(status.req.name) + ' (' + esc(status.req.stageLabel) + ')</b>.' +
+          '</div>';
+      } else {
+        const bottleneckNote = tStatus?.bottleneckActive
+          ? '<div class="dt24-feedback warn" style="margin:8px 0 0">⚠ <b>BÌNH CẢNH ĐẠO TÂM (×50% hiệu suất):</b> Bế quan liên tiếp không giao chiến khiến ngộ tính suy giảm một nửa. Hãy đánh thắng 1 trận thực chiến để phá giải Bình Cảnh!</div>'
+          : '';
+        const methodCards = (DATA.CULTIVATION_METHODS || []).map(cm => {
+          const effDays = DT.effectiveDaysCost(hero, cm.daysCost, cm.id, S);
+          const mult = tStatus?.bottleneckActive ? 0.5 : 1.0;
+          const effGainE = Math.max(10, Math.round(cm.enlGain * mult));
+          const effGainM = Math.max(10, Math.round(cm.mastGain * mult));
+          const canAfford = (S.gold || 0) >= cm.goldCost && (S.mats || 0) >= cm.matCost;
+          const willExpire = effDays > 0 && tStatus && tStatus.daysLeft > 0 && tStatus.daysLeft <= effDays;
+          const cardCls = cm.id === 'blood_insight' ? ' risky' : cm.id === 'spirit_burn' ? ' fast' : '';
+          const dayChipCls = effDays === 0 ? ' time-zero' : willExpire ? ' time-warn' : '';
+          const dayLabel = effDays === 0
+            ? (cm.daysCost > 0 ? '⏳ 0 Ngày (Thời Gian Đạo!)' : '⏳ 0 Ngày')
+            : ('⏳ -' + effDays + ' Ngày' + (effDays < cm.daysCost ? ' (Giảm)' : ''));
+          return '<div class="dt25-method-card' + cardCls + '">' +
+            '<div class="dt25-method-head"><b>' + esc(cm.icon + ' ' + cm.name) + '</b><span class="dt24-tag">' + esc(cm.tag) + '</span></div>' +
+            '<div class="dt25-method-cost">' +
+              '<span class="dt25-cost-chip">💎 -' + cm.goldCost + ' LT</span>' +
+              (cm.matCost > 0 ? '<span class="dt25-cost-chip">🪨 -' + cm.matCost + ' VL</span>' : '') +
+              '<span class="dt25-cost-chip' + dayChipCls + '">' + esc(dayLabel) + '</span>' +
+              '<span class="dt25-cost-chip">+' + effGainE + ' LN / +' + effGainM + ' VH</span>' +
+              (cm.healPct > 0 ? '<span class="dt25-cost-chip">💚 +' + Math.round(cm.healPct * 100) + '% HP</span>' : '') +
+              (cm.heartDemonAdd > 0 ? '<span class="dt25-cost-chip time-warn">🔥 +' + cm.heartDemonAdd + ' trận Tâm Ma</span>' : '') +
+            '</div>' +
+            '<div class="dt24-slot-sub" style="flex:1">' + esc(cm.desc) + (willExpire ? ' <b style="color:#ff9b85">⚠ Sẽ cạn Thiên Thời Hồi này!</b>' : '') + '</div>' +
+            '<button type="button" class="dt24-btn ' + (cm.id === 'blood_insight' ? 'dt25-btn-danger' : 'jade') + '" ' + (locked || !canAfford ? 'disabled ' : '') + 'data-cultivate-method="' + esc(cm.id) + '" data-manual-id="' + esc(mid) + '">' +
+              (canAfford ? (esc(cm.icon) + ' Tu luyện bằng phương thức này') : 'Thiếu Linh thạch / Vật liệu') +
+            '</button>' +
+          '</div>';
+        }).join('');
+        cultivationHtml = bottleneckNote + '<div class="dt25-methods-grid">' + methodCards + '</div>';
+      }
+    }
+
+    // 2. Unique Per-Manual Breakthrough Condition Card
+    let breakHtml = '';
+    if (entry.unlocked && !status.maxed && status.rule) {
+      const r = status.rule;
+      const trialDays = DT.effectiveDaysCost(hero, 1, 'trial', S);
+      const costSummary = '💎 ' + status.goldCost + ' LT' +
+        (status.matCost > 0 ? (' · 🪨 ' + status.matCost + ' VL') : '') +
+        ' · ⏳ ' + (status.effectiveDays > 0 ? (status.effectiveDays + ' Ngày') : '0 Ngày');
+      breakHtml =
+        '<div class="dt25-break-box' + (status.conditionMet ? ' met' : '') + '">' +
+          '<div class="dt24-card-head" style="margin-bottom:6px">' +
+            '<h3>' + esc(r.metricIcon) + ' Điều Kiện Đột Phá Đặc Hữu · Lên ' + esc(status.req.name) + ' (' + esc(status.req.stageLabel) + ')</h3>' +
+            '<span class="dt24-tag">' + (status.conditionMet ? '✓ ĐÃ ĐẠT ĐIỀU KIỆN' : (status.metricCurrent + ' / ' + status.metricTarget)) + '</span>' +
+          '</div>' +
+          '<div style="font-size:12.5px;color:#fff0cf;margin-bottom:4px"><b>' + esc(r.conditionTitle) + '</b> — <span>' + esc(r.metricLabel) + '</span></div>' +
+          '<div class="dt24-slot-sub" style="margin-bottom:7px">' + esc(r.metricHow) + ' <i>(Thực chiến tăng tiến độ miễn phí 0 Ngày!)</i></div>' +
+          '<div class="dt24-stat-cell" style="margin-bottom:8px">' +
+            '<div class="dt24-stat-row"><span>Tiến độ điều kiện đặc hữu</span><b>' + status.metricCurrent + ' / ' + status.metricTarget + '</b></div>' +
+            '<div class="dt24-bar gold"><i style="width:' + metricPct + '%"></i></div>' +
+          '</div>' +
+          '<div class="dt24-slot-sub" style="margin-bottom:8px">' +
+            'Chi phí đột phá an toàn: <b>' + esc(costSummary) + '</b> · Nội tại khai mở: <b style="color:#9ef5ca">' + esc(r.passiveUnlock) + '</b>' +
+            (status.willExpireTime ? ' · <b style="color:#ff9b85">⚠ Đột phá an toàn sẽ làm cạn Thiên Thời Hồi này (có thể chọn Cưỡng Ép 0 Ngày)!</b>' : '') +
+          '</div>' +
+          '<div class="dt24-actions">' +
+            (!status.conditionMet
+              ? '<button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-trial-manual="' + esc(mid) + '">⚔ Huyễn Cảnh Thí Luyện (-20 LT · ' + (trialDays > 0 ? ('-' + trialDays + ' Ngày') : '0 Ngày') + ' · +2 tiến độ)</button>'
+              : '') +
+            (status.canBreakSafe
+              ? '<button type="button" class="dt24-btn primary" ' + (locked ? 'disabled ' : '') + 'data-break-manual="' + esc(mid) + '">✦ ĐỘT PHÁ AN TOÀN LÊN ' + esc(status.req.name.toUpperCase()) + ' (-' + status.goldCost + ' LT' + (status.effectiveDays > 0 ? (' · -' + status.effectiveDays + ' Ngày') : '') + ')</button>'
+              : '') +
+            (status.canBreakForced && status.effectiveDays > 0
+              ? '<button type="button" class="dt24-btn dt25-btn-danger" ' + (locked ? 'disabled ' : '') + 'data-break-forced="' + esc(mid) + '">🔥 CƯỠNG ÉP ĐỘT PHÁ (0 Ngày · +2 trận Tâm Ma)</button>'
+              : '') +
+            '<button type="button" class="dt24-btn" data-goto-tab="library">← Về Thư Viện</button>' +
+          '</div>' +
+        '</div>';
+    } else if (!entry.unlocked) {
+      breakHtml = '<div class="dt24-slot-sub" style="margin-top:8px">🔒 Chưa mở khóa (' + (entry.shards || 0) + '/' + q.shards + ' tàn quyển). Nguồn thu thập: <b>' + esc(m.source) + '</b> hoặc ghé <b>Tàng Kinh Bí Các</b>.</div>' +
+        '<div class="dt24-actions" style="margin-top:8px"><button type="button" class="dt24-btn" data-goto-tab="library">← Về Thư Viện</button></div>';
+    } else {
+      breakHtml = '<div class="dt24-actions" style="margin-top:10px"><button type="button" class="dt24-btn" data-goto-tab="library">← Về Thư Viện</button></div>';
+    }
 
     const rankRows = m.levels.map(lv => {
       const isUnlocked = entry.unlocked && entry.rank >= lv.rank;
       const isNext = entry.unlocked && entry.rank + 1 === lv.rank && lv.rank <= maxR;
       const blockedSub = lv.rank > maxR;
       const rMeta = DATA.getRankInfo(lv.rank);
+      const lvRule = lv.rank >= 2 ? DATA.getBreakthroughRule(mid, lv.rank) : null;
       return '<div class="dt24-rank-row' + (isUnlocked ? ' unlocked' : '') + (isNext ? ' next' : '') + (blockedSub ? ' blocked-sub' : '') + '">' +
-        '<div class="dt24-manual-meta"><span><b>Cấp ' + lv.rank + ' · ' + esc(rMeta.name) + '</b> (' + esc(rMeta.stageLabel) + ')</span><span>' + (blockedSub ? '🔒 Chỉ Chủ Kinh đạt Chứng Đạo' : isUnlocked ? '✓ ĐÃ KHAI MỞ' : ('Cần ' + rMeta.enlightenment + ' LN · ' + rMeta.proofs + ' ĐC')) + '</span></div>' +
+        '<div class="dt24-manual-meta"><span><b>Cấp ' + lv.rank + ' · ' + esc(rMeta.name) + '</b> (' + esc(rMeta.stageLabel) + ')</span><span>' + (blockedSub ? '🔒 Chỉ Chủ Kinh đạt Chứng Đạo' : isUnlocked ? '✓ ĐÃ KHAI MỞ' : (lvRule ? ('Cần Viên Mãn · ' + lvRule.goldCost + ' LT · ' + lvRule.daysCost + ' Ngày') : ('Cần ' + rMeta.enlightenment + ' LN'))) + '</span></div>' +
         '<div style="color:#f4d68c;font-size:11.5px;margin:4px 0">' + esc(formatStatDelta(lv.stats)) + '</div>' +
         '<div><b style="color:#9ef5ca">✦ ' + esc(lv.passiveName) + '</b> <small style="color:#b8aa8a">[' + esc(lv.fx.cap || 'cố định') + ']</small></div>' +
         '<div class="dt24-slot-sub" style="margin-top:2px">' + esc(lv.passiveDesc) + '</div>' +
-        '<div style="font-size:10.5px;color:#93b6aa;margin-top:4px">Điều kiện chứng minh: ' + esc(lv.trialCondition) + '</div>' +
+        '<div style="font-size:10.5px;color:#93b6aa;margin-top:4px">' + (lvRule ? (esc(lvRule.metricIcon) + ' Đột phá đặc hữu: <b>' + esc(lvRule.conditionTitle) + '</b> (' + esc(lvRule.metricLabel) + ' ×' + lvRule.target + ')') : ('Khởi đầu: ' + esc(lv.trialCondition))) + '</div>' +
       '</div>';
     }).join('');
 
     return '<section class="dt24-card" style="margin-bottom:12px">' +
-      '<div class="dt24-card-head"><h3>' + esc(dao.sigil + ' ' + m.name) + '</h3><span class="dt24-tag" style="color:' + q.color + '">' + esc(q.name) + ' cấp · ' + esc(m.role) + ' · ' + esc(dao.name) + '</span></div>' +
+      '<div class="dt24-card-head"><h3>' + esc(dao.sigil + ' ' + m.name) + '</h3><span class="dt24-tag" style="color:' + q.color + '">' + esc(q.name) + ' cấp · ' + esc(m.role) + ' · ' + esc(curRankInfo.name) + ' (' + (entry.rank || 0) + '/' + maxR + ')</span></div>' +
       '<p class="dt24-slot-sub" style="margin:0">' + esc(m.summary) + ' · Nguồn: <b>' + esc(m.source) + '</b></p>' +
       '<div class="dt24-progress-triple">' +
-        '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>Độ lĩnh ngộ</span><b>' + entry.enlightenment + ' / ' + (nextReq.enlightenment || 1000) + '</b></div><div class="dt24-bar"><i style="width:' + enlPct + '%"></i></div></div>' +
-        '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>Độ vận hành</span><b>' + entry.mastery + ' / ' + (nextReq.mastery || 1000) + '</b></div><div class="dt24-bar blue"><i style="width:' + mastPct + '%"></i></div></div>' +
-        '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>Đạo chứng</span><b>' + entry.proofs + ' / ' + (nextReq.proofs || 6) + '</b></div><div class="dt24-bar gold"><i style="width:' + proofPct + '%"></i></div></div>' +
+        '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>Độ lĩnh ngộ (tới Viên Mãn)</span><b>' + entry.enlightenment + ' / ' + (nextReq.enlightenment || 1000) + '</b></div><div class="dt24-bar"><i style="width:' + enlPct + '%"></i></div></div>' +
+        '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>Độ vận hành (tới Viên Mãn)</span><b>' + entry.mastery + ' / ' + (nextReq.mastery || 1000) + '</b></div><div class="dt24-bar blue"><i style="width:' + mastPct + '%"></i></div></div>' +
+        '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>' + esc(status.rule ? (status.rule.metricIcon + ' Điều kiện đặc hữu') : 'Cấp hiện tại') + '</span><b>' + (status.rule ? (status.metricCurrent + ' / ' + status.metricTarget) : (entry.rank + '/' + maxR)) + '</b></div><div class="dt24-bar gold"><i style="width:' + metricPct + '%"></i></div></div>' +
       '</div>' +
       '<div class="dt24-slot-sub">' + esc(status.reason) + '</div>' +
-      actionsHtml +
+      cultivationHtml +
+      breakHtml +
     '</section>' +
     diffHtml +
-    '<section class="dt24-card"><div class="dt24-card-head"><h3>🌳 Cây 6 Cấp Công Pháp & Nội Tại</h3><span class="dt24-tag">Đại Sư → Chứng Đạo</span></div><div class="dt24-rank-list">' + rankRows + '</div></section>';
+    '<section class="dt24-card"><div class="dt24-card-head"><h3>🌳 Cây 6 Cấp Công Pháp & Điều Kiện Đột Phá Đặc Hữu</h3><span class="dt24-tag">Đại Sư → Chứng Đạo</span></div><div class="dt24-rank-list">' + rankRows + '</div></section>';
   }
 
   function renderResonanceTab(hero, hd, loadout, DT) {
@@ -463,6 +591,7 @@
     const heroes = currentHeroes();
     const ownedCount = Object.values(hd.manuals).filter(e => e && e.unlocked).length;
     const locked = !DT.canModifyLoadout();
+    const t = DT.getTimeStatus(S);
 
     let overlay = document.getElementById('dt24-overlay');
     if (!overlay) {
@@ -484,16 +613,25 @@
       ? '<div class="dt24-feedback' + (uiState.feedback.warn ? ' warn' : '') + '">' + esc(uiState.feedback.text) + '</div>'
       : '';
 
+    const timePillHtml = t
+      ? '<span class="dt24-pill' + (t.urgency === 'critical' || t.urgency === 'expired' ? ' lock' : '') + '" title="' + esc(t.crisis.crisisTitle) + '">⏳ ' + esc(t.crisis.roman) + ': ' + t.daysLeft + '/' + t.maxDays + ' Ngày</span>'
+      : '';
+    const demonPillHtml = t?.heartDemonActive
+      ? '<span class="dt24-pill lock" title="Thắng thực chiến để hóa giải Tâm Ma">🔥 Tâm Ma -15% HP/Thủ (' + t.heartDemonBattles + ' trận)</span>'
+      : '';
+
     overlay.innerHTML =
       '<div class="dt24-shell">' +
         '<header class="dt24-head">' +
           '<div class="dt24-title-wrap">' +
             '<div class="dt24-seal">藏</div>' +
-            '<div><h2>ĐẠO TẠNG · BÁCH KHOA CÔNG PHÁP</h2><small>15 Đạo · 75 Bộ Công Pháp · 450 Mốc · 50 Tổ Hợp Đạo Cộng Minh</small></div>' +
+            '<div><h2>ĐẠO TẠNG · BÁCH KHOA CÔNG PHÁP</h2><small>15 Đạo · 75 Công Pháp · 375 Điều Kiện Đột Phá Đặc Hữu · Thiên Thời Sinh Tử</small></div>' +
           '</div>' +
           '<div class="dt24-head-right">' +
-            (locked ? '<span class="dt24-pill lock">⚔ Đang giao chiến · Khóa đổi cấu hình</span>' : '<span class="dt24-pill">✦ Có thể đổi cấu hình</span>') +
-            '<span class="dt24-pill">📜 ' + ownedCount + '/75 · 💎 ' + (S.gold || 0) + ' LT</span>' +
+            timePillHtml +
+            demonPillHtml +
+            (locked ? '<span class="dt24-pill lock">⚔ Đang giao chiến · Khóa đổi cấu hình</span>' : '<span class="dt24-pill">✦ Có thể tu luyện & đổi cấu hình</span>') +
+            '<span class="dt24-pill">📜 ' + ownedCount + '/75 · 💎 ' + (S.gold || 0) + ' LT · 🪨 ' + (S.mats || 0) + ' VL</span>' +
             '<button type="button" id="dt24-close-btn" class="dt24-close">Đóng (Esc)</button>' +
           '</div>' +
         '</header>' +
@@ -560,6 +698,7 @@
         const r = DT.selectSubDao(hero, val, S);
         setFeedback(r.ok ? ('✦ Đã kích hoạt Đạo Phụ ' + r.dao.name + (r.resonance ? (' · Cộng Minh: ' + r.resonance.name) : '') + '!') : r.reason, !r.ok);
         renderModal();
+        refreshClockHud();
       };
     }
 
@@ -568,6 +707,7 @@
         const r = DT.selectSubDao(hero, btn.dataset.pickSubdao, S);
         setFeedback(r.ok ? ('✦ Đã kích hoạt Đạo Phụ ' + r.dao.name + (r.resonance ? (' · Cộng Minh: ' + r.resonance.name) : '') + '!') : r.reason, !r.ok);
         renderModal();
+        refreshClockHud();
       };
     });
 
@@ -611,11 +751,23 @@
       };
     });
 
-    overlay.querySelectorAll('[data-practice-manual]').forEach(btn => {
+    overlay.querySelectorAll('[data-cultivate-method]').forEach(btn => {
       btn.onclick = () => {
-        const r = DT.practiceManual(hero, btn.dataset.practiceManual, S);
-        setFeedback(r.ok ? ('🧘 Diễn luyện thành công: +' + r.gainE + ' Lĩnh ngộ, +' + r.gainM + ' Vận hành' + (r.giveProof ? ', +1 Đạo chứng!' : '.') + (r.goldCost ? (' (-' + r.goldCost + ' LT)') : ' (miễn phí tầng này)')) : r.reason, !r.ok);
+        const r = DT.cultivateManual(hero, btn.dataset.manualId, btn.dataset.cultivateMethod, S);
+        if (r.ok) {
+          const extras = [];
+          extras.push('-' + r.goldCost + ' LT' + (r.matCost ? (' -' + r.matCost + ' VL') : ''));
+          extras.push(r.actualDays > 0 ? ('-' + r.actualDays + ' Ngày · Còn ' + r.daysLeft + ' Ngày') : '0 Ngày');
+          if (r.healed > 0) extras.push('+' + r.healed + ' HP');
+          if (r.isBottleneck) extras.push('Bình Cảnh ×50%');
+          if (r.method.heartDemonAdd > 0) extras.push('🔥 Tâm Ma (' + r.heartDemonBattles + ' trận)');
+          if (r.nowPerfected) extras.push('✦ ĐÃ VIÊN MÃN — HÃY HOÀN THÀNH ĐIỀU KIỆN ĐẶC HỮU ĐỂ ĐỘT PHÁ!');
+          setFeedback(r.method.icon + ' ' + r.method.name + ': +' + r.gainE + ' LN, +' + r.gainM + ' VH (' + extras.join(' · ') + ').', r.method.heartDemonAdd > 0 || r.isBottleneck);
+        } else {
+          setFeedback(r.reason, true);
+        }
         renderModal();
+        refreshClockHud();
       };
     });
 
@@ -625,17 +777,32 @@
 
     overlay.querySelectorAll('[data-break-manual]').forEach(btn => {
       btn.onclick = () => {
-        const r = DT.breakthroughManual(hero, btn.dataset.breakManual, S);
+        const r = DT.breakthroughManual(hero, btn.dataset.breakManual, S, { forced: false });
         if (r.ok) {
-          setFeedback('✦ ĐỘT PHÁ THÀNH CÔNG lên ' + r.rankInfo.name + ' (' + r.newRank + '/6)! Khai mở: ' + r.levelInfo.passiveName + (r.realmAdvanced ? ' · Tu vi đồng thời đột phá Đại Cảnh Giới!' : ''), false);
+          setFeedback('✦ ĐỘT PHÁ THÀNH CÔNG lên ' + r.rankInfo.name + ' (' + r.newRank + '/6)! Khai mở: ' + r.levelInfo.passiveName + (r.timeRes?.actualDays ? (' (-' + r.timeRes.actualDays + ' Ngày)') : '') + (r.realmAdvanced ? ' · Tu vi đồng thời đột phá Đại Cảnh Giới!' : ''), false);
         } else {
           setFeedback(r.reason, true);
         }
         renderModal();
+        refreshClockHud();
+      };
+    });
+
+    overlay.querySelectorAll('[data-break-forced]').forEach(btn => {
+      btn.onclick = () => {
+        const r = DT.breakthroughManual(hero, btn.dataset.breakForced, S, { forced: true });
+        if (r.ok) {
+          setFeedback('🔥 CƯỠNG ÉP ĐỘT PHÁ THÀNH CÔNG lên ' + r.rankInfo.name + ' (' + r.newRank + '/6 · 0 Ngày)! Khai mở: ' + r.levelInfo.passiveName + ' · Nhận +2 trận Tâm Ma (-15% HP/Thủ).', true);
+        } else {
+          setFeedback(r.reason, true);
+        }
+        renderModal();
+        refreshClockHud();
       };
     });
 
     syncNavButtons();
+    refreshClockHud();
   }
 
   function openDaoTang(initialTab, heroId) {
@@ -650,6 +817,7 @@
     document.getElementById('dt24-trial-modal')?.remove();
     document.getElementById('dt24-overlay')?.remove();
     syncNavButtons();
+    refreshClockHud();
   }
 
   function hasAnyReadyBreakthrough() {
@@ -669,6 +837,60 @@
     document.querySelectorAll('.dt24-nav-btn').forEach(btn => {
       btn.classList.toggle('ready-glow', ready);
     });
+  }
+
+  function refreshClockHud() {
+    const DT = global.HHL_DAOTANG;
+    if (!DT || typeof S === 'undefined' || !S || !document.getElementById('worldline')) return;
+    const t = DT.getTimeStatus(S);
+    if (!t) return;
+    let hud = document.getElementById('dt25-clock-hud');
+    if (!hud) {
+      hud = document.createElement('section');
+      hud.id = 'dt25-clock-hud';
+      hud.setAttribute('aria-live', 'polite');
+      const wl = document.getElementById('worldline');
+      wl.insertAdjacentElement('afterend', hud);
+    }
+    hud.className = 'urgency-' + t.urgency;
+    const daysText = t.daysLeft > 0
+      ? ('Còn ' + t.daysLeft + '/' + t.maxDays + ' Ngày')
+      : ('☠ ĐÃ LỠ HẸN (0/' + t.maxDays + ')');
+    const subText = t.daysLeft > 0
+      ? ('Biến cố: <b>' + esc(t.crisis.keyCharacter) + '</b> — ' + esc(t.crisis.crisisTitle))
+      : ('☠ ' + esc(t.crisis.expiredText));
+
+    const pills = [];
+    if (t.bottleneckActive) {
+      pills.push('<span class="dt25-status-pill" title="Đánh thắng 1 trận thực chiến để phá giải Bình Cảnh">⚠ Bình Cảnh ×50%</span>');
+    }
+    if (t.heartDemonActive) {
+      pills.push('<span class="dt25-status-pill danger" title="Thắng thực chiến để hóa giải Tâm Ma">🔥 Tâm Ma -15% HP/Thủ (' + t.heartDemonBattles + ' trận)</span>');
+    }
+    if (t.deadCharacters.length > 0) {
+      pills.push('<span class="dt25-status-pill danger">☠ Tổn thất: ' + t.deadCharacters.length + '/3</span>');
+    }
+    if (!pills.length) {
+      pills.push('<span class="dt25-status-pill safe">✦ Đạo tâm ổn định</span>');
+    }
+
+    hud.innerHTML =
+      '<div class="dt25-clock-left">' +
+        '<div class="dt25-clock-title">' +
+          '<span>⏳ THIÊN THỜI · ' + esc(t.crisis.roman) + ' (' + esc(t.crisis.place) + ')</span>' +
+          '<span class="dt25-clock-days">' + esc(daysText) + '</span>' +
+        '</div>' +
+        '<div class="dt25-clock-sub">' + subText + '</div>' +
+      '</div>' +
+      '<div class="dt25-clock-right">' +
+        pills.join('') +
+        '<button type="button" class="dt24-btn primary" id="dt25-hud-open-btn">📜 Tu Luyện & Đạo Tạng</button>' +
+      '</div>';
+
+    const openBtn = hud.querySelector('#dt25-hud-open-btn');
+    if (openBtn) {
+      openBtn.onclick = () => openDaoTang('detail');
+    }
   }
 
   function mountNavButtons() {
@@ -701,12 +923,24 @@
     }
 
     syncNavButtons();
+    refreshClockHud();
   }
 
   function bootUi() {
     mountNavButtons();
     setTimeout(mountNavButtons, 600);
     setTimeout(mountNavButtons, 1800);
+
+    // Keep Thiên Thời HUD synchronized whenever the main map paints or a new run starts
+    if (typeof global.paint === 'function' && !global.paint.__v25ClockWrapped) {
+      const basePaint = global.paint;
+      global.paint = function () {
+        const res = basePaint.apply(this, arguments);
+        try { refreshClockHud(); } catch (_) {}
+        return res;
+      };
+      global.paint.__v25ClockWrapped = true;
+    }
 
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
@@ -727,15 +961,17 @@
     });
 
     if (global.HHL_HOOKS && typeof global.HHL_HOOKS.register === 'function') {
-      global.HHL_HOOKS.register('onBattleEnd', 'v24-daotang-ui-glow', () => syncNavButtons(), 60);
-      global.HHL_HOOKS.register('onFloorEnter', 'v24-daotang-ui-mount', () => mountNavButtons(), 60);
+      global.HHL_HOOKS.register('onBattleEnd', 'v24-daotang-ui-glow', () => { syncNavButtons(); refreshClockHud(); }, 60);
+      global.HHL_HOOKS.register('onFloorEnter', 'v24-daotang-ui-mount', () => { mountNavButtons(); refreshClockHud(); }, 60);
+      global.HHL_HOOKS.register('afterLoad', 'v25-daotang-clock-load', () => refreshClockHud(), 60);
     }
   }
 
   global.HHL_DAOTANG_UI = {
     open: openDaoTang,
     close: closeDaoTang,
-    refresh: () => { if (document.getElementById('dt24-overlay')) renderModal(); syncNavButtons(); }
+    refreshClockHud,
+    refresh: () => { if (document.getElementById('dt24-overlay')) renderModal(); syncNavButtons(); refreshClockHud(); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootUi, { once: true });

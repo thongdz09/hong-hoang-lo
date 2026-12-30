@@ -52,7 +52,7 @@ function createSandbox() {
 
 test('1.5 HHL_CONFIG unifies 5 heroes & 6 Đại Cảnh Giới compressing 14 evolution layers', () => {
   const sb = createSandbox();
-  assert.equal(sb.HHL_CONFIG.SAVE_VERSION, 24);
+  assert.equal(sb.HHL_CONFIG.SAVE_VERSION, 25);
   assert.equal(sb.HHL_CONFIG.HERO_NAMES.length, 5);
   assert.deepEqual(Array.from(sb.HHL_CONFIG.HERO_INDICES), [0, 1, 2, 3, 4]);
   assert.equal(sb.HHL_CONFIG.MAX_REALMS, 6);
@@ -77,7 +77,7 @@ test('2.1 HHL_HOOKS runs prioritized hooks and supports cancellation', () => {
   assert.equal(ctx.cancelled, true);
 });
 
-test('1.1 migrateSave upgrades legacy V9/14-realm saves to SAVE_VERSION=24 (6-realm 54-level scale)', () => {
+test('1.1 migrateSave upgrades legacy V9/14-realm saves to SAVE_VERSION=25 (6-realm 54-level scale)', () => {
   const sb = createSandbox();
   const legacySave = {
     version: 9,
@@ -92,7 +92,7 @@ test('1.1 migrateSave upgrades legacy V9/14-realm saves to SAVE_VERSION=24 (6-re
     }
   };
   const migrated = sb.migrateSave(legacySave);
-  assert.equal(migrated.saveVersion, 24);
+  assert.equal(migrated.saveVersion, 25);
   assert.equal(migrated.version, 9);
   assert.equal(migrated.migratedFrom, 9);
   assert.equal(migrated.game.party[0].cult.lv, 54); // compressed & clamped to 6*9 = 54 (Đăng Thiên Viên mãn)

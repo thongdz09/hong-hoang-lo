@@ -861,6 +861,258 @@
     ])
   ];
 
+  /* --------------------------------------------------------------------------
+   * V25: Thiên Thời Sinh Tử (7 Hồi), 3 Phương Thức Tu Luyện & Điều Kiện Đột Phá Riêng Cho 75 Công Pháp
+   * ------------------------------------------------------------------------*/
+  const TIME_CRISES = Object.freeze([
+    Object.freeze({
+      chapter: 0,
+      roman: 'Hồi I',
+      place: 'Thanh Khâu Cổ Lâm',
+      maxDays: 10,
+      keyCharacter: 'Lục Nương · Thôn Thanh Khâu',
+      companionId: null,
+      crisisTitle: 'Tiếng Chuông Khai Mạch ăn mòn ký ức thôn Thanh Khâu',
+      warningText: 'Sương mù Thanh Khâu đang khép lại — chỉ còn rất ít ngày trước khi Lục Nương mất sạch ký ức gốc!',
+      delayedPenalty: 'Lục Nương bị ảnh hưởng bởi tiếng chuông, một phần manh mối cổ mờ nhạt và yêu thú Hồi I trở nên hung hãn hơn (+10% Công).',
+      expiredText: 'Bạn bế quan quá lâu! Sương cổ đã nuốt chửng quán trà Thanh Khâu — Lục Nương quên sạch tên mình, manh mối khởi nguồn đứt gãy vĩnh viễn.',
+      relicManualId: 'sm_thanh_moc',
+      fatalOnExpire: false
+    }),
+    Object.freeze({
+      chapter: 1,
+      roman: 'Hồi II',
+      place: 'Hàn Uyên Băng Cốc',
+      maxDays: 11,
+      keyCharacter: 'Liễu Nguyệt (Y Tu)',
+      companionId: 'Liễu Nguyệt',
+      crisisTitle: 'Băng Ấn Hàn Uyên đang đóng băng Liễu Nguyệt',
+      warningText: 'Liễu Nguyệt sắp kiệt linh lực giữa Hàn Uyên Băng Cốc — nếu bế quan trễ thêm, cô sẽ bị đóng băng vĩnh viễn!',
+      delayedPenalty: 'Liễu Nguyệt trọng thương do hàn độc ăn sâu, vào trận yếu hơn và Boss Băng Cốc tăng 12% sát thương.',
+      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Liễu Nguyệt đã kiệt sức và bị Hàn Uyên đóng băng vĩnh viễn. Bạn chỉ còn nhặt được chiếc Bình Hồi Âm nứt cùng tàn quyển của cô — vĩnh viễn mất đồng hành Y Tu trong hành trình này.',
+      relicManualId: 'tn_nguyet_anh',
+      fatalOnExpire: false
+    }),
+    Object.freeze({
+      chapter: 2,
+      roman: 'Hồi III',
+      place: 'Xích Viêm Hỏa Vực',
+      maxDays: 11,
+      keyCharacter: 'Diệm Linh (Pháp Tu)',
+      companionId: 'Diệm Linh',
+      crisisTitle: 'Tâm Lô Xích Viêm sắp quá tải bộc phát',
+      warningText: 'Áp suất Tâm Lô tại Xích Viêm Hỏa Vực đã chạm ngưỡng đỏ — Diệm Linh không thể cầm cự thêm lâu!',
+      delayedPenalty: 'Hỏa Vực bùng phát dư chấn, toàn đội chịu áp lực Hỏa Kiếp và Boss tăng 12% Công.',
+      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Tâm Lô Xích Viêm đã nổ tung trước khi bạn kịp tới — Diệm Linh tan đạo giữa biển lửa, chỉ còn lại tàn quyển Phần Thiên rơi trong tro tàn.',
+      relicManualId: 'xv_phan_thien',
+      fatalOnExpire: false
+    }),
+    Object.freeze({
+      chapter: 3,
+      roman: 'Hồi IV',
+      place: 'Vạn Cốt Hoang Nguyên',
+      maxDays: 12,
+      keyCharacter: 'Thạch Cương (Thể Tu)',
+      companionId: 'Thạch Cương',
+      crisisTitle: 'Thạch Cương đơn độc tử thủ cổng Hoang Nguyên',
+      warningText: 'Đàn yêu thú Vạn Cốt đang vây chặt cổng thành — Thạch Cương sắp gục ngã nếu bạn tiếp tục trì hoãn!',
+      delayedPenalty: 'Phòng tuyến Hoang Nguyên rạn vỡ, Thạch Cương trọng thương và yêu thú tinh anh dày đặc hơn.',
+      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Thạch Cương đã tử thủ đến hơi thở cuối cùng tại cổng Vạn Cốt Hoang Nguyên. Chỉ còn bia đá khắc công pháp Hộ Thể đứng sừng sững giữa đống đổ nát.',
+      relicManualId: 'tr_bat_dong',
+      fatalOnExpire: false
+    }),
+    Object.freeze({
+      chapter: 4,
+      roman: 'Hồi V',
+      place: 'U Minh Huyết Hải',
+      maxDays: 12,
+      keyCharacter: 'Tịch Lam · Sử Quan Trong Chuông',
+      companionId: null,
+      crisisTitle: 'Huyết Hải đang xóa sạch trang sử Mảnh Hồi Âm',
+      warningText: 'Huyết Triều U Minh dâng cao — hồ sơ chân tướng của Tịch Lam sắp bị nuốt chửng hoàn toàn!',
+      delayedPenalty: 'Một nửa chứng cứ bị Huyết Hải ăn mòn, khiến cuộc phán xét cuối cùng khắc nghiệt hơn.',
+      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Huyết Hải đã nuốt trọn Sử Ký Hồi Âm của Tịch Lam — cánh cửa tới kết cục Phản Danh Cải Mệnh đã vĩnh viễn khép lại.',
+      relicManualId: 'nq_ban_kinh',
+      fatalOnExpire: false
+    }),
+    Object.freeze({
+      chapter: 5,
+      roman: 'Hồi VI',
+      place: 'Cửu Thiên Lôi Trì',
+      maxDays: 12,
+      keyCharacter: 'Tạ Vân Chi (Trận Tu)',
+      companionId: 'Tạ Vân Chi',
+      crisisTitle: 'Thiên Khắc đang cướp Cửu Cung Thiên Đồ của Tạ Vân Chi',
+      warningText: 'Lôi Trì cuộn trào — Tạ Vân Chi không thể giữ Cửu Cung Thiên Đồ thêm nhiều ngày nữa!',
+      delayedPenalty: 'Thiên Đồ rạn nứt khiến Boss Lôi Trì nắm lợi thế tiên cơ.',
+      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Cửu Cung Thiên Đồ đã vỡ nát dưới lôi kiếp — Tạ Vân Chi bị cuốn vào khe nứt hư không, chỉ để lại mảnh Trận Đồ cổ. Nhánh Kết Cục Tốt đã bị khóa vĩnh viễn.',
+      relicManualId: 'cc_ho_tran',
+      fatalOnExpire: false
+    }),
+    Object.freeze({
+      chapter: 6,
+      roman: 'Hồi VII',
+      place: 'Táng Tiên Cấm Địa',
+      maxDays: 10,
+      keyCharacter: 'Thiên Danh Đại Trận · Mốc Sinh Tử Cuối Cùng',
+      companionId: null,
+      crisisTitle: 'Đại Trận Vạn Giới Tịch Danh sắp khép kín vĩnh viễn',
+      warningText: 'NGUY CẤP TỐI ĐA! Thiên Danh Đại Trận sắp hoàn tất nghi thức xóa tên toàn cõi — lố hạn sẽ thất bại ngay lập tức!',
+      delayedPenalty: 'Áp lực Đại Trận đè nặng khiến Thiên Khắc bước vào trạng thái cực thịnh.',
+      expiredText: 'THỜI KHẮC ĐÃ QUA! Bạn bế quan quá hạn ngay trước cửa Táng Tiên Cấm Địa. Thiên Danh Đại Trận đã khép kín, xóa sạch mọi danh tính nhân gian — hành trình kết thúc trong Kết Cục Xấu: Kẻ Đến Sau Tro Tàn.',
+      relicManualId: null,
+      fatalOnExpire: true
+    })
+  ]);
+
+  const CULTIVATION_METHODS = Object.freeze([
+    Object.freeze({
+      id: 'meditate',
+      icon: '🧘',
+      name: 'Tĩnh Tâm Bế Quan',
+      tag: 'An toàn · Tốn thời gian',
+      goldCost: 20,
+      matCost: 0,
+      daysCost: 2,
+      enlGain: 75,
+      mastGain: 75,
+      healPct: 0.20,
+      heartDemonAdd: 0,
+      desc: 'Ít tốn Linh thạch, hồi 20% Sinh lực và tăng mạnh Lĩnh ngộ/Vận hành, nhưng tiêu tốn 2 Ngày trên đồng hồ Thiên Thời.'
+    }),
+    Object.freeze({
+      id: 'spirit_burn',
+      icon: '💎',
+      name: 'Đốt Linh Thạch · Tụ Linh Trận',
+      tag: 'Tốn tài nguyên · Tiết kiệm ngày',
+      goldCost: 55,
+      matCost: 2,
+      daysCost: 1,
+      enlGain: 90,
+      mastGain: 90,
+      healPct: 0.10,
+      heartDemonAdd: 0,
+      desc: 'Đốt lượng lớn Linh thạch & Vật liệu để rút ngắn bế quan chỉ còn 1 Ngày (0 Ngày nếu Phụ tu Thời Gian Đạo cấp 3+).'
+    }),
+    Object.freeze({
+      id: 'blood_insight',
+      icon: '🔥',
+      name: 'Cưỡng Ép Lĩnh Ngộ',
+      tag: '0 Ngày · Rủi ro Tâm Ma',
+      goldCost: 15,
+      matCost: 0,
+      daysCost: 0,
+      enlGain: 65,
+      mastGain: 65,
+      healPct: 0,
+      heartDemonAdd: 2,
+      desc: 'Không tốn bất kỳ Ngày nào để kịp chạy đua cứu người, nhưng chịu Tâm Ma Phản Phệ (-15% HP & -15% Thủ trong 2 trận tới).'
+    })
+  ]);
+
+  const BREAKTHROUGH_METRICS = Object.freeze({
+    hits_weakness:      { id: 'hits_weakness',      icon: '🎯', label: 'Đánh trúng sơ hở / khắc chế',       how: 'Tung đòn khắc hệ hoặc đánh mục tiêu đang suy yếu/lộ sơ hở trong chiến đấu.' },
+    shield_breaks:      { id: 'shield_breaks',      icon: '💥', label: 'Phá khiên / ngắt tụ lực địch',      how: 'Tấn công kẻ địch đang có Linh Thuẫn, đang tụ lực hoặc đánh phá thế.' },
+    guard_absorbs:      { id: 'guard_absorbs',      icon: '🛡', label: 'Hộ Thể đỡ đòn / giữ Linh Thuẫn',   how: 'Chủ động dùng Phòng Thủ hoặc chịu sát thương khi đang có Linh Thuẫn.' },
+    heals_done:         { id: 'heals_done',         icon: '💚', label: 'Chữa trị / chuyển hồi dư thành khiên', how: 'Dùng kỹ năng hồi phục, hồi máu bản thân hoặc kích hoạt hồi phục vòng.' },
+    marks_applied:      { id: 'marks_applied',      icon: '✦',  label: 'Khắc dấu ấn Đạo pháp lên địch',     how: 'Đính dấu ấn đặc trưng (Kiếm Thương, Hỏa Ấn, Lôi Ấn, Không Ngân, Mộc Ấn...) trong trận.' },
+    crits_or_bursts:    { id: 'crits_or_bursts',    icon: '⚡', label: 'Đòn chí mạng / kích nổ sát thương', how: 'Gây đòn chí mạng hoặc tung Tuyệt kỹ / Hợp Kích bùng nổ sát thương.' },
+    low_hp_actions:     { id: 'low_hp_actions',     icon: '🩸', label: 'Chiến đấu ở ngưỡng sinh tử',        how: 'Ra đòn hoặc sống sót khi HP nhân vật dưới 60% (lấy tử địa cầu sinh).' },
+    skills_chained:     { id: 'skills_chained',     icon: '⚔',  label: 'Thi triển kỹ năng / liên kích',     how: 'Dùng Kỹ năng, Tuyệt kỹ hoặc kích hoạt đòn truy kích nối tiếp trong trận.' },
+    ripostes_triggered: { id: 'ripostes_triggered', icon: '↩',  label: 'Phản kích / phản chấn kẻ tấn công', how: 'Đỡ đòn phản kích hoặc kích hoạt nội tại phản chấn khi bị địch đánh.' },
+    tactics_used:       { id: 'tactics_used',       icon: '🧭', label: 'Vận dụng Đạo Lệnh / Trận pháp',     how: 'Dùng Đạo Lệnh Chiến Thuật hoặc kích hoạt buff Trận pháp trong giao chiến.' },
+    elemental_burns:    { id: 'elemental_burns',    icon: '🔥', label: 'Phản ứng Ngũ Hành / Thiêu Đốt',     how: 'Gây phản ứng Ngũ Hành, Thiêu Đốt hoặc sát thương lan đa mục tiêu.' },
+    elites_slain:       { id: 'elites_slain',       icon: '👑', label: 'Hạ gục Yêu Tướng / Thủ Lĩnh',       how: 'Chiến thắng trận đấu có Yêu Tướng tinh anh hoặc Thủ Lĩnh tầng.' },
+    max_energy_turns:   { id: 'max_energy_turns',   icon: '🌀', label: 'Tụ linh viên mãn (Linh lực ≥ 80)',  how: 'Đạt ngưỡng Linh lực ≥ 80 hoặc tung Tuyệt kỹ trong chiến đấu.' },
+    resonance_triggers: { id: 'resonance_triggers', icon: '◈',  label: 'Kích hoạt Đạo Cộng Minh / Hợp Đạo', how: 'Kích hoạt hiệu ứng Đạo Phụ Cộng Minh hoặc Hợp Kích đội hình trong thực chiến.' }
+  });
+
+  function metricFromFx(fx, role, daoId, rankIndex) {
+    const t = fx?.type || '';
+    const trig = fx?.trigger || '';
+    if (t === 'bonus_vs_shield' || t === 'disrupt_charge') return 'shield_breaks';
+    if (t === 'mark_stack') return 'marks_applied';
+    if (t === 'detonate_mark' || t === 'bonus_vs_low_hp') return 'crits_or_bursts';
+    if (t === 'shield_self' || t === 'shield_ally_low' || t === 'dodge_phase') return 'guard_absorbs';
+    if (t === 'riposte_dmg') return 'ripostes_triggered';
+    if (t === 'survive_lethal' || t === 'stance_shift') return 'low_hp_actions';
+    if (t === 'regen_round' || t === 'overheal_shield' || t === 'cleanse_debuff') return 'heals_done';
+    if (t === 'dot_burn' || t === 'splash_dmg') return 'elemental_burns';
+    if (t === 'team_buff' || t === 'weak_foe') return 'tactics_used';
+    if (t === 'followup_strike') return 'skills_chained';
+    if (t === 'energy_refund' || t === 'gain_res') {
+      if (trig === 'onHeal' || daoId === 'thuy_nguyet_y' || daoId === 'sinh_menh_dao') return 'heals_done';
+      if (trig === 'onGuard' || trig === 'onDamaged' || daoId === 'tran_nhac_the' || daoId === 'the_dao' || role === 'Hộ Đạo') return 'guard_absorbs';
+      if (daoId === 'xich_viem_phap' || daoId === 'loi_dao') return 'elemental_burns';
+      if (daoId === 'cuu_cung_tran' || daoId === 'tran_dao') return 'tactics_used';
+      if (daoId === 'phap_dao' || daoId === 'thoi_gian_dao') return 'max_energy_turns';
+      if (daoId === 'can_chien_dao') return 'skills_chained';
+      if (daoId === 'hu_khong_dao' || daoId === 'nhan_qua_dao') return 'marks_applied';
+      return rankIndex >= 3 ? 'max_energy_turns' : 'hits_weakness';
+    }
+    if (t === 'ultimate_rule') {
+      if (role === 'Cực Đạo') return 'resonance_triggers';
+      if (role === 'Sát Phạt') return 'elites_slain';
+      if (role === 'Hộ Đạo') return 'guard_absorbs';
+      return 'elites_slain';
+    }
+    if (role === 'Sát Phạt') return 'crits_or_bursts';
+    if (role === 'Hộ Đạo') return 'guard_absorbs';
+    if (role === 'Diễn Sinh') return 'skills_chained';
+    if (role === 'Cực Đạo') return 'resonance_triggers';
+    return 'hits_weakness';
+  }
+
+  // Ensure every single manual has 5 varied, non-monotonous breakthrough rules for ranks 2..6
+  const FALLBACK_BY_ROLE = {
+    'Bản Nguyên': ['hits_weakness', 'skills_chained', 'max_energy_turns', 'elites_slain', 'resonance_triggers'],
+    'Sát Phạt':   ['shield_breaks', 'crits_or_bursts', 'marks_applied', 'elites_slain', 'crits_or_bursts'],
+    'Hộ Đạo':     ['guard_absorbs', 'ripostes_triggered', 'heals_done', 'low_hp_actions', 'guard_absorbs'],
+    'Diễn Sinh':  ['skills_chained', 'elemental_burns', 'tactics_used', 'marks_applied', 'resonance_triggers'],
+    'Cực Đạo':    ['marks_applied', 'max_energy_turns', 'resonance_triggers', 'elites_slain', 'resonance_triggers']
+  };
+
+  const TARGET_BY_RANK = { 2: 2, 3: 4, 4: 6, 5: 8, 6: 10 };
+  const DAYS_BY_RANK   = { 2: 1, 3: 2, 4: 2, 5: 3, 6: 3 };
+  const GOLD_BY_RANK   = { 2: 30, 3: 55, 4: 90, 5: 135, 6: 190 };
+  const MAT_BY_RANK    = { 2: 0, 3: 1, 4: 2, 5: 4, 6: 6 };
+
+  const BREAKTHROUGH_RULES_BY_MANUAL = Object.create(null);
+  for (const m of MANUALS) {
+    const seq = Object.create(null);
+    let prevMetric = null;
+    const roleFallbacks = FALLBACK_BY_ROLE[m.role] || FALLBACK_BY_ROLE['Bản Nguyên'];
+    for (let nextRank = 2; nextRank <= 6; nextRank++) {
+      const lv = m.levels[nextRank - 1];
+      let metric = metricFromFx(lv.fx, m.role, m.daoId, nextRank - 1);
+      // Avoid identical consecutive metrics on the same manual so each breakthrough feels fresh!
+      if (metric === prevMetric) {
+        metric = roleFallbacks[(nextRank - 2) % roleFallbacks.length];
+        if (metric === prevMetric) metric = roleFallbacks[(nextRank - 1) % roleFallbacks.length];
+      }
+      prevMetric = metric;
+      const meta = BREAKTHROUGH_METRICS[metric] || BREAKTHROUGH_METRICS.hits_weakness;
+      const scaleTarget = metric === 'elites_slain' ? Math.max(1, Math.ceil((nextRank - 1) / 2))
+        : metric === 'low_hp_actions' || metric === 'tactics_used' ? Math.max(1, nextRank - 1)
+        : TARGET_BY_RANK[nextRank];
+      const qBonus = m.quality === 'sieu' ? 1.25 : m.quality === 'thien' ? 1.15 : 1.0;
+      seq[nextRank] = Object.freeze({
+        nextRank,
+        metric,
+        metricIcon: meta.icon,
+        metricLabel: meta.label,
+        metricHow: meta.how,
+        target: scaleTarget,
+        daysCost: DAYS_BY_RANK[nextRank],
+        goldCost: Math.round(GOLD_BY_RANK[nextRank] * qBonus),
+        matCost: MAT_BY_RANK[nextRank],
+        conditionTitle: lv.trialCondition,
+        passiveUnlock: lv.passiveName
+      });
+    }
+    BREAKTHROUGH_RULES_BY_MANUAL[m.id] = Object.freeze(seq);
+  }
+
   // Build fast immutable lookup maps
   const DAO_BY_ID = Object.create(null);
   const ROOT_DAO_BY_HERO = Object.create(null);
@@ -884,13 +1136,17 @@
   }
 
   global.HHL_DAOTANG_DATA = Object.freeze({
-    VERSION: 24,
+    VERSION: 25,
     RANKS,
     MAX_SUB_DAO_RANK,
     QUALITIES,
     STAT_CAPS,
     EQUIP_RULES,
     RESONANCE_TIERS,
+    TIME_CRISES,
+    CULTIVATION_METHODS,
+    BREAKTHROUGH_METRICS,
+    BREAKTHROUGH_RULES_BY_MANUAL: Object.freeze(BREAKTHROUGH_RULES_BY_MANUAL),
     DAOS,
     DAO_BY_ID,
     ROOT_DAO_BY_HERO,
@@ -905,6 +1161,13 @@
     },
     getResonance(rootDaoId, subDaoId) {
       return RESONANCE_BY_PAIR[rootDaoId + '__' + subDaoId] || null;
+    },
+    getCrisisForChapter(chapterIdx) {
+      return TIME_CRISES[Math.max(0, Math.min(TIME_CRISES.length - 1, Number(chapterIdx) || 0))];
+    },
+    getBreakthroughRule(manualId, nextRank) {
+      return BREAKTHROUGH_RULES_BY_MANUAL[manualId]?.[nextRank] || null;
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);
+

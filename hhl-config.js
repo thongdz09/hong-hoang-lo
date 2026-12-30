@@ -46,7 +46,7 @@
     'assets/bg/biome-void.webp'
   ]);
 
-  const SAVE_VERSION = 24;
+  const SAVE_VERSION = 25;
   const LEGACY_SAVE_VERSION = 9;
   const MAX_PARTY_SIZE = HERO_ROSTER.length;
   const MAX_REALMS = REALM_NAMES.length; // 6 Đại Cảnh Giới
@@ -61,7 +61,7 @@
   const MAX_AUDIO_VOICES = 8;
 
   const HHL_CONFIG = Object.freeze({
-    VERSION: '24.0.0',
+    VERSION: '25.0.0',
     SAVE_VERSION,
     LEGACY_SAVE_VERSION,
     HERO_ROSTER,

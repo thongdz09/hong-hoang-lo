@@ -392,7 +392,7 @@
     let bin = '';
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     const b64 = btoa(bin);
-    return 'HHL24.' + crc32Short(b64) + '.' + b64;
+    return 'HHL25.' + crc32Short(b64) + '.' + b64;
   }
 
   function decodeSaveCode(rawCode) {
@@ -400,8 +400,8 @@
     if (!clean) return { ok: false, error: 'Vui lòng dán mã Save trước khi nhập.' };
     if (clean.startsWith('{')) return importSaveJSONText(clean);
     const parts = clean.split('.');
-    if (parts.length !== 3 || (parts[0] !== 'HHL24' && parts[0] !== 'HHL22')) {
-      return { ok: false, error: 'Định dạng mã Save không hợp lệ (cần bắt đầu bằng HHL24. hoặc HHL22.).' };
+    if (parts.length !== 3 || !['HHL25', 'HHL24', 'HHL22'].includes(parts[0])) {
+      return { ok: false, error: 'Định dạng mã Save không hợp lệ (cần bắt đầu bằng HHL25., HHL24. hoặc HHL22.).' };
     }
     if (crc32Short(parts[2]) !== parts[1]) {
       return { ok: false, error: 'Mã Save bị thiếu ký tự hoặc sai mã kiểm tra (checksum).' };

@@ -87,19 +87,226 @@
       enlightenment: unlocked ? req.enlightenment : 0,
       mastery: unlocked ? req.mastery : 0,
       proofs: unlocked ? req.proofs : 0,
+      metrics: {},
       trialsDone: unlocked && r > 1 ? Array.from({ length: r - 1 }, (_, i) => i + 2) : []
     };
+  }
+
+  function currentChapterOf(st) {
+    if (!st) return 0;
+    if (st.v9 && Number.isFinite(st.v9.chapter)) return Math.max(0, Math.min(6, st.v9.chapter));
+    return Math.max(0, Math.min(6, Math.floor(((st.floor || 1) - 1) / 7)));
+  }
+
+  function ensureTimeState(st) {
+    if (!st) return null;
+    if (!st.daoTang || typeof st.daoTang !== 'object') {
+      st.daoTang = { version: 25, heroes: {}, history: [], practiceFloor: {}, shopFloor: -1, shopStock: [] };
+    }
+    const ch = currentChapterOf(st);
+    const crisis = DATA.getCrisisForChapter(ch);
+    let t = st.daoTang.time;
+    if (!t || typeof t !== 'object') {
+      t = {
+        chapter: ch,
+        daysLeft: crisis.maxDays,
+        maxDays: crisis.maxDays,
+        totalDaysSpent: 0,
+        chapterOutcomes: {},
+        deadCharacters: [],
+        badEndingTriggered: false,
+        bottleneckStreak: 0,
+        heartDemonBattles: 0
+      };
+      st.daoTang.time = t;
+    }
+    if (!t.chapterOutcomes || typeof t.chapterOutcomes !== 'object') t.chapterOutcomes = {};
+    if (!Array.isArray(t.deadCharacters)) t.deadCharacters = [];
+    t.totalDaysSpent = Math.max(0, Math.floor(Number(t.totalDaysSpent) || 0));
+    t.bottleneckStreak = Math.max(0, Math.floor(Number(t.bottleneckStreak) || 0));
+    t.heartDemonBattles = Math.max(0, Math.min(4, Math.floor(Number(t.heartDemonBattles) || 0)));
+
+    // Sync chapter transition: lock previous chapter outcome & initialize fresh budget for new chapter!
+    if (ch > t.chapter) {
+      if (!t.chapterOutcomes[t.chapter]) {
+        t.chapterOutcomes[t.chapter] = t.daysLeft >= 3 ? 'saved' : t.daysLeft >= 1 ? 'delayed' : 'expired';
+      }
+      t.chapter = ch;
+      t.maxDays = crisis.maxDays;
+      t.daysLeft = crisis.maxDays;
+      t.bottleneckStreak = 0;
+    } else if (ch < t.chapter) {
+      t.chapter = ch;
+    }
+    if (!Number.isFinite(t.daysLeft)) t.daysLeft = crisis.maxDays;
+    t.daysLeft = Math.max(0, Math.min(crisis.maxDays + 4, Math.floor(t.daysLeft)));
+    t.maxDays = crisis.maxDays;
+    return t;
+  }
+
+  function getTimeStatus(state) {
+    const st = state || (typeof S !== 'undefined' ? S : null);
+    if (!st) return null;
+    const t = ensureTimeState(st);
+    const crisis = DATA.getCrisisForChapter(t.chapter);
+    const urgency = t.daysLeft <= 0 ? 'expired' : t.daysLeft <= 2 ? 'critical' : t.daysLeft <= 4 ? 'warn' : 'safe';
+    return {
+      ...t,
+      crisis,
+      urgency,
+      bottleneckActive: t.bottleneckStreak >= 2,
+      heartDemonActive: t.heartDemonBattles > 0
+    };
+  }
+
+  function effectiveDaysCost(h, baseDays, methodId, state) {
+    const days = Math.max(0, Number(baseDays) || 0);
+    if (days <= 0) return 0;
+    const hd = ensureHeroDaoTang(h, state);
+    if (hd && hd.subDaoId === 'thoi_gian_dao') {
+      const subRank = hd.subDaoMainId ? (hd.manuals[hd.subDaoMainId]?.rank || 1) : 1;
+      if (methodId === 'spirit_burn' && subRank >= 3) return 0;
+      if (methodId === 'trial' && subRank >= 4) return 0;
+      if (days >= 2) return Math.max(1, days - 1);
+    }
+    return days;
+  }
+
+  function triggerTimeBadEnding(crisis, state) {
+    const st = state || (typeof S !== 'undefined' ? S : null);
+    if (!st?.daoTang?.time) return;
+    st.daoTang.time.badEndingTriggered = true;
+    const endingObj = {
+      id: 'time_expired',
+      title: 'KẾT CỤC XẤU · KẺ ĐẾN SAU TRO TÀN',
+      name: 'Vạn Giới Tịch Danh · Thời Khắc Đã Qua',
+      desc: crisis.expiredText
+    };
+    try {
+      if (global.HHL_MEMORIES && typeof global.HHL_MEMORIES.recordEnding === 'function') {
+        global.HHL_MEMORIES.recordEnding(endingObj, st);
+      }
+    } catch (_) {}
+    logHistory(st, '☠ KẾT CỤC XẤU: ' + crisis.expiredText);
+    if (typeof msg === 'function') msg('☠ ' + crisis.expiredText);
+    if (typeof banner === 'function') banner('THỜI KHẮC ĐÃ QUA · KẾT CỤC XẤU');
+    if (typeof document !== 'undefined' && document.body) {
+      document.getElementById('dt25-bad-ending-modal')?.remove();
+      const wrap = document.createElement('div');
+      wrap.id = 'dt25-bad-ending-modal';
+      wrap.className = 'dt24-trial-backdrop';
+      wrap.innerHTML =
+        '<div class="dt24-trial-card" style="border-color:#ff6a52">' +
+          '<div class="dt24-manual-meta"><span style="color:#ff9078">☠ THIÊN THỜI CẠN KIỆT · THẤT BẠI TẠI CHỖ</span><span>' + crisis.roman + ' · ' + crisis.place + '</span></div>' +
+          '<h3 style="color:#ffb4a2">KẾT CỤC XẤU · KẺ ĐẾN SAU TRO TÀN</h3>' +
+          '<p style="font-size:13px;line-height:1.65;color:#f3dfd9;margin:10px 0">' + crisis.expiredText + '</p>' +
+          '<p style="font-size:12px;color:#d6b2a6;margin:0 0 14px">Tổng thời gian bế quan: <b>' + st.daoTang.time.totalDaysSpent + ' Ngày</b> · Nhân vật đã mất: <b>' + (st.daoTang.time.deadCharacters.join(', ') || crisis.keyCharacter) + '</b>.</p>' +
+          '<div class="dt24-actions">' +
+            '<button type="button" id="dt25-bad-newrun" class="dt24-btn primary">⟳ Khởi hành lại (Rút kinh nghiệm Thiên Thời)</button>' +
+            '<button type="button" id="dt25-bad-close" class="dt24-btn">Đóng thông báo</button>' +
+          '</div>' +
+        '</div>';
+      wrap.querySelector('#dt25-bad-close').onclick = () => wrap.remove();
+      wrap.querySelector('#dt25-bad-newrun').onclick = () => {
+        wrap.remove();
+        document.getElementById('dt24-overlay')?.remove();
+        if (typeof newGame === 'function') newGame('Hành trình trước đã lỡ hẹn Thiên Thời. Một luân hồi mới mở ra.');
+      };
+      document.body.appendChild(wrap);
+    }
+    return endingObj;
+  }
+
+  function spendTime(h, rawDays, reason, state, methodId) {
+    const st = state || (typeof S !== 'undefined' ? S : null);
+    if (!st) return { actualDays: 0, expired: false, fatal: false };
+    const t = ensureTimeState(st);
+    const actualDays = effectiveDaysCost(h, rawDays, methodId, st);
+    if (actualDays <= 0) return { actualDays: 0, daysLeft: t.daysLeft, expired: false, fatal: false };
+
+    const crisis = DATA.getCrisisForChapter(t.chapter);
+    const prevDays = t.daysLeft;
+    t.daysLeft = Math.max(0, t.daysLeft - actualDays);
+    t.totalDaysSpent += actualDays;
+
+    let expiredNow = false;
+    let fatalNow = false;
+    let relicGrant = null;
+
+    if (prevDays > 2 && t.daysLeft > 0 && t.daysLeft <= 2) {
+      logHistory(st, '⏳ CẢNH BÁO THIÊN THỜI (' + crisis.roman + '): ' + crisis.warningText);
+      if (global.HHLv20 && typeof global.HHLv20.showToast === 'function') {
+        global.HHLv20.showToast('⏳ CẢNH BÁO THIÊN THỜI · CÒN ' + t.daysLeft + ' NGÀY', crisis.keyCharacter, crisis.warningText);
+      }
+    }
+
+    if (t.daysLeft === 0 && t.chapterOutcomes[t.chapter] !== 'expired') {
+      expiredNow = true;
+      t.chapterOutcomes[t.chapter] = 'expired';
+      if (!t.deadCharacters.includes(crisis.keyCharacter)) {
+        t.deadCharacters.push(crisis.keyCharacter);
+      }
+      if (st.v12) {
+        st.v12.trueEndingLockedByTime = true;
+        if (!st.v12.lostCompanions || typeof st.v12.lostCompanions !== 'object') st.v12.lostCompanions = {};
+        if (crisis.companionId && !(st.party || []).some(p => heroKeyOf(p) === crisis.companionId)) {
+          st.v12.lostCompanions[crisis.companionId] = true;
+          if (st.v12.recruited) st.v12.recruited[crisis.companionId] = false;
+        }
+      }
+      // Drop poignant relic manual scroll from the fallen hero/witness
+      if (crisis.relicManualId && st.party?.[0]) {
+        relicGrant = grantManualOrShard(st.party[0], crisis.relicManualId, 2, st, false);
+      }
+      logHistory(st, '☠ LỠ HẸN THIÊN THỜI (' + crisis.roman + '): ' + crisis.expiredText);
+      if (typeof msg === 'function') msg('☠ ' + crisis.expiredText);
+      if (global.HHLv20 && typeof global.HHLv20.showToast === 'function') {
+        global.HHLv20.showToast('☠ LỠ HẸN THIÊN THỜI · ' + crisis.roman.toUpperCase(), crisis.keyCharacter + ' đã tử nạn / thất thủ!', 'Nhánh Kết Cục Tốt bị khóa · Chỉ còn lại di vật tàn quyển.');
+      }
+      if (crisis.fatalOnExpire || t.deadCharacters.length >= 3) {
+        fatalNow = true;
+        triggerTimeBadEnding(crisis, st);
+      }
+    }
+
+    if (typeof global.HHL_DAOTANG_UI?.refreshClockHud === 'function') {
+      try { global.HHL_DAOTANG_UI.refreshClockHud(); } catch (_) {}
+    }
+    return { actualDays, daysLeft: t.daysLeft, expired: expiredNow, fatal: fatalNow, crisis, relicGrant };
+  }
+
+  function recordHeroMetric(h, metricId, amount, state) {
+    if (!h || !metricId) return 0;
+    const st = state || (typeof S !== 'undefined' ? S : null);
+    const hd = ensureHeroDaoTang(h, st);
+    if (!hd) return 0;
+    const delta = Math.max(1, Math.floor(Number(amount) || 1));
+    // Credit equipped manuals (and unlocked root manuals) so purposeful combat always advances the relevant manuals!
+    const activeIds = new Set([hd.mainManualId, ...(hd.subManualIds || []), hd.subDaoMainId, hd.subDaoSubId].filter(Boolean));
+    let updated = 0;
+    for (const [mid, entry] of Object.entries(hd.manuals)) {
+      if (!entry || !entry.unlocked) continue;
+      if (!entry.metrics || typeof entry.metrics !== 'object') entry.metrics = {};
+      const nextRank = entry.rank + 1;
+      const rule = DATA.getBreakthroughRule(mid, nextRank);
+      if (activeIds.has(mid) || (rule && rule.metric === metricId)) {
+        entry.metrics[metricId] = (entry.metrics[metricId] || 0) + delta;
+        updated++;
+      }
+    }
+    return updated;
   }
 
   function ensureHeroDaoTang(h, state) {
     const st = state || (typeof S !== 'undefined' ? S : null);
     if (!st) return null;
     if (!st.daoTang || typeof st.daoTang !== 'object') {
-      st.daoTang = { version: 24, heroes: {}, history: [], practiceFloor: {}, shopFloor: -1, shopStock: [] };
+      st.daoTang = { version: 25, heroes: {}, history: [], practiceFloor: {}, shopFloor: -1, shopStock: [] };
     }
     if (!st.daoTang.heroes || typeof st.daoTang.heroes !== 'object') st.daoTang.heroes = {};
     if (!Array.isArray(st.daoTang.history)) st.daoTang.history = [];
     if (!st.daoTang.practiceFloor || typeof st.daoTang.practiceFloor !== 'object') st.daoTang.practiceFloor = {};
+    ensureTimeState(st);
 
     const key = heroKeyOf(h);
     const rootDaoId = DATA.ROOT_DAO_BY_HERO[key] || 'thanh_lien_kiem';
@@ -133,7 +340,6 @@
         hd.manuals[starterManual.id] = createManualEntry(true, minRankForRealm);
         recordMetaDiscovery(starterManual.id, minRankForRealm);
       } else if (existing.rank < minRankForRealm && (!hd.mainManualId || hd.mainManualId === starterManual.id)) {
-        // Only elevate automatically if legacy/recruit hero already entered at a higher realm
         const anyRootMeets = rootManuals.some(m => (hd.manuals[m.id]?.rank || 0) >= minRankForRealm);
         if (!anyRootMeets) {
           const req = DATA.getRankInfo(minRankForRealm);
@@ -162,6 +368,7 @@
       entry.enlightenment = Math.max(0, Math.min(1000, Math.floor(Number(entry.enlightenment) || 0)));
       entry.mastery = Math.max(0, Math.min(1000, Math.floor(Number(entry.mastery) || 0)));
       entry.proofs = Math.max(0, Math.min(6, Math.floor(Number(entry.proofs) || 0)));
+      if (!entry.metrics || typeof entry.metrics !== 'object') entry.metrics = {};
       if (!Array.isArray(entry.trialsDone)) entry.trialsDone = [];
     }
 
@@ -493,47 +700,117 @@
   }
 
   function getBreakthroughStatus(h, manualId, state) {
-    const hd = ensureHeroDaoTang(h, state);
+    const st = state || (typeof S !== 'undefined' ? S : null);
+    const hd = ensureHeroDaoTang(h, st);
     const m = DATA.MANUAL_BY_ID[manualId];
     if (!hd || !m) return { canBreak: false, reason: 'Không tìm thấy công pháp.' };
     const entry = hd.manuals[manualId];
     if (!entry || !entry.unlocked) return { canBreak: false, reason: 'Chưa mở khóa công pháp này.' };
-    const maxR = maxRankForManual(h, manualId, state);
+    const maxR = maxRankForManual(h, manualId, st);
+    const curRankInfo = DATA.getRankInfo(entry.rank);
     if (entry.rank >= maxR) {
       const capReason = m.daoId !== hd.rootDaoId
         ? 'Đạo Phụ đã đạt giới hạn tối đa: Đạo Giả (Cấp 5/5).'
         : (hd.mainManualId !== manualId
           ? 'Đặt làm Bản Mệnh Chủ Kinh để tiếp tục tu lên Chứng Đạo (Cấp 6).'
           : 'Đã đạt cảnh giới tối thượng: Chứng Đạo (Cấp 6/6)!');
-      return { canBreak: false, maxed: true, maxRank: maxR, reason: capReason };
+      return { canBreak: false, maxed: true, maxRank: maxR, curRankInfo, reason: capReason };
     }
     const nextRank = entry.rank + 1;
     const req = DATA.getRankInfo(nextRank);
     const nextLv = m.levels[nextRank - 1];
+    const rule = DATA.getBreakthroughRule(manualId, nextRank);
+    const isPerfected = entry.enlightenment >= req.enlightenment && entry.mastery >= req.mastery;
+    const metricCurrent = rule ? (entry.metrics?.[rule.metric] || 0) : 0;
+    const metricTarget = rule ? rule.target : 1;
+    const conditionMet = !rule || metricCurrent >= metricTarget;
+    const goldCost = rule ? rule.goldCost : 0;
+    const matCost = rule ? rule.matCost : 0;
+    const effectiveDays = rule ? effectiveDaysCost(h, rule.daysCost, 'breakthrough', st) : 0;
+    const hasGold = !st || (st.gold || 0) >= goldCost;
+    const hasMats = !st || (st.mats || 0) >= matCost;
+    const hasResources = hasGold && hasMats;
+    const t = st ? ensureTimeState(st) : null;
+    const willExpireTime = !!(t && effectiveDays > 0 && t.daysLeft > 0 && t.daysLeft <= effectiveDays);
+
     const missing = [];
     if (entry.enlightenment < req.enlightenment) missing.push('Độ lĩnh ngộ ' + entry.enlightenment + '/' + req.enlightenment);
     if (entry.mastery < req.mastery) missing.push('Độ vận hành ' + entry.mastery + '/' + req.mastery);
-    if (entry.proofs < req.proofs) missing.push('Đạo chứng ' + entry.proofs + '/' + req.proofs);
+    if (rule && !conditionMet) missing.push(rule.metricIcon + ' ' + rule.metricLabel + ' (' + metricCurrent + '/' + metricTarget + ')');
+    if (!hasGold) missing.push('Thiếu ' + goldCost + ' Linh thạch');
+    if (!hasMats) missing.push('Thiếu ' + matCost + ' Vật liệu');
+
+    const canBreakSafe = isPerfected && conditionMet && hasResources;
+    const canBreakForced = isPerfected && conditionMet && hasResources;
+    const perfectedLabel = curRankInfo.name + ' Viên Mãn';
+
+    let reason;
+    if (canBreakSafe) {
+      reason = 'Đã đạt ' + perfectedLabel + ' & hoàn thành điều kiện đặc hữu! Sẵn sàng đột phá lên ' + req.name + '.';
+    } else if (!isPerfected) {
+      reason = 'Cần tu luyện đạt ' + perfectedLabel + ' trước (' + missing.slice(0, 2).join(' · ') + ').';
+    } else if (!conditionMet && rule) {
+      reason = 'Đã đạt ' + perfectedLabel + '! Còn thiếu điều kiện đặc hữu: ' + rule.conditionTitle + ' (' + metricCurrent + '/' + metricTarget + ').';
+    } else {
+      reason = 'Còn thiếu: ' + missing.join(' · ');
+    }
+
     return {
-      canBreak: missing.length === 0,
+      canBreak: canBreakSafe,
+      canBreakSafe,
+      canBreakForced,
+      isPerfected,
+      perfectedLabel,
+      curRankInfo,
       nextRank,
       req,
       nextLevel: nextLv,
+      rule,
+      metricCurrent,
+      metricTarget,
+      conditionMet,
+      goldCost,
+      matCost,
+      effectiveDays,
+      hasGold,
+      hasMats,
+      hasResources,
+      willExpireTime,
       missing,
       maxRank: maxR,
-      reason: missing.length ? ('Còn thiếu: ' + missing.join(' · ')) : ('Đủ điều kiện vượt ' + req.trial + ' lên ' + req.name + '!')
+      reason
     };
   }
 
-  function breakthroughManual(h, manualId, state) {
+  function breakthroughManual(h, manualId, state, opts) {
     const st = state || (typeof S !== 'undefined' ? S : null);
+    if (!canModifyLoadout()) return { ok: false, reason: 'Không thể đột phá công pháp trong lúc giao chiến!' };
+    const forced = !!(opts && opts.forced);
     const status = getBreakthroughStatus(h, manualId, st);
-    if (!status.canBreak) return { ok: false, reason: status.reason };
+    if (status.maxed) return { ok: false, reason: status.reason };
+    if (!(forced ? status.canBreakForced : status.canBreakSafe)) {
+      return { ok: false, reason: status.reason, status };
+    }
     const hd = ensureHeroDaoTang(h, st);
     const m = DATA.MANUAL_BY_ID[manualId];
     const entry = hd.manuals[manualId];
 
+    // Spend breakthrough resources
+    if (st) {
+      if (status.goldCost > 0) st.gold = Math.max(0, (st.gold || 0) - status.goldCost);
+      if (status.matCost > 0) st.mats = Math.max(0, (st.mats || 0) - status.matCost);
+    }
+
+    let timeRes = { actualDays: 0, expired: false, fatal: false };
+    const t = st ? ensureTimeState(st) : null;
+    if (forced) {
+      if (t) t.heartDemonBattles = Math.min(4, t.heartDemonBattles + 2);
+    } else if (status.effectiveDays > 0 && st) {
+      timeRes = spendTime(h, status.rule.daysCost, 'Đột phá ' + m.name + ' lên ' + status.req.name, st, 'breakthrough');
+    }
+
     entry.rank = status.nextRank;
+    entry.proofs = Math.max(entry.proofs || 0, status.req.proofs);
     if (!entry.trialsDone.includes(status.nextRank)) entry.trialsDone.push(status.nextRank);
     recordMetaDiscovery(manualId, entry.rank);
     metaCodex.totalBreakthroughs++;
@@ -546,16 +823,23 @@
 
     const rInfo = DATA.getRankInfo(entry.rank);
     const lvInfo = m.levels[entry.rank - 1];
-    logHistory(st, heroKeyOf(h) + ' đột phá ' + m.name + ' lên ' + rInfo.name + ' (' + rInfo.stageLabel + ') · Khai mở ' + lvInfo.passiveName + '!');
-    if (typeof msg === 'function') msg('📜 ' + heroKeyOf(h) + ' đột phá ' + m.name + ' đạt ' + rInfo.name + '! Khai mở nội tại: ' + lvInfo.passiveName + '.');
+    const modeTag = forced
+      ? ' (Cưỡng Ép 0 Ngày · +2 trận Tâm Ma)'
+      : (timeRes.actualDays > 0 ? ' (-' + timeRes.actualDays + ' Ngày)' : '');
+    logHistory(st, heroKeyOf(h) + ' đột phá ' + m.name + ' lên ' + rInfo.name + ' (' + rInfo.stageLabel + ')' + modeTag + ' · Khai mở ' + lvInfo.passiveName + '!');
+    if (typeof msg === 'function') msg('📜 ' + heroKeyOf(h) + ' đột phá ' + m.name + ' đạt ' + rInfo.name + modeTag + '! Khai mở nội tại: ' + lvInfo.passiveName + '.');
     if (typeof sfx === 'function') try { sfx('win'); } catch (_) {}
     if (global.HHLv20 && typeof global.HHLv20.showToast === 'function') {
-      global.HHLv20.showToast('📜 ĐỘT PHÁ CÔNG PHÁP · ' + rInfo.name.toUpperCase(), m.name + ' (' + entry.rank + '/6)', 'Khai mở: ' + lvInfo.passiveName);
+      global.HHLv20.showToast('📜 ĐỘT PHÁ CÔNG PHÁP · ' + rInfo.name.toUpperCase(), m.name + ' (' + entry.rank + '/6)', 'Khai mở: ' + lvInfo.passiveName + (forced ? ' · Tâm Ma +2 trận' : ''));
     }
 
-    refreshHeroStats(h);
+    if (st?.party) st.party.forEach(p => { if (p) refreshHeroStats(p); });
+    else refreshHeroStats(h);
     const realmAdvanced = tryResolvePendingBreakthrough(h);
-    return { ok: true, newRank: entry.rank, rankInfo: rInfo, levelInfo: lvInfo, realmAdvanced };
+    if (typeof global.HHL_DAOTANG_UI?.refreshClockHud === 'function') {
+      try { global.HHL_DAOTANG_UI.refreshClockHud(); } catch (_) {}
+    }
+    return { ok: true, newRank: entry.rank, rankInfo: rInfo, levelInfo: lvInfo, realmAdvanced, forced, timeRes, goldCost: status.goldCost, matCost: status.matCost };
   }
 
   function addManualProgress(h, manualId, enlGain, mastGain, proofGain, state) {
@@ -571,8 +855,8 @@
     return true;
   }
 
-  function practiceManual(h, manualId, state) {
-    if (!canModifyLoadout()) return { ok: false, reason: 'Không thể tĩnh tâm diễn luyện trong lúc chiến đấu!' };
+  function cultivateManual(h, manualId, methodId, state) {
+    if (!canModifyLoadout()) return { ok: false, reason: 'Không thể bế quan tu luyện trong lúc giao chiến!' };
     const st = state || (typeof S !== 'undefined' ? S : null);
     const hd = ensureHeroDaoTang(h, st);
     const m = DATA.MANUAL_BY_ID[manualId];
@@ -581,26 +865,105 @@
     const entry = hd.manuals[manualId];
     if (entry.rank >= maxR) return { ok: false, reason: 'Công pháp đã đạt giới hạn cấp tối đa.' };
 
-    const floorKey = heroKeyOf(h) + '@' + (st.floor || 1);
-    const freeUsed = !!st.daoTang.practiceFloor[floorKey];
-    const goldCost = freeUsed ? 22 : 0;
-    if (goldCost > 0 && (st.gold || 0) < goldCost) {
-      return { ok: false, reason: 'Cần ' + goldCost + ' Linh thạch để diễn luyện thêm ở tầng này (mỗi tầng có 1 lần tĩnh tâm miễn phí).' };
-    }
-    if (goldCost > 0) st.gold -= goldCost;
-    st.daoTang.practiceFloor[floorKey] = true;
+    const nextRank = entry.rank + 1;
+    const curRankInfo = DATA.getRankInfo(entry.rank);
+    const nextReq = DATA.getRankInfo(nextRank);
+    const rule = DATA.getBreakthroughRule(manualId, nextRank);
 
-    const gainE = 55;
-    const gainM = 55;
-    const nextReq = DATA.getRankInfo(entry.rank + 1);
-    const giveProof = entry.proofs < nextReq.proofs && entry.enlightenment + gainE >= nextReq.enlightenment * 0.7 ? 1 : 0;
-    addManualProgress(h, manualId, gainE, gainM, giveProof, st);
-    logHistory(st, heroKeyOf(h) + ' diễn luyện ' + m.name + ': +' + gainE + ' Lĩnh ngộ, +' + gainM + ' Vận hành' + (giveProof ? ', +1 Đạo chứng' : '') + '.');
-    refreshHeroStats(h);
-    return { ok: true, gainE, gainM, giveProof, goldCost };
+    // Once Viên Mãn of current rank is reached, block redundant cultivation so player never wastes Linh Thạch or Days!
+    if (entry.enlightenment >= nextReq.enlightenment && entry.mastery >= nextReq.mastery) {
+      const mc = rule ? (entry.metrics?.[rule.metric] || 0) : 0;
+      const mt = rule ? rule.target : 1;
+      return {
+        ok: false,
+        perfected: true,
+        reason: m.name + ' đã đạt ' + curRankInfo.name + ' Viên Mãn! Hãy hoàn thành điều kiện "' + (rule ? rule.conditionTitle : 'Đột phá') + '" (' + mc + '/' + mt + ') để đột phá lên ' + nextReq.name + '.'
+      };
+    }
+
+    const method = (DATA.CULTIVATION_METHODS || []).find(x => x.id === methodId) || DATA.CULTIVATION_METHODS[0];
+    if ((st.gold || 0) < method.goldCost || (st.mats || 0) < method.matCost) {
+      const needParts = [];
+      if (method.goldCost > 0) needParts.push(method.goldCost + ' Linh thạch');
+      if (method.matCost > 0) needParts.push(method.matCost + ' Vật liệu');
+      return { ok: false, reason: 'Cần ' + needParts.join(' và ') + ' để ' + method.name + '.' };
+    }
+
+    const t = ensureTimeState(st);
+    const isBottleneck = t.bottleneckStreak >= 2;
+    const effMult = isBottleneck ? 0.5 : 1.0;
+
+    if (method.goldCost > 0) st.gold -= method.goldCost;
+    if (method.matCost > 0) st.mats -= method.matCost;
+
+    const rawGainE = Math.max(10, Math.round(method.enlGain * effMult));
+    const rawGainM = Math.max(10, Math.round(method.mastGain * effMult));
+    const prevE = entry.enlightenment;
+    const prevM = entry.mastery;
+    entry.enlightenment = Math.min(nextReq.enlightenment, entry.enlightenment + rawGainE);
+    entry.mastery = Math.min(nextReq.mastery, entry.mastery + rawGainM);
+    const gainE = entry.enlightenment - prevE;
+    const gainM = entry.mastery - prevM;
+    const nowPerfected = entry.enlightenment >= nextReq.enlightenment && entry.mastery >= nextReq.mastery;
+
+    t.bottleneckStreak++;
+
+    let healed = 0;
+    if (method.healPct > 0 && h && h.max > 0) {
+      const beforeHp = h.cur || 0;
+      h.cur = Math.min(h.max, beforeHp + Math.round(h.max * method.healPct));
+      healed = h.cur - beforeHp;
+    }
+
+    if (method.heartDemonAdd > 0) {
+      t.heartDemonBattles = Math.min(4, t.heartDemonBattles + method.heartDemonAdd);
+    }
+
+    const timeRes = spendTime(h, method.daysCost, method.name + ' · ' + m.name, st, method.id);
+
+    if (st?.party) st.party.forEach(p => { if (p) refreshHeroStats(p); });
+    else refreshHeroStats(h);
+
+    const summaryParts = [
+      heroKeyOf(h) + ' dùng ' + method.name + ' tu luyện ' + m.name + ': +' + gainE + ' Lĩnh ngộ, +' + gainM + ' Vận hành',
+      timeRes.actualDays > 0 ? ('-' + timeRes.actualDays + ' Ngày') : '0 Ngày'
+    ];
+    if (isBottleneck) summaryParts.push('Bình Cảnh ×50%');
+    if (method.heartDemonAdd > 0) summaryParts.push('Tâm Ma +' + method.heartDemonAdd + ' trận');
+    if (nowPerfected) summaryParts.push('Đạt ' + curRankInfo.name + ' Viên Mãn!');
+    logHistory(st, summaryParts.join(' · '));
+
+    if (nowPerfected && global.HHLv20 && typeof global.HHLv20.showToast === 'function') {
+      global.HHLv20.showToast('✦ ' + curRankInfo.name.toUpperCase() + ' VIÊN MÃN', m.name, 'Hoàn thành điều kiện "' + (rule ? rule.conditionTitle : '') + '" để đột phá lên ' + nextReq.name + '!');
+    }
+
+    if (typeof global.HHL_DAOTANG_UI?.refreshClockHud === 'function') {
+      try { global.HHL_DAOTANG_UI.refreshClockHud(); } catch (_) {}
+    }
+
+    return {
+      ok: true,
+      method,
+      gainE,
+      gainM,
+      goldCost: method.goldCost,
+      matCost: method.matCost,
+      actualDays: timeRes.actualDays,
+      daysLeft: timeRes.daysLeft,
+      healed,
+      isBottleneck,
+      nowPerfected,
+      heartDemonBattles: t.heartDemonBattles,
+      timeRes
+    };
+  }
+
+  function practiceManual(h, manualId, state) {
+    return cultivateManual(h, manualId, 'meditate', state);
   }
 
   function completeTrial(h, manualId, bonusProof, state) {
+    if (!canModifyLoadout()) return { ok: false, reason: 'Không thể vào Huyễn Cảnh Thí Luyện trong lúc giao chiến!' };
     const st = state || (typeof S !== 'undefined' ? S : null);
     const hd = ensureHeroDaoTang(h, st);
     const m = DATA.MANUAL_BY_ID[manualId];
@@ -608,13 +971,48 @@
     const entry = hd.manuals[manualId];
     const maxR = maxRankForManual(h, manualId, st);
     if (entry.rank >= maxR) return { ok: false, reason: 'Đã đạt cấp tối đa.' };
-    const nextReq = DATA.getRankInfo(entry.rank + 1);
-    const gainE = Math.max(45, Math.ceil((nextReq.enlightenment - entry.enlightenment) * 0.55));
-    const gainM = Math.max(45, Math.ceil((nextReq.mastery - entry.mastery) * 0.55));
-    addManualProgress(h, manualId, gainE, gainM, bonusProof ? 1 : 0, st);
-    logHistory(st, heroKeyOf(h) + ' vượt ' + nextReq.trial + ' cho ' + m.name + ' (+1 Đạo chứng).');
+
+    const goldCost = 20;
+    if (st && (st.gold || 0) < goldCost) {
+      return { ok: false, reason: 'Cần ' + goldCost + ' Linh thạch để mở Huyễn Cảnh Thí Luyện.' };
+    }
+    if (st) st.gold -= goldCost;
+
+    const nextRank = entry.rank + 1;
+    const nextReq = DATA.getRankInfo(nextRank);
+    const rule = DATA.getBreakthroughRule(manualId, nextRank);
+    const gainE = Math.min(Math.max(0, nextReq.enlightenment - entry.enlightenment), 35);
+    const gainM = Math.min(Math.max(0, nextReq.mastery - entry.mastery), 35);
+    entry.enlightenment = Math.min(nextReq.enlightenment, entry.enlightenment + gainE);
+    entry.mastery = Math.min(nextReq.mastery, entry.mastery + gainM);
+    if (bonusProof !== false) entry.proofs = Math.min(maxR, (entry.proofs || 0) + 1);
+
+    let metricGain = 0;
+    if (rule) {
+      if (!entry.metrics || typeof entry.metrics !== 'object') entry.metrics = {};
+      metricGain = 2;
+      entry.metrics[rule.metric] = (entry.metrics[rule.metric] || 0) + metricGain;
+    }
+
+    const timeRes = spendTime(h, 1, 'Huyễn Cảnh Thí Luyện · ' + m.name, st, 'trial');
+    logHistory(st, heroKeyOf(h) + ' hoàn tất Huyễn Cảnh Thí Luyện ' + m.name + (rule ? (' (+' + metricGain + ' ' + rule.metricLabel + ')') : '') + (timeRes.actualDays > 0 ? (' · -' + timeRes.actualDays + ' Ngày') : ' · 0 Ngày') + '.');
     refreshHeroStats(h);
-    return { ok: true, gainE, gainM, proofs: entry.proofs };
+    if (typeof global.HHL_DAOTANG_UI?.refreshClockHud === 'function') {
+      try { global.HHL_DAOTANG_UI.refreshClockHud(); } catch (_) {}
+    }
+    return {
+      ok: true,
+      gainE,
+      gainM,
+      metric: rule?.metric || null,
+      metricGain,
+      metricCurrent: rule ? (entry.metrics[rule.metric] || 0) : 0,
+      metricTarget: rule ? rule.target : 0,
+      proofs: entry.proofs,
+      goldCost,
+      actualDays: timeRes.actualDays,
+      timeRes
+    };
   }
 
   /* --------------------------------------------------------------------------
@@ -673,18 +1071,40 @@
     const baseMast = hadBoss ? 85 : hadElite ? 45 : 30;
     const proofGain = hadBoss ? 1 : 0;
 
+    // Winning real combat clears Bình Cảnh Đạo Tâm & gradually purges Tâm Ma Phản Phệ!
+    const t = ensureTimeState(state);
+    if (t) {
+      const hadBottleneck = t.bottleneckStreak >= 2;
+      t.bottleneckStreak = 0;
+      if (hadBottleneck && typeof msg === 'function') {
+        msg('✦ Thực chiến phá giải Bình Cảnh Đạo Tâm! Hiệu suất tu luyện công pháp đã hồi 100%.');
+      }
+      if (t.heartDemonBattles > 0) {
+        t.heartDemonBattles = Math.max(0, t.heartDemonBattles - 1);
+        if (t.heartDemonBattles === 0) {
+          if (typeof msg === 'function') msg('✦ Đạo tâm vững vàng sau thực chiến — Tâm Ma Phản Phệ đã tan biến hoàn toàn!');
+          state.party.forEach(p => { if (p) refreshHeroStats(p); });
+        } else if (typeof msg === 'function') {
+          msg('🔥 Tâm Ma Phản Phệ dịu bớt (còn ' + t.heartDemonBattles + ' trận nữa mới hóa giải hoàn toàn).');
+        }
+      }
+    }
+
     for (const h of state.party) {
       if (!h || h.cur <= 0) continue;
       const hd = ensureHeroDaoTang(h, state);
       if (!hd) continue;
-      // Grant progress to equipped Chủ Kinh, Phụ Chương, and Đạo Phụ!
+      // Grant progress to equipped Chủ Kinh, Phụ Chương, and Đạo Phụ (0 time cost via live battle!)
       addManualProgress(h, hd.mainManualId, baseEnl, baseMast, proofGain, state);
       for (const sid of hd.subManualIds) addManualProgress(h, sid, Math.round(baseEnl * 0.65), Math.round(baseMast * 0.65), 0, state);
       if (hd.subDaoMainId) addManualProgress(h, hd.subDaoMainId, Math.round(baseEnl * 0.8), Math.round(baseMast * 0.8), proofGain, state);
       if (hd.subDaoSubId) addManualProgress(h, hd.subDaoSubId, Math.round(baseEnl * 0.5), Math.round(baseMast * 0.5), 0, state);
+      if (hadBoss || hadElite) {
+        recordHeroMetric(h, 'elites_slain', hadBoss ? 2 : 1, state);
+      }
     }
 
-    // Drop manual / tàn quyển on Boss or Elite victories (or every 3rd normal fight)
+    // Drop manual / tàn quyển on Boss or Elite victories (or every 2nd normal fight)
     const battlesWon = state.runStats?.battlesWon || 1;
     const lead = state.party[0];
     if (lead && (hadBoss || hadElite || battlesWon % 2 === 0)) {
@@ -701,6 +1121,10 @@
           else if (dropRes.shards) msg('📜 Thu được Tàn Quyển ' + pick.name + ' (' + dropRes.shards + '/' + dropRes.needed + ').');
         }
       }
+    }
+
+    if (typeof global.HHL_DAOTANG_UI?.refreshClockHud === 'function') {
+      try { global.HHL_DAOTANG_UI.refreshClockHud(); } catch (_) {}
     }
   }
 
@@ -848,6 +1272,7 @@
       withGuard('res_en:' + loadout.activeResonance.id, hName, '1/vòng', () => {
         const gain = loadout.activeResonance.activeTier >= 2 ? 5 : 3;
         h.en = Math.min(100, (h.en || 0) + gain);
+        recordHeroMetric(h, 'resonance_triggers', 1, S);
         return true;
       });
     }
@@ -855,7 +1280,7 @@
     for (const item of items) {
       const fx = item.fx;
       const val = (Number(fx.value) || 0) * (item.scale || 1);
-      withGuard(item.id, hName, fx.cap || '1/vòng', () => {
+      const fired = withGuard(item.id, hName, fx.cap || '1/vòng', () => {
         switch (fx.type) {
           case 'gain_res':
           case 'energy_refund': {
@@ -1037,6 +1462,21 @@
             return false;
         }
       });
+
+      // Record V25 unique breakthrough metrics whenever a combat passive / resonance fires!
+      if (fired && typeof S !== 'undefined' && S) {
+        if (item.id.startsWith('res:') || item.id.startsWith('syn:')) recordHeroMetric(h, 'resonance_triggers', 1, S);
+        if (fx.type === 'mark_stack') recordHeroMetric(h, 'marks_applied', 1, S);
+        else if (fx.type === 'detonate_mark' || fx.type === 'bonus_vs_low_hp') recordHeroMetric(h, 'crits_or_bursts', 1, S);
+        else if (fx.type === 'bonus_vs_shield' || fx.type === 'disrupt_charge') recordHeroMetric(h, 'shield_breaks', 1, S);
+        else if (fx.type === 'followup_strike') recordHeroMetric(h, 'skills_chained', 1, S);
+        else if (fx.type === 'dot_burn' || fx.type === 'splash_dmg') recordHeroMetric(h, 'elemental_burns', 1, S);
+        else if (fx.type === 'riposte_dmg') recordHeroMetric(h, 'ripostes_triggered', 1, S);
+        else if (fx.type === 'shield_self' || fx.type === 'shield_ally_low' || fx.type === 'dodge_phase') recordHeroMetric(h, 'guard_absorbs', 1, S);
+        else if (fx.type === 'regen_round' || fx.type === 'overheal_shield' || fx.type === 'cleanse_debuff') recordHeroMetric(h, 'heals_done', 1, S);
+        else if (fx.type === 'team_buff' || fx.type === 'weak_foe') recordHeroMetric(h, 'tactics_used', 1, S);
+        else if (fx.type === 'survive_lethal') recordHeroMetric(h, 'low_hp_actions', 1, S);
+      }
     }
     return ctx;
   }
@@ -1045,7 +1485,7 @@
    * 8. Hook Installation (calcStats, affv, addXp, Combat Hooks, HHL_HOOKS)
    * ------------------------------------------------------------------------*/
   function installHooks() {
-    // 8.1 Wrap calcStats so Công Pháp capped stats apply cleanly & idempotently in combat + UI
+    // 8.1 Wrap calcStats so Công Pháp capped stats & Tâm Ma Phản Phệ apply cleanly & idempotently
     if (typeof global.calcStats === 'function' && !global.calcStats.__v24DtWrapped) {
       const baseCalcStats = global.calcStats;
       const wrappedCalcStats = function (h, eq) {
@@ -1057,6 +1497,11 @@
             res.def = Math.round(res.def * (1 + cappedStats.defPct / 100));
             res.hp  = Math.round(res.hp  * (1 + cappedStats.hpPct  / 100));
             res.spd = Math.round(res.spd * (1 + cappedStats.spdPct / 100));
+            // V25 Tâm Ma Phản Phệ: forced cultivation / breakthrough penalty (-15% HP & -15% DEF) until purged in combat
+            if ((S.daoTang?.time?.heartDemonBattles || 0) > 0) {
+              res.hp  = Math.max(10, Math.round(res.hp * 0.85));
+              res.def = Math.max(1, Math.round(res.def * 0.85));
+            }
           }
         } catch (_) {}
         return res;
@@ -1142,7 +1587,7 @@
       global.addXp = wrappedAddXp;
     }
 
-    // 8.4 Combat hooks — Battle start, Round start, Hit, Incoming Damage, Heal
+    // 8.4 Combat hooks — Battle start, Round start, Hit, Incoming Damage, Heal, Tactic
     if (typeof global.resetCultivationBattle === 'function' && !global.resetCultivationBattle.__v24DtWrapped) {
       const baseReset = global.resetCultivationBattle;
       global.resetCultivationBattle = function () {
@@ -1173,7 +1618,10 @@
           resetRoundTriggers();
           if (typeof S !== 'undefined' && S?.party) {
             for (const h of S.party) {
-              if (h && h.cur > 0) executeCombatTrigger('onRoundStart', { hero: h });
+              if (h && h.cur > 0) {
+                if ((h.en || 0) >= 80) recordHeroMetric(h, 'max_energy_turns', 1, S);
+                executeCombatTrigger('onRoundStart', { hero: h });
+              }
             }
           }
         } catch (e) { console.warn('[HHL DaoTang] roundStart error:', e); }
@@ -1186,6 +1634,15 @@
       const baseHitFoe = global.hitFoe;
       global.hitFoe = function (f, h, m) {
         const hpBefore = f ? f.hp : 0;
+        const hadWardOrCharge = !!(f && ((f.ward || 0) > 0 || f.primed || f.intent === 'charge'));
+        const toughBefore = f ? (f.tough || 0) : 0;
+        const burnBefore = f ? (f.burn || 0) : 0;
+        const auraBefore = f ? f.aura : null;
+        const isCounterElem = !!(h && f && typeof BEATS !== 'undefined' && BEATS[h.el] === f.e);
+        const hadWeakSpot = !!(f && (isCounterElem || f.vuln || f.weak || f.stun || (f.hp / Math.max(1, f.max)) <= 0.35));
+        const isLowHp = !!(h && h.max > 0 && (h.cur / h.max) <= 0.6);
+        const isSkillOrChain = !!(h && (m >= 0.45 || h._cultAction || h._cultSkill));
+        const isHighEnergy = !!(h && ((h.en || 0) >= 80 || h._cultSkill === 'ult'));
         // Apply armor penetration bonus cleanly as a small multiplier boost against high-DEF targets
         let effM = m;
         try {
@@ -1200,7 +1657,17 @@
         const res = baseHitFoe.call(this, f, h, effM);
         try {
           const dealt = Math.max(0, hpBefore - (f ? f.hp : 0));
-          if (h && h.hero && f) {
+          if (h && h.hero && f && typeof S !== 'undefined' && S) {
+            if (hadWeakSpot) recordHeroMetric(h, 'hits_weakness', 1, S);
+            if (hadWardOrCharge || (f.tough !== undefined && f.tough < toughBefore) || f.stun) recordHeroMetric(h, 'shield_breaks', 1, S);
+            if (dealt >= Math.round((h.atk || 20) * Math.max(1.15, (m || 1) * 1.25)) || h._cultSkill === 'ult' || h._cultSkill === 'combo') {
+              recordHeroMetric(h, 'crits_or_bursts', 1, S);
+            }
+            if (isLowHp) recordHeroMetric(h, 'low_hp_actions', 1, S);
+            if (isSkillOrChain) recordHeroMetric(h, 'skills_chained', 1, S);
+            if (isHighEnergy) recordHeroMetric(h, 'max_energy_turns', 1, S);
+            if ((f.burn || 0) > burnBefore || (auraBefore && !f.aura)) recordHeroMetric(h, 'elemental_burns', 1, S);
+            if (h._cultSkill === 'combo') recordHeroMetric(h, 'resonance_triggers', 1, S);
             executeCombatTrigger('onHit', { hero: h, foe: f, damage: dealt || Math.round(h.atk * m) });
           }
         } catch (e) { console.warn('[HHL DaoTang] hitFoe error:', e); }
@@ -1215,6 +1682,10 @@
         let dmg = baseIncoming.apply(this, arguments);
         try {
           if (h && h.hero) {
+            if (typeof S !== 'undefined' && S) {
+              if (guarded || (h.cult && (h.cult.shield || 0) > 0)) recordHeroMetric(h, 'guard_absorbs', 1, S);
+              if (h.max > 0 && (h.cur / h.max) <= 0.6) recordHeroMetric(h, 'low_hp_actions', 1, S);
+            }
             if (guarded) executeCombatTrigger('onGuard', { hero: h, foe: f });
             const ctx = { hero: h, foe: f, incomingDamage: dmg, guarded, big };
             executeCombatTrigger('onDamaged', ctx);
@@ -1247,12 +1718,35 @@
             const expected = Math.round((t.max || 100) * effM);
             const actual = Math.max(0, (t.cur || 0) - beforeHp);
             const overheal = Math.max(0, expected - actual);
+            if ((actual > 0 || overheal > 0) && typeof S !== 'undefined' && S) {
+              recordHeroMetric(healer, 'heals_done', 1, S);
+            }
             executeCombatTrigger('onHeal', { hero: healer, target: t, actual, overheal });
           }
         } catch (e) { console.warn('[HHL DaoTang] heal error:', e); }
         return res;
       };
       global.heal.__v24DtWrapped = true;
+    }
+
+    if (typeof global.useTactic === 'function' && !global.useTactic.__v24DtWrapped) {
+      const baseUseTactic = global.useTactic;
+      global.useTactic = function (kind, target) {
+        const wasUsed = !!(typeof C !== 'undefined' && C && C.tacticUsed);
+        const res = baseUseTactic.apply(this, arguments);
+        try {
+          if (!wasUsed && typeof C !== 'undefined' && C && C.tacticUsed && typeof S !== 'undefined' && S?.party) {
+            for (const h of S.party) {
+              if (!h || h.cur <= 0) continue;
+              recordHeroMetric(h, 'tactics_used', 1, S);
+              if (kind === 'break') recordHeroMetric(h, 'shield_breaks', 1, S);
+              if (kind === 'guard') recordHeroMetric(h, 'guard_absorbs', 1, S);
+            }
+          }
+        } catch (e) { console.warn('[HHL DaoTang] useTactic error:', e); }
+        return res;
+      };
+      global.useTactic.__v24DtWrapped = true;
     }
 
     // 8.5 Central HHL_HOOKS subscribers (Battle End, Floor Enter, Party Sync, Save/Load)
@@ -1264,27 +1758,38 @@
         if (ctx?.state) {
           ensureState(ctx.state);
           (ctx.state.party || []).forEach(h => { if (typeof recalc === 'function') recalc(h); });
+          if (typeof global.HHL_DAOTANG_UI?.refreshClockHud === 'function') {
+            try { global.HHL_DAOTANG_UI.refreshClockHud(); } catch (_) {}
+          }
         }
       }, 45);
       global.HHL_HOOKS.register('afterLoad', 'v24-daotang-load-sync', (ctx) => {
         if (ctx?.state) {
           ensureState(ctx.state);
           (ctx.state.party || []).forEach(h => { if (typeof recalc === 'function') recalc(h); });
+          if (typeof global.HHL_DAOTANG_UI?.refreshClockHud === 'function') {
+            try { global.HHL_DAOTANG_UI.refreshClockHud(); } catch (_) {}
+          }
         }
       }, 45);
     }
 
-    console.info('[HHL DaoTang V24] Engine ready: 15 Daos · 75 Manuals · 450 Tiers · 50 Resonances · Anti-loop Guard active.');
+    console.info('[HHL DaoTang V25] Engine ready: Thiên Thời Sinh Tử · 3 Phương Thức Tu Luyện · 375 Điều Kiện Đột Phá Đặc Hữu · 75 Công Pháp.');
   }
 
   /* --------------------------------------------------------------------------
    * 9. Public API
    * ------------------------------------------------------------------------*/
   global.HHL_DAOTANG = {
-    VERSION: 24,
+    VERSION: 25,
     DATA,
     ensureState,
     ensureHeroDaoTang,
+    getTimeStatus,
+    effectiveDaysCost,
+    spendTime,
+    triggerTimeBadEnding,
+    recordHeroMetric,
     computeHeroLoadout,
     getActivePartySynergies,
     canModifyLoadout,
@@ -1295,6 +1800,7 @@
     getBreakthroughStatus,
     breakthroughManual,
     addManualProgress,
+    cultivateManual,
     practiceManual,
     completeTrial,
     ensureShopStock,
