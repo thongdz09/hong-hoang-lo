@@ -356,3 +356,82 @@ test('V26 core combat engine emits onBattleEnd for both standard and V9 battle v
   assert.ok(source.includes("emitBattleEnd(resultCode==='win',C);"), 'V9 end() dispatches onBattleEnd');
   assert.ok(source.includes("hooks.run('onBattleEnd',payload)"), 'Central dispatcher sends the event through HHL_HOOKS');
 });
+
+
+test('V26.3 Combat EXP is awarded directly, including KO allies, and a battle cannot award twice', () => {
+  const sb = makeSandbox();
+  const DT = sb.HHL_DAOTANG;
+  const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 1, xp: 0, base: { atk: 100, def: 60, spd: 80, hp: 300 }, eq: {}, cur: 0, max: 300, en: 0 };
+  sb.S = { floor: 2, gold: 0, mats: 0, party: [hero], reserve: [] };
+  DT.ensureState(sb.S);
+  DT.grantManualOrShard(hero, 'tl_ban_nguyen', 2, sb.S, true);
+  assert.equal(DT.equipManual(hero, 'tl_ban_nguyen', 'main', sb.S).ok, true);
+
+  const combat = { foes: [{ n: 'Yêu Thú', hp: 0, max: 180, def: 12 }] };
+  const before = DT.ensureHeroDaoTang(hero, sb.S).manuals.tl_ban_nguyen.exp;
+  const award = DT.awardPostBattleDiscovery(true, sb.S, combat);
+  const after = DT.ensureHeroDaoTang(hero, sb.S).manuals.tl_ban_nguyen.exp;
+  assert.ok(award.totalExpGained > 0, 'The battle returns a positive Combat EXP award');
+  assert.ok(after > before, 'The equipped manual gains EXP even if its owner was KO at battle end');
+  assert.equal(after - before, 46, 'Floor 2, one normal foe gives 46 EXP');
+
+  const second = DT.awardPostBattleDiscovery(true, sb.S, combat);
+  assert.equal(second.totalExpGained, award.totalExpGained, 'A repeated battle-end callback reuses the first result');
+  assert.equal(DT.ensureHeroDaoTang(hero, sb.S).manuals.tl_ban_nguyen.exp, after, 'A repeated callback does not duplicate EXP');
+});
+
+test('V26.3 Cultivation cannot enter Trúc Cơ without a Rank 2 Main Scripture', () => {
+  const sb = makeSandbox();
+  const DT = sb.HHL_DAOTANG;
+  const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 9, xp: 0, base: { atk: 100, def: 60, spd: 80, hp: 300 }, eq: {}, cur: 300, max: 300, en: 0 };
+  sb.S = { floor: 2, gold: 0, mats: 0, party: [hero], reserve: [] };
+  DT.ensureState(sb.S);
+
+  assert.equal(DT.canBreakthroughRealm(hero, 1, sb.S).ok, false, 'No Main Scripture is no longer a free pass');
+  assert.equal(DT.canBreakthroughRealm(hero, 1, sb.S).noMainManual, true);
+
+  DT.grantManualOrShard(hero, 'tl_ban_nguyen', 2, sb.S, true);
+  assert.equal(DT.equipManual(hero, 'tl_ban_nguyen', 'main', sb.S).ok, true);
+  const gate = DT.canBreakthroughRealm(hero, 1, sb.S);
+  assert.equal(gate.ok, false, 'Rank 1 cannot unlock Trúc Cơ');
+  assert.equal(gate.requiredRank, 2);
+  assert.equal(gate.currentRank, 1);
+});
+
+test('V26.3 Legacy realm progress is deferred without loss until the Main Scripture reaches the required rank', () => {
+  const sb = makeSandbox();
+  const DT = sb.HHL_DAOTANG;
+  const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 20, xp: 7, base: { atk: 100, def: 60, spd: 80, hp: 300 }, eq: {}, cur: 240, max: 300, en: 0 };
+  sb.S = { floor: 5, gold: 0, mats: 0, party: [hero], reserve: [] };
+  DT.ensureState(sb.S);
+  DT.grantManualOrShard(hero, 'tl_ban_nguyen', 2, sb.S, true);
+  DT.equipManual(hero, 'tl_ban_nguyen', 'main', sb.S);
+
+  const hd = DT.ensureHeroDaoTang(hero, sb.S);
+  assert.equal(hero.lv, 9, 'An invalid old-save level is held at the first realm gate');
+  assert.equal(hd.realmGateDebt.level, 20, 'The old level is preserved as deferred progress');
+  assert.equal(hd.realmGateDebt.xp, 7, 'Unspent cultivation EXP is preserved');
+
+  const metrics = Object.fromEntries(Object.keys(DT.DATA.BREAKTHROUGH_METRICS).map(k => [k, 999]));
+  hd.manuals.tl_ban_nguyen.metrics = metrics;
+  DT.grantManualCombatExp(hero, 'tl_ban_nguyen', 1200, sb.S);
+  assert.equal(DT.breakthroughManual(hero, 'tl_ban_nguyen', sb.S).ok, true);
+  assert.equal(hero.lv, 18, 'Rank 2 restores progress only up to the Trúc Cơ gate');
+  assert.equal(hd.realmGateDebt.level, 20, 'Progress beyond the next gate remains deferred');
+
+  DT.grantManualCombatExp(hero, 'tl_ban_nguyen', 1200, sb.S);
+  assert.equal(DT.breakthroughManual(hero, 'tl_ban_nguyen', sb.S).ok, true);
+  assert.equal(hero.lv, 20, 'Rank 3 restores the saved original level');
+  assert.equal(hero.xp, 7, 'Original unspent EXP is restored');
+  assert.equal(hd.realmGateDebt, undefined, 'Deferred progress is cleared when all required gates are met');
+});
+
+test('V26.3 Battle dispatcher directly awards Dao Tang EXP and stage label is not announced before stage 9', () => {
+  const sb = makeSandbox();
+  const source = fs.readFileSync(new URL('../../src/core/engine-core.js', import.meta.url), 'utf8');
+  const ui = fs.readFileSync(new URL('../../dao-tang-ui-v24.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("daoTang.awardPostBattleDiscovery(!!won,stateSnapshot,combatSnapshot||null)"), 'Core dispatcher directly applies the reward before hooks');
+  assert.ok(source.includes("emitBattleEnd(r==='win',C);"), 'Standard end() dispatches onBattleEnd');
+  assert.ok(source.includes("emitBattleEnd(resultCode==='win',C);"), 'V9 end() dispatches onBattleEnd');
+  assert.ok(ui.includes("const atRealmGate = cultivation.stage === 9 && tier < 5"), 'Tàng Kinh only shows the next realm gate at stage 9/9');
+});
