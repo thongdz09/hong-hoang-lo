@@ -990,6 +990,8 @@
     const baseExp = Math.round((24 + floor * 2) * multiplier);
     let totalExpGained = 0;
     const gains = [];
+    const readyToBreak = [];
+    let hasEquippedManual = false;
 
     for (const hero of st.party) {
       if (!hero) continue;
@@ -1003,6 +1005,7 @@
       ].filter(Boolean));
 
       for (const manualId of equipped) {
+        hasEquippedManual = true;
         const entry = hd.manuals[manualId];
         if (!entry || !entry.unlocked) continue;
         const ratio = manualId === hd.mainManualId ? 1
@@ -1014,6 +1017,11 @@
           totalExpGained += gained;
           gains.push((hero.n || hero.heroId || 'Nhân vật') + ' · ' +
             (DATA.MANUAL_BY_ID[manualId]?.name || manualId) + ' +' + gained);
+          const progress = getBreakthroughStatus(hero, manualId, st);
+          if (progress.canBreak) {
+            readyToBreak.push((hero.n || hero.heroId || 'Nhân vật') + ' · ' +
+              (DATA.MANUAL_BY_ID[manualId]?.name || manualId));
+          }
         }
       }
     }
@@ -1024,8 +1032,14 @@
     }
     if (totalExpGained > 0 && typeof msg === 'function') {
       msg('📜 ' + (foe.n || 'Yêu thú') + ' bị hạ · EXP công pháp: ' + gains.join(' · ') + '.');
+      if (readyToBreak.length) {
+        msg('✦ Đã đủ EXP và điều kiện đột phá: ' + readyToBreak.join(' · ') + '. Mở Chi Tiết Công Pháp và bấm Đột Phá.');
+      }
+    } else if (!hasEquippedManual && battle && !battle._dtNoManualWarningShown && typeof msg === 'function') {
+      battle._dtNoManualWarningShown = true;
+      msg('⚠ Chưa có bí tịch nào được trang bị trong đội hình. Chỉ công pháp đang lắp ở Túi Đồ mới nhận EXP thực chiến.');
     }
-    return { baseExp, totalExpGained, gains, skipped: false };
+    return { baseExp, totalExpGained, gains, readyToBreak, skipped: false };
   }
 
   function awardPostBattleDiscovery(won, state, combat) {
