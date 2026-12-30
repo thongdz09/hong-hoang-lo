@@ -969,25 +969,33 @@
     return { ok: true, manual: m, res };
   }
 
-  function awardPostBattleDiscovery(won, state, combat) {
-    if (!won || !state || !Array.isArray(state.party)) return null;
-    if (combat && combat._dtDaoTangRewardApplied) return combat._dtDaoTangRewardResult || null;
-    if (combat) combat._dtDaoTangRewardApplied = true;
+  function awardCombatExpForFoeKill(foe, state, combat) {
+    const st = state || (typeof S !== 'undefined' ? S : null);
+    const battle = combat || (typeof C !== 'undefined' ? C : null);
+    if (!foe || Number(foe.hp) > 0 || !st || !Array.isArray(st.party)) {
+      return { totalExpGained: 0, gains: [], skipped: true };
+    }
+    if (foe._dtManualExpAwarded) {
+      return { totalExpGained: 0, gains: [], duplicate: true };
+    }
+    if (battle && Array.isArray(battle.foes) && !battle.foes.includes(foe)) {
+      return { totalExpGained: 0, gains: [], skipped: true };
+    }
 
-    ensureDaoTangRoot(state);
-    const foes = Array.isArray(combat?.foes) ? combat.foes : [];
-    const hadBoss = foes.some(f => f && f.boss);
-    const hadElite = foes.some(f => f && f.elite);
-    const fl = Math.max(1, Number(state.floor) || 1);
-    const foeCount = Math.max(1, foes.length);
-
-    // Award EXP only to manuals equipped during this battle; KO'd allies still participated.
-    const baseExp = Math.round((32 + fl * 3 + foeCount * 8) * (hadBoss ? 2.6 : hadElite ? 1.7 : 1.0));
+    // Stamp the foe first: dmgFoe, gear echoes, and the battle-end fallback may all
+    // observe the same death, but one defeated foe must only award EXP once.
+    foe._dtManualExpAwarded = true;
+    const floor = Math.max(1, Math.floor(Number(st.floor) || 1));
+    const multiplier = foe.boss ? 2.6 : foe.elite ? 1.7 : 1;
+    const baseExp = Math.round((24 + floor * 2) * multiplier);
     let totalExpGained = 0;
     const gains = [];
-    for (const h of state.party) {
-      if (!h) continue;
-      const hd = ensureHeroDaoTang(h, state);
+    const readyToBreak = [];
+    let hasEquippedManual = false;
+
+    for (const hero of st.party) {
+      if (!hero) continue;
+      const hd = ensureHeroDaoTang(hero, st);
       if (!hd) continue;
       const equipped = new Set([
         hd.mainManualId,
@@ -995,33 +1003,75 @@
         hd.subDaoMainId,
         hd.subDaoSubId
       ].filter(Boolean));
-      for (const mid of equipped) {
-        const entry = hd.manuals[mid];
+
+      for (const manualId of equipped) {
+        hasEquippedManual = true;
+        const entry = hd.manuals[manualId];
         if (!entry || !entry.unlocked) continue;
-        const ratio = mid === hd.mainManualId ? 1
-          : mid === hd.subDaoMainId ? 0.85
-          : mid === hd.subDaoSubId ? 0.6
+        const ratio = manualId === hd.mainManualId ? 1
+          : manualId === hd.subDaoMainId ? 0.85
+          : manualId === hd.subDaoSubId ? 0.6
           : 0.7;
-        const gained = grantManualCombatExp(h, mid, Math.round(baseExp * ratio), state);
+        const gained = grantManualCombatExp(hero, manualId, Math.round(baseExp * ratio), st);
         if (gained > 0) {
           totalExpGained += gained;
-          gains.push((DATA.MANUAL_BY_ID[mid]?.name || mid) + ' +' + gained);
+          gains.push((hero.n || hero.heroId || 'Nhân vật') + ' · ' +
+            (DATA.MANUAL_BY_ID[manualId]?.name || manualId) + ' +' + gained);
+          const progress = getBreakthroughStatus(hero, manualId, st);
+          if (progress.canBreak) {
+            readyToBreak.push((hero.n || hero.heroId || 'Nhân vật') + ' · ' +
+              (DATA.MANUAL_BY_ID[manualId]?.name || manualId));
+          }
         }
       }
-      if (hadBoss || hadElite) recordHeroMetric(h, 'elites_slain', hadBoss ? 2 : 1, state);
     }
 
-    // Keep normal/elite/boss loot independent from EXP awarding.
+    if (battle) {
+      battle._dtManualExpTotal = (battle._dtManualExpTotal || 0) + totalExpGained;
+      battle._dtManualExpGains = (battle._dtManualExpGains || []).concat(gains);
+    }
+    if (totalExpGained > 0 && typeof msg === 'function') {
+      msg('📜 ' + (foe.n || 'Yêu thú') + ' bị hạ · EXP công pháp: ' + gains.join(' · ') + '.');
+      if (readyToBreak.length) {
+        msg('✦ Đã đủ EXP và điều kiện đột phá: ' + readyToBreak.join(' · ') + '. Mở Chi Tiết Công Pháp và bấm Đột Phá.');
+      }
+    } else if (!hasEquippedManual && battle && !battle._dtNoManualWarningShown && typeof msg === 'function') {
+      battle._dtNoManualWarningShown = true;
+      msg('⚠ Chưa có bí tịch nào được trang bị trong đội hình. Chỉ công pháp đang lắp ở Túi Đồ mới nhận EXP thực chiến.');
+    }
+    return { baseExp, totalExpGained, gains, readyToBreak, skipped: false };
+  }
+
+  function awardPostBattleDiscovery(won, state, combat) {
+    if (!won || !state || !Array.isArray(state.party)) return null;
+    if (combat && combat._dtDaoTangRewardApplied) return combat._dtDaoTangRewardResult || null;
+    if (combat) combat._dtDaoTangRewardApplied = true;
+
+    const foes = Array.isArray(combat?.foes) ? combat.foes : [];
+    // Safety net for any damage source that did not pass through dmgFoe.
+    // Normally EXP has already been granted at the exact moment each foe died.
+    for (const foe of foes) {
+      if (foe && foe.hp <= 0 && !foe._dtManualExpAwarded) {
+        awardCombatExpForFoeKill(foe, state, combat);
+      }
+    }
+
+    const hadBoss = foes.some(f => f && f.boss);
+    const hadElite = foes.some(f => f && f.elite);
+    if (hadBoss || hadElite) {
+      for (const hero of state.party) {
+        if (hero) recordHeroMetric(hero, 'elites_slain', hadBoss ? 2 : 1, state);
+      }
+    }
+
     const dropSource = hadBoss ? 'boss' : hadElite ? 'elite' : 'normal';
     const dropRes = rollManualDrop(dropSource, state);
-    const result = { baseExp, totalExpGained, gains, dropRes };
+    const result = {
+      totalExpGained: combat?._dtManualExpTotal || 0,
+      gains: combat?._dtManualExpGains || [],
+      dropRes
+    };
     if (combat) combat._dtDaoTangRewardResult = result;
-
-    if (totalExpGained > 0 && typeof msg === 'function') {
-      msg('⚔ EXP công pháp sau chiến thắng: ' + gains.join(' · ') + '.');
-    } else if (typeof msg === 'function') {
-      msg('⚔ Trận thắng không có EXP công pháp: hãy kiểm tra Chủ Kinh / Phụ Chương đang lắp và cấp công pháp hiện tại.');
-    }
     try {
       if (typeof global.HHL_DAOTANG_UI?.refresh === 'function') global.HHL_DAOTANG_UI.refresh();
     } catch (_) {}
@@ -1706,6 +1756,7 @@
     buyFromShop,
     canBreakthroughRealm,
     tryResolvePendingBreakthrough,
+    awardCombatExpForFoeKill,
     awardPostBattleDiscovery,
     executeCombatTrigger,
     getMetaCodex: () => JSON.parse(JSON.stringify(metaCodex)),

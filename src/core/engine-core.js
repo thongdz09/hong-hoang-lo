@@ -1639,7 +1639,14 @@ function dmgFoe(f,d,cls=''){
   f.hp=Math.max(0,f.hp-hit);
   const i=C.foes.indexOf(f);
   fx('f',i,'hit');if(hit>0)pop('f',i,'-'+hit,cls);
-  if(wasAlive&&f.hp<=0){sfx('death');msg(`${f.n} gục ngã.`);loot([f]);}
+  if(wasAlive&&f.hp<=0){
+    sfx('death');msg(`${f.n} gục ngã.`);
+    loot([f]);
+    // Grant Dao Tang EXP on this exact kill; battle-end code is only a fallback.
+    try{
+      window.HHL_DAOTANG?.awardCombatExpForFoeKill?.(f,S,C);
+    }catch(err){console.warn('[HHL DaoTang] per-kill EXP award failed:',err);}
+  }
 }
 function applyGearHitEffects(h,f,d,cr){
   if(!C||!h||!f)return;
