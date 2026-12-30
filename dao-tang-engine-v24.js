@@ -226,8 +226,10 @@
     return hd;
   }
 
-  function reconcileRealmGateProgress(h, hd) {
+  function reconcileRealmGateProgress(h, hd, state) {
     if (!h || !hd || typeof need !== 'function' || typeof cultInfo !== 'function') return false;
+    const st = state || (typeof S !== 'undefined' ? S : null);
+    const isLiveState = !!(st && typeof S !== 'undefined' && st === S);
     const maxCult = typeof MAX_CULT !== 'undefined' ? MAX_CULT : 54;
     const levelNow = Math.max(1, Math.min(maxCult, Math.floor(Number(h.lv) || 1)));
     const mainRank = hd.mainManualId
@@ -280,7 +282,7 @@
       h._dtBlockedRealm = null;
     }
 
-    if (changed && typeof recalc === 'function') {
+    if (changed && isLiveState && typeof recalc === 'function') {
       const oldMax = Math.max(0, Number(h.max) || 0);
       const oldCur = Math.max(0, Number(h.cur) || 0);
       const hpRatio = oldMax > 0 ? oldCur / oldMax : 1;
@@ -302,7 +304,7 @@
     for (const h of [...(st.party || []), ...(st.reserve || [])]) {
       if (h) {
         const hd = ensureHeroDaoTang(h, st);
-        reconcileRealmGateProgress(h, hd);
+        reconcileRealmGateProgress(h, hd, st);
       }
     }
     ensureShopStock(st);
@@ -569,8 +571,8 @@
     }
 
     refreshHeroStats(h);
-    reconcileRealmGateProgress(h, hd);
-    tryResolvePendingBreakthrough(h);
+    reconcileRealmGateProgress(h, hd, st);
+    tryResolvePendingBreakthrough(h, st);
     const activeRes = hd.subDaoId ? DATA.getResonance(hd.rootDaoId, hd.subDaoId) : null;
     return { ok: true, dao, resonance: activeRes };
   }
@@ -595,7 +597,7 @@
       return { ok: false, reason: 'Vị trí tháo không hợp lệ.' };
     }
     refreshHeroStats(h);
-    reconcileRealmGateProgress(h, hd);
+    reconcileRealmGateProgress(h, hd, st);
     return { ok: true };
   }
 
@@ -890,7 +892,7 @@
 
     entry.rank = status.nextRank;
     if (!entry.trialsDone.includes(status.nextRank)) entry.trialsDone.push(status.nextRank);
-    reconcileRealmGateProgress(h, hd);
+    reconcileRealmGateProgress(h, hd, st);
     recordMetaDiscovery(manualId, entry.rank);
     metaCodex.totalBreakthroughs++;
     saveMetaCodex();
@@ -912,7 +914,7 @@
 
     if (st?.party) st.party.forEach(p => { if (p) refreshHeroStats(p); });
     else refreshHeroStats(h);
-    const realmAdvanced = tryResolvePendingBreakthrough(h);
+    const realmAdvanced = tryResolvePendingBreakthrough(h, st);
     return { ok: true, newRank: entry.rank, rankInfo: rInfo, levelInfo: lvInfo, realmAdvanced };
   }
 
@@ -1054,19 +1056,20 @@
     };
   }
 
-  function tryResolvePendingBreakthrough(h) {
+  function tryResolvePendingBreakthrough(h, state) {
     if (!h || typeof need !== 'function' || typeof cultInfo !== 'function' || typeof MAX_CULT === 'undefined') return false;
-    const hd = ensureHeroDaoTang(h);
-    reconcileRealmGateProgress(h, hd);
+    const st = state || (typeof S !== 'undefined' ? S : null);
+    const hd = ensureHeroDaoTang(h, st);
+    reconcileRealmGateProgress(h, hd, st);
     if (h.lv >= MAX_CULT || h.xp < need(h.lv)) return false;
     const before = cultInfo(h.lv);
     const next = cultInfo(h.lv + 1);
     if (next.tier > before.tier) {
-      const check = canBreakthroughRealm(h, next.tier);
+      const check = canBreakthroughRealm(h, next.tier, st);
       if (!check.ok) return false;
     }
     h._dtBlockedRealm = null;
-    if (typeof addXp === 'function') addXp(0);
+    if (st && typeof S !== 'undefined' && st === S && typeof addXp === 'function') addXp(0);
     return true;
   }
 
