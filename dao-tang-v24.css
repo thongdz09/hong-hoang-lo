@@ -1045,3 +1045,16 @@
   .dt24-inv-controls { grid-template-columns: minmax(0,1fr) auto; }
   .dt24-inv-controls button { padding: 7px 6px; font-size: 9.5px; }
 }
+
+.dt24-inv-button-pair {
+  display: flex;
+  gap: 5px;
+  min-width: 0;
+}
+.dt24-inv-button-pair button { flex: 1; }
+.dt24-inv-button-pair button[data-dt-inv-remove-root],
+.dt24-inv-button-pair button[data-dt-inv-remove-free] {
+  border-color: rgba(176, 139, 126, .32);
+  background: rgba(94, 52, 45, .2);
+  color: #d8b4a6;
+}
