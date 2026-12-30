@@ -14,12 +14,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/bg/title-keyart.webp">
 <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192.png">
-<link rel="stylesheet" href="src/styles/core-base.css?v=hhl-v26-20261230">
-<link rel="stylesheet" href="src/styles/core-ui.css?v=hhl-v26-20261230">
-<link rel="stylesheet" href="presentation-v21.css?v=hhl-v26-20261230">
-<link rel="stylesheet" href="dao-evolution-v22.css?v=hhl-v26-20261230">
-<link rel="stylesheet" href="dao-tang-v24.css?v=hhl-v26-20261230">
-<link rel="stylesheet" href="src/styles/ui-polish.css?v=hhl-v26-20261230">
+<link rel="stylesheet" href="src/styles/core-base.css?v=hhl-v26-20261230-exp-gate-fix">
+<link rel="stylesheet" href="src/styles/core-ui.css?v=hhl-v26-20261230-exp-gate-fix">
+<link rel="stylesheet" href="presentation-v21.css?v=hhl-v26-20261230-exp-gate-fix">
+<link rel="stylesheet" href="dao-evolution-v22.css?v=hhl-v26-20261230-exp-gate-fix">
+<link rel="stylesheet" href="dao-tang-v24.css?v=hhl-v26-20261230-exp-gate-fix">
+<link rel="stylesheet" href="src/styles/ui-polish.css?v=hhl-v26-20261230-exp-gate-fix">
 </head>
 <body>
 <div id="fx"></div>
@@ -133,35 +133,35 @@
 <div id="cut" hidden><div class="cut-bg"></div><div class="cut-speed"></div><div class="cut-stage"><div class="cut-target"></div><div class="cut-actor"></div><div class="cut-shadow"></div><div class="cut-slash"></div><div class="cut-impact"></div></div><div class="cut-title"><div class="cn"></div><div class="cs"></div><div class="cut-sub">TECHNIQUE SEQUENCE</div></div><div class="cut-flash"></div></div>
 <div id="panel" hidden><div class="pc"><h2 id="ptitle"></h2><div id="pbody"></div><div id="pbtns" class="pbtns"></div></div></div>
 <!-- Core Engine & Campaign Shell (non-blocking defer in strict dependency order) -->
-<script defer src="src/core/engine-core.js?v=hhl-v26-20261230"></script>
-<script defer src="src/core/campaign-v12.js?v=hhl-v26-20261230"></script>
-<script defer src="src/core/core-patches.js?v=hhl-v26-20261230"></script>
-<script defer src="progressive-party.js?v=hhl-v26-20261230"></script>
-<script defer src="cutscene.js?v=hhl-v26-20261230"></script>
-<script defer src="src/core/han-phong-sword.js?v=hhl-v26-20261230"></script>
+<script defer src="src/core/engine-core.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="src/core/campaign-v12.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="src/core/core-patches.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="progressive-party.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="cutscene.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="src/core/han-phong-sword.js?v=hhl-v26-20261230-exp-gate-fix"></script>
 <!-- Unified Config, State Bus, Story Registry & V24 Dao Tang Encyclopedia -->
-<script defer src="hhl-config.js?v=hhl-v26-20261230"></script>
-<script defer src="hhl-hooks.js?v=hhl-v26-20261230"></script>
-<script defer src="src/data/story-registry.js?v=hhl-v26-20261230"></script>
-<script defer src="src/data/dao-tang-data.js?v=hhl-v26-20261230"></script>
+<script defer src="hhl-config.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="hhl-hooks.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="src/data/story-registry.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="src/data/dao-tang-data.js?v=hhl-v26-20261230-exp-gate-fix"></script>
 <!-- Narrative, Visual Novel & Codex -->
-<script defer src="thien-danh-v16.js?v=hhl-v26-20261230"></script>
-<script defer src="thien-danh-expanded.js?v=hhl-v26-20261230"></script>
-<script defer src="dialogue-ui.js?v=hhl-v26-20261230"></script>
-<script defer src="codex.js?v=hhl-v26-20261230"></script>
-<script defer src="story-rules.js?v=hhl-v26-20261230"></script>
+<script defer src="thien-danh-v16.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="thien-danh-expanded.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="dialogue-ui.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="codex.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="story-rules.js?v=hhl-v26-20261230-exp-gate-fix"></script>
 <!-- Gameplay, Studio Audio, Painted Presentation, 6-Realm Dao Evolution, Cinema & V24 Dao Tang -->
-<script defer src="gameplay-update-v20.js?v=hhl-v26-20261230"></script>
-<script defer src="audio-studio-v21.js?v=hhl-v26-20261230"></script>
-<script defer src="presentation-v21.js?v=hhl-v26-20261230"></script>
-<script defer src="dao-evolution-v22.js?v=hhl-v26-20261230"></script>
-<script defer src="cinema-v22.js?v=hhl-v26-20261230"></script>
-<script defer src="dao-tang-engine-v24.js?v=hhl-v26-20261230"></script>
-<script defer src="dao-tang-ui-v24.js?v=hhl-v26-20261230"></script>
+<script defer src="gameplay-update-v20.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="audio-studio-v21.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="presentation-v21.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="dao-evolution-v22.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="cinema-v22.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="dao-tang-engine-v24.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="dao-tang-ui-v24.js?v=hhl-v26-20261230-exp-gate-fix"></script>
 <!-- Platform Core, UX/Accessibility, Memories & Boot Guards -->
-<script defer src="hhl-platform-v22.js?v=hhl-v26-20261230"></script>
-<script defer src="hhl-ux-v22.js?v=hhl-v26-20261230"></script>
-<script defer src="hhl-memories-v23.js?v=hhl-v26-20261230"></script>
-<script defer src="src/core/boot-guards.js?v=hhl-v26-20261230"></script>
+<script defer src="hhl-platform-v22.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="hhl-ux-v22.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="hhl-memories-v23.js?v=hhl-v26-20261230-exp-gate-fix"></script>
+<script defer src="src/core/boot-guards.js?v=hhl-v26-20261230-exp-gate-fix"></script>
 </body>
 </html>

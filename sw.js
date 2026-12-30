@@ -1,7 +1,7 @@
 /* Hồng Hoang Lộ — Mobile-Optimized Offline Service Worker (V23).
    Precaches ONLY the lean Title Screen + Chapter 1 shell so first mobile load stays fast;
    later biome WebPs, boss battle sprites, portraits & acoustic Ogg stingers lazy-cache on demand! */
-const CACHE_NAME = 'hong-hoang-lo-v26-20261230';
+const CACHE_NAME = 'hong-hoang-lo-v26.3-exp-gate';
 const CORE_ASSETS = [
   './',
   './index.html',

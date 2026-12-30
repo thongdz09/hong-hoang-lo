@@ -1773,20 +1773,23 @@ function chooseFortune(){
     openPanel('CƠ DUYÊN BÍ CẢNH · CHỌN MỘT',nodes,btns);
   });
 }
-// Centralized battle-end notification: reward systems listen through HHL_HOOKS.
+// Battle rewards are applied directly before notifying optional observers.
+// The Dao Tang award function is idempotent per combat object, so legacy end hooks
+// cannot double-grant EXP or scroll drops.
 function emitBattleEnd(won, combatSnapshot){
   const stateSnapshot=S;
-  const hooks=window.HHL_HOOKS;
-  const registered=hooks&&typeof hooks.list==='function'
-    ? hooks.list('onBattleEnd')
-    : [];
-  const hasDaoTangHook=Array.isArray(registered)&&registered.some(h=>h.id==='v24-daotang-battle-progress');
   const payload={won:!!won,state:stateSnapshot,combat:combatSnapshot||null};
-  if(hooks&&typeof hooks.run==='function')hooks.run('onBattleEnd',payload);
-  // Fallback if the Dao Tang module did not register its listener for any reason.
-  if(!hasDaoTangHook&&window.HHL_DAOTANG&&typeof window.HHL_DAOTANG.awardPostBattleDiscovery==='function'){
-    window.HHL_DAOTANG.awardPostBattleDiscovery(!!won,stateSnapshot,combatSnapshot||null);
+  const daoTang=window.HHL_DAOTANG;
+  if(daoTang&&typeof daoTang.awardPostBattleDiscovery==='function'){
+    try{
+      payload.daoTangRewardResult=daoTang.awardPostBattleDiscovery(!!won,stateSnapshot,combatSnapshot||null);
+      payload.daoTangRewardHandled=true;
+    }catch(err){
+      console.error('[HHL] Dao Tang post-battle reward failed:',err);
+    }
   }
+  const hooks=window.HHL_HOOKS;
+  if(hooks&&typeof hooks.run==='function')hooks.run('onBattleEnd',payload);
 }
 async function end(r){
   C.over=true;
