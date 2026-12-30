@@ -124,7 +124,7 @@ const EV=[
    {l:'Mua với 30 linh thạch',c:30,f:()=>{addItem(mkItem(rollRarity()));return 'Bạn nhận được một trang bị ngẫu nhiên.';}},
    {l:'Từ chối',c:0,f:()=>'Người áo đen biến mất trong sương.'}]},
  {t:'Mật thất bị phong ấn',d:'Cánh cửa đá khắc phù văn cổ, có một ổ khóa linh lực.',o:[
-   {l:'Mở khóa với 20 linh thạch',c:20,f:()=>{addItem(mkItem(Math.max(1,rollRarity())));S.mats+=2;return 'Bên trong có một trang bị có hiệu ứng và 2 vật liệu.';}},
+   {l:'Mở khóa với 20 linh thạch',c:20,f:()=>{addItem(mkItem(Math.max(1,rollRarity())));S.mats+=2;const d=window.HHL_DAOTANG?.onChestOpen?.('cache',S);return d?.dropped&&d.manual?`Bên trong có trang bị, 2 vật liệu và bí tịch [${d.quality?.badge||'Hoàng'}] ${d.manual.name}!`:'Bên trong có một trang bị có hiệu ứng và 2 vật liệu.';}},
    {l:'Không mở',c:0,f:()=>'Bạn quay đi.'}]}
 ];
 const REALMS=['Luyện Khí','Trúc Cơ','Kim Đan','Nguyên Anh','Hóa Thần','Đăng Thiên'];
@@ -400,7 +400,7 @@ function genFloor(floor){
   }
   const bossScale=localScale*(isRegionBoss?1.28:1.12);
   mons.push({...guard,hp:Math.round(guard.hp*growth.hp*bossScale*1.18),atk:Math.round(guard.atk*growth.atk*bossScale*1.10),def:Math.round(guard.def*growth.def*1.12),spd:Math.round(guard.spd+Math.max(0,week-1)*1.6+(local-1)*.55),x:last.cx,y:last.cy,alert:false,boss:true,regionBoss:isRegionBoss});
-  for(const[k,n]of[['L',5+Math.min(4,week)],['M',3+Math.min(3,week)],['E',3],['C',2],['F',2],['S',1]])put(n,(x,y)=>{marks[y][x]=k;});
+  for(const[k,n]of[['L',5+Math.min(4,week)],['M',3+Math.min(3,week)],['E',3],['C',3],['F',2],['S',1]])put(n,(x,y)=>{marks[y][x]=k;});
   return{g,marks,mons,p:{x:first.cx,y:first.cy},seen:Array.from({length:ROWS},()=>Array(COLS).fill(0))};
 }
 function bakeMap(){
@@ -7178,7 +7178,8 @@ function v9Choose(index){
   const unused=type==='archive'?[0,1,2].find(i=>!v.lore.includes(v.chapter+':'+i)):undefined;
   v.pending={type,index:unused??o.index};v9SaveHub();
   if(type==='cache'){
-    addItem(mkItem(Math.max(1,rollRarity())));S.mats+=2;v9Complete('Mở bảo khố, nhận trang bị và 2 vật liệu.');
+    addItem(mkItem(Math.max(1,rollRarity())));S.mats+=2;const d=window.HHL_DAOTANG?.onChestOpen?.('cache',S);
+    v9Complete(d?.dropped&&d.manual?`Mở bảo khố, nhận trang bị, 2 vật liệu và bí tịch [${d.quality?.badge||'Hoàng'}] ${d.manual.name}!`:'Mở bảo khố, nhận trang bị và 2 vật liệu.');
   }else if(type==='spring'){
     S.party.filter(h=>h.cur>0).forEach(h=>{h.cur=Math.min(h.max,h.cur+Math.round(h.max*.35));h.en=Math.min(100,h.en+20);});
     v9Complete('Điều tức tại linh tuyền.');

@@ -11,23 +11,49 @@
   'use strict';
 
   const RANKS = Object.freeze([
-    Object.freeze({ rank: 1, name: 'Đại Sư',      stageLabel: 'Nhất Giai', subtitle: 'Khai mở căn bản',     realmTier: 0, realmName: 'Luyện Khí',  enlightenment: 0,    mastery: 0,    proofs: 0, trial: 'Nhập Môn Thí Luyện' }),
-    Object.freeze({ rank: 2, name: 'Tông Sư',     stageLabel: 'Nhị Giai',  subtitle: 'Thông hiểu đạo pháp', realmTier: 1, realmName: 'Trúc Cơ',    enlightenment: 100,  mastery: 100,  proofs: 1, trial: 'Minh Đạo Thí Luyện' }),
-    Object.freeze({ rank: 3, name: 'Đại Tông Sư', stageLabel: 'Tam Giai',  subtitle: 'Tự thành hệ thống',   realmTier: 2, realmName: 'Kim Đan',    enlightenment: 250,  mastery: 250,  proofs: 2, trial: 'Diễn Hóa Thí Luyện' }),
-    Object.freeze({ rank: 4, name: 'Vô Thượng',   stageLabel: 'Tứ Giai',   subtitle: 'Đạo pháp viên dung',  realmTier: 3, realmName: 'Nguyên Anh', enlightenment: 450,  mastery: 450,  proofs: 3, trial: 'Viên Dung Thí Luyện' }),
-    Object.freeze({ rank: 5, name: 'Đạo Giả',     stageLabel: 'Ngũ Giai',  subtitle: 'Chạm đến bản nguyên', realmTier: 4, realmName: 'Hóa Thần',   enlightenment: 700,  mastery: 700,  proofs: 4, trial: 'Đạo Kiếp' }),
-    Object.freeze({ rank: 6, name: 'Chứng Đạo',   stageLabel: 'Lục Giai',  subtitle: 'Tự thành một đạo',    realmTier: 5, realmName: 'Đăng Thiên', enlightenment: 1000, mastery: 1000, proofs: 5, trial: 'Chứng Đạo Kiếp' })
+    Object.freeze({ rank: 1, name: 'Đại Sư',      stageLabel: 'Nhất Giai', subtitle: 'Khai mở căn bản',     realmTier: 0, realmName: 'Luyện Khí',  exp: 0    }),
+    Object.freeze({ rank: 2, name: 'Tông Sư',     stageLabel: 'Nhị Giai',  subtitle: 'Thông hiểu đạo pháp', realmTier: 1, realmName: 'Trúc Cơ',    exp: 100  }),
+    Object.freeze({ rank: 3, name: 'Đại Tông Sư', stageLabel: 'Tam Giai',  subtitle: 'Tự thành hệ thống',   realmTier: 2, realmName: 'Kim Đan',    exp: 260  }),
+    Object.freeze({ rank: 4, name: 'Vô Thượng',   stageLabel: 'Tứ Giai',   subtitle: 'Đạo pháp viên dung',  realmTier: 3, realmName: 'Nguyên Anh', exp: 480  }),
+    Object.freeze({ rank: 5, name: 'Đạo Giả',     stageLabel: 'Ngũ Giai',  subtitle: 'Chạm đến bản nguyên', realmTier: 4, realmName: 'Hóa Thần',   exp: 760  }),
+    Object.freeze({ rank: 6, name: 'Chứng Đạo',   stageLabel: 'Lục Giai',  subtitle: 'Tự thành một đạo',    realmTier: 5, realmName: 'Đăng Thiên', exp: 1100 })
   ]);
 
   const MAX_SUB_DAO_RANK = 5; // Đạo Phụ tối đa cấp 5 — Đạo Giả (không thể Chứng Đạo)
 
+  // Đúng 4 bậc: Hoàng · Huyền · Địa · Thiên — bậc nào cũng lên được Chứng Đạo (6/6),
+  // nhưng bậc càng cao càng buff nhiều dòng chỉ số & cường độ nội tại chiến đấu mạnh hơn!
   const QUALITIES = Object.freeze({
-    hoang: { id: 'hoang', name: 'Hoàng', color: '#d7c287', bg: 'rgba(215,194,135,.14)', shards: 2, goldCost: 45,  matCost: 1, note: 'Cơ chế nền tảng, dễ tu luyện' },
-    huyen: { id: 'huyen', name: 'Huyền', color: '#7ad4b5', bg: 'rgba(122,212,181,.15)', shards: 2, goldCost: 75,  matCost: 2, note: 'Có nội tại phụ trợ và tương tác' },
-    dia:   { id: 'dia',   name: 'Địa',   color: '#7ab8ff', bg: 'rgba(122,184,255,.16)', shards: 3, goldCost: 115, matCost: 3, note: 'Có chuỗi cơ chế và biến đổi chiến đấu' },
-    thien: { id: 'thien', name: 'Thiên', color: '#d996ff', bg: 'rgba(217,150,255,.16)', shards: 3, goldCost: 170, matCost: 5, note: 'Có quy tắc riêng, cơ chế đặc biệt' },
-    sieu:  { id: 'sieu',  name: 'Siêu',  color: '#ffbe66', bg: 'rgba(255,190,102,.18)', shards: 4, goldCost: 240, matCost: 7, note: 'Biến đổi bản chất vận hành của Đạo' }
+    hoang: Object.freeze({
+      id: 'hoang', order: 1, name: 'Hoàng', badge: 'Hoàng Giai',
+      color: '#d7c287', bg: 'rgba(215,194,135,.14)',
+      shards: 2, goldCost: 50, matCost: 1,
+      statMult: 1.00, fxMult: 1.00, extraLines: 0,
+      note: 'Công pháp phổ biến nhất trong rương đầu tầng · Buff nền tảng chuẩn, vẫn tu trọn tới Chứng Đạo.'
+    }),
+    huyen: Object.freeze({
+      id: 'huyen', order: 2, name: 'Huyền', badge: 'Huyền Giai',
+      color: '#6ce2b8', bg: 'rgba(108,226,184,.15)',
+      shards: 2, goldCost: 85, matCost: 2,
+      statMult: 1.20, fxMult: 1.12, extraLines: 1,
+      note: 'Chỉ số ×1.20, nội tại ×1.12 + thêm 1 dòng buff phụ trợ theo phái.'
+    }),
+    dia: Object.freeze({
+      id: 'dia', order: 3, name: 'Địa', badge: 'Địa Giai',
+      color: '#7ab8ff', bg: 'rgba(122,184,255,.16)',
+      shards: 3, goldCost: 130, matCost: 4,
+      statMult: 1.42, fxMult: 1.24, extraLines: 2,
+      note: 'Chỉ số ×1.42, nội tại ×1.24 + thêm 2 dòng buff phụ trợ đa dạng.'
+    }),
+    thien: Object.freeze({
+      id: 'thien', order: 4, name: 'Thiên', badge: 'Thiên Giai',
+      color: '#e09cff', bg: 'rgba(224,156,255,.18)',
+      shards: 3, goldCost: 195, matCost: 6,
+      statMult: 1.68, fxMult: 1.38, extraLines: 3,
+      note: 'Tuyệt thế bí tịch hiếm nhất · Chỉ số ×1.68, nội tại ×1.38 + thêm 3 dòng buff toàn diện!'
+    })
   });
+  const QUALITY_ORDER = Object.freeze(['hoang', 'huyen', 'dia', 'thien']);
 
   const STAT_CAPS = Object.freeze({
     atkPct: 35,
@@ -235,7 +261,7 @@
       L(5, { atkPct: 4, spdPct: 4 },              'Kiếm Thức Vô Gian', 'Hoàn thành chuỗi ba thức kích hoạt kiếm thức thứ tư tự động với 60% hiệu quả (1/chu kỳ).', { trigger: 'onHit', type: 'followup_strike', value: 0.24, cap: '1/vòng' }, 'Đạt nhịp đánh không gián đoạn'),
       L(6, { spdPct: 5, atkPct: 5, resMax: 10 },  'Vạn Kiếm Quy Nhất', 'Mở ô Kiếm Phổ tối thượng tự chọn thứ tự Mở đầu – Trung gian – Kết thúc.', { trigger: 'onBattleStart', type: 'ultimate_rule', value: 0.18, cap: '1/trận' }, 'Hoàn thiện Kiếm Phổ Liên Hoàn')
     ]),
-    M('tl_vo_danh', 'thanh_lien_kiem', 'Vô Danh Kiếm Đạo Chân Kinh', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Vô Danh Kiếm Thư', 'Hợp nhất và biến đổi mọi trường phái kiếm thành Vô Danh Nhất Kiếm.', [
+    M('tl_vo_danh', 'thanh_lien_kiem', 'Vô Danh Kiếm Đạo Chân Kinh', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Vô Danh Kiếm Thư', 'Hợp nhất và biến đổi mọi trường phái kiếm thành Vô Danh Nhất Kiếm.', [
       L(1, { atkPct: 2, spdPct: 2 },              'Vô Danh Kiếm Ý', 'Né đòn và bảo vệ đồng đội cũng tích lũy Kiếm Ý.', { trigger: 'onGuard', type: 'gain_res', value: 6, cap: '1/vòng' }, 'Tích Kiếm Ý qua cả công lẫn thủ'),
       L(2, { atkPct: 3, defPct: 2 },              'Vạn Kiếm Đồng Nguyên', 'Chuyển 20% hiệu quả kiếm thức hiện tại sang kiếm thức kế tiếp.', { trigger: 'onHit', type: 'stance_shift', value: 0.10, cap: '1/vòng' }, 'Chuyển hóa nhịp giữa công và thủ'),
       L(3, { atkPct: 3, critPct: 3 },             'Kiếm Phổ Tự Biên', 'Mỗi trận chọn cấu trúc kiếm phổ: Sát Phạt, Phòng Hộ hoặc Hỗn Hợp.', { trigger: 'onBattleStart', type: 'stance_shift', value: 0.12, cap: '1/trận' }, 'Thiết lập cấu trúc kiếm phổ tự biên'),
@@ -279,7 +305,7 @@
       L(5, { healPct: 5, energyPct: 6 },'Vạn Linh Đồng Âm', 'Ba đồng đội thành điểm neo truyền Hồi Âm qua lại.', { trigger: 'onHeal', type: 'team_buff', value: 0.11, cap: '1/vòng' }, 'Kết nối điểm neo toàn đội'),
       L(6, { spdPct: 5, energyPct: 7 },'Vạn Linh Đại Hồi Hải', 'Mạng lưới toàn đội còn sống truyền Hồi Âm theo thứ tự ưu tiên.', { trigger: 'onBattleStart', type: 'ultimate_rule', value: 0.16, cap: '1/trận' }, 'Hoàn thiện mạng lưới Vạn Linh')
     ]),
-    M('tn_luan_sinh', 'thuy_nguyet_y', 'Luân Sinh Y Đạo Chân Kinh', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Dược Kinh Vô Tự', 'Sinh Tử Luân Chuyển, thanh tẩy Nghịch Âm và Đại Hồi Sinh Phổ.', [
+    M('tn_luan_sinh', 'thuy_nguyet_y', 'Luân Sinh Y Đạo Chân Kinh', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Dược Kinh Vô Tự', 'Sinh Tử Luân Chuyển, thanh tẩy Nghịch Âm và Đại Hồi Sinh Phổ.', [
       L(1, { hpPct: 2, healPct: 3 },                 'Luân Sinh', 'Khi hồi phục đồng đội, tích lũy Sinh Văn.', { trigger: 'onHeal', type: 'gain_res', value: 5, cap: '1/vòng' }, 'Tích lũy Sinh Văn qua trị liệu'),
       L(2, { healPct: 4, defPct: 2 },                'Sinh Văn Chuyển Hóa', 'Chuyển Sinh Văn thành hồi máu hoặc Linh Thuẫn.', { trigger: 'onHeal', type: 'shield_self', value: 0.05, cap: '1/vòng' }, 'Chuyển hóa Sinh Văn linh hoạt'),
       L(3, { hpPct: 4, energyPct: 4 },               'Sinh Tử Luân Chuyển', 'Hồi phục dư thừa chuyển thẳng thành Linh Thuẫn, không lãng phí.', { trigger: 'onHeal', type: 'overheal_shield', value: 0.45, cap: '1/vòng' }, 'Biến lượng máu hồi dư thành lá chắn'),
@@ -323,7 +349,7 @@
       L(5, { atkPct: 4, hpPct: 6 },             'Huyết Hải Trấn Thể', 'Máu cao tăng chống gián đoạn; máu thấp ưu tiên chuyển sang Sinh Mạch hồi phục.', { trigger: 'onRoundStart', type: 'regen_round', value: 0.05, cap: '1/vòng' }, 'Thích ứng giữa công và hồi phục'),
       L(6, { hpPct: 8, atkPct: 5, defPct: 5 },  'Vạn Huyết Quy Nguyên', 'Chuyển đổi tự do giữa Tam Mạch và kết tụ Huyết Ấn tối thượng.', { trigger: 'onBattleStart', type: 'ultimate_rule', value: 0.18, cap: '1/trận' }, 'Khai mở Huyết Ấn Quy Nguyên')
     ]),
-    M('tr_phap_than', 'tran_nhac_the', 'Thiên Địa Trấn Nhạc Pháp Thân', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Cổ Sơn Pháp Tượng', 'Hóa sinh Pháp Thân thừa áp, lập 3 điểm neo Bảo Hộ – Hấp Thụ – Phản Kích.', [
+    M('tr_phap_than', 'tran_nhac_the', 'Thiên Địa Trấn Nhạc Pháp Thân', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Cổ Sơn Pháp Tượng', 'Hóa sinh Pháp Thân thừa áp, lập 3 điểm neo Bảo Hộ – Hấp Thụ – Phản Kích.', [
       L(1, { hpPct: 3, defPct: 2 },                'Pháp Thân Hư Ảnh', 'Hiện Pháp Thân hỗ trợ tăng lượng hấp thụ sát thương.', { trigger: 'onBattleStart', type: 'shield_self', value: 0.06, cap: '1/trận' }, 'Triệu hóa Pháp Thân Hư Ảnh'),
       L(2, { hpPct: 4, defPct: 3 },                'Pháp Thân Thừa Áp', 'Pháp Thân lưu giữ Áp Lực thay bản thể.', { trigger: 'onDamaged', type: 'gain_res', value: 7, cap: '1/vòng' }, 'Dùng Pháp Thân gánh sát thương'),
       L(3, { hpPct: 5, dmgRedPct: 3 },             'Tam Sơn Pháp Thân', 'Chọn hình thái Hộ Sơn, Trấn Sơn hoặc Phản Sơn.', { trigger: 'onGuard', type: 'riposte_dmg', value: 0.28, cap: '1/vòng' }, 'Chuyển đổi hình thái Pháp Thân'),
@@ -367,7 +393,7 @@
       L(5, { atkPct: 5, energyPct: 6 }, 'Vạn Hỏa Hợp Lô', 'Kích hoạt hai phản ứng trong cùng chu trình khi đủ tài nguyên.', { trigger: 'onHit', type: 'splash_dmg', value: 0.18, cap: '1/vòng' }, 'Vận hành Vạn Hỏa Hợp Lô'),
       L(6, { atkPct: 6, critPct: 4 },   'Hỏa Phổ Vô Cực', 'Thiết kế công thức gồm nguyên liệu, phản ứng chính, phụ và xử lý nhiệt dư.', { trigger: 'onBattleStart', type: 'ultimate_rule', value: 0.20, cap: '1/trận' }, 'Hoàn thiện Hỏa Phổ Vô Cực')
     ]),
-    M('xv_cuu_kiep', 'xich_viem_phap', 'Cửu Kiếp Hỏa Lô Chân Kinh', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Cửu Kiếp Hỏa Đỉnh', 'Tích Hỏa Nguyên, chủ động khống chế Kiếp Hỏa và hóa Thiên–Địa–Nhân Hỏa Tướng.', [
+    M('xv_cuu_kiep', 'xich_viem_phap', 'Cửu Kiếp Hỏa Lô Chân Kinh', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Cửu Kiếp Hỏa Đỉnh', 'Tích Hỏa Nguyên, chủ động khống chế Kiếp Hỏa và hóa Thiên–Địa–Nhân Hỏa Tướng.', [
       L(1, { atkPct: 2, hpPct: 2 },             'Hỏa Nguyên', 'Phản ứng đúng điều kiện tích lũy Hỏa Nguyên.', { trigger: 'onHit', type: 'gain_res', value: 6, cap: '1/vòng' }, 'Tích tụ Hỏa Nguyên'),
       L(2, { atkPct: 3, defPct: 2 },            'Khống Áp', 'Chuyển đổi áp suất trước khi lò chạm ngưỡng quá tải.', { trigger: 'onRoundStart', type: 'shield_self', value: 0.04, cap: '1/vòng' }, 'Giữ lò ổn định qua nhiều vòng'),
       L(3, { atkPct: 4, critPct: 2 },           'Kiếp Hỏa', 'Chủ động chọn Dẫn Kiếp, Tản Kiếp hoặc Hồi Kiếp khi đủ áp suất.', { trigger: 'onHit', type: 'bonus_vs_low_hp', value: 0.15, threshold: 0.5, cap: '1/vòng' }, 'Điều khiển Kiếp Hỏa đúng thời điểm'),
@@ -411,7 +437,7 @@
       L(5, { energyPct: 6, ctrlPct: 3 },'Liên Hoàn Thiên Cục', 'Một điểm neo kích hoạt truyền hiệu ứng tới điểm neo liền kề.', { trigger: 'onHit', type: 'splash_dmg', value: 0.16, cap: '1/vòng' }, 'Kích hoạt dây chuyền Thiên Cục'),
       L(6, { spdPct: 5, energyPct: 7 }, 'Bát Quái Vô Cực', 'Tự sắp xếp 8 trận vị thành trận thức riêng kết hợp công – thủ – khống – hỗ trợ.', { trigger: 'onBattleStart', type: 'ultimate_rule', value: 0.18, cap: '1/trận' }, 'Hoàn thiện Bát Quái Vô Cực')
     ]),
-    M('cc_vo_cuc', 'cuu_cung_tran', 'Vô Cực Thiên Đồ Chân Kinh', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Vô Cực Đồ Lục', 'Ghi nhớ bố cục, Đa Trận Đồng Tồn, Trận Pháp Phản Ứng và Đại Trận Vô Cực.', [
+    M('cc_vo_cuc', 'cuu_cung_tran', 'Vô Cực Thiên Đồ Chân Kinh', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Vô Cực Đồ Lục', 'Ghi nhớ bố cục, Đa Trận Đồng Tồn, Trận Pháp Phản Ứng và Đại Trận Vô Cực.', [
       L(1, { spdPct: 2, resMax: 5 },               'Thiên Đồ', 'Ghi nhớ một bố cục trận pháp đã sử dụng.', { trigger: 'onBattleStart', type: 'gain_res', value: 6, cap: '1/trận' }, 'Lưu bố cục Thiên Đồ'),
       L(2, { spdPct: 3, energyPct: 3 },            'Thiên Đồ Biến Đổi', 'Thay đổi một điểm neo mà không phá toàn trận.', { trigger: 'onRoundStart', type: 'stance_shift', value: 0.09, cap: '1/vòng' }, 'Chuyển điểm neo không mất nhịp'),
       L(3, { atkPct: 2, defPct: 2, spdPct: 2 },    'Đa Trận Đồng Tồn', 'Duy trì đồng thời hai lớp trận pháp khác chức năng.', { trigger: 'onRoundStart', type: 'team_buff', value: 0.10, cap: '1/vòng' }, 'Vận hành song trận đồng thời'),
@@ -587,7 +613,7 @@
       L(5, { atkPct: 4, energyPct: 6 },                'Linh Lực Phản Chuyển', 'Thu hồi chi phí khi công kích gặp khiên dày.', { trigger: 'onHit', type: 'bonus_vs_shield', value: 0.14, cap: '1/vòng' }, 'Phản chuyển linh lực trước khiên'),
       L(6, { atkPct: 6, resMax: 20, energyPct: 7 },    'Linh Hải Vô Cực', 'Hệ thống chuyển hóa linh lực ba nhánh Công – Thủ – Hồi phục.', { trigger: 'onBattleStart', type: 'ultimate_rule', value: 0.18, cap: '1/trận' }, 'Khai mở Linh Hải Vô Cực')
     ]),
-    M('pd_cam_thuat', 'phap_dao', 'Cấm Thuật Pháp Điển', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Cấm Tàng Thư Khố', 'Sức mạnh bộc phát cực cao đi kèm kiểm soát phản phệ thông minh.', [
+    M('pd_cam_thuat', 'phap_dao', 'Cấm Thuật Pháp Điển', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Cấm Tàng Thư Khố', 'Sức mạnh bộc phát cực cao đi kèm kiểm soát phản phệ thông minh.', [
       L(1, { atkPct: 3, hpPct: 1 },   'Cấm Thuật', 'Đòn đánh đầu tiên bùng phát sát thương cao (+9%).', { trigger: 'onHit', type: 'bonus_vs_unmarked', value: 0.09, cap: '1/vòng' }, 'Thử nghiệm Cấm Thuật cơ bản'),
       L(2, { atkPct: 3, resMax: 10 }, 'Đổi Mệnh', 'Đánh đổi thêm linh lực cường hóa chiêu mạnh hơn.', { trigger: 'onHit', type: 'bonus_vs_low_hp', value: 0.12, threshold: 0.6, cap: '1/vòng' }, 'Vận dụng Đổi Mệnh đúng lúc'),
       L(3, { atkPct: 4, critPct: 2 }, 'Nghịch Pháp', 'Bỏ qua một phần phòng ngự và kháng nguyên tố địch.', { trigger: 'onHit', type: 'bonus_vs_shield', value: 0.16, cap: '1/vòng' }, 'Thi triển Nghịch Pháp xuyên kháng'),
@@ -675,7 +701,7 @@
       L(5, { hpPct: 5, defPct: 5 },               'Hư Giới Song Tầng', 'Duy trì kết giới cho bản thân và lớp bảo hộ cho đồng đội.', { trigger: 'onRoundStart', type: 'shield_ally_low', value: 0.06, cap: '1/vòng' }, 'Duy trì Hư Giới Song Tầng'),
       L(6, { hpPct: 7, defPct: 7, dodgePct: 3 },  'Không Giới Bất Diệt', 'Kết giới chuyển hóa linh hoạt giữa giảm thương – lệch đòn – cứu mạng.', { trigger: 'onLethal', type: 'survive_lethal', value: 0.16, cap: '1/trận' }, 'Đạt Không Giới Bất Diệt')
     ]),
-    M('hk_hu_gioi', 'hu_khong_dao', 'Hư Giới Chân Kinh', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Thái Hư Giới Bi', 'Mở Hư Giới lưu trữ kỹ năng, phản chiếu hiệu ứng và kiến tạo Thái Hư Giới.', [
+    M('hk_hu_gioi', 'hu_khong_dao', 'Hư Giới Chân Kinh', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Thái Hư Giới Bi', 'Mở Hư Giới lưu trữ kỹ năng, phản chiếu hiệu ứng và kiến tạo Thái Hư Giới.', [
       L(1, { spdPct: 2, resMax: 5 },               'Hư Giới', 'Mở vùng không gian nhỏ tích lũy Không Ngân.', { trigger: 'onBattleStart', type: 'gain_res', value: 6, cap: '1/trận' }, 'Khai mở Hư Giới'),
       L(2, { spdPct: 3, atkPct: 2 },               'Không Gian Lưu Trữ', 'Lưu trữ một kỹ năng hỗ trợ chờ kích hoạt nối tiếp.', { trigger: 'onHit', type: 'followup_strike', value: 0.14, cap: '1/vòng' }, 'Lưu trữ chiêu thức trong Hư Giới'),
       L(3, { spdPct: 3, energyPct: 4 },            'Hư Giới Phân Tầng', 'Tách vùng lưu trữ và vùng chiến đấu tối ưu năng lượng.', { trigger: 'onRoundStart', type: 'energy_refund', value: 7, cap: '1/vòng' }, 'Phân tầng Hư Giới'),
@@ -719,7 +745,7 @@
       L(5, { hpPct: 6, defPct: 5 },             'Vạn Niệm Hộ Thân', 'Lưu tầng bảo hộ kích hoạt giảm sát thương đúng khoảnh khắc.', { trigger: 'onDamaged', type: 'shield_self', value: 0.08, cap: '1/vòng' }, 'Vững vàng trước đòn Boss'),
       L(6, { hpPct: 8, defPct: 7, ctrlPct: 4 }, 'Thời Gian Bất Diệt', '1 lần/trận mở bảo hộ giảm tổn thất chí mạng (không hồi sinh/tua ngược).', { trigger: 'onLethal', type: 'survive_lethal', value: 0.16, cap: '1/trận' }, 'Vượt ngưỡng tử thần bằng Thời Gian Bất Diệt')
     ]),
-    M('tg_thoi_thu', 'thoi_gian_dao', 'Vạn Kiếp Thời Thư', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Thư Các Thời Không', 'Ghi dấu vết hành động, thiết lập chu kỳ không trùng 3 hành động và Thời Ấn đặc biệt.', [
+    M('tg_thoi_thu', 'thoi_gian_dao', 'Vạn Kiếp Thời Thư', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Thư Các Thời Không', 'Ghi dấu vết hành động, thiết lập chu kỳ không trùng 3 hành động và Thời Ấn đặc biệt.', [
       L(1, { spdPct: 2, energyPct: 2 },            'Thời Thư', 'Ghi nhận một hành động đã hoàn thành tăng +5 Linh lực.', { trigger: 'onHit', type: 'energy_refund', value: 5, cap: '1/vòng' }, 'Ghi dấu hành động đầu tiên'),
       L(2, { spdPct: 3, resMax: 5 },               'Dấu Vết Thời Gian', 'Hành động cùng loại nhận hiệu ứng bổ trợ từ lần ghi trước.', { trigger: 'onHit', type: 'bonus_vs_unmarked', value: 0.10, cap: '1/vòng' }, 'Kế thừa Dấu Vết Thời Gian'),
       L(3, { spdPct: 3, atkPct: 2 },               'Thời Thư Chu Kỳ', 'Thiết lập chuỗi ba hành động theo thứ tự.', { trigger: 'onHit', type: 'stance_shift', value: 0.11, cap: '1/vòng' }, 'Hoàn tất chuỗi 3 hành động'),
@@ -807,7 +833,7 @@
       L(5, { atkPct: 3, spdPct: 5, defPct: 2 },      'Vạn Duyên Đồng Tâm', 'Các liên kết tự chuyển ưu tiên khi tình thế thay đổi.', { trigger: 'onRoundStart', type: 'team_buff', value: 0.12, cap: '1/vòng' }, 'Phát huy Vạn Duyên Đồng Tâm'),
       L(6, { atkPct: 4, spdPct: 6, energyPct: 5 },   'Nhân Duyên Đại Võng', 'Mạng nhân quả toàn đội với tối đa 3 điều kiện phản ứng độc lập.', { trigger: 'onBattleStart', type: 'ultimate_rule', value: 0.20, cap: '1/trận' }, 'Bủa lưới Nhân Duyên Đại Võng')
     ]),
-    M('nq_luan_thu', 'nhan_qua_dao', 'Nhân Quả Luân Thư', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Sổ Thiên Mệnh', 'Ghi lại hành động kẻ địch, cài Tiền Quả phản chế và cấu hình Luân Thư cho từng Boss.', [
+    M('nq_luan_thu', 'nhan_qua_dao', 'Nhân Quả Luân Thư', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Sổ Thiên Mệnh', 'Ghi lại hành động kẻ địch, cài Tiền Quả phản chế và cấu hình Luân Thư cho từng Boss.', [
       L(1, { spdPct: 2, resMax: 5 },               'Luân Thư', 'Ghi lại hành động đáng chú ý của địch tăng tài nguyên.', { trigger: 'onBattleStart', type: 'gain_res', value: 6, cap: '1/trận' }, 'Ghi trang đầu Luân Thư'),
       L(2, { spdPct: 3, atkPct: 2 },               'Quả Thư', 'Dự đoán hiệu ứng tương tự tăng sát thương khắc chế.', { trigger: 'onHit', type: 'bonus_vs_unmarked', value: 0.11, cap: '1/vòng' }, 'Đọc vị kẻ địch bằng Quả Thư'),
       L(3, { atkPct: 3, ctrlPct: 2 },              'Tiền Quả', 'Đặt phản ứng ngắt nhịp lên hành động tụ lực sắp tới.', { trigger: 'onHit', type: 'disrupt_charge', value: 0.14, cap: '1/vòng' }, 'Cài đặt Tiền Quả trúng đích'),
@@ -851,7 +877,7 @@
       L(5, { hpPct: 5, defPct: 5 },              'Vạn Lôi Hộ Trận', 'Chuyển đổi linh hoạt giữa hộ thân và hộ đội.', { trigger: 'onRoundStart', type: 'shield_ally_low', value: 0.06, cap: '1/vòng' }, 'Vận hành Vạn Lôi Hộ Trận'),
       L(6, { hpPct: 7, defPct: 7, ctrlPct: 4 },  'Lôi Võng Thiên Địa', 'Mạng điện lôi bao quanh toàn đội vừa giảm ST, phản kích vừa tích Lôi Nguyên.', { trigger: 'onDamaged', type: 'riposte_dmg', value: 0.34, cap: '1/vòng' }, 'Khai mở Lôi Võng Thiên Địa')
     ]),
-    M('ld_van_loi', 'loi_dao', 'Vạn Lôi Quy Tông Điển', 'Cực Đạo', 'sieu', 'Chứng Đạo Thí Luyện · Cửu Tiêu Lôi Bi', 'Hợp nhất Lôi Sát – Lôi Hộ – Lôi Tốc thành Đại Lôi Phổ tuần hoàn.', [
+    M('ld_van_loi', 'loi_dao', 'Vạn Lôi Quy Tông Điển', 'Cực Đạo', 'thien', 'Chứng Đạo Thí Luyện · Cửu Tiêu Lôi Bi', 'Hợp nhất Lôi Sát – Lôi Hộ – Lôi Tốc thành Đại Lôi Phổ tuần hoàn.', [
       L(1, { atkPct: 2, spdPct: 2 },               'Vạn Lôi', 'Lưu loại lôi pháp vừa dùng tăng tài nguyên.', { trigger: 'onHit', type: 'gain_res', value: 6, cap: '1/vòng' }, 'Ghi nhận nhịp Vạn Lôi'),
       L(2, { atkPct: 3, resMax: 5 },               'Lôi Phổ', 'Lưu hai loại phản ứng lôi phối hợp.', { trigger: 'onHit', type: 'stance_shift', value: 0.10, cap: '1/vòng' }, 'Xây dựng cuốn Lôi Phổ'),
       L(3, { atkPct: 4, critPct: 3 },              'Lôi Phổ Hợp Nhất', 'Ghép hai phản ứng lôi thành chuỗi sát thương lan.', { trigger: 'onHit', type: 'splash_dmg', value: 0.18, cap: '1/vòng' }, 'Hợp nhất Lôi Phổ'),
@@ -862,153 +888,68 @@
   ];
 
   /* --------------------------------------------------------------------------
-   * V25: Thiên Thời Sinh Tử (7 Hồi), 3 Phương Thức Tu Luyện & Điều Kiện Đột Phá Riêng Cho 75 Công Pháp
+   * V26: Tỉ Lệ Rơi Công Pháp Từ Rương / Quái / Boss · 4 Bậc Hoàng–Huyền–Địa–Thiên ·
+   *      375 Điều Kiện Đột Phá Thực Chiến Đặc Hữu (Không còn cơ chế bấm nút tu luyện!)
    * ------------------------------------------------------------------------*/
-  const TIME_CRISES = Object.freeze([
-    Object.freeze({
-      chapter: 0,
-      roman: 'Hồi I',
-      place: 'Thanh Khâu Cổ Lâm',
-      maxDays: 10,
-      keyCharacter: 'Lục Nương · Thôn Thanh Khâu',
-      companionId: null,
-      crisisTitle: 'Tiếng Chuông Khai Mạch ăn mòn ký ức thôn Thanh Khâu',
-      warningText: 'Sương mù Thanh Khâu đang khép lại — chỉ còn rất ít ngày trước khi Lục Nương mất sạch ký ức gốc!',
-      delayedPenalty: 'Lục Nương bị ảnh hưởng bởi tiếng chuông, một phần manh mối cổ mờ nhạt và yêu thú Hồi I trở nên hung hãn hơn (+10% Công).',
-      expiredText: 'Bạn bế quan quá lâu! Sương cổ đã nuốt chửng quán trà Thanh Khâu — Lục Nương quên sạch tên mình, manh mối khởi nguồn đứt gãy vĩnh viễn.',
-      relicManualId: 'sm_thanh_moc',
-      fatalOnExpire: false
+  const LOOT_TABLES = Object.freeze({
+    // Tỉ lệ xuất hiện công pháp theo nguồn nhặt
+    chances: Object.freeze({
+      chest: 0.62,      // Rương kho báu trên bản đồ ('C')
+      cache: 0.68,      // Bảo khố niêm phong / rương sự kiện
+      normal: 0.24,     // Quái thường
+      elite: 0.58,      // Yêu Tướng (Tinh Anh)
+      boss: 1.00        // Thủ Lĩnh tầng (luôn rơi toàn bản bí tịch!)
     }),
-    Object.freeze({
-      chapter: 1,
-      roman: 'Hồi II',
-      place: 'Hàn Uyên Băng Cốc',
-      maxDays: 11,
-      keyCharacter: 'Liễu Nguyệt (Y Tu)',
-      companionId: 'Liễu Nguyệt',
-      crisisTitle: 'Băng Ấn Hàn Uyên đang đóng băng Liễu Nguyệt',
-      warningText: 'Liễu Nguyệt sắp kiệt linh lực giữa Hàn Uyên Băng Cốc — nếu bế quan trễ thêm, cô sẽ bị đóng băng vĩnh viễn!',
-      delayedPenalty: 'Liễu Nguyệt trọng thương do hàn độc ăn sâu, vào trận yếu hơn và Boss Băng Cốc tăng 12% sát thương.',
-      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Liễu Nguyệt đã kiệt sức và bị Hàn Uyên đóng băng vĩnh viễn. Bạn chỉ còn nhặt được chiếc Bình Hồi Âm nứt cùng tàn quyển của cô — vĩnh viễn mất đồng hành Y Tu trong hành trình này.',
-      relicManualId: 'tn_nguyet_anh',
-      fatalOnExpire: false
-    }),
-    Object.freeze({
-      chapter: 2,
-      roman: 'Hồi III',
-      place: 'Xích Viêm Hỏa Vực',
-      maxDays: 11,
-      keyCharacter: 'Diệm Linh (Pháp Tu)',
-      companionId: 'Diệm Linh',
-      crisisTitle: 'Tâm Lô Xích Viêm sắp quá tải bộc phát',
-      warningText: 'Áp suất Tâm Lô tại Xích Viêm Hỏa Vực đã chạm ngưỡng đỏ — Diệm Linh không thể cầm cự thêm lâu!',
-      delayedPenalty: 'Hỏa Vực bùng phát dư chấn, toàn đội chịu áp lực Hỏa Kiếp và Boss tăng 12% Công.',
-      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Tâm Lô Xích Viêm đã nổ tung trước khi bạn kịp tới — Diệm Linh tan đạo giữa biển lửa, chỉ còn lại tàn quyển Phần Thiên rơi trong tro tàn.',
-      relicManualId: 'xv_phan_thien',
-      fatalOnExpire: false
-    }),
-    Object.freeze({
-      chapter: 3,
-      roman: 'Hồi IV',
-      place: 'Vạn Cốt Hoang Nguyên',
-      maxDays: 12,
-      keyCharacter: 'Thạch Cương (Thể Tu)',
-      companionId: 'Thạch Cương',
-      crisisTitle: 'Thạch Cương đơn độc tử thủ cổng Hoang Nguyên',
-      warningText: 'Đàn yêu thú Vạn Cốt đang vây chặt cổng thành — Thạch Cương sắp gục ngã nếu bạn tiếp tục trì hoãn!',
-      delayedPenalty: 'Phòng tuyến Hoang Nguyên rạn vỡ, Thạch Cương trọng thương và yêu thú tinh anh dày đặc hơn.',
-      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Thạch Cương đã tử thủ đến hơi thở cuối cùng tại cổng Vạn Cốt Hoang Nguyên. Chỉ còn bia đá khắc công pháp Hộ Thể đứng sừng sững giữa đống đổ nát.',
-      relicManualId: 'tr_bat_dong',
-      fatalOnExpire: false
-    }),
-    Object.freeze({
-      chapter: 4,
-      roman: 'Hồi V',
-      place: 'U Minh Huyết Hải',
-      maxDays: 12,
-      keyCharacter: 'Tịch Lam · Sử Quan Trong Chuông',
-      companionId: null,
-      crisisTitle: 'Huyết Hải đang xóa sạch trang sử Mảnh Hồi Âm',
-      warningText: 'Huyết Triều U Minh dâng cao — hồ sơ chân tướng của Tịch Lam sắp bị nuốt chửng hoàn toàn!',
-      delayedPenalty: 'Một nửa chứng cứ bị Huyết Hải ăn mòn, khiến cuộc phán xét cuối cùng khắc nghiệt hơn.',
-      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Huyết Hải đã nuốt trọn Sử Ký Hồi Âm của Tịch Lam — cánh cửa tới kết cục Phản Danh Cải Mệnh đã vĩnh viễn khép lại.',
-      relicManualId: 'nq_ban_kinh',
-      fatalOnExpire: false
-    }),
-    Object.freeze({
-      chapter: 5,
-      roman: 'Hồi VI',
-      place: 'Cửu Thiên Lôi Trì',
-      maxDays: 12,
-      keyCharacter: 'Tạ Vân Chi (Trận Tu)',
-      companionId: 'Tạ Vân Chi',
-      crisisTitle: 'Thiên Khắc đang cướp Cửu Cung Thiên Đồ của Tạ Vân Chi',
-      warningText: 'Lôi Trì cuộn trào — Tạ Vân Chi không thể giữ Cửu Cung Thiên Đồ thêm nhiều ngày nữa!',
-      delayedPenalty: 'Thiên Đồ rạn nứt khiến Boss Lôi Trì nắm lợi thế tiên cơ.',
-      expiredText: 'BẠN ĐÃ ĐẾN QUÁ MUỘN! Cửu Cung Thiên Đồ đã vỡ nát dưới lôi kiếp — Tạ Vân Chi bị cuốn vào khe nứt hư không, chỉ để lại mảnh Trận Đồ cổ. Nhánh Kết Cục Tốt đã bị khóa vĩnh viễn.',
-      relicManualId: 'cc_ho_tran',
-      fatalOnExpire: false
-    }),
-    Object.freeze({
-      chapter: 6,
-      roman: 'Hồi VII',
-      place: 'Táng Tiên Cấm Địa',
-      maxDays: 10,
-      keyCharacter: 'Thiên Danh Đại Trận · Mốc Sinh Tử Cuối Cùng',
-      companionId: null,
-      crisisTitle: 'Đại Trận Vạn Giới Tịch Danh sắp khép kín vĩnh viễn',
-      warningText: 'NGUY CẤP TỐI ĐA! Thiên Danh Đại Trận sắp hoàn tất nghi thức xóa tên toàn cõi — lố hạn sẽ thất bại ngay lập tức!',
-      delayedPenalty: 'Áp lực Đại Trận đè nặng khiến Thiên Khắc bước vào trạng thái cực thịnh.',
-      expiredText: 'THỜI KHẮC ĐÃ QUA! Bạn bế quan quá hạn ngay trước cửa Táng Tiên Cấm Địa. Thiên Danh Đại Trận đã khép kín, xóa sạch mọi danh tính nhân gian — hành trình kết thúc trong Kết Cục Xấu: Kẻ Đến Sau Tro Tàn.',
-      relicManualId: null,
-      fatalOnExpire: true
+    // Trọng số 4 bậc Hoàng · Huyền · Địa · Thiên theo độ sâu (Tuần / Hồi)
+    weightsByBand: Object.freeze({
+      early: Object.freeze({ hoang: 54, huyen: 31, dia: 12, thien: 3 }),  // Tuần 1–2 (Hồi I–II)
+      mid:   Object.freeze({ hoang: 28, huyen: 40, dia: 23, thien: 9 }),  // Tuần 3–4 (Hồi III–IV)
+      late:  Object.freeze({ hoang: 14, huyen: 28, dia: 36, thien: 22 })  // Tuần 5–7 (Hồi V–VII)
     })
-  ]);
+  });
 
-  const CULTIVATION_METHODS = Object.freeze([
-    Object.freeze({
-      id: 'meditate',
-      icon: '🧘',
-      name: 'Tĩnh Tâm Bế Quan',
-      tag: 'An toàn · Tốn thời gian',
-      goldCost: 20,
-      matCost: 0,
-      daysCost: 2,
-      enlGain: 75,
-      mastGain: 75,
-      healPct: 0.20,
-      heartDemonAdd: 0,
-      desc: 'Ít tốn Linh thạch, hồi 20% Sinh lực và tăng mạnh Lĩnh ngộ/Vận hành, nhưng tiêu tốn 2 Ngày trên đồng hồ Thiên Thời.'
-    }),
-    Object.freeze({
-      id: 'spirit_burn',
-      icon: '💎',
-      name: 'Đốt Linh Thạch · Tụ Linh Trận',
-      tag: 'Tốn tài nguyên · Tiết kiệm ngày',
-      goldCost: 55,
-      matCost: 2,
-      daysCost: 1,
-      enlGain: 90,
-      mastGain: 90,
-      healPct: 0.10,
-      heartDemonAdd: 0,
-      desc: 'Đốt lượng lớn Linh thạch & Vật liệu để rút ngắn bế quan chỉ còn 1 Ngày (0 Ngày nếu Phụ tu Thời Gian Đạo cấp 3+).'
-    }),
-    Object.freeze({
-      id: 'blood_insight',
-      icon: '🔥',
-      name: 'Cưỡng Ép Lĩnh Ngộ',
-      tag: '0 Ngày · Rủi ro Tâm Ma',
-      goldCost: 15,
-      matCost: 0,
-      daysCost: 0,
-      enlGain: 65,
-      mastGain: 65,
-      healPct: 0,
-      heartDemonAdd: 2,
-      desc: 'Không tốn bất kỳ Ngày nào để kịp chạy đua cứu người, nhưng chịu Tâm Ma Phản Phệ (-15% HP & -15% Thủ trong 2 trận tới).'
-    })
-  ]);
+  // Dòng buff phụ đặc trưng theo vai trò công pháp (Huyền mở 1 dòng, Địa mở 2 dòng, Thiên mở đủ 3 dòng!)
+  const QUALITY_BONUS_LINES_BY_ROLE = Object.freeze({
+    'Bản Nguyên': Object.freeze([
+      { stat: 'energyPct', perRank: 1.5, label: 'Hiệu suất năng lượng' },
+      { stat: 'critPct',   perRank: 0.8, label: 'Bạo kích' },
+      { stat: 'resMax',    perRank: 2.5, label: 'Trần tài nguyên Đạo' }
+    ]),
+    'Sát Phạt': Object.freeze([
+      { stat: 'critPct',   perRank: 1.0, label: 'Bạo kích' },
+      { stat: 'penPct',    perRank: 1.6, label: 'Xuyên giáp' },
+      { stat: 'spdPct',    perRank: 1.2, label: 'Tốc độ' }
+    ]),
+    'Hộ Đạo': Object.freeze([
+      { stat: 'dmgRedPct', perRank: 1.2, label: 'Giảm sát thương' },
+      { stat: 'ctrlPct',   perRank: 1.3, label: 'Kháng khống chế' },
+      { stat: 'healPct',   perRank: 1.5, label: 'Hiệu suất hồi phục' }
+    ]),
+    'Diễn Sinh': Object.freeze([
+      { stat: 'spdPct',    perRank: 1.2, label: 'Tốc độ' },
+      { stat: 'energyPct', perRank: 1.6, label: 'Hiệu suất năng lượng' },
+      { stat: 'dodgePct',  perRank: 1.0, label: 'Né tránh' }
+    ]),
+    'Cực Đạo': Object.freeze([
+      { stat: 'penPct',    perRank: 1.5, label: 'Xuyên giáp' },
+      { stat: 'dmgRedPct', perRank: 1.1, label: 'Giảm sát thương' },
+      { stat: 'resMax',    perRank: 3.0, label: 'Trần tài nguyên Đạo' }
+    ])
+  });
+
+  function getQualityBonusStats(manual, rank) {
+    const out = {};
+    if (!manual || !rank) return out;
+    const q = QUALITIES[manual.quality] || QUALITIES.hoang;
+    if (!q.extraLines) return out;
+    const pool = QUALITY_BONUS_LINES_BY_ROLE[manual.role] || QUALITY_BONUS_LINES_BY_ROLE['Bản Nguyên'];
+    const r = Math.max(1, Math.min(6, Number(rank) || 1));
+    for (let i = 0; i < Math.min(q.extraLines, pool.length); i++) {
+      const line = pool[i];
+      out[line.stat] = Math.round(line.perRank * r * 10) / 10;
+    }
+    return out;
+  }
 
   const BREAKTHROUGH_METRICS = Object.freeze({
     hits_weakness:      { id: 'hits_weakness',      icon: '🎯', label: 'Đánh trúng sơ hở / khắc chế',       how: 'Tung đòn khắc hệ hoặc đánh mục tiêu đang suy yếu/lộ sơ hở trong chiến đấu.' },
@@ -1063,7 +1004,7 @@
     return 'hits_weakness';
   }
 
-  // Ensure every single manual has 5 varied, non-monotonous breakthrough rules for ranks 2..6
+  // Ensure every single manual has 5 varied, non-monotonous combat breakthrough rules for ranks 2..6
   const FALLBACK_BY_ROLE = {
     'Bản Nguyên': ['hits_weakness', 'skills_chained', 'max_energy_turns', 'elites_slain', 'resonance_triggers'],
     'Sát Phạt':   ['shield_breaks', 'crits_or_bursts', 'marks_applied', 'elites_slain', 'crits_or_bursts'],
@@ -1073,9 +1014,6 @@
   };
 
   const TARGET_BY_RANK = { 2: 2, 3: 4, 4: 6, 5: 8, 6: 10 };
-  const DAYS_BY_RANK   = { 2: 1, 3: 2, 4: 2, 5: 3, 6: 3 };
-  const GOLD_BY_RANK   = { 2: 30, 3: 55, 4: 90, 5: 135, 6: 190 };
-  const MAT_BY_RANK    = { 2: 0, 3: 1, 4: 2, 5: 4, 6: 6 };
 
   const BREAKTHROUGH_RULES_BY_MANUAL = Object.create(null);
   for (const m of MANUALS) {
@@ -1085,7 +1023,6 @@
     for (let nextRank = 2; nextRank <= 6; nextRank++) {
       const lv = m.levels[nextRank - 1];
       let metric = metricFromFx(lv.fx, m.role, m.daoId, nextRank - 1);
-      // Avoid identical consecutive metrics on the same manual so each breakthrough feels fresh!
       if (metric === prevMetric) {
         metric = roleFallbacks[(nextRank - 2) % roleFallbacks.length];
         if (metric === prevMetric) metric = roleFallbacks[(nextRank - 1) % roleFallbacks.length];
@@ -1095,7 +1032,6 @@
       const scaleTarget = metric === 'elites_slain' ? Math.max(1, Math.ceil((nextRank - 1) / 2))
         : metric === 'low_hp_actions' || metric === 'tactics_used' ? Math.max(1, nextRank - 1)
         : TARGET_BY_RANK[nextRank];
-      const qBonus = m.quality === 'sieu' ? 1.25 : m.quality === 'thien' ? 1.15 : 1.0;
       seq[nextRank] = Object.freeze({
         nextRank,
         metric,
@@ -1103,9 +1039,6 @@
         metricLabel: meta.label,
         metricHow: meta.how,
         target: scaleTarget,
-        daysCost: DAYS_BY_RANK[nextRank],
-        goldCost: Math.round(GOLD_BY_RANK[nextRank] * qBonus),
-        matCost: MAT_BY_RANK[nextRank],
         conditionTitle: lv.trialCondition,
         passiveUnlock: lv.passiveName
       });
@@ -1136,15 +1069,17 @@
   }
 
   global.HHL_DAOTANG_DATA = Object.freeze({
-    VERSION: 25,
+    VERSION: 26,
     RANKS,
     MAX_SUB_DAO_RANK,
     QUALITIES,
+    QUALITY_ORDER,
+    QUALITY_BONUS_LINES_BY_ROLE,
+    getQualityBonusStats,
+    LOOT_TABLES,
     STAT_CAPS,
     EQUIP_RULES,
     RESONANCE_TIERS,
-    TIME_CRISES,
-    CULTIVATION_METHODS,
     BREAKTHROUGH_METRICS,
     BREAKTHROUGH_RULES_BY_MANUAL: Object.freeze(BREAKTHROUGH_RULES_BY_MANUAL),
     DAOS,
@@ -1161,9 +1096,6 @@
     },
     getResonance(rootDaoId, subDaoId) {
       return RESONANCE_BY_PAIR[rootDaoId + '__' + subDaoId] || null;
-    },
-    getCrisisForChapter(chapterIdx) {
-      return TIME_CRISES[Math.max(0, Math.min(TIME_CRISES.length - 1, Number(chapterIdx) || 0))];
     },
     getBreakthroughRule(manualId, nextRank) {
       return BREAKTHROUGH_RULES_BY_MANUAL[manualId]?.[nextRank] || null;

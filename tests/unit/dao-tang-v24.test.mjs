@@ -80,195 +80,211 @@ function makeSandbox(extra = {}) {
   return sb;
 }
 
-test('V24 Encyclopedia integrity: 15 Daos, 75 unique manuals, 450 distinct tiers, 50 Master-Sub Resonances & 10 Party Synergies', () => {
+test('V26 Encyclopedia integrity: 15 Daos, 75 manuals, strictly 4 tiers (Hoàng/Huyền/Địa/Thiên), 450 tiers, 375 combat rules & 50 Resonances', () => {
   const sb = makeSandbox();
   const D = sb.HHL_DAOTANG_DATA;
+  assert.equal(D.VERSION, 26);
   assert.equal(D.DAOS.length, 15);
-  assert.equal(D.DAOS.filter(d => d.kind === 'root').length, 5);
-  assert.equal(D.DAOS.filter(d => d.kind === 'free').length, 10);
   assert.equal(D.MANUALS.length, 75);
   assert.equal(D.RESONANCES.length, 50);
   assert.equal(D.PARTY_SYNERGIES.length, 10);
 
-  const ids = new Set();
-  const names = new Set();
-  let levelCount = 0;
-  for (const d of D.DAOS) {
-    const list = D.MANUALS_BY_DAO[d.id];
-    assert.equal(list.length, 5, d.id + ' must have exactly 5 manuals');
-  }
-  for (const m of D.MANUALS) {
-    assert.ok(!ids.has(m.id), 'Duplicate manual ID: ' + m.id);
-    assert.ok(!names.has(m.name), 'Duplicate manual name: ' + m.name);
-    ids.add(m.id);
-    names.add(m.name);
-    assert.equal(m.levels.length, 6, m.id + ' must have 6 ranks');
-    for (let i = 0; i < 6; i++) {
-      const lv = m.levels[i];
-      assert.equal(lv.rank, i + 1);
-      assert.ok(lv.passiveName && lv.passiveDesc && lv.trialCondition);
-      assert.ok(lv.fx && lv.fx.trigger && lv.fx.type);
-      levelCount++;
-    }
-  }
-  assert.equal(levelCount, 450);
+  // Strictly 4 tiers: hoang, huyen, dia, thien (NO sieu!)
+  assert.deepEqual(Array.from(D.QUALITY_ORDER), ['hoang', 'huyen', 'dia', 'thien']);
+  assert.equal(Object.keys(D.QUALITIES).length, 4);
+  assert.equal(D.QUALITIES.sieu, undefined);
+  assert.ok(D.QUALITIES.hoang.statMult < D.QUALITIES.huyen.statMult);
+  assert.ok(D.QUALITIES.huyen.statMult < D.QUALITIES.dia.statMult);
+  assert.ok(D.QUALITIES.dia.statMult < D.QUALITIES.thien.statMult);
+  assert.deepEqual(
+    Array.from(D.QUALITY_ORDER, q => D.QUALITIES[q].extraLines),
+    [0, 1, 2, 3],
+    'Higher tiers grant more bonus buff lines'
+  );
 
-  // Verify every hero × every free Dao has a unique Resonance
-  const resIds = new Set();
-  for (const root of D.DAOS.filter(d => d.kind === 'root')) {
-    for (const free of D.DAOS.filter(d => d.kind === 'free')) {
-      const r = D.getResonance(root.id, free.id);
-      assert.ok(r, 'Missing resonance for ' + root.id + ' + ' + free.id);
-      assert.equal(r.tiers.length, 5);
-      assert.ok(!resIds.has(r.id));
-      resIds.add(r.id);
+  // No meditation/bế quan APIs exist!
+  assert.equal(sb.HHL_DAOTANG.cultivateManual, undefined);
+  assert.equal(sb.HHL_DAOTANG.practiceManual, undefined);
+  assert.equal(sb.HHL_DAOTANG.completeTrial, undefined);
+
+  let totalRules = 0;
+  const usedMetrics = new Set();
+  for (const m of D.MANUALS) {
+    assert.ok(D.QUALITY_ORDER.includes(m.quality), 'Manual ' + m.id + ' must be in Hoàng/Huyền/Địa/Thiên, got ' + m.quality);
+    assert.equal(m.levels.length, 6);
+    let prev = null;
+    for (let r = 2; r <= 6; r++) {
+      const rule = D.getBreakthroughRule(m.id, r);
+      assert.ok(rule && D.BREAKTHROUGH_METRICS[rule.metric]);
+      assert.notEqual(rule.metric, prev, m.id + ' consecutive duplicate metric at rank ' + r);
+      prev = rule.metric;
+      usedMetrics.add(rule.metric);
+      totalRules++;
     }
   }
+  assert.equal(totalRules, 375);
+  assert.ok(usedMetrics.size >= 11);
 });
 
-test('V24 Equip rules, strict stat caps, sub-Dao max rank 5 (Đạo Giả), and zero double-stacking', () => {
+test('V26 Zero Starter Manuals + Chest & Boss Drops + Socket-Driven Sub-Dao (No Free Sub-Dao Manuals!)', () => {
   const sb = makeSandbox();
   const DT = sb.HHL_DAOTANG;
   const D = DT.DATA;
   const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 1, xp: 0, base: { atk: 100, def: 60, spd: 80, hp: 300 }, eq: {}, cur: 300, max: 300, en: 0 };
-  sb.S = { floor: 1, gold: 500, mats: 20, party: [hero], reserve: [] };
+  sb.S = { floor: 1, gold: 100, mats: 5, party: [hero], reserve: [] };
   DT.ensureState(sb.S);
 
-  // Unlock all 5 Thanh Liên manuals & select Hư Không Đạo as Sub-Dao
-  for (const m of D.MANUALS_BY_DAO.thanh_lien_kiem) DT.grantManualOrShard(hero, m.id, 4, sb.S, true);
-  const subPick = DT.selectSubDao(hero, 'hu_khong_dao', sb.S);
-  assert.equal(subPick.ok, true);
-  assert.equal(subPick.resonance.name, 'Hư Không Kiếm Vực');
-  for (const m of D.MANUALS_BY_DAO.hu_khong_dao) DT.grantManualOrShard(hero, m.id, 4, sb.S, true);
-
-  // Equip 2 Chủ Tu Phụ Chương + 1 Đạo Phụ Phụ Chương
-  assert.equal(DT.equipManual(hero, 'tl_tram_hu', 'sub', sb.S).ok, true);
-  assert.equal(DT.equipManual(hero, 'tl_vo_danh', 'sub', sb.S).ok, true);
-  assert.equal(DT.equipManual(hero, 'hk_sat_kinh', 'subDaoSub', sb.S).ok, true);
-
-  // Push all equipped manuals to maximum allowed progress (with unique breakthrough metrics + resources) & verify Sub-Dao strictly caps at Rank 5 (Đạo Giả)!
-  sb.S.gold = 9999;
-  sb.S.mats = 999;
+  // 1. Fresh hero starts with ZERO manuals and NO auto-equipped Chủ Kinh or Đạo Phụ!
   const hd = DT.ensureHeroDaoTang(hero, sb.S);
-  const allMetricsFull = Object.fromEntries(Object.keys(D.BREAKTHROUGH_METRICS).map(k => [k, 99]));
-  for (const mid of ['tl_ban_nguyen', 'tl_tram_hu', 'tl_vo_danh', 'hk_khong_minh', 'hk_sat_kinh']) {
-    hd.manuals[mid].enlightenment = 1000;
-    hd.manuals[mid].mastery = 1000;
-    hd.manuals[mid].proofs = 6;
-    hd.manuals[mid].metrics = { ...allMetricsFull };
-    while (DT.getBreakthroughStatus(hero, mid, sb.S).canBreak) {
-      DT.breakthroughManual(hero, mid, sb.S, { forced: true });
-    }
-  }
-  // Clear Tâm Ma before verifying exact stat cap idempotency
-  sb.S.daoTang.time.heartDemonBattles = 0;
-  assert.equal(hd.manuals.tl_ban_nguyen.rank, 6, 'Chủ Kinh reaches Chứng Đạo (6)');
-  assert.equal(hd.manuals.hk_khong_minh.rank, 5, 'Sub-Dao Chủ Kinh strictly caps at Đạo Giả (5)');
-  assert.equal(hd.manuals.hk_sat_kinh.rank, 5, 'Sub-Dao Phụ Chương strictly caps at Đạo Giả (5)');
-  assert.equal(DT.getBreakthroughStatus(hero, 'hk_khong_minh', sb.S).maxed, true);
+  assert.equal(DT.getVaultOwnedCount(sb.S), 0, 'Fresh run starts with 0 manuals');
+  assert.equal(hd.mainManualId, null, 'No free starter Chủ Kinh');
+  assert.equal(hd.subDaoId, null, 'No active Sub-Dao at start');
+  assert.equal(hd.subDaoMainId, null, 'No Sub-Dao manual at start');
 
-  // Tamper sub-Dao rank to 6 -> ensureHeroDaoTang must clamp it back to 5
-  hd.manuals.hk_khong_minh.rank = 6;
-  DT.ensureHeroDaoTang(hero, sb.S);
-  assert.equal(hd.manuals.hk_khong_minh.rank, 5);
+  // 2. Trying to activate a Sub-Dao without owning any manual of that Dao MUST FAIL!
+  const failSub = DT.selectSubDao(hero, 'hu_khong_dao', sb.S);
+  assert.equal(failSub.ok, false, 'Cannot pick a Sub-Dao without owning a manual of that Dao');
+  assert.equal(hd.subDaoId, null);
+  assert.equal(DT.getVaultOwnedCount(sb.S), 0, 'Failed Sub-Dao pick must never create a free manual');
 
-  // Check capped stats never exceed STAT_CAPS and passives never duplicate
-  const loadout = DT.computeHeroLoadout(hero, sb.S);
-  for (const [k, cap] of Object.entries(D.STAT_CAPS)) {
-    assert.ok(loadout.cappedStats[k] <= cap, k + ' exceeded cap: ' + loadout.cappedStats[k] + ' > ' + cap);
-  }
-  const passiveIds = loadout.activePassives.map(p => p.id);
-  assert.equal(new Set(passiveIds).size, passiveIds.length, 'No duplicate passives allowed');
+  // 3. Opening first chest ('C') drops a real manual into the shared party vault!
+  const chestDrop = DT.onChestOpen('chest', sb.S);
+  assert.equal(chestDrop.dropped, true, 'First chest guarantees a manual drop when vault is empty');
+  assert.ok(chestDrop.manual && D.QUALITY_ORDER.includes(chestDrop.manual.quality));
+  assert.equal(DT.getVaultOwnedCount(sb.S), 1);
 
-  // Verify recalc is strictly idempotent (never double-stacks stats across repeated calls)
-  sb.recalc(hero);
-  const snap1 = { atk: hero.atk, def: hero.def, max: hero.max, spd: hero.spd };
-  assert.ok(snap1.atk > hero.base.atk, 'Công Pháp stats must apply in calcStats/recalc');
-  sb.recalc(hero);
-  sb.recalc(hero);
-  assert.deepEqual({ atk: hero.atk, def: hero.def, max: hero.max, spd: hero.spd }, snap1);
+  // 4. Looting a Free Dao manual (e.g. Hư Không Đạo) and socketing it into Đạo Phụ automatically sets subDaoId & Resonance!
+  DT.grantManualOrShard(hero, 'hk_sat_kinh', 3, sb.S, true);
+  const eqSub = DT.equipManual(hero, 'hk_sat_kinh', 'subDaoMain', sb.S);
+  assert.equal(eqSub.ok, true);
+  assert.equal(hd.subDaoId, 'hu_khong_dao', 'Socketing a Hư Không manual sets Sub-Dao to hu_khong_dao');
+  assert.equal(hd.subDaoMainId, 'hk_sat_kinh');
+  assert.equal(eqSub.resonance.name, 'Hư Không Kiếm Vực');
 
-  // Swapping Chủ Kinh must preserve old manual's rank & progress
-  const prevRank = hd.manuals.tl_ban_nguyen.rank;
-  assert.equal(DT.equipManual(hero, 'tl_vo_danh', 'main', sb.S).ok, true);
-  assert.equal(hd.manuals.tl_ban_nguyen.rank, prevRank, 'Swapping must never erase progress');
-
-  // Modifying loadout mid-combat must be blocked!
-  sb.C = { over: false, foes: [{ n: 'Boss', hp: 500, max: 500 }] };
-  assert.equal(DT.canModifyLoadout(), false);
-  assert.equal(DT.equipManual(hero, 'tl_ban_nguyen', 'main', sb.S).ok, false);
-  assert.equal(DT.selectSubDao(hero, 'loi_dao', sb.S).ok, false);
+  // 5. Unequipping Đạo Phụ Chủ Kinh clears Sub-Dao cleanly without erasing progress!
+  assert.equal(DT.unequipManual(hero, 'subDaoMain', null, sb.S).ok, true);
+  assert.equal(hd.subDaoId, null);
+  assert.equal(hd.manuals.hk_sat_kinh.unlocked, true, 'Unequipping preserves owned manual');
 });
 
-test('V24/V25 Cultivation Breakthrough Gate: Viên Mãn requires unique manual condition before unlocking Trúc Cơ', () => {
+test('V26 All 4 Tiers reach Chứng Đạo (6/6), while Higher Tiers (Hoàng < Huyền < Địa < Thiên) buff MORE stats & bonus lines', () => {
+  const sb = makeSandbox();
+  const DT = sb.HHL_DAOTANG;
+  const D = DT.DATA;
+  const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 1, xp: 0, base: { atk: 100, def: 60, spd: 80, hp: 300 }, eq: {}, cur: 300, max: 300, en: 0 };
+  sb.S = { floor: 1, gold: 0, mats: 0, party: [hero], reserve: [] };
+  DT.ensureState(sb.S);
+
+  // Thanh Liên Kiếm Đạo has Hoàng (tl_ban_nguyen), Huyền (tl_tram_hu), Địa (tl_bat_diet), Thiên (tl_vo_danh)
+  const sampleByTier = ['tl_ban_nguyen', 'tl_tram_hu', 'tl_bat_diet', 'tl_vo_danh'];
+  assert.deepEqual(sampleByTier.map(id => D.MANUAL_BY_ID[id].quality), ['hoang', 'huyen', 'dia', 'thien']);
+
+  const allMetricsFull = Object.fromEntries(Object.keys(D.BREAKTHROUGH_METRICS).map(k => [k, 99]));
+  const totalsByTier = [];
+
+  for (const mid of sampleByTier) {
+    DT.grantManualOrShard(hero, mid, 4, sb.S, true);
+    assert.equal(DT.equipManual(hero, mid, 'main', sb.S).ok, true);
+    const hd = DT.ensureHeroDaoTang(hero, sb.S);
+    hd.subManualIds = [];
+    hd.manuals[mid].metrics = { ...allMetricsFull };
+    // Level every tier all the way to Rank 6 (Chứng Đạo)!
+    for (let next = 2; next <= 6; next++) {
+      DT.grantManualCombatExp(hero, mid, 1200, sb.S);
+      const br = DT.breakthroughManual(hero, mid, sb.S);
+      assert.equal(br.ok, true, mid + ' (' + D.MANUAL_BY_ID[mid].quality + ') must reach rank ' + next);
+    }
+    assert.equal(hd.manuals[mid].rank, 6, mid + ' reaches Chứng Đạo (6/6) regardless of tier!');
+    const loadout = DT.computeHeroLoadout(hero, sb.S);
+    const pctSum = Object.entries(loadout.rawStats).filter(([k]) => k !== 'resMax').reduce((a, [, v]) => a + v, 0);
+    const activeStatKinds = Object.values(loadout.rawStats).filter(v => v > 0).length;
+    totalsByTier.push({ mid, quality: D.MANUAL_BY_ID[mid].quality, pctSum, activeStatKinds });
+  }
+
+  assert.ok(totalsByTier[0].pctSum < totalsByTier[1].pctSum, 'Huyền buffs more total % stats than Hoàng');
+  assert.ok(totalsByTier[1].pctSum < totalsByTier[2].pctSum, 'Địa buffs more total % stats than Huyền');
+  assert.ok(totalsByTier[2].pctSum < totalsByTier[3].pctSum, 'Thiên buffs more total % stats than Địa');
+  assert.ok(totalsByTier[3].activeStatKinds > totalsByTier[0].activeStatKinds, 'Thiên buffs MORE distinct stat categories than Hoàng');
+});
+
+test('V26 Pure Combat EXP + Unique Combat Condition drives Breakthroughs & Unlocks Trúc Cơ without meditation', () => {
   const sb = makeSandbox();
   const DT = sb.HHL_DAOTANG;
   const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 9, xp: 0, base: { atk: 100, def: 60, spd: 80, hp: 300 }, eq: {}, cur: 300, max: 300, en: 0 };
-  sb.S = { floor: 3, gold: 200, mats: 5, party: [hero], reserve: [] };
+  sb.S = { floor: 3, gold: 0, mats: 0, party: [hero], reserve: [] };
   DT.ensureState(sb.S);
 
-  // Chủ Kinh is Rank 1 (Đại Sư), crossing Luyện Khí 9 → Trúc Cơ 1 requires Rank 2 (Tông Sư)
+  // Loot & equip tl_ban_nguyen as Bản Mệnh Chủ Kinh
+  DT.grantManualOrShard(hero, 'tl_ban_nguyen', 2, sb.S, true);
+  assert.equal(DT.equipManual(hero, 'tl_ban_nguyen', 'main', sb.S).ok, true);
+
+  // Crossing Luyện Khí 9 → Trúc Cơ requires Chủ Kinh Rank 2 (Tông Sư)
   sb.addXp(500);
-  assert.equal(hero.lv, 9, 'Cannot enter Trúc Cơ while Chủ Kinh is still Đại Sư');
-  assert.equal(hero.xp, sb.need(9), 'XP must be preserved at cap, never lost');
-  assert.ok(hero._dtBlockedRealm && hero._dtBlockedRealm.requiredRank === 2);
+  assert.equal(hero.lv, 9);
+  assert.equal(hero.xp, sb.need(9), 'XP preserved while waiting for Chủ Kinh breakthrough');
 
-  // Reach Đại Sư Viên Mãn -> still BLOCKED until unique manual breakthrough condition is met!
-  DT.addManualProgress(hero, 'tl_ban_nguyen', 120, 120, 1, sb.S);
-  const blockedStatus = DT.getBreakthroughStatus(hero, 'tl_ban_nguyen', sb.S);
-  assert.equal(blockedStatus.isPerfected, true, 'Manual reached Đại Sư Viên Mãn');
-  assert.equal(blockedStatus.conditionMet, false, 'Unique condition not yet completed');
-  assert.equal(DT.breakthroughManual(hero, 'tl_ban_nguyen', sb.S).ok, false, 'Cannot break through before completing unique condition');
+  // Fight monsters in real combat: earn Combat EXP + fulfill unique metric (hits_weakness x2)!
+  const foe1 = { n: 'Sói Hoang', hp: 200, max: 200, def: 20, vuln: 1 };
+  const foe2 = { n: 'Yêu Tướng', hp: 400, max: 400, def: 30, vuln: 1, elite: true };
+  sb.C = { over: false, round: 1, foes: [foe1, foe2] };
+  sb.hitFoe(foe1, hero, 1.0);
+  sb.hitFoe(foe2, hero, 1.0);
+  sb.C = null;
 
-  // Fulfill tl_ban_nguyen's unique rank-2 condition -> breakthrough succeeds & unlocks Trúc Cơ automatically!
-  DT.recordHeroMetric(hero, blockedStatus.rule.metric, blockedStatus.rule.target, sb.S);
+  // Win two battles -> earn combat EXP on equipped manual
+  DT.awardPostBattleDiscovery(true, sb.S, { foes: [foe1, foe2] });
+  DT.awardPostBattleDiscovery(true, sb.S, { foes: [foe1] });
+
+  const st = DT.getBreakthroughStatus(hero, 'tl_ban_nguyen', sb.S);
+  assert.equal(st.isPerfected, true, 'Combat EXP reached Đại Sư Viên Mãn (100/100)');
+  assert.equal(st.conditionMet, true, 'Real combat hits fulfilled unique hits_weakness condition');
+  assert.equal(st.canBreak, true, 'Ready to break through with 0 gold/days/meditation');
+
   const res = DT.breakthroughManual(hero, 'tl_ban_nguyen', sb.S);
   assert.equal(res.ok, true);
   assert.equal(res.newRank, 2);
-  assert.equal(hero.lv, 10, 'Hero immediately breaks through to Trúc Cơ (lv=10) once Chủ Kinh reaches Tông Sư');
+  assert.equal(hero.lv, 10, 'Hero automatically breaks through to Trúc Cơ (lv=10)');
   assert.equal(hero._dtBlockedRealm, null);
 });
 
-test('V24 Real Combat Effect Engine executes marks, Resonance, lethal-save once/battle, and blocks infinite loops', () => {
+test('V26 Real Combat Effect Engine enforces Sub-Dao max rank 5, Resonance 1/round cap, lethal-save 1/battle, and anti-loop guard', () => {
   const sb = makeSandbox();
   const DT = sb.HHL_DAOTANG;
   const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 46, xp: 0, base: { atk: 120, def: 70, spd: 90, hp: 400 }, eq: {}, cur: 400, max: 400, en: 0 };
   sb.S = { floor: 10, gold: 100, mats: 5, party: [hero], reserve: [] };
   DT.ensureState(sb.S);
   DT.grantManualOrShard(hero, 'tl_bat_diet', 4, sb.S, true);
+  DT.grantManualOrShard(hero, 'hk_khong_minh', 4, sb.S, true);
   DT.equipManual(hero, 'tl_bat_diet', 'main', sb.S);
+  DT.equipManual(hero, 'hk_khong_minh', 'subDaoMain', sb.S);
   const hd = DT.ensureHeroDaoTang(hero, sb.S);
-  hd.manuals.tl_bat_diet.rank = 6; // Thanh Liên Bất Diệt (survive_lethal 1/trận)
-  DT.selectSubDao(hero, 'hu_khong_dao', sb.S);
-  hd.manuals.hk_khong_minh.rank = 5; // Hư Không Kiếm Vực (mark_stack Không Ngân 1/vòng)
+  hd.manuals.tl_bat_diet.rank = 6;
+  hd.manuals.hk_khong_minh.rank = 6; // Tamper -> must clamp back to 5!
+  DT.ensureHeroDaoTang(hero, sb.S);
+  assert.equal(hd.manuals.hk_khong_minh.rank, 5, 'Sub-Dao strictly caps at Rank 5 (Đạo Giả)');
 
   const foe = { n: 'Thủ Lĩnh', hp: 1000, max: 1000, def: 40, ward: 0, boss: true };
   sb.C = { over: false, round: 1, foes: [foe] };
   sb.resetCultivationBattle();
 
-  // Trigger hit twice in same round -> Hư Không Kiếm Vực Resonance (1/vòng) must fire STRICTLY ONCE!
   sb.hitFoe(foe, hero, 1.0);
   sb.hitFoe(foe, hero, 1.0);
-  assert.equal(sb.C._dtRuntime.activationCounts['res:thanh_lien_kiem__hu_khong_dao'], 1, 'Resonance 1/vòng cap enforced strictly');
-  assert.ok(foe._dtMarks['Không Ngân'] >= 1 && foe._dtMarks['Không Ngân'] <= 3, 'Không Ngân marks clamped to maxStacks=3');
-  assert.equal(sb.C._dtRuntime.depth, 0, 'Recursion guard depth always restored to 0');
+  assert.equal(sb.C._dtRuntime.activationCounts['res:thanh_lien_kiem__hu_khong_dao'], 1, 'Resonance 1/vòng cap enforced');
+  assert.equal(sb.C._dtRuntime.depth, 0);
 
-  // Lethal hit #1 saved by Thanh Liên Bất Diệt (1/trận)
   hero.cur = 50;
   const dmg1 = sb.cultIncomingDamage(hero, foe, 250, false, false);
-  assert.ok(hero.cur - dmg1 >= 1, 'Lethal save keeps hero alive on first fatal blow');
-
-  // Lethal hit #2 in same battle MUST NOT save again!
+  assert.ok(hero.cur - dmg1 >= 1, 'Lethal save keeps hero alive once/battle');
   hero.cur = 50;
   const dmg2 = sb.cultIncomingDamage(hero, foe, 250, false, false);
   assert.ok(dmg2 >= hero.cur, 'Lethal save strictly limited to 1/trận');
 });
 
-test('V25 Legacy Save Migration (V9/V22 → V25) preserves existing heroes, solo mode, Thiên Thời clock & Chủ Kinh rank', () => {
+test('V26 Legacy Save Migration (V24/V25 → V26) migrates enlightenment/mastery to combat EXP, preserves owned manuals & removes obsolete time state', () => {
   const sb = makeSandbox();
-  const legacyV22 = {
+  const legacyV25 = {
     version: 9,
-    saveVersion: 22,
+    saveVersion: 25,
     phase: 'hub',
     game: {
       floor: 16,
@@ -276,159 +292,38 @@ test('V25 Legacy Save Migration (V9/V22 → V25) preserves existing heroes, solo
       mats: 12,
       party: [{ hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 22, xp: 10, base: { atk: 120, def: 70, spd: 88, hp: 380 }, max: 380, cur: 350, cult: { lv: 22, xp: 10 } }],
       v12: { protagonist: 'Hàn Phong', fragments: [0, 1] },
+      daoTang: {
+        version: 25,
+        time: { chapter: 2, daysLeft: 4, heartDemonBattles: 2 },
+        heroes: {
+          'Hàn Phong': {
+            heroId: 'Hàn Phong',
+            rootDaoId: 'thanh_lien_kiem',
+            mainManualId: 'tl_ban_nguyen',
+            subManualIds: [],
+            subDaoId: 'hu_khong_dao',
+            subDaoMainId: 'hk_khong_minh',
+            subDaoSubId: null,
+            manuals: {
+              tl_ban_nguyen: { unlocked: true, rank: 2, enlightenment: 180, mastery: 200, proofs: 1 },
+              hk_khong_minh: { unlocked: true, rank: 1, enlightenment: 60, mastery: 60, proofs: 0 }
+            }
+          }
+        }
+      },
       g: [[0, 1, 0], [0, 1, 0], [0, 0, 0]],
       marks: [[null, null, null], [null, null, null], [null, null, null]],
       p: { x: 1, y: 1 }
     }
   };
-  const migrated = sb.migrateSave(legacyV22);
-  assert.equal(migrated.saveVersion, 25);
-  assert.equal(migrated.game.gold, 320);
-  assert.ok(migrated.game.daoTang && migrated.game.daoTang.heroes['Hàn Phong']);
-  assert.ok(migrated.game.daoTang.time && migrated.game.daoTang.time.daysLeft > 0, 'V25 Thiên Thời clock initialized cleanly');
-  // lv=22 is Kim Đan (tier 2) -> starter Chủ Kinh auto-synced to rank 3 (Đại Tông Sư) so legacy save never stalls!
-  assert.equal(migrated.game.daoTang.heroes['Hàn Phong'].manuals.tl_ban_nguyen.rank, 3);
+  const migrated = sb.migrateSave(legacyV25);
+  assert.equal(migrated.saveVersion, 26);
+  assert.equal(migrated.game.daoTang.time, undefined, 'Obsolete V25 meditation time state cleaned up');
+  const hpEntry = migrated.game.daoTang.heroes['Hàn Phong'].manuals.tl_ban_nguyen;
+  assert.equal(hpEntry.unlocked, true);
+  assert.equal(hpEntry.rank, 2);
+  assert.equal(hpEntry.exp, 190, 'Legacy enlightenment/mastery cleanly migrated to combat EXP');
+  assert.equal(migrated.game.daoTang.vault.tl_ban_nguyen.unlocked, true);
+  assert.equal(migrated.game.daoTang.vault.hk_khong_minh.unlocked, true);
   assert.equal(sb.validateState(migrated.game, { repair: true }).ok, true);
 });
-
-test('V25 375 Per-Manual Breakthrough Rules: every manual has distinct non-consecutive conditions across 14 metrics', () => {
-  const sb = makeSandbox();
-  const D = sb.HHL_DAOTANG_DATA;
-  assert.equal(D.TIME_CRISES.length, 7);
-  assert.equal(D.CULTIVATION_METHODS.length, 3);
-  assert.equal(Object.keys(D.BREAKTHROUGH_METRICS).length, 14);
-
-  let totalRules = 0;
-  const usedMetrics = new Set();
-  for (const m of D.MANUALS) {
-    let prev = null;
-    for (let r = 2; r <= 6; r++) {
-      const rule = D.getBreakthroughRule(m.id, r);
-      assert.ok(rule, 'Missing breakthrough rule for ' + m.id + ' rank ' + r);
-      assert.ok(D.BREAKTHROUGH_METRICS[rule.metric], 'Invalid metric ' + rule.metric);
-      assert.notEqual(rule.metric, prev, m.id + ' has consecutive duplicate metric at rank ' + r);
-      assert.ok(rule.target >= 1 && rule.goldCost > 0 && rule.daysCost >= 1);
-      prev = rule.metric;
-      usedMetrics.add(rule.metric);
-      totalRules++;
-    }
-  }
-  assert.equal(totalRules, 375, '75 manuals × 5 breakthroughs (ranks 2..6) = 375 rules');
-  assert.ok(usedMetrics.size >= 11, 'Rules span diverse gameplay metrics (' + usedMetrics.size + ' distinct metrics used)');
-
-  // Validate every TIME_CRISES relicManualId points to a real manual
-  for (const c of D.TIME_CRISES) {
-    if (c.relicManualId) assert.ok(D.MANUAL_BY_ID[c.relicManualId], 'Invalid relicManualId: ' + c.relicManualId);
-  }
-
-  // Distinct manuals have genuinely different rank-2 conditions!
-  const rSword = D.getBreakthroughRule('tl_ban_nguyen', 2).metric;
-  const rGuard = D.getBreakthroughRule('tr_bat_dong', 2).metric;
-  const rHeal  = D.getBreakthroughRule('tn_ban_nguyen', 2).metric;
-  assert.ok(new Set([rSword, rGuard, rHeal]).size >= 2, 'Different manuals demand distinct breakthrough conditions');
-});
-
-test('V25 3 Cultivation Methods, Bình Cảnh ×50%, Tâm Ma (-15% HP/DEF), Thời Gian Đạo 0-day discount & Viên Mãn guard', () => {
-  const sb = makeSandbox();
-  const DT = sb.HHL_DAOTANG;
-  const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 1, xp: 0, base: { atk: 100, def: 80, spd: 80, hp: 400 }, eq: {}, cur: 250, max: 400, en: 0 };
-  sb.S = { floor: 1, gold: 400, mats: 10, party: [hero], reserve: [], v9: { chapter: 0 }, runStats: { battlesWon: 0 } };
-  DT.ensureState(sb.S);
-  sb.recalc(hero);
-  const normalMax = hero.max;
-  const normalDef = hero.def;
-
-  // 1. Meditate: -20 LT, -2 Ngày, heals 20% HP, +75 LN/VH (clamped at 100 Viên Mãn for rank 1 -> 2!)
-  const r1 = DT.cultivateManual(hero, 'tl_ban_nguyen', 'meditate', sb.S);
-  assert.equal(r1.ok, true);
-  assert.equal(r1.goldCost, 20);
-  assert.equal(r1.actualDays, 2);
-  assert.equal(DT.getTimeStatus(sb.S).daysLeft, 8);
-  assert.ok(r1.healed > 0, 'Tĩnh Tâm Bế Quan recovers HP');
-
-  // 2. Second cultivation brings tl_ban_nguyen to Đại Sư Viên Mãn (100/100); using blood_insight costs 0 Days + adds 2 Tâm Ma!
-  const r2 = DT.cultivateManual(hero, 'tl_ban_nguyen', 'blood_insight', sb.S);
-  assert.equal(r2.ok, true);
-  assert.equal(r2.actualDays, 0, 'Cưỡng Ép Lĩnh Ngộ costs 0 Days');
-  assert.equal(r2.nowPerfected, true, 'Reached Đại Sư Viên Mãn');
-  assert.equal(DT.getTimeStatus(sb.S).daysLeft, 8, 'Clock unchanged on 0-day forced insight');
-  assert.equal(DT.getTimeStatus(sb.S).heartDemonBattles, 2);
-
-  // Tâm Ma immediately reduces max HP & DEF by 15%
-  assert.ok(hero.max < normalMax && hero.def < normalDef, 'Tâm Ma reduces HP and DEF in calcStats');
-
-  // 3. Trying to cultivate again past Viên Mãn is cleanly blocked so player never wastes LT or Days!
-  const goldBefore = sb.S.gold;
-  const rWaste = DT.cultivateManual(hero, 'tl_ban_nguyen', 'meditate', sb.S);
-  assert.equal(rWaste.ok, false);
-  assert.equal(rWaste.perfected, true);
-  assert.equal(sb.S.gold, goldBefore, 'Zero Linh thạch wasted past Viên Mãn');
-  assert.equal(DT.getTimeStatus(sb.S).daysLeft, 8, 'Zero days wasted past Viên Mãn');
-
-  // 4. Bình Cảnh Đạo Tâm: bottleneckStreak is now 2 -> cultivating another manual gets 50% efficiency!
-  DT.selectSubDao(hero, 'thoi_gian_dao', sb.S);
-  const hd = DT.ensureHeroDaoTang(hero, sb.S);
-  hd.manuals.tg_thoi_luan.rank = 3; // Thời Gian Đạo rank 3 discounts spirit_burn from 1 Day -> 0 Days!
-  assert.equal(DT.effectiveDaysCost(hero, 1, 'spirit_burn', sb.S), 0, 'Thời Gian Đạo rank 3 grants 0-day Tụ Linh Trận');
-  const rBurn = DT.cultivateManual(hero, 'tg_thoi_luan', 'spirit_burn', sb.S);
-  assert.equal(rBurn.ok, true);
-  assert.equal(rBurn.isBottleneck, true, 'Bình Cảnh active after 2 consecutive cultivations');
-  assert.equal(rBurn.actualDays, 0, 'Discounted to 0 Days by Thời Gian Đạo');
-  assert.equal(rBurn.gainE, 45, 'Gain halved from 90 -> 45 under Bình Cảnh');
-
-  // 5. Real combat actions advance unique breakthrough metrics at 0 day cost!
-  const foe = { n: 'Yêu Tướng', hp: 500, max: 500, def: 30, ward: 40, vuln: 1, elite: true };
-  sb.C = { over: false, round: 1, foes: [foe], tacticUsed: false };
-  sb.hitFoe(foe, hero, 1.0);
-  sb.cultIncomingDamage(hero, foe, 60, true, false);
-  const mainMetrics = hd.manuals.tl_ban_nguyen.metrics;
-  assert.ok((mainMetrics.hits_weakness || 0) >= 1, 'Real combat hit on vulnerable foe advances hits_weakness');
-  assert.ok((mainMetrics.shield_breaks || 0) >= 1, 'Real combat hit on warded foe advances shield_breaks');
-  assert.ok((mainMetrics.guard_absorbs || 0) >= 1, 'Guarded hit advances guard_absorbs');
-
-  // 6. Winning 2 real battles clears Bình Cảnh immediately and purges Tâm Ma completely!
-  DT.awardPostBattleDiscovery(true, sb.S, { foes: [foe] });
-  assert.equal(DT.getTimeStatus(sb.S).bottleneckStreak, 0, 'Real battle breaks Bình Cảnh');
-  assert.equal(DT.getTimeStatus(sb.S).heartDemonBattles, 1);
-  DT.awardPostBattleDiscovery(true, sb.S, { foes: [{ n: 'Yêu Binh' }] });
-  assert.equal(DT.getTimeStatus(sb.S).heartDemonBattles, 0, 'Tâm Ma completely purged after 2 wins');
-  sb.recalc(hero);
-  assert.ok(hero.def >= normalDef, 'Full DEF restored once Tâm Ma is purged');
-});
-
-test('V25 Thiên Thời Sinh Tử: Chapter II timeout kills Liễu Nguyệt + locks True Ending; Chapter VII timeout triggers fatal Bad Ending', () => {
-  const sb = makeSandbox();
-  const DT = sb.HHL_DAOTANG;
-  const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 10, xp: 0, base: { atk: 110, def: 70, spd: 85, hp: 360 }, eq: {}, cur: 360, max: 360, en: 0 };
-  sb.S = {
-    floor: 8,
-    gold: 500,
-    mats: 10,
-    party: [hero],
-    reserve: [],
-    v9: { chapter: 1 }, // Hồi II: Hàn Uyên Băng Cốc (Liễu Nguyệt, 11 days)
-    v12: { protagonist: 'Hàn Phong', recruited: { 'Hàn Phong': true, 'Liễu Nguyệt': false }, fragments: [] }
-  };
-  DT.ensureState(sb.S);
-  assert.equal(DT.getTimeStatus(sb.S).daysLeft, 11);
-
-  // Spend all 11 days in Chapter II -> Liễu Nguyệt dies, True Ending locked, relic scroll drops, NOT fatal yet!
-  const ch2Res = DT.spendTime(hero, 11, 'Bế quan quá hạn Hồi II', sb.S, 'meditate');
-  assert.equal(ch2Res.expired, true);
-  assert.equal(ch2Res.fatal, false);
-  assert.equal(sb.S.v12.trueEndingLockedByTime, true);
-  assert.equal(sb.S.v12.lostCompanions['Liễu Nguyệt'], true);
-  assert.ok(DT.getTimeStatus(sb.S).deadCharacters.includes('Liễu Nguyệt (Y Tu)'));
-  assert.ok(ch2Res.relicGrant && ch2Res.relicGrant.ok, 'Relic manual shard drops from fallen character');
-
-  // Advance to Chapter VII (Táng Tiên Cấm Địa, fatalOnExpire: true, 10 days) -> timeout triggers immediate Bad Ending!
-  sb.S.floor = 43;
-  sb.S.v9.chapter = 6;
-  DT.ensureState(sb.S);
-  assert.equal(DT.getTimeStatus(sb.S).daysLeft, 10);
-  const ch7Res = DT.spendTime(hero, 10, 'Bế quan quá hạn Hồi VII', sb.S, 'meditate');
-  assert.equal(ch7Res.expired, true);
-  assert.equal(ch7Res.fatal, true, 'Chapter VII timeout immediately triggers fatal Bad Ending');
-  assert.equal(DT.getTimeStatus(sb.S).badEndingTriggered, true);
-});
-

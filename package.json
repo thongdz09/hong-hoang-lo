@@ -1,9 +1,9 @@
 {
   "name": "hong-hoang-lo",
-  "version": "25.0.0",
+  "version": "26.0.0",
   "private": true,
   "type": "module",
-  "description": "Hồng Hoang Lộ · Thiên Danh Biến — Roguelike Tu Tiên 6 Đại Cảnh Giới, Đạo Tạng 75 Công Pháp, Thiên Thời Sinh Tử & Visual Novel",
+  "description": "Hồng Hoang Lộ · Thiên Danh Biến — Roguelike Tu Tiên 6 Đại Cảnh Giới, Đạo Tạng 4 Bậc (Nhặt Rương/Quái · Chiến Đấu Tăng Cấp) & Visual Novel",
   "scripts": {
     "dev": "vite --port 8770",
     "build": "vite build",

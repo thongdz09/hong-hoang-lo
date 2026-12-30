@@ -135,7 +135,7 @@ test('Legacy V9, V16, V21 (14-realm) saves migrate safely to V22 & auto-backup r
     }
   };
   const mig = sb.migrateSave(v21Old14Realm);
-  assert.equal(mig.saveVersion, 25);
+  assert.equal(mig.saveVersion, 26);
   assert.ok(mig.game.party[0].cult.lv <= 54 && mig.game.party[0].cult.lv >= 45, 'Old tier-13 cult lv scales into Đăng Thiên');
   assert.ok(mig.game.party[1].cult.lv <= 54 && mig.game.party[1].cult.lv >= 20, 'Old mid-tier cult lv scales into 6-realm bounds');
 
@@ -153,7 +153,7 @@ test('Legacy V9, V16, V21 (14-realm) saves migrate safely to V22 & auto-backup r
   assert.equal(safe.game.party[0]._swordBatchHits, undefined);
 });
 
-test('Save Code HHL25 checksum round-trip (backward-compatible with HHL24/HHL22) & Hồi Ức Memories work cleanly', () => {
+test('Save Code HHL26 checksum round-trip (backward-compatible with HHL25/HHL24/HHL22) & Hồi Ức Memories work cleanly', () => {
   const sb = loadScriptInSandbox(
     ['hhl-config.js', 'hhl-hooks.js', 'src/data/story-registry.js', 'hhl-platform-v22.js', 'hhl-ux-v22.js', 'hhl-memories-v23.js'],
     { addEventListener: () => {}, removeEventListener: () => {} }
@@ -171,11 +171,12 @@ test('Save Code HHL25 checksum round-trip (backward-compatible with HHL24/HHL22)
   };
   sb.localStorage.setItem('hong-hoang-lo-v9-save', JSON.stringify(sampleSave));
   const code = sb.HHL_UX_V22.encodeSaveCode();
-  assert.ok(code.startsWith('HHL25.'), 'Save Code should start with HHL25.');
+  assert.ok(code.startsWith('HHL26.'), 'Save Code should start with HHL26.');
   assert.equal(sb.HHL_UX_V22.decodeSaveCode(code).ok, true);
-  // Legacy HHL24. and HHL22. Save Codes remain backward compatible
-  assert.equal(sb.HHL_UX_V22.decodeSaveCode(code.replace(/^HHL25\./, 'HHL24.')).ok, true);
-  assert.equal(sb.HHL_UX_V22.decodeSaveCode(code.replace(/^HHL25\./, 'HHL22.')).ok, true);
+  // Legacy HHL25./HHL24./HHL22. Save Codes remain backward compatible
+  assert.equal(sb.HHL_UX_V22.decodeSaveCode(code.replace(/^HHL26\./, 'HHL25.')).ok, true);
+  assert.equal(sb.HHL_UX_V22.decodeSaveCode(code.replace(/^HHL26\./, 'HHL24.')).ok, true);
+  assert.equal(sb.HHL_UX_V22.decodeSaveCode(code.replace(/^HHL26\./, 'HHL22.')).ok, true);
   // Corrupted checksum must fail safely
   assert.equal(sb.HHL_UX_V22.decodeSaveCode(code.slice(0, -2) + 'XX').ok, false);
 

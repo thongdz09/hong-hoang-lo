@@ -895,22 +895,14 @@ body.game-started:has(#battle[hidden]) #party .card .st {
     grid-row: 3;
     order: 0 !important;
   }
-  body.v9-active.game-started:has(#battle[hidden]) .wrap > #dt25-clock-hud {
-    grid-column: 1 / 13 !important;
-    grid-row: 4 !important;
-    order: 0 !important;
-    margin: 0 !important;
-    width: 100%;
-    box-sizing: border-box;
-  }
   body.v9-active.game-started:has(#battle[hidden]) .wrap > #party {
     grid-column: 1 / 13;
-    grid-row: 5;
+    grid-row: 4;
     order: 0 !important;
   }
   body.v9-active.game-started:has(#battle[hidden]) .wrap > #map-area:not([hidden]) {
     grid-column: 1 / 13;
-    grid-row: 6;
+    grid-row: 5;
     order: 0 !important;
     display: grid !important;
     grid-template-columns: minmax(450px, 505px) minmax(0, 1fr) !important;

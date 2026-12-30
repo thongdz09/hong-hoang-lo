@@ -1,10 +1,10 @@
 /* ============================================================================
- * Hồng Hoang Lộ · V24 — Giao Diện Đạo Tạng (dao-tang-ui-v24.js)
- *   4 khu vực chuyên biệt:
- *     1. Tổng Quan Đạo (Chủ Tu · Phụ Tu · Trần Chỉ Số · Tất Cả Nội Tại Hoạt Động)
- *     2. Thư Viện 15 Đạo (75 Công Pháp · Lọc Đạo/Phẩm · Tàng Kinh Bí Các)
- *     3. Chi Tiết Công Pháp & Đột Phá (6 Cấp · 3 Thanh Tiến Trình · So Sánh Trước/Sau · Thí Luyện)
- *     4. Đạo Cộng Minh & Lịch Sử (50 Tổ Hợp Chủ–Phụ · 10 Cộng Hưởng Đội · Lịch Sử Lĩnh Ngộ)
+ * Hồng Hoang Lộ · V26 — Giao Diện Đạo Tạng (dao-tang-ui-v24.js)
+ *   • Không còn bất kỳ nút "Bấm để Tu Luyện / Bế Quan" nào!
+ *   • 4 Bậc Công Pháp: Hoàng · Huyền · Địa · Thiên (bậc nào cũng lên được Chứng Đạo 6/6,
+ *     nhưng bậc cao hơn buff nhiều dòng chỉ số & cường độ nội tại hơn).
+ *   • Đạo Phụ gắn trực tiếp từ Bí Tịch Đạo Tự Do đã nhặt được (Rương / Quái / Boss / Bí Các).
+ *   • Lên cấp công pháp hoàn toàn bằng Kinh Nghiệm Chiến Đấu + Điều Kiện Thực Chiến Đặc Hữu.
  * ============================================================================ */
 (function (global) {
   'use strict';
@@ -36,7 +36,8 @@
     for (const [k, v] of Object.entries(stats || {})) {
       if (!v) continue;
       const suffix = k === 'resMax' ? '' : '%';
-      parts.push((STAT_LABELS[k] || k) + ' +' + v + suffix);
+      const num = Math.round(v * 10) / 10;
+      parts.push((STAT_LABELS[k] || k) + ' +' + num + suffix);
     }
     return parts.join(' · ') || 'Cơ chế đặc thù';
   }
@@ -44,11 +45,11 @@
   let uiState = {
     heroId: null,
     tab: 'overview',      // overview | library | detail | resonance
-    libFilter: 'hero',    // hero | root | free | all | owned | shop
+    libFilter: 'owned',   // owned | hero | root | free | all | shop
     daoFilter: 'all',
+    qualityFilter: 'all', // all | hoang | huyen | dia | thien
     selectedManualId: null,
-    feedback: null,       // { text, warn }
-    trialManualId: null
+    feedback: null
   };
 
   function currentHeroes() {
@@ -69,92 +70,18 @@
     uiState.feedback = text ? { text, warn: !!warn } : null;
   }
 
-  function openTrialChallenge(hero, manualId) {
-    const DT = global.HHL_DAOTANG;
-    const DATA = DT.DATA;
-    const m = DATA.MANUAL_BY_ID[manualId];
-    const hd = DT.ensureHeroDaoTang(hero, S);
-    const entry = hd?.manuals?.[manualId];
-    if (!m || !entry || !entry.unlocked) return;
-    const nextRank = Math.min(DT.maxRankForManual(hero, manualId, S), entry.rank + 1);
-    const req = DATA.getRankInfo(nextRank);
-    const nextLv = m.levels[nextRank - 1];
-    const rule = DATA.getBreakthroughRule(manualId, nextRank);
-    const dao = DATA.DAO_BY_ID[m.daoId];
-    const trialDays = DT.effectiveDaysCost(hero, 1, 'trial', S);
-    const tStatus = DT.getTimeStatus(S);
-    const willExpire = trialDays > 0 && tStatus && tStatus.daysLeft > 0 && tStatus.daysLeft <= trialDays;
-
-    document.getElementById('dt24-trial-modal')?.remove();
-    const wrap = document.createElement('div');
-    wrap.id = 'dt24-trial-modal';
-    wrap.className = 'dt24-trial-backdrop';
-    wrap.innerHTML =
-      '<div class="dt24-trial-card">' +
-        '<div class="dt24-manual-meta"><span>⚔ HUYỄN CẢNH THÍ LUYỆN · ' + esc(dao.name) + '</span><span>Mốc ' + nextRank + '/6 · ' + esc(req.name) + '</span></div>' +
-        '<h3>' + esc(m.name) + ' — ' + esc(nextLv.passiveName) + '</h3>' +
-        '<p style="font-size:12.5px;line-height:1.55;color:#dfd4be;margin:6px 0">Điều kiện đặc hữu: <b>' + esc(rule ? (rule.metricIcon + ' ' + rule.conditionTitle) : nextLv.trialCondition) + '</b>.<br>' +
-        'Chi phí Huyễn Cảnh: <b>20 Linh thạch</b> · <b>' + (trialDays > 0 ? ('-' + trialDays + ' Ngày') : '0 Ngày (Thời Gian Đạo)') + '</b> → Tiến độ <b>+2</b>' +
-        (willExpire ? '<br><span style="color:#ff9c86;font-weight:700">⚠ CẢNH BÁO: Dùng Huyễn Cảnh lúc này sẽ cạn đồng hồ Thiên Thời Hồi hiện tại!</span>' : '') + '</p>' +
-        '<p style="font-size:12px;color:#a9cbbd;margin:8px 0 0">Trong huyễn cảnh Thí Luyện, đối thủ đang dồn sát khí chuẩn bị phá thế. Ngươi chọn phương thức vận hành nào để thực chứng bộ công pháp này?</p>' +
-        '<div class="dt24-trial-choices">' +
-          '<button type="button" class="dt24-trial-choice" data-trial-opt="correct">✦ Thuận theo nguyên lý ' + esc(nextLv.passiveName) + ' · thực chứng ' + esc(rule ? rule.metricLabel : dao.resource) + ' (' + esc(nextLv.fx.cap || '1/vòng') + ').</button>' +
-          '<button type="button" class="dt24-trial-choice" data-trial-opt="solid">◆ Giữ vững căn cơ ' + esc(m.role) + ', nắm bắt nhịp trận để tích lũy ' + esc(dao.resource) + ' trước khi phản chế.</button>' +
-          '<button type="button" class="dt24-trial-choice" data-trial-opt="cancel">✕ Tạm rút khỏi Huyễn Cảnh (không tốn ngày)</button>' +
-        '</div>' +
-      '</div>';
-
-    wrap.querySelectorAll('[data-trial-opt]').forEach(btn => {
-      btn.onclick = () => {
-        const opt = btn.dataset.trialOpt;
-        wrap.remove();
-        if (opt === 'cancel') return;
-        const r = DT.completeTrial(hero, manualId, true, S);
-        if (r.ok) {
-          const metricTxt = rule ? (' · ' + rule.metricIcon + ' ' + r.metricCurrent + '/' + r.metricTarget) : '';
-          setFeedback('⚔ Hoàn tất Huyễn Cảnh ' + m.name + ' (-' + r.goldCost + ' LT · -' + r.actualDays + ' Ngày): +' + r.gainE + ' LN, +' + r.gainM + ' VH' + metricTxt + '.', false);
-        } else {
-          setFeedback(r.reason || 'Không thể hoàn tất Thí Luyện.', true);
-        }
-        renderModal();
-        refreshClockHud();
-      };
-    });
-    document.body.appendChild(wrap);
-  }
-
-  function renderTimelineCard(DT) {
-    const DATA = DT.DATA;
-    const t = DT.getTimeStatus(S);
-    if (!t) return '';
-    const cells = DATA.TIME_CRISES.map(c => {
-      const outcome = t.chapterOutcomes[c.chapter];
-      const isCur = c.chapter === t.chapter;
-      let cls = '';
-      let badge = '🔒 Giới hạn ' + c.maxDays + ' Ngày';
-      if (outcome === 'expired') {
-        cls = ' expired';
-        badge = '☠ Đã tử nạn / Lỡ hẹn';
-      } else if (outcome === 'saved') {
-        cls = ' saved';
-        badge = '✓ Đã cứu trọn';
-      } else if (outcome === 'delayed') {
-        cls = ' current';
-        badge = '⚠ Kịp giờ (trễ nhẹ)';
-      } else if (isCur) {
-        cls = ' current';
-        badge = '⏳ Còn ' + t.daysLeft + '/' + c.maxDays + ' Ngày';
-      }
-      return '<div class="dt25-ch-item' + cls + '">' +
-        '<div style="font-weight:700;color:#f8e2b2">' + esc(c.roman) + ' · ' + esc(c.place) + '</div>' +
-        '<div style="color:#d6e3dc;margin:2px 0">' + esc(c.keyCharacter) + '</div>' +
-        '<div style="font-weight:700;color:' + (outcome === 'expired' ? '#ff9c88' : outcome === 'saved' ? '#9cf4c6' : '#ffe099') + '">' + esc(badge) + '</div>' +
+  function renderQualityGuideCard(DATA) {
+    const cards = DATA.QUALITY_ORDER.map(qid => {
+      const q = DATA.QUALITIES[qid];
+      return '<div class="dt24-stat-cell" style="border-color:' + q.color + '55">' +
+        '<div class="dt24-stat-row"><b style="color:' + q.color + '">◆ ' + esc(q.badge) + '</b><span>×' + q.statMult.toFixed(2) + ' chỉ số</span></div>' +
+        '<div class="dt24-slot-sub" style="margin-top:3px">Nội tại ×' + q.fxMult.toFixed(2) + ' · <b>+' + q.extraLines + ' dòng buff phụ</b> · Lên trọn <b>Chứng Đạo (6/6)</b>.</div>' +
       '</div>';
     }).join('');
     return '<section class="dt24-card" style="margin-bottom:12px">' +
-      '<div class="dt24-card-head"><h3>⏳ Thiên Thời Sinh Tử · Lịch Biến Cố 7 Hồi</h3><span class="dt24-tag">Tổng đã bế quan: ' + t.totalDaysSpent + ' Ngày · Tổn thất: ' + t.deadCharacters.length + '/3</span></div>' +
-      '<div class="dt24-slot-sub">Bế quan tu luyện tốn <b>Linh thạch + Ngày</b>. Lố hạn ở Hồi I–VI khiến nhân vật trọng yếu tử nạn & khóa Kết Cục Tốt; lố hạn ở <b>Hồi VII</b> hoặc mất <b>3 nhân vật</b> sẽ rơi ngay vào <b>Kết Cục Xấu</b>! Chiến đấu thực chiến không tốn ngày và giúp phá giải Bình Cảnh / Tâm Ma.</div>' +
-      '<div class="dt25-timeline">' + cells + '</div>' +
+      '<div class="dt24-card-head"><h3>📦 4 Bậc Công Pháp (Hoàng · Huyền · Địa · Thiên)</h3><span class="dt24-tag">Rơi từ Rương (C) · Bảo Khố · Quái · Thủ Lĩnh</span></div>' +
+      '<div class="dt24-slot-sub" style="margin-bottom:8px">Công pháp <b>không có sẵn từ đầu</b> — hãy đi mở Rương kho báu, hạ Quái vật / Boss để nhặt bí tịch rồi lắp vào nhân vật. Mọi bậc đều có thể <b>chiến đấu tăng kinh nghiệm lên Chứng Đạo (6/6)</b>, riêng bậc cao hơn buff thêm nhiều dòng chỉ số & cường độ nội tại hơn!</div>' +
+      '<div class="dt24-stat-grid">' + cards + '</div>' +
     '</section>';
   }
 
@@ -162,79 +89,114 @@
     const DATA = DT.DATA;
     const rootDao = DATA.DAO_BY_ID[hd.rootDaoId];
     const subDao = hd.subDaoId ? DATA.DAO_BY_ID[hd.subDaoId] : null;
-    const mainM = DATA.MANUAL_BY_ID[hd.mainManualId];
-    const mainEntry = hd.manuals[hd.mainManualId];
+    const mainM = hd.mainManualId ? DATA.MANUAL_BY_ID[hd.mainManualId] : null;
+    const mainEntry = hd.mainManualId ? hd.manuals[hd.mainManualId] : null;
     const subMainM = hd.subDaoMainId ? DATA.MANUAL_BY_ID[hd.subDaoMainId] : null;
     const subMainEntry = hd.subDaoMainId ? hd.manuals[hd.subDaoMainId] : null;
     const locked = !DT.canModifyLoadout();
     const tier = Math.max(0, Math.min(5, Math.floor(((hero.lv || 1) - 1) / 9)));
     const nextTier = Math.min(5, tier + 1);
     const gateCheck = DT.canBreakthroughRealm(hero, nextTier, S);
-    const freeDaos = DATA.DAOS.filter(d => d.kind === 'free');
     const actCounts = DT.getCombatActivationCounts();
 
+    const ownedRootManuals = (DATA.MANUALS_BY_DAO[hd.rootDaoId] || []).filter(m => hd.manuals[m.id]?.unlocked);
+    const ownedFreeManuals = DATA.MANUALS.filter(m => DATA.DAO_BY_ID[m.daoId]?.kind === 'free' && hd.manuals[m.id]?.unlocked);
+
     const blockedHtml = hero._dtBlockedRealm
-      ? '<div class="dt24-alert"><div><b>⚠ CỔNG ĐỘT PHÁ TU VI:</b> ' + esc(hero.n) + ' đã viên mãn cảnh giới hiện tại! Cần nâng <b>' + esc(hero._dtBlockedRealm.mainManualName) + '</b> lên cấp <b>' + esc(hero._dtBlockedRealm.requiredRankName) + '</b> để đột phá <b>' + esc(hero._dtBlockedRealm.nextRealm) + '</b> (XP đã được giữ nguyên).</div><button type="button" class="dt24-btn primary" data-open-detail="' + esc(hd.mainManualId) + '">✦ Đột phá Chủ Kinh ngay</button></div>'
+      ? '<div class="dt24-alert"><div><b>⚠ CỔNG ĐỘT PHÁ TU VI:</b> ' + esc(hero.n) + ' đã viên mãn cảnh giới hiện tại! Chiến đấu nâng <b>' + esc(hero._dtBlockedRealm.mainManualName) + '</b> lên cấp <b>' + esc(hero._dtBlockedRealm.requiredRankName) + '</b> để đột phá <b>' + esc(hero._dtBlockedRealm.nextRealm) + '</b> (XP được giữ nguyên).</div><button type="button" class="dt24-btn primary" data-open-detail="' + esc(hd.mainManualId) + '">📖 Xem điều kiện đột phá</button></div>'
       : '';
 
-    // Chủ Tu Card
+    // Chủ Tu Card (requires looting a Root Dao manual!)
+    const rootPickerHtml = ownedRootManuals.length
+      ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">' +
+          '<select id="dt26-root-select" class="dt24-select" ' + (locked ? 'disabled' : '') + '>' +
+            ownedRootManuals.map(m => {
+              const q = DATA.QUALITIES[m.quality];
+              const rk = hd.manuals[m.id]?.rank || 1;
+              return '<option value="' + esc(m.id) + '"' + (hd.mainManualId === m.id ? ' selected' : '') + '>[' + esc(q.name) + '] ' + esc(m.name) + ' (Cấp ' + rk + '/6)</option>';
+            }).join('') +
+          '</select>' +
+          '<button type="button" id="dt26-apply-root" class="dt24-btn primary" ' + (locked ? 'disabled' : '') + '>Lắp làm Chủ Kinh</button>' +
+        '</div>'
+      : '';
+
     const subSlotsHtml = [0, 1].map(idx => {
       const sid = hd.subManualIds[idx];
       const sm = sid ? DATA.MANUAL_BY_ID[sid] : null;
       const se = sid ? hd.manuals[sid] : null;
+      const sq = sm ? DATA.QUALITIES[sm.quality] : null;
       return '<div class="dt24-slot-box">' +
-        '<div class="dt24-slot-top"><span>Phụ Chương ' + (idx + 1) + ' · 35% chỉ số · Nội tại mốc 2/4/6</span>' + (sm ? ('<span>Cấp ' + se.rank + '/6</span>') : '') + '</div>' +
+        '<div class="dt24-slot-top"><span>Phụ Chương ' + (idx + 1) + ' · 35% chỉ số · Nội tại mốc 2/4/6</span>' + (sm ? ('<span style="color:' + sq.color + '">[' + esc(sq.name) + '] Cấp ' + se.rank + '/6</span>') : '') + '</div>' +
         (sm
           ? '<div class="dt24-slot-name">' + esc(sm.name) + '</div><div class="dt24-actions"><button type="button" class="dt24-btn" data-open-detail="' + esc(sm.id) + '">Chi tiết</button><button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-equip-sub="' + esc(sm.id) + '">Tháo</button></div>'
-          : '<div class="dt24-slot-sub">Trống — Chọn thêm công pháp thuộc ' + esc(rootDao.name) + ' ở Thư Viện.</div>') +
+          : '<div class="dt24-slot-sub">Trống — Nhặt thêm bí tịch thuộc <b>' + esc(rootDao.name) + '</b> trong Rương / Quái rồi lắp ở Kho Bí Tịch.</div>') +
       '</div>';
     }).join('');
 
+    const mainQ = mainM ? DATA.QUALITIES[mainM.quality] : null;
     const rootCard =
       '<section class="dt24-card">' +
         '<div class="dt24-card-head"><h3>' + esc(rootDao.sigil) + ' Chủ Tu · ' + esc(rootDao.name) + '</h3><span class="dt24-tag">Đạo Căn Nguyên · Tối đa Chứng Đạo (6/6)</span></div>' +
-        '<div class="dt24-slot-sub">' + esc(rootDao.summary) + ' · Tài nguyên: <b>' + esc(rootDao.resource) + '</b></div>' +
+        '<div class="dt24-slot-sub">' + esc(rootDao.summary) + ' · Đã nhặt: <b>' + ownedRootManuals.length + '/5</b> bộ.</div>' +
+        rootPickerHtml +
         '<div class="dt24-slot-box primary-slot">' +
-          '<div class="dt24-slot-top"><span>Bản Mệnh Chủ Kinh · 100% chỉ số & toàn bộ nội tại</span><span>Cấp ' + (mainEntry?.rank || 1) + '/6 · ' + esc(DATA.getRankInfo(mainEntry?.rank || 1).name) + '</span></div>' +
-          '<div class="dt24-slot-name">' + esc(mainM?.name || '—') + '</div>' +
-          '<div class="dt24-slot-sub">Đồng bộ Tu Vi: Cảnh giới kế tiếp (' + esc(gateCheck.nextRealmName) + ') yêu cầu Chủ Kinh đạt <b>' + esc(gateCheck.requiredRankName) + ' (' + gateCheck.requiredRank + '/6)</b> · Hiện tại: <b>' + gateCheck.currentRank + '/6</b>.</div>' +
-          '<div class="dt24-actions"><button type="button" class="dt24-btn primary" data-open-detail="' + esc(hd.mainManualId) + '">📖 Tu luyện & Đột phá Chủ Kinh</button></div>' +
+          '<div class="dt24-slot-top"><span>Bản Mệnh Chủ Kinh · 100% chỉ số & toàn bộ nội tại</span>' + (mainM ? ('<span style="color:' + mainQ.color + '">[' + esc(mainQ.badge) + '] Cấp ' + (mainEntry?.rank || 1) + '/6 · ' + esc(DATA.getRankInfo(mainEntry?.rank || 1).name) + '</span>') : '<span>Chưa trang bị</span>') + '</div>' +
+          (mainM
+            ? '<div class="dt24-slot-name">' + esc(mainM.name) + '</div>' +
+              '<div class="dt24-slot-sub">Kinh nghiệm chiến đấu: <b>' + (mainEntry.exp || 0) + ' EXP</b> · Đồng bộ Tu Vi (' + esc(gateCheck.nextRealmName || 'Trúc Cơ') + '): cần Chủ Kinh Cấp <b>' + gateCheck.requiredRank + '/6</b>.</div>' +
+              '<div class="dt24-actions"><button type="button" class="dt24-btn primary" data-open-detail="' + esc(mainM.id) + '">📖 Tiến độ & Đột Phá</button><button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-unequip-main="1">Tháo</button></div>'
+            : '<div class="dt24-slot-name" style="color:#a7b5ae">Trống — Chưa lắp Chủ Kinh</div>' +
+              '<div class="dt24-slot-sub">Mở <b>Rương kho báu (🎁 C)</b>, hạ <b>Quái / Thủ Lĩnh</b> hoặc ghé <b>Tàng Kinh Bí Các</b> để nhặt bí tịch thuộc ' + esc(rootDao.name) + ' rồi lắp vào đây!</div>' +
+              '<div class="dt24-actions"><button type="button" class="dt24-btn" data-open-shop="1">🏮 Xem Tàng Kinh Bí Các</button></div>') +
         '</div>' +
         subSlotsHtml +
       '</section>';
 
-    // Phụ Tu Card
+    // Phụ Tu Card — STRICTLY socket-driven from owned Free Dao manuals!
     const subDaoSubM = hd.subDaoSubId ? DATA.MANUAL_BY_ID[hd.subDaoSubId] : null;
     const subDaoSubEntry = hd.subDaoSubId ? hd.manuals[hd.subDaoSubId] : null;
+    const subMainQ = subMainM ? DATA.QUALITIES[subMainM.quality] : null;
+    const subDaoSubQ = subDaoSubM ? DATA.QUALITIES[subDaoSubM.quality] : null;
+
+    const subPickerHtml = ownedFreeManuals.length
+      ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">' +
+          '<select id="dt26-submanual-select" class="dt24-select" ' + (locked ? 'disabled' : '') + '>' +
+            '<option value="">— Chọn bí tịch Đạo Tự Do đang sở hữu để lắp —</option>' +
+            ownedFreeManuals.map(m => {
+              const d = DATA.DAO_BY_ID[m.daoId];
+              const q = DATA.QUALITIES[m.quality];
+              const rk = hd.manuals[m.id]?.rank || 1;
+              return '<option value="' + esc(m.id) + '"' + (hd.subDaoMainId === m.id ? ' selected' : '') + '>[' + esc(q.name) + '] ' + esc(m.name) + ' (' + esc(d.name) + ' · Cấp ' + rk + '/5)</option>';
+            }).join('') +
+          '</select>' +
+          '<button type="button" id="dt26-apply-submanual" class="dt24-btn jade" ' + (locked ? 'disabled' : '') + '>Lắp vào Đạo Phụ</button>' +
+        '</div>'
+      : '';
+
     const subCard =
       '<section class="dt24-card">' +
-        '<div class="dt24-card-head"><h3>' + (subDao ? (esc(subDao.sigil) + ' Phụ Tu · ' + esc(subDao.name)) : '✦ Phụ Tu · Tự Chọn 1 Trong 10 Đạo Tự Do') + '</h3><span class="dt24-tag">Tối đa Đạo Giả (5/5)</span></div>' +
-        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">' +
-          '<select id="dt24-subdao-select" class="dt24-select" ' + (locked ? 'disabled' : '') + '>' +
-            '<option value="">— Chọn Đạo Phụ để kích hoạt Cộng Minh —</option>' +
-            freeDaos.map(d => '<option value="' + esc(d.id) + '"' + (hd.subDaoId === d.id ? ' selected' : '') + '>' + esc(d.sigil + ' ' + d.name + ' (' + d.resource + ')') + '</option>').join('') +
-          '</select>' +
-          '<button type="button" id="dt24-apply-subdao" class="dt24-btn jade" ' + (locked ? 'disabled' : '') + '>Kích hoạt Đạo Phụ</button>' +
-        '</div>' +
-        (subDao
+        '<div class="dt24-card-head"><h3>' + (subDao ? (esc(subDao.sigil) + ' Phụ Tu · ' + esc(subDao.name)) : '✦ Phụ Tu · Lắp Công Pháp Tự Do Đã Nhặt') + '</h3><span class="dt24-tag">Tối đa Đạo Giả (5/5)</span></div>' +
+        '<div class="dt24-slot-sub">Đạo Phụ <b>không tự sinh công pháp</b>: bạn nhặt được công pháp thuộc Đạo Tự Do nào thì lắp bộ đó vào đây để kích hoạt <b>Đạo Cộng Minh</b> tương ứng. Đã nhặt: <b>' + ownedFreeManuals.length + '/50</b> bộ.</div>' +
+        subPickerHtml +
+        (subMainM && subDao
           ? '<div class="dt24-slot-box primary-slot">' +
-              '<div class="dt24-slot-top"><span>Chủ Kinh Đạo Phụ · 55% chỉ số · Mở Đạo Cộng Minh</span><span>Cấp ' + (subMainEntry?.rank || 1) + '/5 · ' + esc(DATA.getRankInfo(subMainEntry?.rank || 1).name) + '</span></div>' +
-              '<div class="dt24-slot-name">' + esc(subMainM?.name || '—') + '</div>' +
+              '<div class="dt24-slot-top"><span>Chủ Kinh Đạo Phụ · 55% chỉ số · Kích hoạt Cộng Minh</span><span style="color:' + subMainQ.color + '">[' + esc(subMainQ.badge) + '] Cấp ' + (subMainEntry?.rank || 1) + '/5 · ' + esc(DATA.getRankInfo(subMainEntry?.rank || 1).name) + '</span></div>' +
+              '<div class="dt24-slot-name">' + esc(subMainM.name) + '</div>' +
               (loadout.activeResonance
                 ? '<div class="dt24-slot-sub">✦ Cộng Minh: <b>' + esc(loadout.activeResonance.name) + '</b> (Tầng ' + loadout.activeResonance.activeTier + '/5 · ' + esc(loadout.activeResonance.tierMeta.name) + ')</div>'
                 : '') +
-              '<div class="dt24-actions"><button type="button" class="dt24-btn primary" data-open-detail="' + esc(hd.subDaoMainId) + '">📖 Tu luyện Đạo Phụ</button><button type="button" class="dt24-btn" data-goto-tab="resonance">✦ Xem Cộng Minh</button></div>' +
+              '<div class="dt24-actions"><button type="button" class="dt24-btn primary" data-open-detail="' + esc(subMainM.id) + '">📖 Tiến độ & Đột Phá</button><button type="button" class="dt24-btn" data-goto-tab="resonance">✦ Xem Cộng Minh</button><button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-unequip-subdao="1">Tháo</button></div>' +
             '</div>' +
             '<div class="dt24-slot-box">' +
-              '<div class="dt24-slot-top"><span>Phụ Chương Đạo Phụ · 20% chỉ số · Nội tại mốc 2/4</span>' + (subDaoSubM ? ('<span>Cấp ' + subDaoSubEntry.rank + '/5</span>') : '') + '</div>' +
+              '<div class="dt24-slot-top"><span>Phụ Chương Đạo Phụ · 20% chỉ số · Nội tại mốc 2/4</span>' + (subDaoSubM ? ('<span style="color:' + subDaoSubQ.color + '">[' + esc(subDaoSubQ.name) + '] Cấp ' + subDaoSubEntry.rank + '/5</span>') : '') + '</div>' +
               (subDaoSubM
                 ? '<div class="dt24-slot-name">' + esc(subDaoSubM.name) + '</div><div class="dt24-actions"><button type="button" class="dt24-btn" data-open-detail="' + esc(subDaoSubM.id) + '">Chi tiết</button><button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-equip-subdao-sub="' + esc(subDaoSubM.id) + '">Tháo</button></div>'
-                : '<div class="dt24-slot-sub">Trống — Sưu tầm thêm công pháp thuộc ' + esc(subDao.name) + ' tại Thư Viện / Tàng Kinh Bí Các.</div>') +
+                : '<div class="dt24-slot-sub">Trống — Nhặt thêm 1 bí tịch khác thuộc <b>' + esc(subDao.name) + '</b> để lắp phụ chương.</div>') +
             '</div>'
-          : '<div class="dt24-slot-box"><div class="dt24-slot-sub">Chưa chọn Đạo Phụ. Khi chọn một trong 10 Đạo Tự Do, nhân vật tự động khai mở Bản Nguyên Kinh của Đạo đó và kích hoạt <b>Đạo Cộng Minh</b> riêng biệt!</div></div>') +
+          : '<div class="dt24-slot-box"><div class="dt24-slot-name" style="color:#a7b5ae">Trống — Chưa lắp bí tịch Đạo Phụ</div><div class="dt24-slot-sub">' + (ownedFreeManuals.length ? 'Bạn đã có <b>' + ownedFreeManuals.length + '</b> bí tịch Đạo Tự Do trong kho — chọn ngay ở danh sách trên để lắp vào Đạo Phụ!' : 'Chưa nhặt được bí tịch Đạo Tự Do nào. Hãy đi mở Rương (🎁 C) hoặc đánh Quái / Thủ Lĩnh để tìm bí tịch!') + '</div>' +
+            (!ownedFreeManuals.length ? '<div class="dt24-actions"><button type="button" class="dt24-btn" data-open-shop="1">🏮 Xem Tàng Kinh Bí Các</button></div>' : '') + '</div>') +
       '</section>';
 
-    // Capped Stat Grid
     const statCells = Object.keys(DATA.STAT_CAPS).map(k => {
       const cap = DATA.STAT_CAPS[k];
       const val = loadout.cappedStats[k] || 0;
@@ -246,47 +208,47 @@
       '</div>';
     }).join('');
 
-    // All Active Passives (mandatory per spec PHẦN VIII!)
     const activePassivesHtml = loadout.activePassives.length
       ? '<div class="dt24-passive-list">' + loadout.activePassives.map(p => {
           const hits = actCounts[p.id] || 0;
+          const pq = DATA.QUALITIES[p.quality] || DATA.QUALITIES.hoang;
           return '<div class="dt24-passive-item">' +
-            '<header><b>✦ ' + esc(p.name) + '</b><small>' + esc(p.fx?.cap || 'cố định') + (hits ? (' · Đã kích: ' + hits) : '') + '</small></header>' +
+            '<header><b>✦ ' + esc(p.name) + '</b><small style="color:' + pq.color + '">[' + esc(pq.name) + '] ' + esc(p.fx?.cap || 'cố định') + (hits ? (' · Đã kích: ' + hits) : '') + '</small></header>' +
             '<div style="font-size:10.5px;color:#9eb5ab;margin-bottom:3px">' + esc(p.manualName) + ' · ' + esc(p.slotLabel) + ' · ' + esc(p.rankName) + '</div>' +
             '<p>' + esc(p.desc) + '</p>' +
           '</div>';
         }).join('') + '</div>'
-      : '<p class="dt24-slot-sub">Chưa có nội tại nào được kích hoạt.</p>';
+      : '<p class="dt24-slot-sub">Chưa lắp công pháp nào — hãy nhặt bí tịch từ Rương / Quái vật rồi trang bị để kích hoạt nội tại!</p>';
 
     return blockedHtml +
       '<div class="dt24-two-col">' + rootCard + subCard + '</div>' +
-      renderTimelineCard(DT) +
+      renderQualityGuideCard(DATA) +
       '<section class="dt24-card" style="margin-bottom:12px"><div class="dt24-card-head"><h3>📊 Tổng Chỉ Số Công Pháp (Có Trần Cân Bằng · Không Cộng Trùng)</h3><span class="dt24-tag">Áp dụng thực tế trong chiến đấu</span></div><div class="dt24-stat-grid">' + statCells + '</div></section>' +
-      '<section class="dt24-card"><div class="dt24-card-head"><h3>⚡ Tất Cả Nội Tại Đang Hoạt Động (' + loadout.activePassives.length + ')</h3><span class="dt24-tag">Mỗi phản ứng tối đa 1 lần/chu kỳ (chống lặp vô hạn)</span></div>' + activePassivesHtml + '</section>';
+      '<section class="dt24-card"><div class="dt24-card-head"><h3>⚡ Tất Cả Nội Tại Đang Hoạt Động (' + loadout.activePassives.length + ')</h3><span class="dt24-tag">Bậc càng cao hiệu lực nội tại càng mạnh</span></div>' + activePassivesHtml + '</section>';
   }
 
   function renderLibraryTab(hero, hd, DT) {
     const DATA = DT.DATA;
     const locked = !DT.canModifyLoadout();
+    const ownedCount = Object.values(hd.manuals).filter(e => e && e.unlocked).length;
     const filters = [
+      ['owned', '🎒 Bí Tịch Đã Nhặt (' + ownedCount + ')'],
       ['hero', 'Đạo của ' + hero.n],
+      ['free', '10 Đạo Tự Do (Đạo Phụ)'],
       ['root', '5 Đạo Căn Nguyên'],
-      ['free', '10 Đạo Tự Do'],
       ['all', 'Tất cả 15 Đạo (75 bộ)'],
-      ['owned', 'Đã sở hữu'],
-      ['shop', '🏮 Tàng Kinh Bí Các (Cửa hàng)']
+      ['shop', '🏮 Tàng Kinh Bí Các']
     ];
 
     const filterHtml = '<div class="dt24-filters">' + filters.map(([id, lbl]) =>
       '<button type="button" class="dt24-chip' + (uiState.libFilter === id ? ' active' : '') + '" data-lib-filter="' + id + '">' + esc(lbl) + '</button>'
     ).join('') + '</div>';
 
-    // Secret Shop view
     if (uiState.libFilter === 'shop') {
       const stock = DT.ensureShopStock(S);
       return filterHtml +
         '<div class="dt24-card" style="margin-bottom:12px"><div class="dt24-card-head"><h3>🏮 Tàng Kinh Bí Các · Tầng ' + (S.floor || 1) + '</h3><span class="dt24-tag">Linh thạch: ' + (S.gold || 0) + ' · Vật liệu: ' + (S.mats || 0) + '</span></div>' +
-        '<p class="dt24-slot-sub" style="margin:0 0 10px">Mỗi tầng bí cảnh làm mới danh sách truyền thừa và tàn quyển công pháp. Mua toàn bản sẽ mở khóa ngay lập tức (nếu đã sở hữu sẽ chuyển thành +90 Độ lĩnh ngộ & Vận hành).</p>' +
+        '<p class="dt24-slot-sub" style="margin:0 0 10px">Ngoài nhặt miễn phí từ Rương (C) và Quái / Boss, bạn có thể dùng Linh thạch & Vật liệu thỉnh bí tịch kỳ này. Nếu mua trùng bộ đã sở hữu sẽ chuyển thành Kinh nghiệm chiến đấu cho bộ đó.</p>' +
         '<div class="dt24-manual-grid">' + stock.map(it => {
           const m = DATA.MANUAL_BY_ID[it.manualId];
           const dao = DATA.DAO_BY_ID[m.daoId];
@@ -294,9 +256,10 @@
           const owned = !!hd.manuals[m.id]?.unlocked;
           const canAfford = (S.gold || 0) >= q.goldCost && (S.mats || 0) >= q.matCost;
           return '<div class="dt24-manual-card' + (owned ? ' owned' : '') + '">' +
-            '<div class="dt24-manual-meta"><span>' + esc(dao.sigil + ' ' + dao.name) + '</span><span style="color:' + q.color + ';font-weight:700">' + esc(q.name) + ' cấp · ' + esc(m.role) + '</span></div>' +
+            '<div class="dt24-manual-meta"><span>' + esc(dao.sigil + ' ' + dao.name) + '</span><span style="color:' + q.color + ';font-weight:700">' + esc(q.badge) + ' · ' + esc(m.role) + '</span></div>' +
             '<h4>' + esc(m.name) + '</h4>' +
             '<p>' + esc(m.summary) + '</p>' +
+            '<div class="dt24-manual-meta"><span>Chỉ số ×' + q.statMult.toFixed(2) + ' · +' + q.extraLines + ' dòng phụ</span><span>' + (owned ? '✓ Đã sở hữu' : 'Chưa có') + '</span></div>' +
             '<div class="dt24-actions">' +
               '<button type="button" class="dt24-btn primary" ' + (locked || it.bought || !canAfford ? 'disabled ' : '') + 'data-buy-manual="' + esc(m.id) + '">' + (it.bought ? '✓ Đã thỉnh' : ('Thỉnh · ' + q.goldCost + ' LT + ' + q.matCost + ' VL')) + '</button>' +
               '<button type="button" class="dt24-btn" data-open-detail="' + esc(m.id) + '">Xem 6 cấp</button>' +
@@ -305,7 +268,15 @@
         }).join('') + '</div></div>';
     }
 
-    // Dao selector pills
+    // 4-Tier Quality filter strip (Hoàng · Huyền · Địa · Thiên)
+    const qualChips = '<div class="dt24-filters">' +
+      '<button type="button" class="dt24-chip' + (uiState.qualityFilter === 'all' ? ' active' : '') + '" data-quality-filter="all">Tất cả 4 Bậc</button>' +
+      DATA.QUALITY_ORDER.map(qid => {
+        const q = DATA.QUALITIES[qid];
+        return '<button type="button" class="dt24-chip' + (uiState.qualityFilter === qid ? ' active' : '') + '" style="border-color:' + q.color + '66;color:' + q.color + '" data-quality-filter="' + qid + '">◆ ' + esc(q.badge) + ' (×' + q.statMult.toFixed(2) + ')</button>';
+      }).join('') +
+    '</div>';
+
     let visibleDaos = DATA.DAOS.slice();
     if (uiState.libFilter === 'hero') {
       visibleDaos = DATA.DAOS.filter(d => d.id === hd.rootDaoId || d.id === hd.subDaoId);
@@ -315,17 +286,20 @@
       visibleDaos = DATA.DAOS.filter(d => d.kind === 'free');
     }
 
-    const daoChips = '<div class="dt24-filters">' +
+    const daoChips = uiState.libFilter === 'owned' ? '' : '<div class="dt24-filters">' +
       '<button type="button" class="dt24-chip' + (uiState.daoFilter === 'all' ? ' active' : '') + '" data-dao-filter="all">Tất cả (' + visibleDaos.length + ' Đạo)</button>' +
       visibleDaos.map(d => '<button type="button" class="dt24-chip' + (uiState.daoFilter === d.id ? ' active' : '') + '" data-dao-filter="' + esc(d.id) + '">' + esc(d.sigil + ' ' + d.name) + '</button>').join('') +
     '</div>';
 
-    let manuals = DATA.MANUALS.filter(m => visibleDaos.some(d => d.id === m.daoId));
-    if (uiState.daoFilter !== 'all' && visibleDaos.some(d => d.id === uiState.daoFilter)) {
+    let manuals = uiState.libFilter === 'owned'
+      ? DATA.MANUALS.filter(m => hd.manuals[m.id]?.unlocked)
+      : DATA.MANUALS.filter(m => visibleDaos.some(d => d.id === m.daoId));
+
+    if (uiState.libFilter !== 'owned' && uiState.daoFilter !== 'all' && visibleDaos.some(d => d.id === uiState.daoFilter)) {
       manuals = manuals.filter(m => m.daoId === uiState.daoFilter);
     }
-    if (uiState.libFilter === 'owned') {
-      manuals = manuals.filter(m => hd.manuals[m.id]?.unlocked);
+    if (uiState.qualityFilter !== 'all') {
+      manuals = manuals.filter(m => m.quality === uiState.qualityFilter);
     }
 
     const cards = manuals.map(m => {
@@ -341,25 +315,25 @@
       const maxR = m.daoId === hd.rootDaoId ? 6 : DATA.MAX_SUB_DAO_RANK;
       const canBelong = m.daoId === hd.rootDaoId || dao.kind === 'free';
       const statusBadge = owned
-        ? ('Cấp ' + entry.rank + '/' + maxR + ' · ' + DATA.getRankInfo(entry.rank).name)
-        : (entry?.shards ? ('Tàn quyển ' + entry.shards + '/' + q.shards) : '🔒 Chưa lĩnh hội');
+        ? ('Cấp ' + entry.rank + '/' + maxR + ' · ' + DATA.getRankInfo(entry.rank).name + ' · ' + (entry.exp || 0) + ' EXP')
+        : (entry?.shards ? ('Tàn quyển ' + entry.shards + '/' + q.shards) : '🔒 Chưa nhặt (Rương / Quái / Boss)');
 
       let equipBtns = '';
       if (owned && m.daoId === hd.rootDaoId) {
-        if (!isMain) equipBtns += '<button type="button" class="dt24-btn primary" ' + (locked ? 'disabled ' : '') + 'data-equip-main="' + esc(m.id) + '">Đặt Chủ Kinh</button>';
-        if (!isMain) equipBtns += '<button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-equip-sub="' + esc(m.id) + '">' + (isSub ? 'Tháo Phụ Chương' : 'Đặt Phụ Chương') + '</button>';
-      } else if (owned && m.daoId === hd.subDaoId) {
-        if (!isSubDaoMain) equipBtns += '<button type="button" class="dt24-btn jade" ' + (locked ? 'disabled ' : '') + 'data-equip-subdao-main="' + esc(m.id) + '">Đặt Chủ Kinh Phụ</button>';
-        if (!isSubDaoMain) equipBtns += '<button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-equip-subdao-sub="' + esc(m.id) + '">' + (isSubDaoSub ? 'Tháo Phụ' : 'Đặt Phụ Chương Phụ') + '</button>';
-      } else if (dao.kind === 'free' && hd.subDaoId !== dao.id) {
-        equipBtns += '<button type="button" class="dt24-btn jade" ' + (locked ? 'disabled ' : '') + 'data-pick-subdao="' + esc(dao.id) + '">Chọn làm Đạo Phụ</button>';
+        if (!isMain) equipBtns += '<button type="button" class="dt24-btn primary" ' + (locked ? 'disabled ' : '') + 'data-equip-main="' + esc(m.id) + '">Lắp Chủ Kinh</button>';
+        if (!isMain) equipBtns += '<button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-equip-sub="' + esc(m.id) + '">' + (isSub ? 'Tháo Phụ Chương' : 'Lắp Phụ Chương') + '</button>';
+      } else if (owned && dao.kind === 'free') {
+        if (!isSubDaoMain) equipBtns += '<button type="button" class="dt24-btn jade" ' + (locked ? 'disabled ' : '') + 'data-equip-subdao-main="' + esc(m.id) + '">Lắp vào Đạo Phụ</button>';
+        if (m.daoId === hd.subDaoId && !isSubDaoMain) {
+          equipBtns += '<button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-equip-subdao-sub="' + esc(m.id) + '">' + (isSubDaoSub ? 'Tháo Phụ' : 'Lắp Phụ Chương Phụ') + '</button>';
+        }
       }
 
       return '<div class="dt24-manual-card' + (owned ? ' owned' : ' locked') + (equipped ? ' equipped' : '') + '">' +
-        '<div class="dt24-manual-meta"><span>' + esc(dao.sigil + ' ' + dao.name) + (dao.owner ? (' · ' + esc(dao.owner)) : '') + '</span><span style="color:' + q.color + ';font-weight:700">' + esc(q.name) + ' · ' + esc(m.role) + '</span></div>' +
+        '<div class="dt24-manual-meta"><span>' + esc(dao.sigil + ' ' + dao.name) + (dao.owner ? (' · ' + esc(dao.owner)) : '') + '</span><span style="color:' + q.color + ';font-weight:700">' + esc(q.badge) + ' · ' + esc(m.role) + '</span></div>' +
         '<h4>' + esc(m.name) + (isMain ? ' ★' : equipped ? ' ◆' : '') + '</h4>' +
         '<p>' + esc(m.summary) + '</p>' +
-        '<div class="dt24-manual-meta"><span>' + esc(statusBadge) + '</span><span>' + esc(m.source) + '</span></div>' +
+        '<div class="dt24-manual-meta"><span>' + esc(statusBadge) + '</span><span>×' + q.statMult.toFixed(2) + ' · +' + q.extraLines + ' buff phụ</span></div>' +
         '<div class="dt24-actions">' +
           '<button type="button" class="dt24-btn" data-open-detail="' + esc(m.id) + '">📖 Chi tiết 6 cấp</button>' +
           (canBelong ? equipBtns : '<span class="dt24-tag">Đạo riêng của ' + esc(dao.owner) + '</span>') +
@@ -367,33 +341,37 @@
       '</div>';
     }).join('');
 
-    return filterHtml + daoChips + '<div class="dt24-manual-grid">' + (cards || '<p class="dt24-slot-sub">Không có công pháp phù hợp bộ lọc.</p>') + '</div>';
+    const emptyMsg = uiState.libFilter === 'owned'
+      ? '<div class="dt24-card"><p class="dt24-slot-sub" style="margin:0">🎒 Kho Bí Tịch đang trống! Hãy đi khám phá bản đồ, mở <b>Rương kho báu (🎁 C)</b>, hạ <b>Quái / Yêu Tướng / Thủ Lĩnh</b> hoặc ghé <b>🏮 Tàng Kinh Bí Các</b> để thu thập công pháp đầu tiên.</p><div class="dt24-actions" style="margin-top:8px"><button type="button" class="dt24-btn primary" data-lib-filter="shop">🏮 Mở Tàng Kinh Bí Các</button><button type="button" class="dt24-btn" data-lib-filter="all">📚 Xem toàn bộ 75 công pháp</button></div></div>'
+      : '<p class="dt24-slot-sub">Không có công pháp phù hợp bộ lọc.</p>';
+
+    return filterHtml + qualChips + daoChips + '<div class="dt24-manual-grid">' + (cards || emptyMsg) + '</div>';
   }
 
   function renderDetailTab(hero, hd, DT) {
     const DATA = DT.DATA;
-    const mid = uiState.selectedManualId && DATA.MANUAL_BY_ID[uiState.selectedManualId]
+    let mid = uiState.selectedManualId && DATA.MANUAL_BY_ID[uiState.selectedManualId]
       ? uiState.selectedManualId
-      : hd.mainManualId;
+      : (hd.mainManualId || hd.subDaoMainId || Object.keys(hd.manuals).find(id => hd.manuals[id]?.unlocked) || (DATA.MANUALS_BY_DAO[hd.rootDaoId]?.[0]?.id));
     uiState.selectedManualId = mid;
     const m = DATA.MANUAL_BY_ID[mid];
     const dao = DATA.DAO_BY_ID[m.daoId];
     const q = DATA.QUALITIES[m.quality];
-    const entry = hd.manuals[mid] || { unlocked: false, shards: 0, rank: 0, enlightenment: 0, mastery: 0, proofs: 0, metrics: {} };
+    const entry = hd.manuals[mid] || { unlocked: false, shards: 0, rank: 0, exp: 0, metrics: {} };
     const status = DT.getBreakthroughStatus(hero, mid, S);
     const maxR = DT.maxRankForManual(hero, mid, S);
     const locked = !DT.canModifyLoadout();
-    const tStatus = DT.getTimeStatus(S);
     const curRankInfo = DATA.getRankInfo(entry.rank || 1);
+    const tierBonusNow = DATA.getQualityBonusStats(m, Math.max(1, entry.rank || 1));
 
-    // Before vs After Stat Comparison (PHẦN VIII!)
+    // Before vs After Stat Comparison
     let diffHtml = '';
     if (entry.unlocked && status.nextRank) {
       const before = DT.computeHeroLoadout(hero, S).cappedStats;
       const after = DT.computeHeroLoadout(hero, S, { manualId: mid, rank: status.nextRank }).cappedStats;
       const nextLvStats = m.levels[status.nextRank - 1].stats;
       const changedKeys = Object.keys(DATA.STAT_CAPS).filter(k => after[k] !== before[k] || nextLvStats[k]);
-      diffHtml = '<div class="dt24-card" style="margin-bottom:12px"><div class="dt24-card-head"><h3>📈 Dự Báo Chỉ Số Trước → Sau Khi Lên ' + esc(DATA.getRankInfo(status.nextRank).name) + '</h3><span class="dt24-tag">Mốc +' + status.nextRank + ': ' + esc(formatStatDelta(nextLvStats)) + '</span></div>' +
+      diffHtml = '<div class="dt24-card" style="margin-bottom:12px"><div class="dt24-card-head"><h3>📈 Dự Báo Chỉ Số Trước → Sau Khi Lên ' + esc(DATA.getRankInfo(status.nextRank).name) + '</h3><span class="dt24-tag">Mốc +' + status.nextRank + ' (gốc): ' + esc(formatStatDelta(nextLvStats)) + '</span></div>' +
         '<div class="dt24-diff-grid">' + changedKeys.map(k => {
           const suf = k === 'resMax' ? '' : '%';
           return '<div class="dt24-diff-box">' + esc(STAT_LABELS[k] || k) + '<br>+' + before[k] + suf + ' → <b>+' + after[k] + suf + '</b></div>';
@@ -401,97 +379,42 @@
     }
 
     const nextReq = status.nextRank ? DATA.getRankInfo(status.nextRank) : DATA.getRankInfo(maxR);
-    const enlPct = Math.min(100, Math.round((entry.enlightenment / Math.max(1, nextReq.enlightenment || 1000)) * 100));
-    const mastPct = Math.min(100, Math.round((entry.mastery / Math.max(1, nextReq.mastery || 1000)) * 100));
+    const expPct = Math.min(100, Math.round(((entry.exp || 0) / Math.max(1, nextReq.exp || 1100)) * 100));
     const metricPct = status.rule ? Math.min(100, Math.round((status.metricCurrent / Math.max(1, status.metricTarget)) * 100)) : 100;
 
-    // 1. Viên Mãn Status + 3 Cultivation Methods
-    let cultivationHtml = '';
-    if (entry.unlocked && !status.maxed) {
-      if (status.isPerfected) {
-        cultivationHtml =
-          '<div class="dt25-perfected-banner">' +
-            '<b>✦ ĐÃ ĐẠT ' + esc(status.perfectedLabel.toUpperCase()) + '!</b> ' +
-            'Không thể tu luyện thêm ở bậc hiện tại — hãy hoàn thành <b>Điều Kiện Đột Phá Đặc Hữu</b> bên dưới để tiến cấp lên <b>' + esc(status.req.name) + ' (' + esc(status.req.stageLabel) + ')</b>.' +
-          '</div>';
-      } else {
-        const bottleneckNote = tStatus?.bottleneckActive
-          ? '<div class="dt24-feedback warn" style="margin:8px 0 0">⚠ <b>BÌNH CẢNH ĐẠO TÂM (×50% hiệu suất):</b> Bế quan liên tiếp không giao chiến khiến ngộ tính suy giảm một nửa. Hãy đánh thắng 1 trận thực chiến để phá giải Bình Cảnh!</div>'
-          : '';
-        const methodCards = (DATA.CULTIVATION_METHODS || []).map(cm => {
-          const effDays = DT.effectiveDaysCost(hero, cm.daysCost, cm.id, S);
-          const mult = tStatus?.bottleneckActive ? 0.5 : 1.0;
-          const effGainE = Math.max(10, Math.round(cm.enlGain * mult));
-          const effGainM = Math.max(10, Math.round(cm.mastGain * mult));
-          const canAfford = (S.gold || 0) >= cm.goldCost && (S.mats || 0) >= cm.matCost;
-          const willExpire = effDays > 0 && tStatus && tStatus.daysLeft > 0 && tStatus.daysLeft <= effDays;
-          const cardCls = cm.id === 'blood_insight' ? ' risky' : cm.id === 'spirit_burn' ? ' fast' : '';
-          const dayChipCls = effDays === 0 ? ' time-zero' : willExpire ? ' time-warn' : '';
-          const dayLabel = effDays === 0
-            ? (cm.daysCost > 0 ? '⏳ 0 Ngày (Thời Gian Đạo!)' : '⏳ 0 Ngày')
-            : ('⏳ -' + effDays + ' Ngày' + (effDays < cm.daysCost ? ' (Giảm)' : ''));
-          return '<div class="dt25-method-card' + cardCls + '">' +
-            '<div class="dt25-method-head"><b>' + esc(cm.icon + ' ' + cm.name) + '</b><span class="dt24-tag">' + esc(cm.tag) + '</span></div>' +
-            '<div class="dt25-method-cost">' +
-              '<span class="dt25-cost-chip">💎 -' + cm.goldCost + ' LT</span>' +
-              (cm.matCost > 0 ? '<span class="dt25-cost-chip">🪨 -' + cm.matCost + ' VL</span>' : '') +
-              '<span class="dt25-cost-chip' + dayChipCls + '">' + esc(dayLabel) + '</span>' +
-              '<span class="dt25-cost-chip">+' + effGainE + ' LN / +' + effGainM + ' VH</span>' +
-              (cm.healPct > 0 ? '<span class="dt25-cost-chip">💚 +' + Math.round(cm.healPct * 100) + '% HP</span>' : '') +
-              (cm.heartDemonAdd > 0 ? '<span class="dt25-cost-chip time-warn">🔥 +' + cm.heartDemonAdd + ' trận Tâm Ma</span>' : '') +
-            '</div>' +
-            '<div class="dt24-slot-sub" style="flex:1">' + esc(cm.desc) + (willExpire ? ' <b style="color:#ff9b85">⚠ Sẽ cạn Thiên Thời Hồi này!</b>' : '') + '</div>' +
-            '<button type="button" class="dt24-btn ' + (cm.id === 'blood_insight' ? 'dt25-btn-danger' : 'jade') + '" ' + (locked || !canAfford ? 'disabled ' : '') + 'data-cultivate-method="' + esc(cm.id) + '" data-manual-id="' + esc(mid) + '">' +
-              (canAfford ? (esc(cm.icon) + ' Tu luyện bằng phương thức này') : 'Thiếu Linh thạch / Vật liệu') +
-            '</button>' +
-          '</div>';
-        }).join('');
-        cultivationHtml = bottleneckNote + '<div class="dt25-methods-grid">' + methodCards + '</div>';
-      }
-    }
-
-    // 2. Unique Per-Manual Breakthrough Condition Card
+    // Combat-only Breakthrough Card (ZERO meditation / bế quan buttons!)
     let breakHtml = '';
     if (entry.unlocked && !status.maxed && status.rule) {
       const r = status.rule;
-      const trialDays = DT.effectiveDaysCost(hero, 1, 'trial', S);
-      const costSummary = '💎 ' + status.goldCost + ' LT' +
-        (status.matCost > 0 ? (' · 🪨 ' + status.matCost + ' VL') : '') +
-        ' · ⏳ ' + (status.effectiveDays > 0 ? (status.effectiveDays + ' Ngày') : '0 Ngày');
       breakHtml =
-        '<div class="dt25-break-box' + (status.conditionMet ? ' met' : '') + '">' +
+        (status.isPerfected
+          ? '<div class="dt25-perfected-banner"><b>✦ ĐÃ ĐẠT ' + esc(status.perfectedLabel.toUpperCase()) + ' (' + status.expCurrent + '/' + status.expTarget + ' EXP)!</b> ' +
+            (status.conditionMet ? 'Đã đủ cả Kinh nghiệm lẫn Điều kiện thực chiến — bấm đột phá ngay!' : 'Hãy hoàn thành nốt điều kiện thực chiến đặc hữu bên dưới trong trận đấu với quái vật để đột phá.') +
+            '</div>'
+          : '') +
+        '<div class="dt25-break-box' + (status.canBreak ? ' met' : '') + '">' +
           '<div class="dt24-card-head" style="margin-bottom:6px">' +
-            '<h3>' + esc(r.metricIcon) + ' Điều Kiện Đột Phá Đặc Hữu · Lên ' + esc(status.req.name) + ' (' + esc(status.req.stageLabel) + ')</h3>' +
-            '<span class="dt24-tag">' + (status.conditionMet ? '✓ ĐÃ ĐẠT ĐIỀU KIỆN' : (status.metricCurrent + ' / ' + status.metricTarget)) + '</span>' +
+            '<h3>' + esc(r.metricIcon) + ' Điều Kiện Lên Cấp Qua Thực Chiến · ' + esc(status.req.name) + ' (' + esc(status.req.stageLabel) + ')</h3>' +
+            '<span class="dt24-tag">' + (status.canBreak ? '✓ SẴN SÀNG ĐỘT PHÁ' : (status.conditionMet ? '✓ Đạt điều kiện · Chờ đủ EXP' : ('Tiến độ ' + status.metricCurrent + '/' + status.metricTarget))) + '</span>' +
           '</div>' +
-          '<div style="font-size:12.5px;color:#fff0cf;margin-bottom:4px"><b>' + esc(r.conditionTitle) + '</b> — <span>' + esc(r.metricLabel) + '</span></div>' +
-          '<div class="dt24-slot-sub" style="margin-bottom:7px">' + esc(r.metricHow) + ' <i>(Thực chiến tăng tiến độ miễn phí 0 Ngày!)</i></div>' +
-          '<div class="dt24-stat-cell" style="margin-bottom:8px">' +
-            '<div class="dt24-stat-row"><span>Tiến độ điều kiện đặc hữu</span><b>' + status.metricCurrent + ' / ' + status.metricTarget + '</b></div>' +
-            '<div class="dt24-bar gold"><i style="width:' + metricPct + '%"></i></div>' +
-          '</div>' +
-          '<div class="dt24-slot-sub" style="margin-bottom:8px">' +
-            'Chi phí đột phá an toàn: <b>' + esc(costSummary) + '</b> · Nội tại khai mở: <b style="color:#9ef5ca">' + esc(r.passiveUnlock) + '</b>' +
-            (status.willExpireTime ? ' · <b style="color:#ff9b85">⚠ Đột phá an toàn sẽ làm cạn Thiên Thời Hồi này (có thể chọn Cưỡng Ép 0 Ngày)!</b>' : '') +
-          '</div>' +
+          '<div style="font-size:12.5px;color:#fff0cf;margin-bottom:4px"><b>1. Kinh nghiệm chiến đấu:</b> Trang bị công pháp này rồi hạ Quái vật / Yêu Tướng / Thủ Lĩnh để tích đủ <b>' + status.expTarget + ' EXP</b> (hiện có: <b>' + status.expCurrent + '</b>).</div>' +
+          '<div style="font-size:12.5px;color:#fff0cf;margin-bottom:4px"><b>2. Điều kiện đặc hữu:</b> ' + esc(r.conditionTitle) + ' — <span style="color:#9ef5ca">' + esc(r.metricLabel) + ' (' + status.metricCurrent + '/' + status.metricTarget + ')</span></div>' +
+          '<div class="dt24-slot-sub" style="margin-bottom:8px">Cách làm trong chiến đấu: ' + esc(r.metricHow) + ' · Nội tại sắp mở: <b style="color:#9ef5ca">' + esc(r.passiveUnlock) + '</b>.</div>' +
           '<div class="dt24-actions">' +
-            (!status.conditionMet
-              ? '<button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-trial-manual="' + esc(mid) + '">⚔ Huyễn Cảnh Thí Luyện (-20 LT · ' + (trialDays > 0 ? ('-' + trialDays + ' Ngày') : '0 Ngày') + ' · +2 tiến độ)</button>'
-              : '') +
-            (status.canBreakSafe
-              ? '<button type="button" class="dt24-btn primary" ' + (locked ? 'disabled ' : '') + 'data-break-manual="' + esc(mid) + '">✦ ĐỘT PHÁ AN TOÀN LÊN ' + esc(status.req.name.toUpperCase()) + ' (-' + status.goldCost + ' LT' + (status.effectiveDays > 0 ? (' · -' + status.effectiveDays + ' Ngày') : '') + ')</button>'
-              : '') +
-            (status.canBreakForced && status.effectiveDays > 0
-              ? '<button type="button" class="dt24-btn dt25-btn-danger" ' + (locked ? 'disabled ' : '') + 'data-break-forced="' + esc(mid) + '">🔥 CƯỠNG ÉP ĐỘT PHÁ (0 Ngày · +2 trận Tâm Ma)</button>'
-              : '') +
-            '<button type="button" class="dt24-btn" data-goto-tab="library">← Về Thư Viện</button>' +
+            (status.canBreak
+              ? '<button type="button" class="dt24-btn primary" ' + (locked ? 'disabled ' : '') + 'data-break-manual="' + esc(mid) + '">✦ ĐỘT PHÁ LÊN ' + esc(status.req.name.toUpperCase()) + ' (' + status.nextRank + '/6)</button>'
+              : '<span class="dt24-tag">⚔ Lên cấp bằng chiến đấu thực chiến — không cần bấm tu luyện</span>') +
+            '<button type="button" class="dt24-btn" data-goto-tab="library">← Về Kho Bí Tịch</button>' +
           '</div>' +
         '</div>';
     } else if (!entry.unlocked) {
-      breakHtml = '<div class="dt24-slot-sub" style="margin-top:8px">🔒 Chưa mở khóa (' + (entry.shards || 0) + '/' + q.shards + ' tàn quyển). Nguồn thu thập: <b>' + esc(m.source) + '</b> hoặc ghé <b>Tàng Kinh Bí Các</b>.</div>' +
-        '<div class="dt24-actions" style="margin-top:8px"><button type="button" class="dt24-btn" data-goto-tab="library">← Về Thư Viện</button></div>';
+      breakHtml = '<div class="dt25-break-box">' +
+        '<div style="font-size:12.5px;color:#ffe6b5;margin-bottom:4px"><b>🔒 Chưa sở hữu bí tịch này</b> (' + (entry.shards || 0) + '/' + q.shards + ' tàn quyển).</div>' +
+        '<div class="dt24-slot-sub">Hãy đi khám phá bản đồ, mở <b>Rương kho báu (🎁 C)</b>, <b>Bảo khố niêm phong</b>, hạ <b>Quái / Yêu Tướng / Thủ Lĩnh</b> hoặc thỉnh tại <b>Tàng Kinh Bí Các</b> để tìm được công pháp này!</div>' +
+        '<div class="dt24-actions" style="margin-top:8px"><button type="button" class="dt24-btn" data-open-shop="1">🏮 Mở Tàng Kinh Bí Các</button><button type="button" class="dt24-btn" data-goto-tab="library">← Về Kho Bí Tịch</button></div>' +
+      '</div>';
     } else {
-      breakHtml = '<div class="dt24-actions" style="margin-top:10px"><button type="button" class="dt24-btn" data-goto-tab="library">← Về Thư Viện</button></div>';
+      breakHtml = '<div class="dt24-actions" style="margin-top:10px"><button type="button" class="dt24-btn" data-goto-tab="library">← Về Kho Bí Tịch</button></div>';
     }
 
     const rankRows = m.levels.map(lv => {
@@ -501,28 +424,27 @@
       const rMeta = DATA.getRankInfo(lv.rank);
       const lvRule = lv.rank >= 2 ? DATA.getBreakthroughRule(mid, lv.rank) : null;
       return '<div class="dt24-rank-row' + (isUnlocked ? ' unlocked' : '') + (isNext ? ' next' : '') + (blockedSub ? ' blocked-sub' : '') + '">' +
-        '<div class="dt24-manual-meta"><span><b>Cấp ' + lv.rank + ' · ' + esc(rMeta.name) + '</b> (' + esc(rMeta.stageLabel) + ')</span><span>' + (blockedSub ? '🔒 Chỉ Chủ Kinh đạt Chứng Đạo' : isUnlocked ? '✓ ĐÃ KHAI MỞ' : (lvRule ? ('Cần Viên Mãn · ' + lvRule.goldCost + ' LT · ' + lvRule.daysCost + ' Ngày') : ('Cần ' + rMeta.enlightenment + ' LN'))) + '</span></div>' +
-        '<div style="color:#f4d68c;font-size:11.5px;margin:4px 0">' + esc(formatStatDelta(lv.stats)) + '</div>' +
+        '<div class="dt24-manual-meta"><span><b>Cấp ' + lv.rank + ' · ' + esc(rMeta.name) + '</b> (' + esc(rMeta.stageLabel) + ')</span><span>' + (blockedSub ? '🔒 Chỉ Chủ Kinh đạt Chứng Đạo' : isUnlocked ? '✓ ĐÃ KHAI MỞ' : ('Cần ' + rMeta.exp + ' EXP thực chiến')) + '</span></div>' +
+        '<div style="color:#f4d68c;font-size:11.5px;margin:4px 0">' + esc(formatStatDelta(lv.stats)) + (q.statMult > 1 ? (' <small style="color:' + q.color + '">(×' + q.statMult.toFixed(2) + ' ' + esc(q.badge) + ')</small>') : '') + '</div>' +
         '<div><b style="color:#9ef5ca">✦ ' + esc(lv.passiveName) + '</b> <small style="color:#b8aa8a">[' + esc(lv.fx.cap || 'cố định') + ']</small></div>' +
         '<div class="dt24-slot-sub" style="margin-top:2px">' + esc(lv.passiveDesc) + '</div>' +
-        '<div style="font-size:10.5px;color:#93b6aa;margin-top:4px">' + (lvRule ? (esc(lvRule.metricIcon) + ' Đột phá đặc hữu: <b>' + esc(lvRule.conditionTitle) + '</b> (' + esc(lvRule.metricLabel) + ' ×' + lvRule.target + ')') : ('Khởi đầu: ' + esc(lv.trialCondition))) + '</div>' +
+        '<div style="font-size:10.5px;color:#93b6aa;margin-top:4px">' + (lvRule ? (esc(lvRule.metricIcon) + ' Điều kiện thực chiến: <b>' + esc(lvRule.conditionTitle) + '</b> (' + esc(lvRule.metricLabel) + ' ×' + lvRule.target + ')') : ('Khởi đầu sau khi nhặt được bí tịch')) + '</div>' +
       '</div>';
     }).join('');
 
     return '<section class="dt24-card" style="margin-bottom:12px">' +
-      '<div class="dt24-card-head"><h3>' + esc(dao.sigil + ' ' + m.name) + '</h3><span class="dt24-tag" style="color:' + q.color + '">' + esc(q.name) + ' cấp · ' + esc(m.role) + ' · ' + esc(curRankInfo.name) + ' (' + (entry.rank || 0) + '/' + maxR + ')</span></div>' +
-      '<p class="dt24-slot-sub" style="margin:0">' + esc(m.summary) + ' · Nguồn: <b>' + esc(m.source) + '</b></p>' +
-      '<div class="dt24-progress-triple">' +
-        '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>Độ lĩnh ngộ (tới Viên Mãn)</span><b>' + entry.enlightenment + ' / ' + (nextReq.enlightenment || 1000) + '</b></div><div class="dt24-bar"><i style="width:' + enlPct + '%"></i></div></div>' +
-        '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>Độ vận hành (tới Viên Mãn)</span><b>' + entry.mastery + ' / ' + (nextReq.mastery || 1000) + '</b></div><div class="dt24-bar blue"><i style="width:' + mastPct + '%"></i></div></div>' +
+      '<div class="dt24-card-head"><h3>' + esc(dao.sigil + ' ' + m.name) + '</h3><span class="dt24-tag" style="color:' + q.color + ';border-color:' + q.color + '77">' + esc(q.badge) + ' · ' + esc(m.role) + ' · ' + (entry.unlocked ? (esc(curRankInfo.name) + ' (' + entry.rank + '/' + maxR + ')') : 'Chưa sở hữu') + '</span></div>' +
+      '<p class="dt24-slot-sub" style="margin:0 0 6px">' + esc(m.summary) + '</p>' +
+      '<div class="dt24-slot-sub" style="margin-bottom:8px;color:' + q.color + '">◆ Đặc quyền <b>' + esc(q.badge) + '</b>: Hệ số chỉ số <b>×' + q.statMult.toFixed(2) + '</b> · Hiệu lực nội tại <b>×' + q.fxMult.toFixed(2) + '</b>' + (q.extraLines ? (' · Buff phụ cấp hiện tại: <b>' + esc(formatStatDelta(tierBonusNow)) + '</b>') : ' · Vẫn có thể thăng cấp trọn vẹn tới Chứng Đạo (6/6)!') + '</div>' +
+      '<div class="dt24-two-col" style="margin-bottom:8px">' +
+        '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>⚔ Kinh nghiệm chiến đấu</span><b>' + (entry.exp || 0) + ' / ' + (nextReq.exp || 1100) + ' EXP</b></div><div class="dt24-bar"><i style="width:' + expPct + '%"></i></div></div>' +
         '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>' + esc(status.rule ? (status.rule.metricIcon + ' Điều kiện đặc hữu') : 'Cấp hiện tại') + '</span><b>' + (status.rule ? (status.metricCurrent + ' / ' + status.metricTarget) : (entry.rank + '/' + maxR)) + '</b></div><div class="dt24-bar gold"><i style="width:' + metricPct + '%"></i></div></div>' +
       '</div>' +
       '<div class="dt24-slot-sub">' + esc(status.reason) + '</div>' +
-      cultivationHtml +
       breakHtml +
     '</section>' +
     diffHtml +
-    '<section class="dt24-card"><div class="dt24-card-head"><h3>🌳 Cây 6 Cấp Công Pháp & Điều Kiện Đột Phá Đặc Hữu</h3><span class="dt24-tag">Đại Sư → Chứng Đạo</span></div><div class="dt24-rank-list">' + rankRows + '</div></section>';
+    '<section class="dt24-card"><div class="dt24-card-head"><h3>🌳 Cây 6 Cấp Công Pháp (Đại Sư → Chứng Đạo)</h3><span class="dt24-tag">Mọi bậc Hoàng/Huyền/Địa/Thiên đều đạt 6/6</span></div><div class="dt24-rank-list">' + rankRows + '</div></section>';
   }
 
   function renderResonanceTab(hero, hd, loadout, DT) {
@@ -547,17 +469,22 @@
             '<div class="dt24-res-tier' + (t.rank <= activeRes.activeTier ? ' active' : '') + '"><b>Tầng ' + t.rank + ' · ' + esc(t.title) + '</b><div class="dt24-slot-sub" style="margin-top:3px">' + esc(t.effect) + '</div></div>'
           ).join('') + '</div>' +
         '</section>'
-      : '<section class="dt24-card" style="margin-bottom:12px"><div class="dt24-card-head"><h3>✦ Chưa Kích Hoạt Đạo Cộng Minh</h3></div><p class="dt24-slot-sub">Chọn một Đạo Phụ bên dưới để khai mở Cộng Minh riêng giữa <b>' + esc(rootDao.name) + '</b> và Đạo Phụ!</p></section>';
+      : '<section class="dt24-card" style="margin-bottom:12px"><div class="dt24-card-head"><h3>✦ Chưa Kích Hoạt Đạo Cộng Minh</h3></div><p class="dt24-slot-sub">Nhặt một bí tịch thuộc 10 Đạo Tự Do từ <b>Rương (🎁 C)</b> / <b>Quái</b> / <b>Boss</b> rồi lắp vào ô <b>Đạo Phụ</b> để kích hoạt Cộng Minh riêng với <b>' + esc(rootDao.name) + '</b>!</p></section>';
 
-    const heroResGrid = '<section class="dt24-card" style="margin-bottom:12px"><div class="dt24-card-head"><h3>🔮 10 Tổ Hợp Cộng Minh Của ' + esc(hero.n) + ' (' + esc(rootDao.name) + ')</h3><span class="dt24-tag">50 Tổ hợp toàn game · Đã mở ' + Object.keys(meta.unlockedResonances).length + '/50</span></div>' +
+    const heroResGrid = '<section class="dt24-card" style="margin-bottom:12px"><div class="dt24-card-head"><h3>🔮 10 Tổ Hợp Cộng Minh Của ' + esc(hero.n) + ' (' + esc(rootDao.name) + ')</h3><span class="dt24-tag">Chỉ kích hoạt khi sở hữu bí tịch Đạo đó</span></div>' +
       '<div class="dt24-manual-grid">' + all10ForHero.map(r => {
         const subD = DATA.DAO_BY_ID[r.subDaoId];
         const isCurrent = hd.subDaoId === r.subDaoId;
-        return '<div class="dt24-manual-card' + (isCurrent ? ' equipped owned' : '') + '">' +
-          '<div class="dt24-manual-meta"><span>+ ' + esc(subD.sigil + ' ' + subD.name) + '</span><span>' + (isCurrent ? '✦ ĐANG DÙNG' : esc(r.triggerLimit)) + '</span></div>' +
+        const ownedSubManual = (DATA.MANUALS_BY_DAO[r.subDaoId] || []).find(m => hd.manuals[m.id]?.unlocked);
+        return '<div class="dt24-manual-card' + (isCurrent ? ' equipped owned' : ownedSubManual ? ' owned' : ' locked') + '">' +
+          '<div class="dt24-manual-meta"><span>+ ' + esc(subD.sigil + ' ' + subD.name) + '</span><span>' + (isCurrent ? '✦ ĐANG DÙNG' : ownedSubManual ? '🎒 Có bí tịch' : '🔒 Chưa nhặt') + '</span></div>' +
           '<h4>' + esc(r.name) + '</h4>' +
           '<p>' + esc(r.desc) + '</p>' +
-          (!isCurrent ? '<div class="dt24-actions"><button type="button" class="dt24-btn jade" ' + (locked ? 'disabled ' : '') + 'data-pick-subdao="' + esc(r.subDaoId) + '">Chọn làm Đạo Phụ</button></div>' : '') +
+          (!isCurrent
+            ? (ownedSubManual
+              ? '<div class="dt24-actions"><button type="button" class="dt24-btn jade" ' + (locked ? 'disabled ' : '') + 'data-equip-subdao-main="' + esc(ownedSubManual.id) + '">Lắp ' + esc(ownedSubManual.name) + '</button></div>'
+              : '<div class="dt24-slot-sub">🔒 Cần nhặt bí tịch thuộc ' + esc(subD.name) + ' từ Rương / Quái để kích hoạt.</div>')
+            : '') +
         '</div>';
       }).join('') + '</div></section>';
 
@@ -571,10 +498,10 @@
       }).join('') + '</div></section>';
 
     const history = (S?.daoTang?.history || []).slice(0, 14);
-    const histHtml = '<section class="dt24-card"><div class="dt24-card-head"><h3>📜 Lịch Sử Lĩnh Ngộ & Thành Tựu Công Pháp</h3><span class="dt24-tag">Khám phá vĩnh viễn: ' + Object.keys(meta.discoveredManuals).length + '/75 bộ · ' + meta.totalBreakthroughs + ' lần đột phá</span></div>' +
+    const histHtml = '<section class="dt24-card"><div class="dt24-card-head"><h3>📜 Nhật Ký Nhặt Bí Tịch & Đột Phá Công Pháp</h3><span class="dt24-tag">Đã khám phá: ' + Object.keys(meta.discoveredManuals).length + '/75 bộ · ' + meta.totalBreakthroughs + ' lần đột phá</span></div>' +
       (history.length
         ? '<div style="display:flex;flex-direction:column;gap:5px">' + history.map(h => '<div class="dt24-slot-sub">• [Tầng ' + h.floor + '] ' + esc(h.text) + '</div>').join('') + '</div>'
-        : '<div class="dt24-slot-sub">Chưa có ghi chép đột phá mới trong hành trình này.</div>') +
+        : '<div class="dt24-slot-sub">Chưa nhặt được bí tịch nào trong hành trình này — hãy mở Rương (🎁 C) hoặc chiến đấu với Quái vật!</div>') +
     '</section>';
 
     return activeResHtml + heroResGrid + synHtml + histHtml;
@@ -589,9 +516,8 @@
     const hd = DT.ensureHeroDaoTang(hero, S);
     const loadout = DT.computeHeroLoadout(hero, S);
     const heroes = currentHeroes();
-    const ownedCount = Object.values(hd.manuals).filter(e => e && e.unlocked).length;
+    const ownedCount = DT.getVaultOwnedCount(S);
     const locked = !DT.canModifyLoadout();
-    const t = DT.getTimeStatus(S);
 
     let overlay = document.getElementById('dt24-overlay');
     if (!overlay) {
@@ -613,25 +539,16 @@
       ? '<div class="dt24-feedback' + (uiState.feedback.warn ? ' warn' : '') + '">' + esc(uiState.feedback.text) + '</div>'
       : '';
 
-    const timePillHtml = t
-      ? '<span class="dt24-pill' + (t.urgency === 'critical' || t.urgency === 'expired' ? ' lock' : '') + '" title="' + esc(t.crisis.crisisTitle) + '">⏳ ' + esc(t.crisis.roman) + ': ' + t.daysLeft + '/' + t.maxDays + ' Ngày</span>'
-      : '';
-    const demonPillHtml = t?.heartDemonActive
-      ? '<span class="dt24-pill lock" title="Thắng thực chiến để hóa giải Tâm Ma">🔥 Tâm Ma -15% HP/Thủ (' + t.heartDemonBattles + ' trận)</span>'
-      : '';
-
     overlay.innerHTML =
       '<div class="dt24-shell">' +
         '<header class="dt24-head">' +
           '<div class="dt24-title-wrap">' +
             '<div class="dt24-seal">藏</div>' +
-            '<div><h2>ĐẠO TẠNG · BÁCH KHOA CÔNG PHÁP</h2><small>15 Đạo · 75 Công Pháp · 375 Điều Kiện Đột Phá Đặc Hữu · Thiên Thời Sinh Tử</small></div>' +
+            '<div><h2>ĐẠO TẠNG · KHO BÍ TỊCH & CÔNG PHÁP</h2><small>4 Bậc Hoàng–Huyền–Địa–Thiên · Nhặt Rương/Quái · Chiến Đấu Tăng Cấp · Đạo Phụ Theo Bí Tịch</small></div>' +
           '</div>' +
           '<div class="dt24-head-right">' +
-            timePillHtml +
-            demonPillHtml +
-            (locked ? '<span class="dt24-pill lock">⚔ Đang giao chiến · Khóa đổi cấu hình</span>' : '<span class="dt24-pill">✦ Có thể tu luyện & đổi cấu hình</span>') +
-            '<span class="dt24-pill">📜 ' + ownedCount + '/75 · 💎 ' + (S.gold || 0) + ' LT · 🪨 ' + (S.mats || 0) + ' VL</span>' +
+            (locked ? '<span class="dt24-pill lock">⚔ Đang giao chiến · Khóa đổi cấu hình</span>' : '<span class="dt24-pill">✦ Có thể lắp / đổi bí tịch</span>') +
+            '<span class="dt24-pill">🎒 ' + ownedCount + '/75 bí tịch · 💎 ' + (S.gold || 0) + ' LT · 🪨 ' + (S.mats || 0) + ' VL</span>' +
             '<button type="button" id="dt24-close-btn" class="dt24-close">Đóng (Esc)</button>' +
           '</div>' +
         '</header>' +
@@ -646,8 +563,8 @@
             '</button>';
           }).join('') + '</div>' +
           '<div class="dt24-tabs">' +
-            '<button type="button" class="dt24-tab' + (uiState.tab === 'overview' ? ' active' : '') + '" data-tab="overview">🏛 Tổng Quan Đạo</button>' +
-            '<button type="button" class="dt24-tab' + (uiState.tab === 'library' ? ' active' : '') + '" data-tab="library">📚 Thư Viện (75)</button>' +
+            '<button type="button" class="dt24-tab' + (uiState.tab === 'overview' ? ' active' : '') + '" data-tab="overview">🏛 Tổng Quan & Lắp Ô</button>' +
+            '<button type="button" class="dt24-tab' + (uiState.tab === 'library' ? ' active' : '') + '" data-tab="library">🎒 Kho Bí Tịch (' + ownedCount + '/75)</button>' +
             '<button type="button" class="dt24-tab' + (uiState.tab === 'detail' ? ' active' : '') + '" data-tab="detail">📖 Chi Tiết & Đột Phá</button>' +
             '<button type="button" class="dt24-tab' + (uiState.tab === 'resonance' ? ' active' : '') + '" data-tab="resonance">✦ Đạo Cộng Minh</button>' +
           '</div>' +
@@ -677,6 +594,10 @@
       btn.onclick = () => { uiState.tab = btn.dataset.gotoTab; setFeedback(null); renderModal(); };
     });
 
+    overlay.querySelectorAll('[data-open-shop]').forEach(btn => {
+      btn.onclick = () => { uiState.tab = 'library'; uiState.libFilter = 'shop'; setFeedback(null); renderModal(); };
+    });
+
     overlay.querySelectorAll('[data-lib-filter]').forEach(btn => {
       btn.onclick = () => { uiState.libFilter = btn.dataset.libFilter; uiState.daoFilter = 'all'; renderModal(); };
     });
@@ -685,36 +606,56 @@
       btn.onclick = () => { uiState.daoFilter = btn.dataset.daoFilter; renderModal(); };
     });
 
+    overlay.querySelectorAll('[data-quality-filter]').forEach(btn => {
+      btn.onclick = () => { uiState.qualityFilter = btn.dataset.qualityFilter; renderModal(); };
+    });
+
     overlay.querySelectorAll('[data-open-detail]').forEach(btn => {
       btn.onclick = () => { uiState.selectedManualId = btn.dataset.openDetail; uiState.tab = 'detail'; setFeedback(null); renderModal(); };
     });
 
-    const applySubBtn = overlay.querySelector('#dt24-apply-subdao');
-    if (applySubBtn) {
-      applySubBtn.onclick = () => {
-        const sel = overlay.querySelector('#dt24-subdao-select');
-        const val = sel?.value;
-        if (!val) return setFeedback('Hãy chọn một trong 10 Đạo Tự Do làm Đạo Phụ.', true), renderModal();
-        const r = DT.selectSubDao(hero, val, S);
-        setFeedback(r.ok ? ('✦ Đã kích hoạt Đạo Phụ ' + r.dao.name + (r.resonance ? (' · Cộng Minh: ' + r.resonance.name) : '') + '!') : r.reason, !r.ok);
+    const applyRootBtn = overlay.querySelector('#dt26-apply-root');
+    if (applyRootBtn) {
+      applyRootBtn.onclick = () => {
+        const val = overlay.querySelector('#dt26-root-select')?.value;
+        if (!val) return;
+        const r = DT.equipManual(hero, val, 'main', S);
+        setFeedback(r.ok ? '✦ Đã lắp Bản Mệnh Chủ Kinh! Hãy chiến đấu với quái vật để tích kinh nghiệm nâng cấp.' : r.reason, !r.ok);
         renderModal();
-        refreshClockHud();
       };
     }
 
-    overlay.querySelectorAll('[data-pick-subdao]').forEach(btn => {
-      btn.onclick = () => {
-        const r = DT.selectSubDao(hero, btn.dataset.pickSubdao, S);
-        setFeedback(r.ok ? ('✦ Đã kích hoạt Đạo Phụ ' + r.dao.name + (r.resonance ? (' · Cộng Minh: ' + r.resonance.name) : '') + '!') : r.reason, !r.ok);
+    const applySubManualBtn = overlay.querySelector('#dt26-apply-submanual');
+    if (applySubManualBtn) {
+      applySubManualBtn.onclick = () => {
+        const val = overlay.querySelector('#dt26-submanual-select')?.value;
+        if (!val) return setFeedback('Hãy chọn một bí tịch Đạo Tự Do đã nhặt được trong danh sách.', true), renderModal();
+        const r = DT.equipManual(hero, val, 'subDaoMain', S);
+        setFeedback(r.ok ? ('✦ Đã lắp bí tịch vào Đạo Phụ (' + r.dao.name + (r.resonance ? (' · Cộng Minh: ' + r.resonance.name) : '') + ')!') : r.reason, !r.ok);
         renderModal();
-        refreshClockHud();
+      };
+    }
+
+    overlay.querySelectorAll('[data-unequip-main]').forEach(btn => {
+      btn.onclick = () => {
+        const r = DT.unequipManual(hero, 'main', null, S);
+        setFeedback(r.ok ? 'Đã tháo Bản Mệnh Chủ Kinh (kinh nghiệm & cấp bậc vẫn được giữ nguyên).' : r.reason, !r.ok);
+        renderModal();
+      };
+    });
+
+    overlay.querySelectorAll('[data-unequip-subdao]').forEach(btn => {
+      btn.onclick = () => {
+        const r = DT.unequipManual(hero, 'subDaoMain', null, S);
+        setFeedback(r.ok ? 'Đã tháo bí tịch Đạo Phụ (kinh nghiệm & cấp bậc vẫn được giữ nguyên).' : r.reason, !r.ok);
+        renderModal();
       };
     });
 
     overlay.querySelectorAll('[data-equip-main]').forEach(btn => {
       btn.onclick = () => {
         const r = DT.equipManual(hero, btn.dataset.equipMain, 'main', S);
-        setFeedback(r.ok ? '✦ Đã chuyển Bản Mệnh Chủ Kinh (tiến độ cũ được giữ nguyên).' : r.reason, !r.ok);
+        setFeedback(r.ok ? '✦ Đã lắp Bản Mệnh Chủ Kinh (tiến độ cũ được giữ nguyên).' : r.reason, !r.ok);
         renderModal();
       };
     });
@@ -730,7 +671,7 @@
     overlay.querySelectorAll('[data-equip-subdao-main]').forEach(btn => {
       btn.onclick = () => {
         const r = DT.equipManual(hero, btn.dataset.equipSubdaoMain, 'subDaoMain', S);
-        setFeedback(r.ok ? '✦ Đã đổi Chủ Kinh Đạo Phụ.' : r.reason, !r.ok);
+        setFeedback(r.ok ? ('✦ Đã lắp bí tịch vào Đạo Phụ (' + r.dao.name + (r.resonance ? (' · Cộng Minh: ' + r.resonance.name) : '') + ')!') : r.reason, !r.ok);
         renderModal();
       };
     });
@@ -746,63 +687,24 @@
     overlay.querySelectorAll('[data-buy-manual]').forEach(btn => {
       btn.onclick = () => {
         const r = DT.buyFromShop(hero, btn.dataset.buyManual, S);
-        setFeedback(r.ok ? ('📜 Đã thỉnh bí tịch ' + r.manual.name + ' vào Đạo Tạng!') : r.reason, !r.ok);
+        setFeedback(r.ok ? ('📜 Đã thỉnh bí tịch ' + r.manual.name + ' vào Kho Bí Tịch! Sang Tổng Quan hoặc Kho để lắp vào ô.') : r.reason, !r.ok);
         renderModal();
       };
-    });
-
-    overlay.querySelectorAll('[data-cultivate-method]').forEach(btn => {
-      btn.onclick = () => {
-        const r = DT.cultivateManual(hero, btn.dataset.manualId, btn.dataset.cultivateMethod, S);
-        if (r.ok) {
-          const extras = [];
-          extras.push('-' + r.goldCost + ' LT' + (r.matCost ? (' -' + r.matCost + ' VL') : ''));
-          extras.push(r.actualDays > 0 ? ('-' + r.actualDays + ' Ngày · Còn ' + r.daysLeft + ' Ngày') : '0 Ngày');
-          if (r.healed > 0) extras.push('+' + r.healed + ' HP');
-          if (r.isBottleneck) extras.push('Bình Cảnh ×50%');
-          if (r.method.heartDemonAdd > 0) extras.push('🔥 Tâm Ma (' + r.heartDemonBattles + ' trận)');
-          if (r.nowPerfected) extras.push('✦ ĐÃ VIÊN MÃN — HÃY HOÀN THÀNH ĐIỀU KIỆN ĐẶC HỮU ĐỂ ĐỘT PHÁ!');
-          setFeedback(r.method.icon + ' ' + r.method.name + ': +' + r.gainE + ' LN, +' + r.gainM + ' VH (' + extras.join(' · ') + ').', r.method.heartDemonAdd > 0 || r.isBottleneck);
-        } else {
-          setFeedback(r.reason, true);
-        }
-        renderModal();
-        refreshClockHud();
-      };
-    });
-
-    overlay.querySelectorAll('[data-trial-manual]').forEach(btn => {
-      btn.onclick = () => openTrialChallenge(hero, btn.dataset.trialManual);
     });
 
     overlay.querySelectorAll('[data-break-manual]').forEach(btn => {
       btn.onclick = () => {
-        const r = DT.breakthroughManual(hero, btn.dataset.breakManual, S, { forced: false });
+        const r = DT.breakthroughManual(hero, btn.dataset.breakManual, S);
         if (r.ok) {
-          setFeedback('✦ ĐỘT PHÁ THÀNH CÔNG lên ' + r.rankInfo.name + ' (' + r.newRank + '/6)! Khai mở: ' + r.levelInfo.passiveName + (r.timeRes?.actualDays ? (' (-' + r.timeRes.actualDays + ' Ngày)') : '') + (r.realmAdvanced ? ' · Tu vi đồng thời đột phá Đại Cảnh Giới!' : ''), false);
+          setFeedback('✦ ĐỘT PHÁ THÀNH CÔNG lên ' + r.rankInfo.name + ' (' + r.newRank + '/6)! Khai mở: ' + r.levelInfo.passiveName + (r.realmAdvanced ? ' · Tu vi đồng thời đột phá Đại Cảnh Giới!' : ''), false);
         } else {
           setFeedback(r.reason, true);
         }
         renderModal();
-        refreshClockHud();
-      };
-    });
-
-    overlay.querySelectorAll('[data-break-forced]').forEach(btn => {
-      btn.onclick = () => {
-        const r = DT.breakthroughManual(hero, btn.dataset.breakForced, S, { forced: true });
-        if (r.ok) {
-          setFeedback('🔥 CƯỠNG ÉP ĐỘT PHÁ THÀNH CÔNG lên ' + r.rankInfo.name + ' (' + r.newRank + '/6 · 0 Ngày)! Khai mở: ' + r.levelInfo.passiveName + ' · Nhận +2 trận Tâm Ma (-15% HP/Thủ).', true);
-        } else {
-          setFeedback(r.reason, true);
-        }
-        renderModal();
-        refreshClockHud();
       };
     });
 
     syncNavButtons();
-    refreshClockHud();
   }
 
   function openDaoTang(initialTab, heroId) {
@@ -814,10 +716,8 @@
   }
 
   function closeDaoTang() {
-    document.getElementById('dt24-trial-modal')?.remove();
     document.getElementById('dt24-overlay')?.remove();
     syncNavButtons();
-    refreshClockHud();
   }
 
   function hasAnyReadyBreakthrough() {
@@ -827,7 +727,14 @@
       if (!h) continue;
       if (h._dtBlockedRealm) return true;
       const hd = DT.ensureHeroDaoTang(h, S);
-      if (hd?.mainManualId && DT.getBreakthroughStatus(h, hd.mainManualId, S).canBreak) return true;
+      if (!hd) continue;
+      // Glow if hero has an unequipped owned manual when a main/subDao slot is empty, OR if any manual is ready to break through!
+      const hasOwnedRoot = (DT.DATA.MANUALS_BY_DAO[hd.rootDaoId] || []).some(m => hd.manuals[m.id]?.unlocked);
+      const hasOwnedFree = DT.DATA.MANUALS.some(m => DT.DATA.DAO_BY_ID[m.daoId]?.kind === 'free' && hd.manuals[m.id]?.unlocked);
+      if ((!hd.mainManualId && hasOwnedRoot) || (!hd.subDaoMainId && hasOwnedFree)) return true;
+      for (const mid of [hd.mainManualId, ...(hd.subManualIds || []), hd.subDaoMainId, hd.subDaoSubId].filter(Boolean)) {
+        if (DT.getBreakthroughStatus(h, mid, S).canBreak) return true;
+      }
     }
     return false;
   }
@@ -839,62 +746,10 @@
     });
   }
 
-  function refreshClockHud() {
-    const DT = global.HHL_DAOTANG;
-    if (!DT || typeof S === 'undefined' || !S || !document.getElementById('worldline')) return;
-    const t = DT.getTimeStatus(S);
-    if (!t) return;
-    let hud = document.getElementById('dt25-clock-hud');
-    if (!hud) {
-      hud = document.createElement('section');
-      hud.id = 'dt25-clock-hud';
-      hud.setAttribute('aria-live', 'polite');
-      const wl = document.getElementById('worldline');
-      wl.insertAdjacentElement('afterend', hud);
-    }
-    hud.className = 'urgency-' + t.urgency;
-    const daysText = t.daysLeft > 0
-      ? ('Còn ' + t.daysLeft + '/' + t.maxDays + ' Ngày')
-      : ('☠ ĐÃ LỠ HẸN (0/' + t.maxDays + ')');
-    const subText = t.daysLeft > 0
-      ? ('Biến cố: <b>' + esc(t.crisis.keyCharacter) + '</b> — ' + esc(t.crisis.crisisTitle))
-      : ('☠ ' + esc(t.crisis.expiredText));
-
-    const pills = [];
-    if (t.bottleneckActive) {
-      pills.push('<span class="dt25-status-pill" title="Đánh thắng 1 trận thực chiến để phá giải Bình Cảnh">⚠ Bình Cảnh ×50%</span>');
-    }
-    if (t.heartDemonActive) {
-      pills.push('<span class="dt25-status-pill danger" title="Thắng thực chiến để hóa giải Tâm Ma">🔥 Tâm Ma -15% HP/Thủ (' + t.heartDemonBattles + ' trận)</span>');
-    }
-    if (t.deadCharacters.length > 0) {
-      pills.push('<span class="dt25-status-pill danger">☠ Tổn thất: ' + t.deadCharacters.length + '/3</span>');
-    }
-    if (!pills.length) {
-      pills.push('<span class="dt25-status-pill safe">✦ Đạo tâm ổn định</span>');
-    }
-
-    hud.innerHTML =
-      '<div class="dt25-clock-left">' +
-        '<div class="dt25-clock-title">' +
-          '<span>⏳ THIÊN THỜI · ' + esc(t.crisis.roman) + ' (' + esc(t.crisis.place) + ')</span>' +
-          '<span class="dt25-clock-days">' + esc(daysText) + '</span>' +
-        '</div>' +
-        '<div class="dt25-clock-sub">' + subText + '</div>' +
-      '</div>' +
-      '<div class="dt25-clock-right">' +
-        pills.join('') +
-        '<button type="button" class="dt24-btn primary" id="dt25-hud-open-btn">📜 Tu Luyện & Đạo Tạng</button>' +
-      '</div>';
-
-    const openBtn = hud.querySelector('#dt25-hud-open-btn');
-    if (openBtn) {
-      openBtn.onclick = () => openDaoTang('detail');
-    }
-  }
-
   function mountNavButtons() {
-    // 1. Add 📜 Đạo Tạng to map side toolbar right after 🧘 Tu vi
+    // Clean up any leftover V25 clock HUD if present in DOM
+    document.getElementById('dt25-clock-hud')?.remove();
+
     const side = document.querySelector('#map-area .side');
     if (side && !document.getElementById('dt24-side-btn')) {
       const btn = document.createElement('button');
@@ -902,14 +757,13 @@
       btn.type = 'button';
       btn.className = 'dt24-nav-btn';
       btn.textContent = '📜 Đạo Tạng';
-      btn.title = 'Mở Đạo Tạng · 15 Đạo & 75 Công Pháp (Phím T)';
+      btn.title = 'Mở Đạo Tạng · Kho Bí Tịch & Công Pháp (Phím T)';
       btn.onclick = () => openDaoTang('overview');
       const cultb = document.getElementById('cultb');
       if (cultb && cultb.parentNode === side) cultb.insertAdjacentElement('afterend', btn);
       else side.appendChild(btn);
     }
 
-    // 2. Add 📜 Đạo Tạng to session tools bar so it is also inspectable during combat
     const bar = document.getElementById('v12-session-tools');
     if (bar && !document.getElementById('dt24-bar-btn')) {
       const btn = document.createElement('button');
@@ -917,30 +771,18 @@
       btn.type = 'button';
       btn.className = 'dt24-nav-btn';
       btn.textContent = '📜 Đạo Tạng';
-      btn.title = 'Đạo Tạng · Công Pháp & Cộng Minh (T)';
+      btn.title = 'Đạo Tạng · Kho Bí Tịch & Đạo Phụ (T)';
       btn.onclick = () => openDaoTang('overview');
       bar.insertBefore(btn, bar.firstChild);
     }
 
     syncNavButtons();
-    refreshClockHud();
   }
 
   function bootUi() {
     mountNavButtons();
     setTimeout(mountNavButtons, 600);
     setTimeout(mountNavButtons, 1800);
-
-    // Keep Thiên Thời HUD synchronized whenever the main map paints or a new run starts
-    if (typeof global.paint === 'function' && !global.paint.__v25ClockWrapped) {
-      const basePaint = global.paint;
-      global.paint = function () {
-        const res = basePaint.apply(this, arguments);
-        try { refreshClockHud(); } catch (_) {}
-        return res;
-      };
-      global.paint.__v25ClockWrapped = true;
-    }
 
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
@@ -961,17 +803,16 @@
     });
 
     if (global.HHL_HOOKS && typeof global.HHL_HOOKS.register === 'function') {
-      global.HHL_HOOKS.register('onBattleEnd', 'v24-daotang-ui-glow', () => { syncNavButtons(); refreshClockHud(); }, 60);
-      global.HHL_HOOKS.register('onFloorEnter', 'v24-daotang-ui-mount', () => { mountNavButtons(); refreshClockHud(); }, 60);
-      global.HHL_HOOKS.register('afterLoad', 'v25-daotang-clock-load', () => refreshClockHud(), 60);
+      global.HHL_HOOKS.register('onBattleEnd', 'v24-daotang-ui-glow', () => syncNavButtons(), 60);
+      global.HHL_HOOKS.register('onFloorEnter', 'v24-daotang-ui-mount', () => mountNavButtons(), 60);
+      global.HHL_HOOKS.register('afterLoad', 'v26-daotang-ui-load', () => syncNavButtons(), 60);
     }
   }
 
   global.HHL_DAOTANG_UI = {
     open: openDaoTang,
     close: closeDaoTang,
-    refreshClockHud,
-    refresh: () => { if (document.getElementById('dt24-overlay')) renderModal(); syncNavButtons(); refreshClockHud(); }
+    refresh: () => { if (document.getElementById('dt24-overlay')) renderModal(); syncNavButtons(); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootUi, { once: true });
