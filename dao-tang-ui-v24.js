@@ -99,7 +99,7 @@
       : { tier: Math.max(0, Math.min(5, Math.floor(((hero.lv || 1) - 1) / 9))), stage: ((Math.max(1, hero.lv || 1) - 1) % 9) + 1, realm: 'Luyện Khí', phase: 'Sơ kỳ' };
     const tier = cultivation.tier;
     const nextTier = Math.min(5, tier + 1);
-    const atRealmGate = cultivation.stage === 9 && tier < 5;
+    const atRealmGate = cultivation.stage === 9 && tier < 5 && typeof need === 'function' && Number(hero.xp) >= Number(need(hero.lv));
     const gateCheck = atRealmGate ? DT.canBreakthroughRealm(hero, nextTier, S) : null;
     const actCounts = DT.getCombatActivationCounts();
 
