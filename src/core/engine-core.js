@@ -947,6 +947,9 @@ function invPanel(){
     slots.appendChild(sl);
   }
   nodes.push(slots,gearSetSummary(h));
+  // V26.1: Đạo Tàng được quản lý trực tiếp trong Túi Đồ; tra cứu sâu mở tại Tàng Kinh Các.
+  const daoTangSection = window.HHL_DAOTANG_UI?.renderInventorySection?.(h);
+  if(daoTangSection)nodes.push(daoTangSection);
   const fb=P_('div','','fbar');
   for(const[k,l]of[['all','Tất cả'],['fit','Hợp '+h.n],['w','Vũ khí'],['a','Áo'],['f','Phụ kiện']]){const b=BTN(l,()=>{filt=k;invPanel();});if(filt===k)b.className='sel';fb.appendChild(b);}
   const list=S.inv.filter(it=>filt==='all'||(filt==='fit'?fitOf(h,it).length>0:it.s===filt)).sort((a,b)=>(fitOf(h,b).length-fitOf(h,a).length)||(b.r-a.r));
@@ -960,7 +963,6 @@ function invPanel(){
   }
   nodes.push(P_('h3',`Túi đồ (${S.inv.length}/80)`),fb,grid);
   const tools=P_('div','','btns');
-  tools.appendChild(BTN('📜 Chi tiết tu vi & Đạo nghiệp',()=>openCharacterDetails(h)));
   tools.appendChild(BTN('📚 Thư viện 8 bộ trang bị',()=>gearSetCodexPanel(h)));
   tools.appendChild(BTN('⚒ Hợp luyện trang bị',()=>{mergeMainId=null;mergeSubId=null;mergePanel();}));
   nodes.push(tools);
