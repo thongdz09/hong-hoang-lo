@@ -79,31 +79,18 @@ Một lượt chơi vận hành theo chu trình:
 
 | Tệp / Thư mục | Vai trò |
 |---|---|
-| `index.html` | Khung HTML gọn nhẹ (~13 KB), tải toàn bộ CSS ngoài và script `defer` không chặn render |
-| `src/core/` & `src/styles/` | Lõi game engine, bản đồ 2.5D, chiến đấu, chiến dịch V12 & stylesheet đã tách gọn khỏi `index.html` |
-| `src/data/story-registry.js` | Nguồn dữ liệu chung cho 7 hồi, 5 kết cục thế giới, ảnh Boss `.webp`, bộ icon SVG và đường dẫn âm thanh `.ogg` |
+| `index.html` | Khung HTML gọn nhẹ (~13 KB), chỉ nạp **2 file CSS** (`src/styles/`) và **16 script `defer`** theo đúng thứ tự phụ thuộc |
+| `src/styles/` | Toàn bộ giao diện gom gọn còn **2 file**: `core.css` (nền + UI gốc) và `theme.css` (*Hắc Sơn Mặc Ngọc*, Tiến Hóa Đạo Pháp, Đạo Tạng/Túi đồ & responsive) |
+| `src/core/` | Lõi game gọn thành **2 file**: `engine.js` (chiến đấu, bản đồ, túi đồ, tu vi) và `campaign.js` (chiến dịch V12, đội hình mở khóa dần, hoạt cảnh dự phòng & Kiếm Ý Hàn Phong) |
+| `src/data/` | Nguồn dữ liệu chuẩn: `story-registry.js` (7 hồi, 5 kết cục, icon/sprite/audio) và `dao-tang-data.js` (15 Đạo, 75 công pháp 4 bậc Hoàng–Huyền–Địa–Thiên, 375 điều kiện thực chiến) |
+| `src/story/` | Toàn bộ cốt truyện gom còn **2 file**: `thien-danh.js` (gộp cốt truyện nền + mở rộng 20 nhiệm vụ & 14 phân cảnh) và `narrative-ui.js` (Visual Novel + Codex + Story Rules) |
+| `src/systems/` | Các hệ thống tính năng sạch không đuôi version: `gameplay.js`, `audio.js`, `presentation.js`, `dao-evolution.js`, `cinema.js` (cutscene 3 hồi + **Đột Phá Đại Cảnh Giới**), `dao-tang-engine.js`, `dao-tang-ui.js` |
+| `src/platform/` | Hạ tầng nền gom còn **3 file**: `core.js` (`HHL_CONFIG` + `HHL_HOOKS`), `storage.js` (Save v26 migration, auto-backup, `validateState`, Seed PRNG, SW), `ux.js` (Onboarding, Settings, Save Code, Hồi Ức Phân Cảnh & Boot Guards) |
 | `src/modules/` | Các ES Module thuần dùng chung cho Vite và kiểm thử (`combat-engine.js`, `map-renderer.js`, `ui-components.js`, `game-loop.js`) |
-| `thien-danh-v16.js` / `thien-danh-expanded.js` | Hệ thống cốt truyện nền V12, mở rộng V16, 20 nhiệm vụ cá nhân, 14 cảnh hội thoại và chuỗi kết giao 4 bước |
-| `progressive-party.js` | Quy tắc bắt đầu với một nhân vật và giao diện theo dõi quan hệ đồng hành |
-| `dialogue-ui.js` | Giao diện Visual Novel lược bỏ Người dẫn chuyện, chân dung vẽ tay nhân vật chính + NPC 512px và lồng tiếng 3 tầng |
-| `codex.js` | Bách khoa thuật ngữ cốt truyện có thể bấm trực tiếp trong hội thoại và từ màn hình chính |
-| `cutscene.js` / `cinema-v22.js` | Cutscene điện ảnh 3 hồi 2.39:1 (tuyệt kỹ & **Đột Phá Đại Cảnh Giới** cho đủ 6 cảnh giới với hoạt cảnh riêng, xem lại được trong Tu Vi), cận cảnh mắt, VFX khớp Đạo Pháp, bỏ qua (`Esc`), Nhật ký (`L`) & Giảm chuyển động |
-| `story-rules.js` | Các quy tắc nhất quán cốt truyện đăng ký qua State Bus `HHL_HOOKS` |
-| `gameplay-update-v20.js` | Tự đánh thông minh & phím tắt `1–6`, La bàn Đạo Lộ BFS, dự báo Khắc chế/Tứ Tượng, túi đồ tự mặc & Toast thành tựu |
-| `presentation-v21.css` / `presentation-v21.js` | Hệ thống trình bày *Hắc Sơn Mặc Ngọc*: nền 7 bí cảnh vẽ tay WebP, hạt khí quyển Canvas 2D, chân dung & sprite Boss `.webp` |
-| `audio-studio-v21.js` | *Thiên Âm Cổ Vận*: hồi âm stereo hall reverb, Cổ Cầm/Đàn Tranh Karplus-Strong, Sáo Trúc, Trống Chiến & 4 stinger `.ogg` rời |
-| `dao-evolution-v22.js` / `dao-evolution-v22.css` | Tiến Hóa Đạo Pháp: nén trọn **14 tầng tiến hóa** của 5 nhân vật vào **6 Đại Cảnh Giới** (*Luyện Khí → Đăng Thiên*, 54 tầng tu vi) |
-| `src/data/dao-tang-data.js` | **Bách Khoa Công Pháp V26**: **15 Đạo** (5 Đạo Căn Nguyên + 10 Đạo Tự Do), **75 bộ công pháp** chia đúng **4 bậc Hoàng · Huyền · Địa · Thiên** (bậc nào cũng lên được Chứng Đạo 6/6, bậc càng cao càng nhiều dòng buff phụ & hiệu lực nội tại mạnh hơn), bảng tỉ lệ rơi từ Rương/Quái/Boss & **375 điều kiện thực chiến đặc hữu** |
-| `dao-tang-engine-v24.js` / `dao-tang-ui-v24.js` / `dao-tang-v24.css` | **Động cơ & Giao diện Đạo Tạng V26**: khởi đầu **0 công pháp** (phải mở Rương `C`, Bảo Khố, hạ Quái/Boss hoặc thỉnh Bí Các để nhặt), lên cấp 100% qua **Kinh nghiệm chiến đấu + Điều kiện thực chiến đặc hữu** (không có nút bấm tu luyện), **Đạo Phụ lắp trực tiếp từ bí tịch Đạo Tự Do đã nhặt** để kích hoạt Đạo Cộng Minh |
-| `hhl-config.js` / `hhl-hooks.js` | Nguồn cấu hình duy nhất (5 nhân vật, 6 Đại Cảnh Giới / 14 tầng, 15 Đạo / 75 Công Pháp, `SAVE_VERSION = 26`) và State Bus `window.HHL_HOOKS` |
-| `hhl-platform-v22.js` | Save Versioning + `migrateSave` (tương thích V9/V16/V21/V22/V24/V25 → V26), tự động sao lưu trước khi ghi đè, `validateState`, Seed PRNG, giới hạn 8 voice, lazy-load WebP & Telemetry |
-| `hhl-ux-v22.js` | Audio Gate, Onboarding 4 bước, Gợi ý ngữ cảnh, Progressive Disclosure, Tổng kết hành trình, Đạo Căn Điện, Cài đặt (BGM/SFX/Giọng đọc), Xuất/Nhập JSON & Mã Save (`HHL26.` / `HHL25.` / `HHL24.` / `HHL22.`), Error Boundary |
-| `hhl-memories-v23.js` | **Hồi Ức Phân Cảnh** (xem lại cảnh VN đã mở), bản đồ nhánh lựa chọn & 5 kết cục thế giới, cùng **8 Thành Tựu Ẩn** thưởng Đạo Căn |
-| `sw.js` / `manifest.webmanifest` | PWA chơi Offline (chỉ precache màn hình tiêu đề + Hồi I; các biome, sprite Boss & stinger sau tải lười theo nhu cầu) |
-| `assets/` | Kho tài nguyên tối ưu: `icons/` (PWA 192/512 PNG + 15 SVG cảnh giới/kỹ năng/pháp bảo), `sprites/` (4 Boss `.webp`), `bg/` (8 nền `.webp`), `portraits/` (8 chân dung `.webp`), `audio/` (4 stinger `.ogg`) |
-| `scripts/sim-balance.mjs` & `tests/` | Mô phỏng cân bằng tự động 5 nhân vật × 6 Đại Cảnh Giới (`npm run sim:balance`), 19 unit test (`npm test`) & Playwright E2E |
-| `docs/POWER_CURVE.md` / `ARCHITECTURE.md` / `CONTRIBUTING.md` | Bảng cân bằng 6 Đại Cảnh Giới, kiến trúc hệ thống và hướng dẫn đóng góp |
-| `story.md` | Hồ sơ cốt truyện, thế giới, nhân vật và các kết thúc |
+| `sw.js` / `manifest.webmanifest` | PWA chơi Offline (chỉ precache màn hình tiêu đề + Hồi I; biome, sprite Boss & stinger sau tải lười theo nhu cầu) |
+| `assets/` | Kho tài nguyên tối ưu: `icons/`, `sprites/` (4 Boss `.webp`), `bg/` (8 nền `.webp`), `portraits/` (8 chân dung `.webp`), `audio/` (4 stinger `.ogg`) |
+| `scripts/` & `tests/` | Mô phỏng cân bằng 6 Đại Cảnh Giới (`npm run sim:balance`), 28 unit test (`npm test`) & Playwright E2E |
+| `docs/` | Toàn bộ tài liệu gom chung 1 nơi: `ARCHITECTURE.md`, `CONTRIBUTING.md`, `POWER_CURVE.md`, `story.md` |
 
 ### Kiểm thử & Chạy cục bộ
 

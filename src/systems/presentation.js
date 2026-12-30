@@ -364,7 +364,7 @@
         img.src = targetSrc;
       }
       const wl = document.getElementById('worldline');
-      if (wl) wl.style.setProperty('--v21-zone-bg', `url("${targetSrc}")`);
+      if (wl) wl.style.setProperty('--v21-zone-bg', `url("${new URL(targetSrc, document.baseURI).href}")`);
     }
 
     function resize() {
@@ -480,7 +480,7 @@
     try {
       const z = (typeof S !== 'undefined' && S && typeof zoneAt === 'function') ? zoneAt(S.floor || 1) : null;
       const bg = BIOME_BACKDROPS[z?.terrain || 'forest'] || BIOME_BACKDROPS.forest;
-      overlay.style.setProperty('--v21-vn-bg', `url("${bg}")`);
+      overlay.style.setProperty('--v21-vn-bg', `url("${new URL(bg, document.baseURI).href}")`);
     } catch (_) {}
     const portraitBox = overlay.querySelector('.hhl-talk-portrait');
     const nameEl = overlay.querySelector('.hhl-talk-name');
@@ -1220,7 +1220,7 @@
         const z = zoneAt(S.floor || 1);
         const bg = BIOME_BACKDROPS[z?.terrain || 'forest'] || BIOME_BACKDROPS.forest;
         const wl = document.getElementById('worldline');
-        if (wl) wl.style.setProperty('--v21-zone-bg', `url("${bg}")`);
+        if (wl) wl.style.setProperty('--v21-zone-bg', `url("${new URL(bg, document.baseURI).href}")`);
       }
       injectExplorationPartyAvatars();
       injectBattleBossSprites();

@@ -1,7 +1,7 @@
 /* Hồng Hoang Lộ — Mobile-Optimized Offline Service Worker (V23).
    Precaches ONLY the lean Title Screen + Chapter 1 shell so first mobile load stays fast;
    later biome WebPs, boss battle sprites, portraits & acoustic Ogg stingers lazy-cache on demand! */
-const CACHE_NAME = 'hong-hoang-lo-v27-realm-cutscene';
+const CACHE_NAME = 'hong-hoang-lo-v27.1-clean-tree';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,38 +9,24 @@ const CORE_ASSETS = [
   './assets/icons/icon-192.png',
   './assets/bg/title-keyart.webp',
   './assets/bg/biome-forest.webp',
-  './src/styles/core-base.css',
-  './src/styles/core-ui.css',
-  './src/styles/ui-polish.css',
-  './presentation-v21.css',
-  './dao-evolution-v22.css',
-  './dao-tang-v24.css',
-  './src/core/engine-core.js',
-  './src/core/campaign-v12.js',
-  './src/core/core-patches.js',
-  './src/core/han-phong-sword.js',
-  './src/core/boot-guards.js',
+  './src/styles/core.css',
+  './src/styles/theme.css',
+  './src/core/engine.js',
+  './src/core/campaign.js',
+  './src/platform/core.js',
   './src/data/story-registry.js',
   './src/data/dao-tang-data.js',
-  './progressive-party.js',
-  './cutscene.js',
-  './hhl-config.js',
-  './hhl-hooks.js',
-  './thien-danh-v16.js',
-  './thien-danh-expanded.js',
-  './dialogue-ui.js',
-  './codex.js',
-  './story-rules.js',
-  './gameplay-update-v20.js',
-  './audio-studio-v21.js',
-  './presentation-v21.js',
-  './dao-evolution-v22.js',
-  './cinema-v22.js',
-  './dao-tang-engine-v24.js',
-  './dao-tang-ui-v24.js',
-  './hhl-platform-v22.js',
-  './hhl-ux-v22.js',
-  './hhl-memories-v23.js'
+  './src/story/thien-danh.js',
+  './src/story/narrative-ui.js',
+  './src/systems/gameplay.js',
+  './src/systems/audio.js',
+  './src/systems/presentation.js',
+  './src/systems/dao-evolution.js',
+  './src/systems/cinema.js',
+  './src/systems/dao-tang-engine.js',
+  './src/systems/dao-tang-ui.js',
+  './src/platform/storage.js',
+  './src/platform/ux.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,3 +1,5 @@
+
+/* === MERGED MODULE: src/core/campaign-v12.js === */
 /* Hồng Hoang Lộ — V10-V12 Map, Cutscene & Campaign Shell (extracted from index.html) */
 (()=>{
 const base=cutIn,TAU=Math.PI*2,cl=v=>Math.max(0,Math.min(1,v)),ez=v=>1-(1-cl(v))**3,rnd=i=>{const v=Math.sin(i*127.1+7)*43758.5;return v-Math.floor(v)};
@@ -1441,4 +1443,772 @@ const draw25=now=>{
   for(let n=0;n<18;n++){ctx.fillStyle='rgba(255,220,150,'+(.15+.2*v11Rand(n))+')';ctx.beginPath();ctx.arc((v11Rand(n+2)*size+t*.006*(1+v11Rand(n)))%size,(v11Rand(n+9)*size-t*.004*(1+v11Rand(n+3))%size+size)%size,1+v11Rand(n+4)*1.5,0,TAU);ctx.fill();}
 };
 drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}};
+})();
+;
+
+/* === MERGED MODULE: src/core/core-patches.js === */
+/* Hồng Hoang Lộ — Cutscene Fallback, UI Audio & Biome Scene Patches */
+/* V17: do not silently lose a skill cutscene; use prior renderer if V12 setup fails. */
+(()=>{
+  const v12=cutIn;
+  cutIn=async function(...args){
+    try{return await v12.apply(this,args);}
+    catch(error){
+      console.error('Không khởi tạo được cutscene 2.5D; chuyển sang renderer dự phòng.',error);
+      document.getElementById('v11-cinema')?.remove();
+      const fallback=window.__HHL_PRE_V12_CUT;
+      if(typeof fallback==='function'){
+        try{return await fallback.apply(this,args);}
+        catch(fallbackError){console.error('Renderer dự phòng lỗi:',fallbackError);}
+      }
+      throw error;
+    }
+  };
+})();
+;
+/* One light jade-like tick for every UI button; map movement uses the stronger footstep cue. */
+(()=>{
+  document.addEventListener('click',event=>{
+    const el=event.target instanceof Element?event.target.closest('button,[role="button"],a[href]'):null;
+    if(!el||el.disabled||el.matches('[data-d]')||el.closest('#v11-cinema'))return;
+    try{if(typeof sfx==='function')sfx('ui');}catch(error){console.debug('UI audio unavailable:',error);}
+  },true);
+})();
+;
+(()=>{
+ const field=document.getElementById('battlefield');
+ if(!field||field.dataset.hhlSceneReady==='illustrated-v2')return;
+ field.dataset.hhlSceneReady='illustrated-v2';
+ const SCENES={"forest":"\n<circle cx=\"1260\" cy=\"135\" r=\"72\" fill=\"#d9edaa\" opacity=\".13\"/>\n<path d=\"M0 390Q180 265 360 345T760 335T1180 320T1600 355V520H0Z\" fill=\"#314c36\"/>\n<path d=\"M0 420Q210 340 430 390T860 365T1260 390T1600 360V560H0Z\" fill=\"#203c2b\"/>\n<g class=\"hhl-leaves\" fill=\"#152e24\"><path d=\"M70 520Q92 338 55 160Q110 220 115 285Q137 116 180 56Q205 202 184 300Q240 190 274 175Q258 315 218 520Z\"/><path d=\"M1330 520Q1365 310 1320 145Q1385 198 1405 265Q1430 98 1480 38Q1515 210 1484 300Q1540 220 1585 198Q1575 350 1530 520Z\"/><path d=\"M380 490Q390 345 365 245Q420 275 445 350Q465 228 500 178Q530 290 505 390L555 505Z\" opacity=\".7\"/></g>\n<g fill=\"#315c39\" stroke=\"#6e8e4d\" stroke-opacity=\".28\" stroke-width=\"8\"><path d=\"M0 260Q70 95 205 175Q300 38 420 155Q525 38 640 190Q735 76 820 214Q690 300 560 265Q390 335 220 285Q95 325 0 260Z\"/><path d=\"M1020 245Q1080 80 1195 165Q1300 30 1400 160Q1510 48 1600 175V310Q1450 340 1315 288Q1150 335 1020 245Z\"/></g>\n<g fill=\"#527b45\" opacity=\".7\"><circle cx=\"180\" cy=\"194\" r=\"75\"/><circle cx=\"300\" cy=\"155\" r=\"88\"/><circle cx=\"424\" cy=\"202\" r=\"70\"/><circle cx=\"1170\" cy=\"196\" r=\"83\"/><circle cx=\"1330\" cy=\"160\" r=\"90\"/><circle cx=\"1480\" cy=\"190\" r=\"78\"/></g>\n<g fill=\"none\" stroke=\"#809b55\" stroke-width=\"7\" opacity=\".62\"><path d=\"M255 0Q300 130 260 260T315 430\"/><path d=\"M1115 0Q1050 120 1115 220T1070 380\"/><path d=\"M620 0Q580 120 640 220\" stroke-width=\"4\"/></g>\n<g fill=\"#8cbd64\" opacity=\".8\"><path d=\"M0 455Q100 385 210 444Q300 382 390 454Q470 400 570 455V520H0Z\"/><path d=\"M1040 455Q1140 390 1240 450Q1350 380 1435 448Q1520 390 1600 448V530H1040Z\"/></g>\n<g fill=\"#13251d\" opacity=\".95\"><path d=\"M730 390V265L800 205L870 265V390Z\"/><path d=\"M710 270L800 184L890 270Z\" fill=\"#263b2a\"/><path d=\"M775 390V305H825V390Z\" fill=\"#0c1712\"/></g>\n<g fill=\"none\" stroke=\"#a8c96d\" stroke-width=\"3\" opacity=\".35\"><path d=\"M0 525Q380 485 780 520T1600 500\"/><path d=\"M0 550Q410 515 800 548T1600 530\"/></g>","ice":"\n<path d=\"M0 370L130 225L215 295L365 80L495 275L610 158L760 325L900 95L1055 280L1200 125L1350 285L1470 170L1600 300V530H0Z\" fill=\"#476d83\"/>\n<path d=\"M0 405L145 285L230 350L370 140L490 330L610 215L760 365L900 155L1050 335L1200 190L1350 350L1480 240L1600 350V555H0Z\" fill=\"#8bb7c8\"/>\n<g fill=\"#d9f3f4\"><path d=\"M365 80L337 186L370 162L405 210L495 275L430 255L390 225L368 260L342 199Z\"/><path d=\"M900 95L872 220L902 190L945 244L1055 280L980 258L925 230L900 270L880 215Z\"/><path d=\"M1200 125L1170 240L1203 215L1240 260L1350 285L1285 275L1225 252L1200 285L1182 235Z\"/></g>\n<g fill=\"none\" stroke=\"#c8f3ff\" stroke-width=\"20\" opacity=\".28\"><path d=\"M0 120Q250 40 470 115T900 90T1600 105\"/><path d=\"M-80 165Q200 82 450 160T930 145T1660 145\" stroke-width=\"9\"/></g>\n<g fill=\"#b8e5ef\" opacity=\".7\"><path d=\"M0 320L55 430L95 330L125 462L170 335L210 435L260 330L300 460L340 350V520H0Z\"/><path d=\"M1260 330L1300 445L1340 330L1380 465L1425 320L1470 448L1510 335L1550 455L1600 350V520H1260Z\"/></g>\n<path d=\"M0 435Q210 385 420 430T820 415T1230 430T1600 405V700H0Z\" fill=\"#b7dce5\"/><path d=\"M0 485Q260 430 490 485T970 465T1400 480T1600 465V700H0Z\" fill=\"#6a9bad\"/>\n<g fill=\"none\" stroke=\"#d8f7ff\" stroke-width=\"5\" opacity=\".72\"><path d=\"M180 520L260 565L235 615L330 670\"/><path d=\"M650 475L590 535L645 575L600 650\"/><path d=\"M1160 490L1080 535L1110 590L1025 650\"/><path d=\"M1370 505L1440 560L1410 620L1510 670\"/></g>\n<g fill=\"#e5fbff\" opacity=\".75\"><path d=\"M90 445l22-42 20 42z\"/><path d=\"M1480 455l30-58 26 58z\"/><path d=\"M520 470l18-34 18 34z\"/></g>","lava":"\n<circle cx=\"1190\" cy=\"185\" r=\"122\" fill=\"#ff8a36\" opacity=\".12\"/>\n<path d=\"M0 400L130 320L245 360L390 270L510 360L660 290L780 360L950 250L1080 340L1220 215L1370 335L1500 265L1600 315V550H0Z\" fill=\"#422421\"/>\n<path d=\"M600 480L760 260L875 115L1000 265L1170 480Z\" fill=\"#211819\"/><path d=\"M760 260L875 115L1000 265L952 242L910 270L878 224L842 270Z\" fill=\"#a94626\"/><path d=\"M854 180Q875 150 900 180Q915 203 890 224Q870 214 854 180Z\" fill=\"#ff9c43\"/>\n<g fill=\"#301818\"><path d=\"M0 445L90 330L135 445L210 350L275 465L330 375L405 470V565H0Z\"/><path d=\"M1160 470L1245 345L1295 470L1385 325L1455 480L1520 375L1600 470V575H1160Z\"/></g>\n<path d=\"M0 515Q250 475 420 520T800 495T1180 520T1600 480V700H0Z\" fill=\"#251414\"/><path d=\"M710 700Q760 615 820 565Q875 530 925 500Q900 565 960 700Z\" fill=\"#d95122\"/><path d=\"M730 700Q780 620 833 580Q850 564 875 550Q835 615 900 700Z\" fill=\"#ffbd49\" opacity=\".8\"/><path d=\"M0 615Q180 585 330 620T650 608\" fill=\"none\" stroke=\"#ed5b23\" stroke-width=\"18\" opacity=\".7\"/><path d=\"M1060 700Q1090 630 1170 595T1350 575Q1270 640 1305 700Z\" fill=\"#be3c1e\"/>\n<g fill=\"none\" stroke=\"#ff9442\" stroke-width=\"6\"><path d=\"M80 565L130 620L100 700\"/><path d=\"M430 560L390 620L445 680\"/><path d=\"M1040 560L985 625L1020 690\"/><path d=\"M1480 550L1435 600L1490 660\"/></g>\n<g fill=\"#ffb45a\"><circle cx=\"300\" cy=\"240\" r=\"5\"/><circle cx=\"520\" cy=\"180\" r=\"4\"/><circle cx=\"1080\" cy=\"250\" r=\"6\"/><circle cx=\"1380\" cy=\"160\" r=\"4\"/></g>","ruins":"\n<circle cx=\"1320\" cy=\"175\" r=\"84\" fill=\"#eed4a0\" opacity=\".22\"/>\n<path d=\"M0 390L180 315L320 360L470 270L600 355L760 300L900 360L1050 260L1210 355L1370 285L1600 350V560H0Z\" fill=\"#504538\"/>\n<g fill=\"#71634c\" stroke=\"#b09a73\" stroke-opacity=\".32\" stroke-width=\"8\"><path d=\"M90 505V245H150V505Z\"/><path d=\"M65 248L120 185L175 248Z\"/><path d=\"M250 510V310H300V510Z\"/><path d=\"M225 312L275 265L325 312Z\"/><path d=\"M1280 500V220H1345V500Z\"/><path d=\"M1250 225L1312 155L1375 225Z\"/><path d=\"M1440 515V320H1490V515Z\"/><path d=\"M1418 325L1465 276L1512 325Z\"/></g>\n<g fill=\"none\" stroke=\"#c8b58f\" stroke-width=\"24\" opacity=\".72\"><path d=\"M360 375V250Q520 55 680 250V370\"/><path d=\"M390 365V260Q520 115 650 260V365\" stroke-width=\"9\"/></g>\n<g fill=\"#96866a\"><path d=\"M0 460L120 420L220 465L280 410L370 480L440 440L520 485V560H0Z\"/><path d=\"M1080 460L1170 405L1250 465L1360 415L1430 475L1520 420L1600 470V575H1080Z\"/></g>\n<path d=\"M0 515Q220 470 410 515T800 500T1200 518T1600 490V700H0Z\" fill=\"#554735\"/>\n<g fill=\"none\" stroke=\"#d5c39c\" stroke-width=\"13\" opacity=\".75\"><path d=\"M180 555q50-85 100 0q-50 80-100 0Z\"/><path d=\"M1240 570q55-90 110 0q-55 85-110 0Z\"/><path d=\"M690 590q42-70 84 0q-42 65-84 0Z\"/></g>\n<g fill=\"#b9a784\" opacity=\".78\"><path d=\"M570 490l48-65 48 65z\"/><path d=\"M950 505l60-90 62 90z\"/><path d=\"M1510 510l35-55 35 55z\"/></g>\n<g fill=\"none\" stroke=\"#d2bf98\" stroke-width=\"3\" opacity=\".38\"><path d=\"M0 610Q400 565 800 612T1600 590\"/><path d=\"M0 650Q400 610 800 652T1600 635\"/></g>","blood":"\n<circle cx=\"1190\" cy=\"190\" r=\"112\" fill=\"#d85b69\" opacity=\".8\"/><circle cx=\"1190\" cy=\"190\" r=\"145\" fill=\"#d85b69\" opacity=\".13\"/>\n<path d=\"M0 350L130 290L260 340L390 270L550 350L700 285L820 335L980 250L1110 330L1280 275L1440 330L1600 275V520H0Z\" fill=\"#341a2a\"/><path d=\"M0 420Q180 385 340 425T700 410T1060 430T1370 405T1600 420V590H0Z\" fill=\"#552335\"/>\n<g fill=\"#1a111d\" stroke=\"#6d2e41\" stroke-width=\"8\"><path d=\"M115 500Q150 330 120 245Q180 290 185 355Q205 230 240 190Q250 330 220 500Z\"/><path d=\"M1350 520Q1380 345 1350 270Q1410 310 1425 375Q1450 235 1495 190Q1510 345 1480 520Z\"/><path d=\"M420 480Q450 365 425 305Q475 335 490 390Q505 300 535 265Q555 380 525 480Z\" opacity=\".75\"/></g>\n<g fill=\"none\" stroke=\"#b94a60\" stroke-width=\"9\" opacity=\".65\"><path d=\"M170 275L90 215M175 300L260 240M1430 325L1350 250M1440 300L1530 235\"/><path d=\"M470 360L390 300M490 370L560 310\"/></g>\n<path d=\"M0 475Q230 445 420 480T800 465T1170 485T1600 455V700H0Z\" fill=\"#501d32\"/><path d=\"M0 530Q240 500 420 530T800 520T1180 535T1600 505\" fill=\"none\" stroke=\"#e75b72\" stroke-width=\"10\" opacity=\".45\"/>\n<g fill=\"none\" stroke=\"#dc6178\" stroke-width=\"4\" opacity=\".65\"><path d=\"M1080 310V470M1120 325V485M1160 340V495M1200 322V490M1240 345V480\"/><path d=\"M0 590Q260 560 480 590T900 580T1320 590T1600 570\"/></g>\n<g fill=\"#ec8590\" opacity=\".62\"><circle cx=\"300\" cy=\"300\" r=\"7\"/><circle cx=\"680\" cy=\"245\" r=\"5\"/><circle cx=\"970\" cy=\"355\" r=\"6\"/><circle cx=\"1510\" cy=\"310\" r=\"5\"/></g>","storm":"\n<circle cx=\"800\" cy=\"150\" r=\"145\" fill=\"#aaa6ff\" opacity=\".1\"/>\n<g class=\"hhl-clouds\" fill=\"#282747\" opacity=\".95\"><path d=\"M0 230Q80 110 220 160Q300 45 440 140Q560 45 690 160Q810 65 940 170Q1060 65 1190 155Q1320 55 1450 160Q1540 120 1600 175V360H0Z\"/><path d=\"M0 290Q170 185 340 245T720 250T1080 235T1440 250T1600 220V395H0Z\" fill=\"#40396a\"/></g>\n<path d=\"M0 390L150 310L280 365L420 300L560 370L700 320L850 380L990 290L1150 370L1310 300L1460 365L1600 320V510H0Z\" fill=\"#5c5790\" opacity=\".82\"/>\n<g fill=\"#302d55\" stroke=\"#7772af\" stroke-width=\"8\"><path d=\"M180 505L260 425L340 505L300 555H220Z\"/><path d=\"M1220 485L1320 375L1430 485L1390 545H1260Z\"/><path d=\"M680 450L800 330L920 450L880 505H720Z\"/></g>\n<g fill=\"#8177bb\" opacity=\".8\"><path d=\"M720 330L800 210L880 330Z\"/><path d=\"M750 330V255H850V330Z\"/><path d=\"M775 255L800 210L825 255Z\"/></g>\n<g fill=\"none\" stroke=\"#d7d3ff\" stroke-width=\"12\" stroke-linejoin=\"round\" opacity=\".9\"><path d=\"M260 70L220 165L280 198L195 330\"/><path d=\"M1240 35L1300 145L1255 190L1350 320\" stroke-width=\"8\"/><path d=\"M800 5L760 100L820 145L775 240\" stroke-width=\"6\"/></g>\n<path d=\"M0 525Q250 485 450 520T850 500T1250 525T1600 500V700H0Z\" fill=\"#252342\"/>\n<g fill=\"#655e9d\"><path d=\"M0 525L150 490L250 535L360 490L470 545V600H0Z\"/><path d=\"M1120 540L1240 485L1320 535L1440 480L1600 535V610H1120Z\"/></g>\n<g fill=\"none\" stroke=\"#b7b0ff\" stroke-width=\"4\" opacity=\".48\"><path d=\"M0 605Q400 560 800 605T1600 590\"/><path d=\"M0 650Q400 610 800 650T1600 635\"/></g>","void":"\n<g fill=\"#c5a4ff\" opacity=\".9\"><circle cx=\"260\" cy=\"90\" r=\"3\"/><circle cx=\"420\" cy=\"175\" r=\"5\"/><circle cx=\"680\" cy=\"70\" r=\"3\"/><circle cx=\"1050\" cy=\"115\" r=\"4\"/><circle cx=\"1370\" cy=\"80\" r=\"3\"/><circle cx=\"1510\" cy=\"225\" r=\"5\"/><circle cx=\"900\" cy=\"250\" r=\"3\"/></g>\n<ellipse cx=\"820\" cy=\"260\" rx=\"420\" ry=\"150\" fill=\"none\" stroke=\"#8f6ab8\" stroke-width=\"18\" opacity=\".24\" transform=\"rotate(-16 820 260)\"/><ellipse cx=\"820\" cy=\"260\" rx=\"330\" ry=\"110\" fill=\"none\" stroke=\"#d2a6ff\" stroke-width=\"4\" opacity=\".32\" transform=\"rotate(-16 820 260)\"/>\n<path d=\"M0 390L180 320L330 350L500 245L650 355L800 270L970 350L1140 225L1300 350L1450 270L1600 330V540H0Z\" fill=\"#211b34\"/>\n<g fill=\"#332744\" stroke=\"#9b79bd\" stroke-opacity=\".35\" stroke-width=\"7\"><path d=\"M110 480L160 205L215 480Z\"/><path d=\"M135 205L160 135L188 205Z\"/><path d=\"M1320 490L1385 170L1450 490Z\"/><path d=\"M1350 170L1385 95L1420 170Z\"/><path d=\"M600 430L660 245L720 430Z\"/><path d=\"M625 245L660 170L695 245Z\"/></g>\n<g fill=\"#5c456f\" stroke=\"#b897db\" stroke-width=\"5\"><path d=\"M680 360L800 240L920 360L880 410H720Z\"/><path d=\"M730 240L800 145L870 240Z\"/><path d=\"M765 365V285H835V365Z\"/></g>\n<g fill=\"none\" stroke=\"#ad8cda\" stroke-width=\"11\" opacity=\".65\"><path d=\"M0 450L190 510L330 455L470 530L625 465\"/><path d=\"M960 465L1110 520L1260 450L1415 515L1600 445\"/></g>\n<path d=\"M0 530Q250 485 440 525T820 505T1200 530T1600 500V700H0Z\" fill=\"#181323\"/>\n<g fill=\"#473354\" stroke=\"#a987cc\" stroke-width=\"5\"><path d=\"M230 535L300 475L375 535L355 565H250Z\"/><path d=\"M1110 540L1190 465L1270 540L1240 575H1140Z\"/></g>\n<g fill=\"none\" stroke=\"#d5b9ff\" stroke-width=\"3\" opacity=\".55\"><path d=\"M0 615Q400 565 800 615T1600 590\"/><path d=\"M0 665Q400 620 800 665T1600 640\"/></g>"};
+ const THEMES={
+  forest:{top:'#122a25',mid:'#335b42',low:'#526d46',floor:'#203727',glow:'#bbdc76',fog:'#a9cc83'},
+  ice:{top:'#102c43',mid:'#4e829c',low:'#a8d4e0',floor:'#45788e',glow:'#a5efff',fog:'#d2f6ff'},
+  lava:{top:'#210f17',mid:'#61251f',low:'#c75c2a',floor:'#532018',glow:'#ff8a32',fog:'#ff9b54'},
+  ruins:{top:'#28251e',mid:'#65543d',low:'#998363',floor:'#66543b',glow:'#e4c895',fog:'#d5c29e'},
+  blood:{top:'#1c0d19',mid:'#572235',low:'#8d384d',floor:'#4b1d30',glow:'#e65c75',fog:'#ce6475'},
+  storm:{top:'#111329',mid:'#36365f',low:'#6e68a1',floor:'#302d55',glow:'#b9b2ff',fog:'#b9b5f4'},
+  void:{top:'#080812',mid:'#21192f',low:'#49325c',floor:'#251a32',glow:'#c39aff',fog:'#a78acb'}
+ };
+ function build(biome){
+  const key=SCENES[biome]?biome:'forest',p=THEMES[key];
+  const defs='<defs>'+
+   '<linearGradient id="hSky" x2="0" y2="1"><stop stop-color="'+p.top+'"/><stop offset=".66" stop-color="'+p.mid+'"/><stop offset="1" stop-color="'+p.low+'"/></linearGradient>'+
+   '<linearGradient id="hFloor" x2="0" y2="1"><stop stop-color="'+p.floor+'"/><stop offset="1" stop-color="#08090d"/></linearGradient>'+
+   '<radialGradient id="hHaze"><stop stop-color="'+p.glow+'" stop-opacity=".30"/><stop offset="1" stop-color="'+p.glow+'" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="hDepth" x2="0" y2="1"><stop stop-color="#101319" stop-opacity="0"/><stop offset="1" stop-color="#05070a" stop-opacity=".78"/></linearGradient>'+
+   '<filter id="hSoft"><feGaussianBlur stdDeviation="18"/></filter></defs>';
+  const ground='<path d="M0 470Q240 425 470 460T900 455T1280 465T1600 440V700H0Z" fill="url(#hFloor)"/>'+
+   '<path d="M0 510Q360 470 780 510T1600 488" fill="none" stroke="'+p.glow+'" stroke-opacity=".20" stroke-width="5"/>'+
+   '<path d="M800 480L-60 700M800 480L260 700M800 480L540 700M800 480L1060 700M800 480L1340 700M800 480L1660 700" fill="none" stroke="'+p.glow+'" stroke-opacity=".12" stroke-width="3"/>'+
+   '<path d="M0 590Q400 540 800 585T1600 560V700H0Z" fill="#090b0d" opacity=".25"/>';
+  const motes=Array.from({length:22},(_,i)=>{const x=(i*197+71)%1580+10,y=70+(i*83)%390,r=2+(i%3);return '<circle class="hhl-particle" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+p.glow+'" opacity="'+(.22+(i%4)*.1)+'"/>';}).join('');
+  return '<svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" role="presentation">'+defs+
+   '<rect width="1600" height="700" fill="url(#hSky)"/><ellipse cx="800" cy="320" rx="900" ry="260" fill="url(#hHaze)"/>'+
+   '<g class="hhl-back">'+SCENES[key]+'</g>'+ground+
+   '<rect width="1600" height="700" fill="url(#hDepth)"/>'+
+   '<g class="hhl-atmo" opacity=".22"><ellipse cx="420" cy="410" rx="440" ry="95" fill="'+p.fog+'" filter="url(#hSoft)"/><ellipse cx="1260" cy="430" rx="390" ry="90" fill="'+p.fog+'" filter="url(#hSoft)"/></g>'+
+   '<g>'+motes+'</g></svg>';
+ }
+ const scene=document.createElement('div');scene.className='hhl-scene3d';scene.setAttribute('aria-hidden','true');field.insertBefore(scene,field.firstChild);
+ let active='';
+ function apply(){const biome=field.dataset.biome||'forest';if(active===biome)return;active=biome;scene.dataset.biome=biome;scene.innerHTML=build(biome);}
+ new MutationObserver(apply).observe(field,{attributes:true,attributeFilter:['data-biome']});
+ apply();window.addEventListener('pageshow',apply,{passive:true});
+})();
+;
+
+/* === MERGED MODULE: progressive-party.js === */
+/* Progressive party campaign: one chosen protagonist, four story-earned companions. */
+(()=>{
+  if(window.__HHL_PROGRESSIVE_PARTY)return;
+  window.__HHL_PROGRESSIVE_PARTY=true;
+  const ORDER=[
+    {name:'Hàn Phong',chapter:0,place:'Thanh Khâu Cổ Lâm'},
+    {name:'Liễu Nguyệt',chapter:1,place:'Hàn Uyên Băng Cốc'},
+    {name:'Diệm Linh',chapter:2,place:'Xích Viêm Hỏa Vực'},
+    {name:'Thạch Cương',chapter:3,place:'Vạn Cốt Hoang Nguyên'},
+    {name:'Tạ Vân Chi',chapter:5,place:'Cửu Thiên Lôi Trì'}
+  ];
+  const indexOf=name=>HEROES.findIndex(h=>h.n===name);
+  function mainIndex(){
+    const chosen=[...(openingRoster||[])][0];
+    if(Number.isInteger(chosen)&&HEROES[chosen])return chosen;
+    const name=V12_PROTAGONIST||'Hàn Phong';
+    const idx=indexOf(name);return idx>=0?idx:0;
+  }
+  openingRoster=new Set([mainIndex()]);
+  function ensureRosterState(){
+    if(!S)return;
+    S.v12??=v12InitialState(V12_PROTAGONIST);
+    const v=S.v12;
+    v.party_mode='story_recruitment';
+    v.recruited??={};
+    v.recruitment??={};
+    const lead=v.protagonist||V12_PROTAGONIST||'Hàn Phong';
+    v.protagonist=lead;
+    for(const hero of HEROES){
+      if(typeof v.recruitment[hero.n]!=='number')v.recruitment[hero.n]=hero.n===lead?4:0;
+    }
+    v.recruited[lead]=true;
+    S.recruited??={};
+    S.recruited[lead]=true;
+    return v;
+  }
+  function createHero(index,level){
+    const hero=makeHero(index,level);
+    if(!hero.heroId)hero.heroId=HEROES[index].n;
+    return hero;
+  }
+  newParty=function(){
+    const i=mainIndex();
+    return [createHero(i)];
+  };
+  renderOpeningScreen=function(){
+    const host=$('start-heroes');if(!host)return;
+    host.replaceChildren();
+    HEROES.forEach((h,i)=>{
+      const selected=openingRoster.has(i),b=document.createElement('button');
+      b.type='button';b.className='start-hero'+(selected?' selected':'');
+      b.setAttribute('aria-pressed',String(selected));
+      b.innerHTML='<span class="start-hero-mark">'+(selected?'★':'○')+'</span><span class="start-portrait"><img src="'+SPRU['h'+i]+'" alt="'+h.n+'"></span><span class="start-hero-copy"><b class="start-hero-name">'+h.n+'</b><small class="start-hero-role">'+h.r+'</small><span class="start-hero-path">'+h.path+'</span><span class="start-hero-style">'+h.style+'</span><span class="start-hero-stats"><i>HP '+h.hp+'</i><i>CÔNG '+h.atk+'</i><i>THỦ '+h.def+'</i><i>TỐC '+h.spd+'</i></span></span>';
+      b.onclick=()=>{
+        openingRoster=new Set([i]);
+        const notice=$('start-notice');
+        if(notice)notice.textContent=h.n+' sẽ là nhân vật chính và là người duy nhất trong đội lúc bắt đầu. Những người còn lại phải gặp và kết giao trên hành trình.';
+        renderOpeningScreen();
+      };
+      host.appendChild(b);
+    });
+    const count=$('start-count');
+    if(count)count.textContent=openingRoster.size===1?'1/1':'0/1';
+    const begin=$('start-begin');
+    if(begin){begin.disabled=openingRoster.size!==1;begin.setAttribute('aria-disabled',String(openingRoster.size!==1));}
+    const title=$('start-pick-title');if(title)title.textContent='Chọn nhân vật chính';
+    const note=$('start-notice');
+    if(note&&!note.textContent)note.textContent='Bắt đầu với một nhân vật. Bốn đồng đội còn lại sẽ xuất hiện trong các hồi sau và chỉ gia nhập sau những câu chuyện riêng.';
+  };
+  beginChosenRun=function(){
+    if(openingRoster.size!==1)return;
+    const idx=mainIndex(),lead=HEROES[idx].n;
+    V12_PROTAGONIST=lead;START_HERO_INDICES=[idx];C=null;
+    $('panel').hidden=true;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;$('start-screen').hidden=true;
+    document.body.classList.add('game-started');
+    newGame(lead+' bắt đầu hành trình một mình tại Thanh Khâu Cổ Lâm. Bốn người còn lại chưa gia nhập; họ có cuộc sống và câu chuyện riêng ở những vùng đất phía trước.');
+    S.v12=v12InitialState(lead);
+    S.v12.party_mode='story_recruitment';
+    S.v12.recruited={[lead]:true};
+    S.v12.recruitment=Object.fromEntries(HEROES.map(h=>[h.n,h.n===lead?4:0]));
+    S.party=[createHero(idx)];S.reserve=[];
+    S.recruited={[lead]:true};
+    rebuildPartyCards();paint();VFX.ensure();v12Hud();v9SaveHub();
+  };
+  const rebuildBase=rebuildPartyCards;
+  rebuildPartyCards=function(){
+    rebuildBase();
+    const host=$('party');
+    if(host)host.style.setProperty('--hhl-party-count',String(Math.max(1,S?.party?.length||1)));
+  };
+  const partyStyle=document.createElement('style');
+  partyStyle.id='hhl-progressive-party-layout';
+  partyStyle.textContent=[
+    '#party{grid-template-columns:repeat(var(--hhl-party-count,1),minmax(0,1fr))!important}',
+    '#party .card{max-width:100%;min-width:0}',
+    '@media(min-width:900px){#party .card{max-width:190px}}',
+    '@media(max-width:700px){#party{grid-template-columns:repeat(var(--hhl-party-count,1),minmax(0,1fr))!important}}'
+  ].join('\n');
+  document.head.append(partyStyle);
+  const continueBase=v9Continue;
+  v9Continue=function(){
+    continueBase();
+    if(!S)return;
+    const legacyPartyMode=S.v12?.party_mode!=='story_recruitment';
+    if(!legacyPartyMode&&C){
+      ensureRosterState();
+      START_HERO_INDICES=S.party.map(h=>indexOf(h.heroId||h.n)).filter(i=>i>=0);
+      return;
+    }
+    if(legacyPartyMode&&C){
+      C=null;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;
+      S.open=false;
+    }
+    const previous=[...(S.party||[]),...(S.reserve||[])],known=new Map();
+    for(const h of previous)if(h)known.set(h.heroId||h.n,h);
+    const v=ensureRosterState();
+    if(legacyPartyMode){
+      v.recruited={[v.protagonist]:true};
+      v.recruitment=Object.fromEntries(HEROES.map(h=>[h.n,h.n===v.protagonist?4:0]));
+      v.party_mode='story_recruitment';
+      v.v15??={version:15,tasks:{},taskChoices:{},scenes:[],sceneQueue:[],activeScene:null,flags:{}};
+      v.v15.tasks??={};v.v15.taskChoices??={};v.v15.scenes??=[];v.v15.sceneQueue??=[];v.v15.flags??={};
+    }
+    const names=HEROES.filter(h=>v.recruited[h.n]).map(h=>h.n);
+    if(!names.includes(v.protagonist))names.unshift(v.protagonist);
+    const avg=Math.max(1,Math.round((previous.reduce((n,h)=>n+(Number(h.lv)||1),0)||1)/Math.max(1,previous.length)));
+    S.party=names.filter((n,i)=>names.indexOf(n)===i).map(name=>{
+      const i=indexOf(name),old=known.get(name);
+      return old||createHero(i,avg);
+    }).filter(Boolean);
+    S.reserve=[];
+    S.recruited=Object.fromEntries(names.map(n=>[n,true]));
+    START_HERO_INDICES=S.party.map(h=>indexOf(h.heroId||h.n)).filter(i=>i>=0);
+    rebuildPartyCards();paint();v12Hud();v9SaveHub();
+  };
+  openRosterMenu=function(){
+    if(!S||C)return;
+    const v=ensureRosterState(),nodes=[
+      P_('p','ĐỘI HÌNH HIỆN TẠI · '+S.party.length+'/5','item'),
+      P_('p','Chỉ nhân vật đã trải qua sự kiện kết giao mới xuất hiện trong đội và tham gia chiến đấu. Chạm vào thành viên để xem hồ sơ tu vi.','sm')
+    ];
+    for(const h of S.party){
+      const b=BTN('✓ '+h.n+' · '+h.r+' · '+cultShort(h)+' · Xem chi tiết ›',()=>openCharacterDetails(h));
+      b.style.width='100%';b.style.margin='3px 0';b.style.textAlign='left';
+      nodes.push(b);
+    }
+    nodes.push(P_('h3','NHỮNG NGƯỜI CHƯA GIA NHẬP'));
+    let pendingCount=0;
+    for(const item of ORDER){
+      if(v.recruited[item.name])continue;
+      pendingCount++;
+      const phase=v.recruitment[item.name]||0;
+      const stage=['Chưa gặp (dấu G)','Đã gặp · cần nhân chứng (dấu W)','Đã có nhân chứng · cần vật chứng (dấu P)','Đã xác minh · chờ lời mời (dấu G)'][phase]||'Chưa gặp';
+      nodes.push(P_('p','◇ '+item.name+' · '+item.place+' · '+stage,'sm'));
+    }
+    if(!pendingCount)nodes.push(P_('p','Cả năm người đã hội tụ trong đội hình.','sm'));
+    openPanel('ĐỘI HÌNH VÀ QUAN HỆ',nodes,[{l:'Đóng',f:closePanel}]);
+  };
+  if($('rosterb'))$('rosterb').onclick=()=>openRosterMenu();
+  if($('start-notice'))$('start-notice').textContent='Chọn một nhân vật chính. Hành trình bắt đầu với đúng một người.';
+  if($('start-count'))$('start-count').textContent='1/1';
+  renderOpeningScreen();
+  console.info('HHL progressive party loaded: solo start and story-based recruitment.');
+})();
+;
+
+/* === MERGED MODULE: cutscene.js === */
+/* Lớp điện ảnh 3 hồi bọc quanh cutIn cũ (giữ nguyên hoạt cảnh khớp tay chân) */
+(()=>{
+const base=cutIn,TAU=Math.PI*2;
+const rnd=i=>{const x=Math.sin(i*91.7+3.1)*43758.5;return x-Math.floor(x)};
+const out=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+let skipped=false;
+document.addEventListener('click',e=>{if(e.target.closest?.('.v11-skip'))skipped=true},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')skipped=true},true);
+
+function layer(){
+  const el=document.createElement('div'),cv=document.createElement('canvas'),g=cv.getContext('2d');
+  el.style.cssText='position:fixed;inset:0;z-index:2147483000;touch-action:none';
+  cv.style.cssText='width:100%;height:100%';el.append(cv);document.body.append(el);
+  el.onclick=()=>skipped=true;
+  const W=innerWidth,H=innerHeight,d=Math.min(devicePixelRatio||1,2);
+  cv.width=W*d;cv.height=H*d;
+  const paint=(f,t)=>{g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.save();f(g,W,H,t);g.restore()};
+  return {el,paint,play:(ms,f)=>new Promise(done=>{
+    const t0=performance.now(),guard=setTimeout(done,ms+600);
+    const step=now=>{const t=Math.max(0,(now-t0)/ms);
+      if(skipped||t>=1||!el.isConnected){clearTimeout(guard);return done()}
+      try{paint(f,t)}catch(e){console.warn(e);return done()}
+      requestAnimationFrame(step)};
+    requestAnimationFrame(step)})};
+}
+const line=(g,a,b,c,d,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+const ring=(g,x,y,r,w,col,sy=1)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.ellipse(x,y,Math.max(0,r),Math.max(0,r*sy),0,0,TAU);g.stroke()};
+const dot=(g,x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU);g.fill()};
+
+function intro(img,name,skill,col,ult){return(g,W,H,t)=>{
+  const S=Math.min(W,H),e=out(t*2.2),x=W*.5,y=H*.44;
+  g.fillStyle='#06080af0';g.fillRect(0,0,W,H);
+  g.globalAlpha=.26;g.fillStyle=col;g.beginPath();
+  g.moveTo(0,H*.72);g.lineTo(W*e,H*.18);g.lineTo(W*e,H*.56);g.lineTo(0,H);g.fill();g.globalAlpha=1;
+  for(let i=0;i<50;i++){const px=(rnd(i)*W+t*W*(2+rnd(i+9)*3))%(W*1.4)-W*.2;line(g,px,rnd(i+5)*H,px+S*.22,rnd(i+5)*H,1+rnd(i+2)*1.8,'#ffecc230')}
+  g.shadowColor=col;g.shadowBlur=22;
+  for(let k=0;k<(ult?3:2);k++)ring(g,x,y,S*(.28+k*.085)*e,1.8,col);
+  g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.font=`${S*.055}px serif`;
+  [...'☰☱☲☳☴☵☶☷'].forEach((c,i)=>{const a=i*TAU/8+t*1.8;g.fillText(c,x+Math.cos(a)*S*.40*e,y+Math.sin(a)*S*.40*e)});
+  if(img.complete&&img.naturalWidth){
+    const h=S*(.66+t*.06),w=h*img.naturalWidth/img.naturalHeight;
+    const dx=x-w/2-(1-e)*W*.55,dy=y-h/2;
+    g.save();
+    g.beginPath();
+    g.roundRect(dx,dy,w,h,18);
+    g.clip();
+    g.drawImage(img,dx,dy,w,h);
+    const fade=g.createLinearGradient(0,dy,0,dy+h);
+    fade.addColorStop(0,'rgba(6,8,10,0.18)');
+    fade.addColorStop(0.68,'rgba(6,8,10,0)');
+    fade.addColorStop(1,'rgba(6,8,10,0.72)');
+    g.fillStyle=fade;g.fillRect(dx,dy,w,h);
+    g.restore();
+    g.strokeStyle=col;g.lineWidth=2.5;
+    g.beginPath();g.roundRect(dx,dy,w,h,18);g.stroke();
+  }
+  for(let i=0;i<55;i++){const q=(t*2+rnd(i))%1,a=rnd(i+7)*TAU,r=S*.58*(1-q);dot(g,x+Math.cos(a)*r,y+Math.sin(a)*r,q*3.5,col)}
+  g.font=`700 ${Math.min(S*.092,W*1.45/Math.max(6,skill.length))}px "Cormorant Garamond","Noto Serif",serif`;
+  const cw=[...skill].map(c=>g.measureText(c).width);let cx=x-cw.reduce((a,b)=>a+b,0)/2;
+  [...skill].forEach((c,i)=>{const p=out(t*5-1-i*.08);if(p>0){const yy=H*.82-(1-p)*S*.16;g.globalAlpha=p;g.lineWidth=6;g.strokeStyle='#050608';g.strokeText(c,cx+cw[i]/2,yy);g.fillStyle='#fff4d6';g.fillText(c,cx+cw[i]/2,yy)}cx+=cw[i]});
+  g.globalAlpha=1;g.font=`600 ${S*.036}px "Be Vietnam Pro","Noto Serif",sans-serif`;g.fillStyle='#e5c782';g.fillText(name.toUpperCase(),x,H*.90);
+  if(ult&&t>.9){g.globalAlpha=(t-.9)*10;g.fillStyle='#fff6df';g.fillRect(0,0,W,H)}
+}}
+
+/* Tuyệt chiêu riêng: 0 kiếm, 1 sen thủy, 2 núi, 3 hỏa, 4 trận đồ */
+function finale(k,col,ult){return(g,W,H,t)=>{
+  const S=Math.min(W,H),x=W/2,y=H*.52,n=ult?1:.5,hit=t>.55,q=out((t-.55)/.45);
+  g.globalAlpha=t>.85?(1-t)/.15:1;g.fillStyle='#060812d9';g.fillRect(0,0,W,H);
+  if(hit){const s=(1-q)*S*.04;g.translate((Math.random()-.5)*s,(Math.random()-.5)*s)}
+  g.shadowColor=col;g.shadowBlur=14;
+  if(k===0){
+    for(let i=0;i<90*n;i++){const a=i*2.4+t*2,r=S*(.15+rnd(i)*.7)*(1-out(t*1.8-rnd(i+3)*.35))+S*.02,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r,c=Math.cos(a),s=Math.sin(a);
+      line(g,px,py,px+c*S*.09,py+s*S*.09,3,'#e9fff6');line(g,px+c*S*.07-s*9,py+s*S*.07+c*9,px+c*S*.07+s*9,py+s*S*.07-c*9,3,col)}
+    if(hit)[-.7,.55,0].forEach((a,i)=>{const L=Math.max(W,H)*out((t-.55-i*.07)*6),c=Math.cos(a)*L,s=Math.sin(a)*L;if(L>0){line(g,x-c,y-s,x+c,y+s,18*(1-q)+2,col);line(g,x-c,y-s,x+c,y+s,6*(1-q)+1,'#fff')}});
+  }else if(k===1){
+    for(let r=2;r>=0;r--)for(let i=0;i<10;i++){const a=i*TAU/10+r*.3+t*.6,L=S*(.13+r*.09)*out(t*1.7-r*.12);g.fillStyle=['#fff0f6','#a8ecff','#4fb8d8'][r]+'cc';g.beginPath();g.ellipse(x+Math.cos(a)*L*.6,y+Math.sin(a)*L*.35,L*.55,L*.18,Math.atan2(Math.sin(a)*.6,Math.cos(a)),0,TAU);g.fill()}
+    for(let i=0;i<5;i++)ring(g,x,y+S*.15,S*((t*1.5+i/5)%1)*.8,3,'#9fe8ff88',.3);
+    for(let i=0;i<80*n;i++)dot(g,rnd(i)*W,H-((t*1.3+rnd(i+4))%1)*H,1+rnd(i+8)*4,'#c8ffd8cc');
+  }else if(k===2){
+    const my=-H*.7+(y+H*.7)*Math.pow(Math.min(1,t/.55),3),m=S*(ult?.55:.35);
+    g.fillStyle='#6d5b45';g.beginPath();[[-1,.3],[-.55,-.2],[-.3,-.05],[0,-.75],[.3,-.2],[.55,-.35],[1,.3]].forEach(p=>g.lineTo(x+p[0]*m,my+p[1]*m));g.fill();
+    if(hit){for(let i=0;i<14;i++){let px=x,py=y+m*.3;for(let j=1;j<6;j++){const nx=x+Math.cos(i*TAU/14)*j*S*.14*q+(rnd(i*9+j)-.5)*40,ny=y+m*.3+Math.sin(i*TAU/14)*j*S*.05*q;line(g,px,py,nx,ny,7-j,'#ffc45a');px=nx;py=ny}}
+      for(let i=0;i<50*n;i++){const a=-rnd(i)*Math.PI,v=S*(.3+rnd(i+1)*.7);dot(g,x+Math.cos(a)*v*q,y+m*.3+Math.sin(a)*v*q+q*q*S*.4,3+rnd(i+2)*9,'#9b8366')}}
+  }else if(k===3){
+    for(let i=0;i<(ult?14:7);i++){const p=out(t*2-rnd(i)*.6),tx=W*rnd(i+2),px=tx-(1-p)*W*.5,py=y+S*.2-(1-p)*H;if(p<1){line(g,px-S*.14,py-S*.2,px,py,8,'#ff5a1f99');dot(g,px,py,9,'#ffe08a')}}
+    if(hit){const w=S*(ult?.5:.3)*q*(1+Math.sin(t*60)*.08),gr=g.createLinearGradient(x-w,0,x+w,0);['#ff2a0000','#ff7a18','#fff3b0','#ff7a18','#ff2a0000'].forEach((c,i)=>gr.addColorStop(i/4,c));g.fillStyle=gr;g.fillRect(x-w,0,w*2,H)}
+    for(let i=0;i<120*n;i++)dot(g,rnd(i)*W+Math.sin(t*9+i)*14,H-((t*1.6+rnd(i+6))%1)*H,1+rnd(i+3)*3.5,i%2?'#ffb02e':'#ff4d1f');
+  }else{
+    const p=[],s=S*.24;for(let i=0;i<9;i++)p.push([x+(i%3-1)*s,y+(Math.floor(i/3)-1)*s*.7]);
+    p.forEach((a,i)=>{const on=out(t*3-i*.12);ring(g,a[0],a[1],s*.22*on,3,col,.7);p.slice(i+1).forEach(b=>{if(t>.35&&Math.hypot(a[0]-b[0],a[1]-b[1])<s*1.3)line(g,a[0],a[1],b[0],b[1],hit?3:1,'#d8fff0aa')})});
+    ring(g,x,y,S*.5*out(t*2),4,col,.7);
+    if(hit)p.forEach((a,i)=>{let px=a[0],py=0;for(let j=1;j<=7;j++){const nx=a[0]+(j<7?(Math.random()-.5)*50:0),ny=a[1]*j/7;if(ult||i%2==0)line(g,px,py,nx,ny,3*(1-q)+.5,'#fff');px=nx;py=ny}});
+  }
+  if(hit){for(let i=0;i<3;i++)ring(g,x,y,S*out(q-i*.15),10*(1-q),'#fff');
+    if(q<.3){g.globalAlpha=1-q/.3;g.fillStyle='#fff';g.fillRect(-20,-20,W+40,H+40)}}
+}}
+
+cutIn=async function(src,name,skill,col,ms,target,mode){
+  const k=HEROES.findIndex(h=>h.n===name);
+  const speed=Number(globalThis.HHL9_SPEED)||2;
+  if(k<0||(mode!=='skill'&&mode!=='ult')||speed>=4||matchMedia('(prefers-reduced-motion: reduce)').matches)return base.apply(this,arguments);
+  const ult=mode==='ult',img=new Image();
+  const paintedSrc=typeof window.HHL_HERO_PORTRAIT==='function'?window.HHL_HERO_PORTRAIT(k):src;
+  img.src=paintedSrc||src;skipped=false;
+  const scale=Math.max(1,speed);
+  const L=layer();
+  try{
+    await L.play(Math.round((ult?1600:850)/scale),intro(img,name,String(skill),col,ult));
+    if(skipped)return;
+    L.el.style.pointerEvents='none';
+    let live=true;const t0=performance.now();
+    const amb=now=>{if(!live)return;L.paint((g,W,H)=>{const t=(now-t0)/1000;for(let i=0;i<(ult?55:25);i++){g.globalAlpha=.6;dot(g,(rnd(i)*W+Math.sin(t*2+i)*30),H-((t*(.15+rnd(i+1)*.35)+rnd(i+2))%1)*H,1+rnd(i+3)*3,col)}});requestAnimationFrame(amb)};
+    requestAnimationFrame(amb);
+    try{await base.apply(this,arguments)}finally{live=false}
+    L.el.style.pointerEvents='auto';
+    if(!skipped)await L.play(Math.round((ult?1800:900)/scale),finale(k,col,ult));
+  }finally{L.el.remove()}
+};
+})();
+;
+
+/* === MERGED MODULE: src/core/han-phong-sword.js === */
+/* Hồng Hoang Lộ — Han Phong Sword Intent V2 Module */
+(function(){
+  if(window.__HHL_HAN_PHONG_SWORD_V2)return;
+  window.__HHL_HAN_PHONG_SWORD_V2=true;
+  var originalInitCult=initCult;
+  initCult=function(h){
+    var d=originalInitCult(h);
+    var defaults={swordAwakened:false,swordCollectedTotal:0,swordPending:false,swordAwakenSerial:0};
+    Object.keys(defaults).forEach(function(k){if(d[k]===undefined)d[k]=defaults[k];});
+    return d;
+  };
+  var originalResetCultivationBattle=resetCultivationBattle;
+  resetCultivationBattle=function(){
+    originalResetCultivationBattle.apply(this,arguments);
+    (S&&S.party?S.party:[]).forEach(function(h){
+      var d=initCult(h);
+      d.swordStacks=0;d.swordTarget=null;d.swordAwakened=false;d.swordCollectedTotal=0;d.swordPending=false;d.swordAwakenSerial=0;
+      h._hanImmediateTurns=0;h._swordBatchHits=[];h._swordBatchWasSkill=false;
+      h._swordChainResolving=false;h._swordFreeHitsRemaining=0;
+    });
+  };
+  Object.assign(HEROES[0].sk,{n:"Kiếm Khí Tam Trảm",k:"multi",m:.5,d:"3 nhát chém đơn mục tiêu · mỗi nhát có thể tích Kiếm Ý"});
+  if(S&&S.party)S.party.concat(S.reserve||[]).forEach(function(h){if(h.n==="Hàn Phong")h.sk=HEROES[0].sk;});
+
+  function hanBladeCap(tier){return tier>=3?999:3;}
+  function hanCard(h){var i=S&&S.party?S.party.indexOf(h):-1;return i>=0?document.querySelectorAll("#party .card")[i]:null;}
+  function hanSyncOne(h){
+    if(!h||h.n!=="Hàn Phong")return;
+    var card=hanCard(h);if(!card)return;
+    var rig=card.querySelector(".rig");if(!rig)return;
+    var st=initCult(h),active=!!st.swordAwakened&&st.swordStacks>0;
+    card.classList.toggle("han-sword-awakened",active);
+    var blades=rig.querySelector(".han-intent-blades");
+    if(!blades){blades=document.createElement("div");blades.className="han-intent-blades";rig.appendChild(blades);}
+    var eyes=rig.querySelector(".han-eye-glow");
+    if(!eyes){eyes=document.createElement("div");eyes.className="han-eye-glow";eyes.innerHTML="<i></i><i></i>";rig.appendChild(eyes);}
+    var count=rig.querySelector(".han-sword-count");
+    if(!count){count=document.createElement("span");count.className="han-sword-count";rig.appendChild(count);}
+    if(active){
+      var shown=Math.min(24,st.swordStacks||0),html="";
+      for(var i=0;i<shown;i++){
+        var col=i%6,row=Math.floor(i/6),x=10+col*15.5,y=8+row*9,rot=(col-2.5)*-8;
+        html+='<i style="left:'+x+'%;top:'+y+'%;height:'+(39-row*2)+'%;--blade-rot:'+rot+'deg;animation-delay:'+((i%5)*-.19)+'s"></i>';
+      }
+      blades.innerHTML=html;
+      count.textContent=(st.swordStacks||0)+" KIẾM";
+      count.title="Số tầng Kiếm Ý đang duy trì";
+    }else{
+      blades.innerHTML="";count.textContent="";
+    }
+  }
+  function hanSyncAll(){
+    if(!S||!S.party)return;
+    S.party.forEach(hanSyncOne);
+  }
+  var originalPaint=paint;
+  paint=function(){
+    var out=originalPaint.apply(this,arguments);
+    try{hanSyncAll();}catch(e){console.warn("Hàn Phong visual sync:",e);}
+    return out;
+  };
+  var originalCultStatusLabel=cultStatusLabel;
+  cultStatusLabel=function(h){
+    if(h&&h.n==="Hàn Phong"){
+      var d=initCult(h),tier=cultTier(h),cap=tier>=3?"∞":"3";
+      var state=d.swordAwakened?"THỨC TỈNH":"TỤ KIẾM";
+      var bonus=d.swordAwakened?Math.round((tier>=4?.25:.15)*100*(d.swordStacks||0)):0;
+      return "Kiếm Ý "+(d.swordStacks||0)+"/"+cap+" · "+state+(bonus?" · +"+bonus+"% chí mạng":"");
+    }
+    return originalCultStatusLabel.apply(this,arguments);
+  };
+
+  function hanAwakeningCinematic(h){
+    var old=document.getElementById("han-sword-awakening");
+    if(old)old.remove();
+    var root=document.createElement("div");root.id="han-sword-awakening";
+    var src=SPRU&&SPRU.h0?SPRU.h0:"";
+    root.innerHTML='<div class="han-awake-title">KIẾM Ý · THỨC TỈNH<small>THANH LIÊN KIẾM ĐẠO · TÂM KIẾM HỢP NHẤT</small></div>'+
+      '<div class="han-awake-face"><img alt="" src="'+src+'"><i></i><i></i></div>'+
+      '<img class="han-awake-full" alt="" src="'+src+'">'+
+      '<div class="han-awake-floating"><i style="left:12%;transform:rotate(-24deg)"></i><i style="left:44%;transform:rotate(0deg)"></i><i style="left:76%;transform:rotate(24deg)"></i></div>'+
+      '<div class="han-awake-drawn"></div><div class="han-awake-ring"></div>';
+    document.body.appendChild(root);
+    var done=false;
+    function cleanup(){if(done)return;done=true;root.remove();}
+    root.addEventListener("click",cleanup);
+    setTimeout(cleanup,1660);
+    var card=hanCard(h);
+    if(card){
+      setTimeout(function(){
+        card.animate([{transform:"translateX(0) scale(1)"},{transform:"translateX(-28px) scale(1.04)",offset:.45},{transform:"translateX(-18px) scale(1)"}],{duration:480,easing:"cubic-bezier(.2,.8,.2,1)"});
+      },850);
+    }
+  }
+  function awakenSwordIntent(h){
+    var d=initCult(h);
+    if(d.swordAwakened||d.swordStacks<3)return;
+    d.swordAwakened=true;d.swordPending=false;d.swordAwakenSerial=(d.swordAwakenSerial||0)+1;
+    // Thức tỉnh đồng thời kéo Hàn Phong lên hành động kế tiếp.
+    // Chuỗi chí mạng của pháp thuật hiện tại vẫn chạy liền trong lần thi triển.
+    h._hanImmediateTurns=(h._hanImmediateTurns||0)+1;
+    banner("KIẾM Ý THỨC TỈNH · ĐOẠT TIÊN CƠ");
+    msg("Kiếm Ý thức tỉnh: Hàn Phong được ưu tiên hành động ngay sau chuỗi chém này, trước đồng đội và yêu thú.");
+    sfx("ult");
+    try{paint();}catch(e){}
+    hanAwakeningCinematic(h);
+  }
+  function giantSwordAnimation(delay){
+    setTimeout(function(){
+      var old=document.getElementById("han-giant-sword-fx");if(old)old.remove();
+      var fx=document.createElement("div");fx.id="han-giant-sword-fx";
+      fx.innerHTML='<div class="han-giant-blade"></div><div class="han-giant-ground"></div>';
+      document.body.appendChild(fx);setTimeout(function(){fx.remove();},760);
+    },delay||0);
+  }
+  function giantSwordStrike(h){
+    if(!C||!C.foes)return;
+    giantSwordAnimation(0);
+    var targets=C.foes.filter(alive),damage=Math.max(1,Math.round(h.atk*.76));
+    if(!targets.length)return;
+    banner("LUYỆN HƯ · THIÊN KIẾM GIÁNG LÂM");
+    targets.forEach(function(f){dmgFoe(f,damage,"crit");});
+    msg("Một thanh kiếm khổng lồ xé tầng mây đâm xuống, quét toàn bộ chiến trường; mỗi yêu thú chịu "+damage+" sát thương.");
+  }
+  function addSwordLayers(h,amount){
+    var d=initCult(h),tier=cultTier(h),before=d.swordCollectedTotal||0;
+    var gain=Math.max(0,amount|0);
+    if(!gain)return;
+    d.swordCollectedTotal=before+gain;
+    d.swordStacks=Math.min(hanBladeCap(tier),(d.swordStacks||0)+gain);
+    d.swordPending=d.swordStacks>=3;
+    if(tier>=5){
+      var from=Math.floor(before/3),to=Math.floor(d.swordCollectedTotal/3);
+      for(var group=from;group<to;group++)giantSwordStrike(h);
+    }
+    // Thức tỉnh ngay tại ngưỡng 3 tầng, kể cả khi đang ở giữa chuỗi chí mạng nối đòn.
+    if(!d.swordAwakened&&d.swordStacks>=3)awakenSwordIntent(h);
+  }
+  function finishSwordSequence(h){
+    if(!h||h.n!=="Hàn Phong")return;
+    var d=initCult(h);
+    if(!d.swordAwakened&&d.swordStacks>=3)awakenSwordIntent(h);
+    else if(d.swordAwakened&&d.swordStacks<=0){
+      d.swordAwakened=false;d.swordStacks=0;d.swordPending=false;
+      banner("KIẾM Ý TẠM TÀNG");msg("Ba tầng kiếm ý đã tiêu hao. Hàn Phong trở về trạng thái thường, tiếp tục tích kiếm ý qua những nhát chém kế tiếp.");
+      try{paint();}catch(e){}
+    }
+  }
+  var originalAfterCultHit=afterCultHit;
+  afterCultHit=function(h,f,wasAlive,d,eff,cr,isFreeTrioHit){
+    if(!h||h.n!=="Hàn Phong")return originalAfterCultHit.apply(this,arguments);
+    var tier=cultTier(h),st=initCult(h),isCrit=cr>1;
+    if(st.swordAwakened){
+      // Ba nhát Tam Liên được bảo đảm chí mạng không tiêu hao kiếm.
+      // Những chí mạng tiếp nối sau đó tiêu hao từng tầng đang duy trì.
+      if(isCrit&&!isFreeTrioHit){
+        st.swordStacks=Math.max(0,(st.swordStacks||0)-1);
+        if(st.swordStacks<=0){
+          st.swordStacks=0;st.swordAwakened=false;st.swordPending=false;
+          msg("Ba tầng Kiếm Ý đã dùng hết. Chuỗi liên trảm vẫn tiếp tục nếu còn chí mạng; Kiếm Ý mới bắt đầu tích lại từ 0.");
+        }
+      }
+    }else{
+      // Trong một chuỗi liên trảm, mỗi nhát tiếp theo chỉ tích 1 tầng mới.
+      // Khi kết thúc chuỗi, những lần thi triển bình thường vẫn dùng quy tắc
+      // tích tầng theo cảnh giới (chí mạng từ Trúc Cơ tích 3 tầng).
+      var layers=h._swordChainResolving?1:((isCrit&&tier>=1)?3:1);
+      addSwordLayers(h,layers);
+    }
+  };
+
+  var originalHitFoe=hitFoe;
+  hitFoe=function(f,h,m){
+    if(!h||h.n!=="Hàn Phong")return originalHitFoe.apply(this,arguments);
+    if(!alive(f))return false;
+
+    var wasAlive=f.hp>0,tier=cultTier(h),state=initCult(h);
+    var wasAwakened=!!state.swordAwakened;
+    var eff=BEATS[h.el]===f.e?1.5:(BEATS[f.e]===h.el?0.75:1);
+    var freeTrioHit=!!(h._swordEmpoweredAction&&h._cultSkill==="skill"&&tier>=2&&(h._swordFreeHitsRemaining||0)>0);
+    if(freeTrioHit)h._swordFreeHitsRemaining--;
+    var freeTrioFinished=freeTrioHit&&(h._swordFreeHitsRemaining||0)===0;
+
+    var critChance=affv(h,"crit");
+    if(wasAwakened)critChance+=(tier>=4?0.25:0.15)*(state.swordStacks||0);
+    var isCrit=freeTrioHit||!!h._swordForcedCrit||Math.random()<Math.min(1,Math.max(0,critChance));
+    var overflow=tier>=4?Math.max(0,critChance*100-100):0;
+    var critDamage=1.5+affv(h,"critDmg");
+    if(wasAwakened){
+      critDamage+=(tier>=4?0.70:0.50)*(state.swordStacks||0);
+      if(tier>=4)critDamage+=overflow*0.05;
+    }
+    var cr=isCrit?critDamage:1,mult=1;
+    mult*=1.08+boonRank("sword")*0.08;
+    if(C.teamBuff)mult*=1+(C.teamBuff.damage||0);
+    var pen=0;
+    if(f.elite&&f.trait==="hardened"&&f.hp>f.max*0.5)mult*=0.90;
+    if(C.mod&&C.mod.id==="bloodMoon")mult*=1.03;
+    var damage=Math.max(1,Math.round((h.atk*m*mult*(0.9+Math.random()*0.2)-f.def*0.5*(1-pen))*eff*(f.vuln?1.25:1)*cr));
+
+    dmgFoe(f,damage,eff>1||isCrit?"crit":"");
+    gainDao(Math.max(2,Math.min(8,Math.round(damage/95))),"gây sát thương");
+    bossPhase(f);
+    var ls=Math.round(damage*affv(h,"lifesteal"));
+    if(ls>0){h.cur=Math.min(h.max,h.cur+ls);pop("h",S.party.indexOf(h),"+"+ls,"heal");}
+    if(eff>1&&--f.tough<=0){f.stun=true;f.tough=f.maxT;sfx("brk");msg(f.n+" bị phá thế, mất lượt tiếp theo!");}
+    sfx(isCrit||eff>1?"crit":"hit");
+    msg(h.n+" gây "+damage+" sát thương lên "+f.n+(eff>1?" (khắc chế)":"")+(isCrit?" (chí mạng ×"+cr.toFixed(2)+")":"")+".");
+    if(alive(f))applyEl(f,h.el);
+    afterCultHit(h,f,wasAlive,damage,eff,cr,freeTrioHit);
+    applyGearHitEffects(h,f,damage,cr);
+
+    h._swordLastHitCrit=isCrit;
+    if(!h._swordChainResolving&&h._cultSkill==="skill"){
+      h._swordBatchWasSkill=true;
+      if(!Array.isArray(h._swordBatchHits))h._swordBatchHits=[];
+      h._swordBatchHits.push({
+        crit:isCrit,wasAwakened:wasAwakened,
+        awakenedAfterHit:!!initCult(h).swordAwakened,
+        freeTrioHit:freeTrioHit,freeTrioFinished:freeTrioFinished,
+        target:f,mult:m
+      });
+    }
+    if(!h._swordChainResolving&&!(h._swordBatchSkill&&h._cultSkill==="skill"))finishSwordSequence(h);
+    if(!h._swordChainResolving)paint();
+    return isCrit;
+  };
+
+  var originalCutIn=cutIn;
+  cutIn=function(src,name,skill,col,ms,target,mode){
+    var currentHan=S&&S.party?S.party.find(function(u){return u.n==="Hàn Phong"&&u._swordEmpoweredAction&&u._cultSkill==="skill";}):null;
+    if(name==="Hàn Phong"&&mode==="skill"&&currentHan&&cultTier(currentHan)<2){
+      return Promise.resolve();
+    }
+    return originalCutIn.apply(this,arguments);
+  };
+  async function resolveHanSwordChains(h){
+    var events=Array.isArray(h._swordBatchHits)?h._swordBatchHits:[];
+    var starters=events.filter(function(e){
+      var awakenedDuringOrBeforeHit=e.wasAwakened||e.awakenedAfterHit;
+      return e.crit&&awakenedDuringOrBeforeHit&&(!e.freeTrioHit||e.freeTrioFinished);
+    });
+    if(!starters.length)return;
+
+    // The initial skill may contain several scripted slashes. Continue from
+    // its final critical slash once, rather than starting multiple turn-like
+    // sub-sequences for each hit in that same animation.
+    var event=starters[starters.length-1],lastCrit=true,count=0,target=event.target;
+    while(lastCrit&&count<256&&C&&!C.over){
+      if(!target||!alive(target)){
+        target=C.foes.filter(alive).sort(function(a,b){return a.hp/a.max-b.hp/b.max;})[0]||null;
+      }
+      if(!target)break;
+      var hi=S.party.indexOf(h),fi=C.foes.indexOf(target);
+      if(hi<0||fi<0)break;
+
+      banner("KIẾM Ý · LIÊN TRẢM");
+      await strike("h",hi,"f",fi,EL[h.el]||"#64e6a5","melee");
+
+      var oldSkill=h._cultSkill,oldAction=h._cultAction;
+      h._swordChainResolving=true;
+      h._swordLastHitCrit=false;
+      h._cultSkill="skill";h._cultAction="single";
+      try{hitFoe(target,h,event.mult);}
+      finally{
+        h._cultSkill=oldSkill;h._cultAction=oldAction;
+        h._swordChainResolving=false;
+      }
+      lastCrit=!!h._swordLastHitCrit;
+      target=alive(target)?target:null;
+      count++;
+      await sleep(65);
+    }
+    if(count>=256&&lastCrit)msg("Liên trảm đã chạm giới hạn an toàn của trận chiến; Kiếm Ý mới vẫn được giữ nguyên.");
+  }
+
+  var originalHeroTurn=heroTurn;
+  heroTurn=async function(h){
+    if(!h||h.n!=="Hàn Phong")return originalHeroTurn.apply(this,arguments);
+    var normalSkill=HEROES[0]&&HEROES[0].sk?HEROES[0].sk:{n:"Kiếm Khí Tam Trảm",k:"multi",m:0.5,d:"3 nhát chém đơn mục tiêu · mỗi nhát có thể tích Kiếm Ý"};
+    var extraTurns=0;
+    h._hanImmediateTurns=h._hanImmediateTurns||0;
+
+    // Hàn Phong giải quyết liên trảm trước; sau đó lượt thức tỉnh được
+    // thực hiện ngay tại đây, trước khi run() chuyển sang nhân vật/quái kế tiếp.
+    while(alive(h)&&C&&!C.over){
+      var st=initCult(h),tier=cultTier(h);
+      var awakenedAtTurnStart=!!st.swordAwakened&&((st.swordStacks||0)>0);
+      h.sk=Object.assign({},normalSkill);
+      h._swordEmpoweredAction=awakenedAtTurnStart;
+      h._swordBatchSkill=true;
+      h._swordFreeHitsRemaining=0;
+      h._swordBatchHits=[];
+      h._swordBatchWasSkill=false;
+      h._swordChainResolving=false;
+
+      if(awakenedAtTurnStart){
+        if(tier>=2){
+          h.sk.k="multi";h.sk.m=0.66;h.sk.n="Kiếm Ý · Tam Liên Trảm";
+          h.sk.d="Ba nhát chắc chắn chí mạng; sau đó liên trảm ngay khi tiếp tục chí mạng";
+          h._swordFreeHitsRemaining=3;
+        }else{
+          h.sk.k="single";h.sk.m=1.8;h.sk.n="Kiếm Ý · Nhất Kiếm Phá Không";
+          h.sk.d="Một nhát chém cường hóa; chí mạng sẽ nối đòn cho đến khi hụt chí mạng";
+        }
+      }
+
+      try{
+        await originalHeroTurn.apply(this,arguments);
+        if(h._swordBatchWasSkill&&C&&!C.over&&!result())await resolveHanSwordChains(h);
+      }finally{
+        h.sk=Object.assign({},normalSkill);
+        h._swordEmpoweredAction=false;h._swordBatchSkill=false;
+        h._swordForcedCrit=false;h._swordFreeHitsRemaining=0;
+        h._swordChainResolving=false;
+        h._swordBatchHits=[];
+        finishSwordSequence(h);
+      }
+
+      if(result()){
+        h._hanImmediateTurns=0;
+        break;
+      }
+      if(h._hanImmediateTurns>0&&alive(h)&&extraTurns<12){
+        h._hanImmediateTurns--;
+        extraTurns++;
+        banner("KIẾM Ý · ĐOẠT LƯỢT");
+        msg("Hàn Phong tự đẩy lên đầu hàng hành động và ra tay ngay; không phải chờ lượt đồng đội hay yêu thú.");
+        continue;
+      }
+      if(extraTurns>=12&&h._hanImmediateTurns>0){
+        h._hanImmediateTurns=0;
+        msg("Đã chặn số lượt ưu tiên quá lớn để giữ ổn định trận chiến.");
+      }
+      break;
+    }
+  };
+
+  var originalCultInfoRole=ROLE_KITS["Kiếm Tu"];
+  ROLE_KITS["Kiếm Tu"]={
+    main:"Kiếm Ý Luân Hồi",
+    core:"Mỗi lần Hàn Phong gây sát thương sẽ tích Kiếm Ý. Đủ ba tầng, hắn rút kiếm thức tỉnh: mắt lam mở ra, ba thanh kiếm xanh lục hiện sau lưng và bản thân lùi khỏi giao tranh. Khi thức tỉnh, mỗi tầng tăng chí mạng và sát thương chí mạng; chí mạng nối đòn liên tục, mỗi đòn chí mạng tiêu hao một thanh kiếm. Hết kiếm vẫn tiếp tục chuỗi chí mạng để tích lại, đủ ba tầng sẽ thức tỉnh lần nữa.",
+    subs:[
+      ["Luyện Khí · Kiếm Ý Sơ Khai","Pháp thuật Kiếm Khí Tam Trảm chém ba nhát vào một mục tiêu. Mỗi lần gây sát thương tích một tầng Kiếm Ý; đủ ba tầng lập tức bước vào trạng thái thức tỉnh, giữ tối đa ba tầng."],
+      ["Trúc Cơ · Kiếm Tâm Khai Nhãn","Khi chưa thức tỉnh, mỗi đòn chí mạng lập tức tích ba tầng Kiếm Ý. Khi thức tỉnh, mỗi tầng tăng 15% tỷ lệ chí mạng và 50% sát thương chí mạng; pháp thuật đổi thành một nhát chém cường hóa có hệ số 1.8."],
+      ["Kim Đan · Tam Liên Chí Mạng","Khi đang thức tỉnh, pháp thuật cường hóa biến thành ba nhát chém liên tiếp, cả ba bảo đảm chí mạng và không tiêu hao tầng Kiếm Ý."],
+      ["Nguyên Anh · Vạn Kiếm Tùy Tâm","Bỏ giới hạn ba tầng. Mỗi tầng được giữ thành một thanh kiếm sau lưng; mỗi đòn chí mạng khi chưa thức tỉnh có thể tích ba tầng. Ba nhát pháp thuật cùng chí mạng có thể tích chín tầng Kiếm Ý."],
+      ["Hóa Thần · Kiếm Tâm Thiên Nhãn","Mỗi tầng Kiếm Ý tăng 25% tỷ lệ chí mạng và 70% sát thương chí mạng. Tỷ lệ chí mạng vượt 100% được chuyển hóa: mỗi 1% vượt mức tăng thêm 5% sát thương chí mạng."],
+      ["Đăng Thiên · Thiên Kiếm Giáng Lâm","Cứ tích thêm mỗi ba tầng Kiếm Ý, một thanh kiếm khổng lồ lập tức từ trên trời đâm xuống, gây sát thương diện rộng cho toàn bộ kẻ địch. Thiên Kiếm kích hoạt ngay lúc đủ tầng, không cần chờ thức tỉnh."]
+    ]
+  };
+  var milestones=[
+    ["Kiếm Ý · Nhất Niệm Khai Phong","Mỗi lần Hàn Phong gây sát thương tích một tầng. Kiếm Khí Tam Trảm chém ba nhát; đủ ba tầng tự động thức tỉnh, rút kiếm và gọi ba thanh kiếm xanh lục sau lưng."],
+    ["Kiếm Tâm · Lam Mâu Khai Nhãn","Khi chưa thức tỉnh, mỗi đòn chí mạng lập tức tích ba tầng. Khi thức tỉnh, mỗi tầng tăng 15% tỷ lệ chí mạng và 50% sát thương chí mạng; pháp thuật đổi thành một nhát chém cường hóa hệ số 1.8."],
+    ["Kim Đan · Tam Liên Kiếm Vũ","Pháp thuật cường hóa thành ba nhát chém liên tục, cả ba chắc chắn chí mạng và không tiêu hao tầng Kiếm Ý."],
+    ["Nguyên Anh · Vạn Kiếm Tùy Tâm","Mở giới hạn tích tầng. Mỗi tầng tương ứng một thanh kiếm sau lưng; mỗi đòn chí mạng khi chưa thức tỉnh tích ba tầng, vì vậy ba nhát pháp thuật cùng chí mạng có thể tạo chín tầng."],
+    ["Hóa Thần · Kiếm Tâm Thiên Nhãn","Mỗi tầng tăng 25% tỷ lệ chí mạng và 70% sát thương chí mạng. Phần tỷ lệ chí mạng vượt 100% chuyển thành sát thương chí mạng theo tỷ lệ 1:5."],
+    ["Đăng Thiên · Thiên Kiếm Giáng Lâm","Mỗi khi tổng tầng Kiếm Ý tích lũy vượt thêm một bội số của ba, Thiên Kiếm khổng lồ lập tức giáng xuống, gây sát thương diện rộng. Kích hoạt ngay trong lúc tích tầng."]
+  ];
+  CULT_MILESTONES.forEach(function(ms,i){
+    ms.theme["Kiếm Tu"]=milestones[i][0];
+    ms.roles["Kiếm Tu"]=milestones[i][1];
+  });
+  function updatedCultLabel(h){
+    var d=initCult(h),tier=cultTier(h),cap=tier>=3?"∞":"3";
+    return "Kiếm Ý "+(d.swordStacks||0)+"/"+cap+" · "+(d.swordAwakened?"THỨC TỈNH":"TỤ KIẾM");
+  }
+  var oldOpenCharacterDetails=openCharacterDetails;
+  openCharacterDetails=function(h){
+    if(h&&h.n==="Hàn Phong"){
+      var info=cultInfo(h.lv),nodes=[];
+      var stat=calcStats(h,h.eq),cs=initCult(h);
+      nodes.push(P_("p",h.n+" · "+h.r+" · "+h.path,"sm"));
+      var statCard=P_("div",undefined,"cult-char-card");
+      statCard.innerHTML="<b>"+info.label+"</b><br>Công "+stat.atk+" · Thủ "+stat.def+" · Máu "+h.cur+"/"+stat.hp+" · Tốc "+stat.spd+"<br>Linh thức "+h.xp+"/"+need(h.lv)+" · "+info.phase+characterCritStatsMarkup(h);
+      nodes.push(statCard);
+      nodes.push(P_("p","Sở trường: tích Kiếm Ý qua từng nhát chém, thức tỉnh với kiếm xanh sau lưng, nối chuỗi chí mạng và gọi Thiên Kiếm khi đột phá Đăng Thiên.","sm"));
+      var live=P_("section",undefined,"cult-milestone unlocked");
+      live.innerHTML='<div class="cult-ms-top"><b>◎ KIẾM Ý ĐANG VẬN HÀNH</b><span class="cult-ms-state">'+(cs.swordAwakened?"THỨC TỈNH":"TỤ KIẾM")+'</span></div><div class="sm">Kiếm Ý: '+(cs.swordStacks||0)+' tầng · Đã tích trong trận: '+(cs.swordCollectedTotal||0)+' tầng. '+(cs.swordAwakened?"Mỗi tầng đang tăng chí mạng và sát thương chí mạng; chí mạng tiêu hao một kiếm, trừ khi pháp thuật Tam Liên ở Kim Đan trở lên.":"Gây sát thương để tích tầng; đủ ba tầng sẽ thức tỉnh.")+'</div>';
+      nodes.push(live);
+      CULT_MILESTONES.forEach(function(ms,i){
+        var unlocked=info.tier>=i,desc=ms.roles["Kiếm Tu"];
+        var card=P_("section",undefined,"cult-milestone"+(unlocked?" unlocked":""));
+        card.innerHTML='<div class="cult-ms-top"><b>'+(i+1)+". "+ms.realm+" · "+ms.theme["Kiếm Tu"]+'</b><span class="cult-ms-state">'+(unlocked?"ĐÃ KHAI NGỘ":"CHƯA MỞ")+'</span></div><div class="sm">'+desc+'</div>';
+        nodes.push(card);
+      });
+      var kit=ROLE_KITS["Kiếm Tu"];
+      if(kit){
+        var main=P_("section",undefined,"cult-milestone unlocked");
+        main.innerHTML='<div class="cult-ms-top"><b>✦ CƠ CHẾ CHÍNH · '+kit.main+'</b><span class="cult-ms-state">TRỤC SỨC MẠNH</span></div><div class="sm">'+kit.core+'</div>';
+        nodes.push(main);
+        kit.subs.forEach(function(sub,i){
+          var unlocked=info.tier>=i,card=P_("section",undefined,"cult-milestone"+(unlocked?" unlocked":""));
+          card.innerHTML='<div class="cult-ms-top"><b>'+(i+1)+". "+sub[0]+'</b><span class="cult-ms-state">'+(unlocked?"ĐÃ KHAI NGỘ":"CHƯA MỞ")+'</span></div><div class="sm">'+sub[1]+'</div>';
+          nodes.push(card);
+        });
+      }
+      openPanel("HỒ SƠ TU VI · HÀN PHONG",nodes,[{l:"Đóng",f:closePanel}]);
+      return;
+    }
+    return oldOpenCharacterDetails.apply(this,arguments);
+  };
+  window.hanPhongSwordIntentV2={addSwordLayers:addSwordLayers,finish:finishSwordSequence};
+  console.info("Hàn Phong Kiếm Ý V2 đã nạp.");
 })();

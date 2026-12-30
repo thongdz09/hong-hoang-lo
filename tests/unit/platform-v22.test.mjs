@@ -43,7 +43,7 @@ function createSandbox() {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  for (const file of ['hhl-config.js', 'hhl-hooks.js', 'hhl-platform-v22.js']) {
+  for (const file of ['src/platform/core.js', 'src/platform/storage.js']) {
     const code = fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
     vm.runInContext(code, sandbox, { filename: file });
   }

@@ -45,7 +45,7 @@ function loadScriptInSandbox(files, extraGlobals = {}) {
 }
 
 test('Dao Evolution V22 compresses all 14 evolution layers cleanly into 6 Đại Cảnh Giới for all 5 heroes', () => {
-  const sb = loadScriptInSandbox(['hhl-config.js', 'dao-evolution-v22.js'], {
+  const sb = loadScriptInSandbox(['src/platform/core.js', 'src/systems/dao-evolution.js'], {
     cultInfo: (lv) => {
       const safe = Math.max(1, Math.min(54, lv || 1));
       return { tier: Math.floor((safe - 1) / 9), stage: (safe - 1) % 9 + 1 };
@@ -118,7 +118,7 @@ test('Unified Story Registry & all referenced PWA icons, SVG packs, boss WebP sp
 });
 
 test('Legacy V9, V16, V21 (14-realm) saves migrate safely to V22 & auto-backup recovers corrupted primary save', () => {
-  const sb = loadScriptInSandbox(['hhl-config.js', 'hhl-hooks.js', 'hhl-platform-v22.js']);
+  const sb = loadScriptInSandbox(['src/platform/core.js', 'src/platform/storage.js']);
   const v21Old14Realm = {
     version: 9,
     saveVersion: 21,
@@ -155,7 +155,7 @@ test('Legacy V9, V16, V21 (14-realm) saves migrate safely to V22 & auto-backup r
 
 test('Save Code HHL26 checksum round-trip (backward-compatible with HHL25/HHL24/HHL22) & Hồi Ức Memories work cleanly', () => {
   const sb = loadScriptInSandbox(
-    ['hhl-config.js', 'hhl-hooks.js', 'src/data/story-registry.js', 'hhl-platform-v22.js', 'hhl-ux-v22.js', 'hhl-memories-v23.js'],
+    ['src/platform/core.js', 'src/data/story-registry.js', 'src/platform/storage.js', 'src/platform/ux.js'],
     { addEventListener: () => {}, removeEventListener: () => {} }
   );
   // Seed a valid save into localStorage and encode a Save Code
