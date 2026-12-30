@@ -155,7 +155,7 @@
                   ? (gateCheck.noMainManual
                     ? 'Cổng đột phá ' + esc(gateCheck.nextRealmName) + ': cần tìm và lắp Chủ Kinh, sau đó đạt cấp <b>' + gateCheck.requiredRank + '/6</b>.'
                     : 'Cổng đột phá ' + esc(gateCheck.nextRealmName) + ': cần Chủ Kinh cấp <b>' + gateCheck.requiredRank + '/6</b> (hiện tại ' + (gateCheck.currentRank || 0) + '/6).')
-                  : 'Tu vi hiện tại: <b>' + esc(cultivation.realm) + ' · ' + esc(cultivation.phase) + ' · Tầng ' + cultivation.stage + '/9</b>. Yêu cầu đột phá tiếp theo chỉ hiện khi đạt tầng 9/9.') +
+                  : 'Tu vi hiện tại: <b>' + esc(cultivation.realm) + ' · ' + esc(cultivation.phase) + ' · Tầng ' + cultivation.stage + '/9</b>. Cổng đột phá mở khi thanh tu vi đạt viên mãn.') +
               '</div>' +
               '<div class="dt24-actions"><button type="button" class="dt24-btn primary" data-open-detail="' + esc(mainM.id) + '">📖 Tiến độ & Đột Phá</button><button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-unequip-main="1">Tháo</button></div>'
             : '<div class="dt24-slot-name" style="color:#a7b5ae">Trống — Chưa lắp Chủ Kinh</div>' +
