@@ -373,7 +373,10 @@
       }
     }
 
-    // 3. Floor & Map grid bounds
+    // 3. Difficulty & Floor bounds
+    if (CFG.DIFFICULTY_MODES && !CFG.DIFFICULTY_MODES[state.difficulty]) {
+      if (opts.repair) state.difficulty = 'standard';
+    }
     if (!Number.isInteger(state.floor) || state.floor < 1 || state.floor > CFG.MAX_FLOORS) {
       errors.push('Tầng hiện tại không hợp lệ: ' + String(state.floor) + ' (phải từ 1 đến ' + CFG.MAX_FLOORS + ').');
     }
@@ -1194,7 +1197,7 @@
 
     // 7h. Register Offline Service Worker (2.4) safely on https or loopback
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js?v=hhl-v27.1.1-cutscene-duration').catch(err => {
+      navigator.serviceWorker.register('./sw.js?v=hhl-v28-difficulty').catch(err => {
         console.info('[HHL SW] Service Worker registration skipped:', err?.message || err);
       });
     }

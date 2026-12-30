@@ -689,7 +689,8 @@
     if (!st) return { dropped: false };
     const dt = ensureDaoTangRoot(st);
     const forceDrop = !!(opts && opts.force);
-    const baseChance = DATA.LOOT_TABLES.chances[source] ?? 0.3;
+    const diffDrop = global.HHL_CONFIG?.getDifficulty?.(st)?.manualDropBonus || 0;
+    const baseChance = Math.min(1.0, (DATA.LOOT_TABLES.chances[source] ?? 0.3) + diffDrop);
     const ownedCount = getVaultOwnedCount(st);
 
     if (source === 'chest' || source === 'cache') dt.chestsOpened++;
@@ -987,7 +988,8 @@
     foe._dtManualExpAwarded = true;
     const floor = Math.max(1, Math.floor(Number(st.floor) || 1));
     const multiplier = foe.boss ? 2.6 : foe.elite ? 1.7 : 1;
-    const baseExp = Math.round((24 + floor * 2) * multiplier);
+    const diffExpMult = global.HHL_CONFIG?.getDifficulty?.(st)?.manualExpMult || 1;
+    const baseExp = Math.round((24 + floor * 2) * multiplier * diffExpMult);
     let totalExpGained = 0;
     const gains = [];
     const readyToBreak = [];

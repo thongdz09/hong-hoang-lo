@@ -513,23 +513,34 @@ function v11AiTick(){
 }
 setInterval(v11AiTick,700);
 function v11PackSize(m){
-  const n=S.party.length,t=v11State().seconds;
+  const diff=typeof activeDifficulty==='function'?activeDifficulty():{packBonus:0};
+  const n=S.party.length,t=v11State().seconds,extra=diff.packBonus||0;
   if(n<=1){
-    if(m.boss)return m.regionBoss?3:2;
+    if(m.boss)return Math.min(4,(m.regionBoss?3:2)+extra);
+    if(extra>0)return Math.min(3,1+extra+(S.floor>=3?rnd(2):0));
     return (S.floor<=2&&t<60)?1:Math.min(2,1+(S.floor>=3?rnd(2):0));
   }
-  return m.boss?Math.min(4,1+Math.floor(n/2)+Math.floor(t/300)):Math.min(5,1+Math.floor((n-1)*.8)+rnd(2)+Math.floor(t/240));
+  return m.boss?Math.min(5,1+Math.floor(n/2)+Math.floor(t/300)+extra):Math.min(5,1+Math.floor((n-1)*.8)+rnd(2)+Math.floor(t/240)+extra);
 }
-function v11EliteChance(){return Math.min(.48,.06+S.party.length*.045+v11State().seconds/1800);}
+function v11EliteChance(){
+  const diff=typeof activeDifficulty==='function'?activeDifficulty():{eliteBonus:0};
+  return Math.max(.02,Math.min(.95,.06+S.party.length*.045+v11State().seconds/1800+(diff.eliteBonus||0)));
+}
 const v11BattleBase=startBattle;
 startBattle=function(m){
   const v=v11State();v11BattleBase(m);
+  const diff=typeof activeDifficulty==='function'?activeDifficulty():{enemyHp:1,enemyAtk:1,enemyDef:1,enemySpdBonus:0,soloFloor:.48};
   const n=Math.max(1,Math.min(5,S.party.length)),t=v.seconds,pressure=1+Math.min(.5,t/1200);
-  const hpMult=[0,.48,.68,.86,1.0,1.12][n],atkMult=[0,.58,.76,.88,1.0,1.08][n],defMult=[0,.64,.78,.90,1.0,1.06][n];
+  const soloMin=diff.soloFloor||.48;
+  const hpMult=n===1?Math.max(soloMin,.48):[0,.48,.68,.86,1.0,1.12][n];
+  const atkMult=n===1?Math.max(soloMin,.58):[0,.58,.76,.88,1.0,1.08][n];
+  const defMult=n===1?Math.max(soloMin,.64):[0,.64,.78,.90,1.0,1.06][n];
   for(const f of C.foes){
-    f.hp=Math.max(1,Math.round(f.hp*hpMult*pressure));f.max=f.hp;
-    f.atk=Math.max(1,Math.round(f.atk*atkMult*pressure));
-    f.def=Math.max(1,Math.round(f.def*defMult));f.spd+=Math.min(15,Math.floor(t/60));
+    f.hp=Math.max(1,Math.round(f.hp*hpMult*pressure*(diff.enemyHp||1)));f.max=f.hp;
+    f.atk=Math.max(1,Math.round(f.atk*atkMult*pressure*(diff.enemyAtk||1)));
+    f.def=Math.max(1,Math.round(f.def*defMult*(diff.enemyDef||1)));
+    f.spd=Math.max(5,Math.round((f.spd||20)+Math.min(15,Math.floor(t/60))+(diff.enemySpdBonus||0)));
+    if(f.ward>0)f.ward=Math.max(1,Math.round(f.ward*hpMult*pressure*(diff.enemyHp||1)));
   }
   v9SaveBattle('battle-start');paint();
 };
@@ -586,8 +597,9 @@ function v11ApplyItem(id,index,h){
     const f=C.foes[index],d=Math.round((h?.atk||35)*1.65+S.floor*3);
     dmgFoe(f,d,'crit');bossPhase(f);gainDao(4,'vật phẩm');msg(it.n+' gây '+d+' sát thương.');
   }else{
+    const diff=typeof activeDifficulty==='function'?activeDifficulty():{supplyHealMult:1};
     const list=id==='team'?S.party.filter(a=>a.cur>0):[S.party[index]];
-    for(const a of list){if(!a)continue;const amount=Math.round(a.max*(id==='team'?.22:id==='revive'?.25:.35));
+    for(const a of list){if(!a)continue;const amount=Math.max(1,Math.round(a.max*(id==='team'?.22:id==='revive'?.25:.35)*(diff.supplyHealMult||1)));
       a.cur=id==='revive'?Math.max(1,amount):Math.min(a.max,a.cur+amount);
       if(C)pop('h',S.party.indexOf(a),'+'+amount,'heal');
     }
@@ -610,16 +622,19 @@ async function v11UseItem(h,action){
   }
 }
 function v11Store(){
-  const v=v11State();openPanel('QUẦY VẬT PHẨM',[P_('p','Linh thạch · '+S.gold+' · Mỗi loại tối đa 9 món.','sm')],
-    [...Object.entries(V11_ITEMS).map(([id,it])=>({l:it.n+' · '+it.price+' linh thạch ('+v.supplies[id]+'/9)',d:S.gold<it.price||v.supplies[id]>=9,f:()=>{
-      if(S.gold<it.price||v.supplies[id]>=9)return;S.gold-=it.price;v.supplies[id]++;paint();v11Store();
-    }})),{l:'Quay lại cửa hàng',f:openShop}]);
+  const v=v11State(),costM=(typeof activeDifficulty==='function'?activeDifficulty().shopCostMult:1)||1;
+  openPanel('QUẦY VẬT PHẨM',[P_('p','Linh thạch · '+S.gold+' · Mỗi loại tối đa 9 món.','sm')],
+    [...Object.entries(V11_ITEMS).map(([id,it])=>{const price=Math.max(1,Math.round(it.price*costM));return {l:it.n+' · '+price+' linh thạch ('+v.supplies[id]+'/9)',d:S.gold<price||v.supplies[id]>=9,f:()=>{
+      if(S.gold<price||v.supplies[id]>=9)return;S.gold-=price;v.supplies[id]++;paint();v11Store();
+    }}; }),{l:'Quay lại cửa hàng',f:openShop}]);
 }
 openShop=function(){
+  const costM=(typeof activeDifficulty==='function'?activeDifficulty().shopCostMult:1)||1;
+  const gearPrice=Math.round(45*costM),matPrice=Math.round(20*costM);
   openPanel('TIỆM LỮ HÀNH',[P_('p','Thương tu bày linh dược và trang bị bên đường.'),P_('p','Linh thạch · '+S.gold,'sm')],[
     {l:'Mua vật phẩm hỗ trợ',f:v11Store},
-    {l:'Trang bị ngẫu nhiên · 45',d:S.gold<45,f:()=>{if(S.gold<45)return;S.gold-=45;addItem(mkItem(rollRarity()));paint();openShop();}},
-    {l:'2 vật liệu · 20',d:S.gold<20,f:()=>{if(S.gold<20)return;S.gold-=20;S.mats+=2;paint();openShop();}},
+    {l:'Trang bị ngẫu nhiên · '+gearPrice,d:S.gold<gearPrice,f:()=>{if(S.gold<gearPrice)return;S.gold-=gearPrice;addItem(mkItem(rollRarity()));paint();openShop();}},
+    {l:'2 vật liệu · '+matPrice,d:S.gold<matPrice,f:()=>{if(S.gold<matPrice)return;S.gold-=matPrice;S.mats+=2;paint();openShop();}},
     {l:'Đóng cửa hàng',f:closePanel}]);
 };
 openRosterMenu=function(){
@@ -1563,6 +1578,53 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
     const i=mainIndex();
     return [createHero(i)];
   };
+  const DIFF_CHOICE_KEY='hhl_difficulty_choice_v28';
+  function getChosenDifficulty(){
+    const modes=window.HHL_CONFIG?.DIFFICULTY_MODES;
+    if(window.__hhlChosenDifficulty&&modes?.[window.__hhlChosenDifficulty])return window.__hhlChosenDifficulty;
+    try{
+      const saved=localStorage.getItem(DIFF_CHOICE_KEY);
+      if(saved&&modes?.[saved]){window.__hhlChosenDifficulty=saved;return saved;}
+    }catch(_){}
+    window.__hhlChosenDifficulty='standard';
+    return 'standard';
+  }
+  function renderDifficultyPicker(){
+    const host=$('start-difficulty');
+    const cfg=window.HHL_CONFIG;
+    if(!host||!cfg?.DIFFICULTY_ORDER||!cfg?.DIFFICULTY_MODES)return;
+    const chosenId=getChosenDifficulty();
+    const active=cfg.DIFFICULTY_MODES[chosenId]||cfg.DIFFICULTY_MODES.standard;
+    const cardsHtml=cfg.DIFFICULTY_ORDER.map(id=>{
+      const d=cfg.DIFFICULTY_MODES[id];
+      const sel=id===chosenId;
+      return '<button type="button" class="start-diff-card'+(sel?' selected':'')+(id==='hell'?' is-hell':'')+'" data-diff="'+id+'" aria-pressed="'+sel+'" style="--diff-col:'+d.color+'">'+
+        '<div class="start-diff-top"><span class="start-diff-icon">'+d.icon+'</span><b>'+d.name+'</b></div>'+
+        '<small>'+d.short+'</small>'+
+      '</button>';
+    }).join('');
+    const hellTags=chosenId==='hell'
+      ?'<div class="start-diff-tags"><span>⚔ Quái ×1.88 HP / ×1.72 Công</span><span>🛡 +2 Phá Thế · 3 SP / 1 Đạo Lệnh</span><span>⚡ Bỏ đỡ tụ lực: Xuyên 45% Thủ & 40% Khiên</span><span>🔥 Vòng 6+ Cuồng Nộ</span><span>🔒 Khóa Tự Đánh</span><span>💎 Thưởng +35% LT · +30% EXP Công Pháp</span></div>'
+      :chosenId==='hard'
+        ?'<div class="start-diff-tags"><span>⚔ Quái ×1.42 HP / ×1.38 Công</span><span>🛡 +1 Phá Thế · 4 SP</span><span>⚡ Bỏ đỡ tụ lực: Xuyên 25% Thủ & mất 10 Linh lực</span><span>💎 Thưởng +15% LT & EXP Công Pháp</span></div>'
+        :'';
+    host.innerHTML=
+      '<div class="start-diff-head"><b>⚔ CHỌN CHẾ ĐỘ ĐỘ KHÓ</b><span style="color:'+active.color+'">'+active.badge+'</span></div>'+
+      '<div class="start-diff-grid">'+cardsHtml+'</div>'+
+      '<div class="start-diff-detail'+(chosenId==='hell'?' is-hell':'')+'" style="border-color:'+active.color+'66">'+
+        '<p>'+active.desc+'</p>'+hellTags+
+      '</div>';
+    host.querySelectorAll('[data-diff]').forEach(btn=>{
+      btn.onclick=()=>{
+        const id=btn.dataset.diff;
+        window.__hhlChosenDifficulty=id;
+        try{localStorage.setItem(DIFF_CHOICE_KEY,id);}catch(_){}
+        renderDifficultyPicker();
+      };
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderDifficultyPicker,{once:true});
+  else setTimeout(renderDifficultyPicker,0);
   renderOpeningScreen=function(){
     const host=$('start-heroes');if(!host)return;
     host.replaceChildren();
@@ -1579,6 +1641,7 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
       };
       host.appendChild(b);
     });
+    renderDifficultyPicker();
     const count=$('start-count');
     if(count)count.textContent=openingRoster.size===1?'1/1':'0/1';
     const begin=$('start-begin');
@@ -1590,10 +1653,13 @@ drawMap=now=>{try{draw25(now);}catch(e){console.warn(e);drawMap=flat;flat(now);}
   beginChosenRun=function(){
     if(openingRoster.size!==1)return;
     const idx=mainIndex(),lead=HEROES[idx].n;
+    const chosenDiff=getChosenDifficulty();
+    const diffMeta=window.HHL_CONFIG?.getDifficulty?.(chosenDiff);
     V12_PROTAGONIST=lead;START_HERO_INDICES=[idx];C=null;
     $('panel').hidden=true;$('battle').hidden=true;$('tbar').hidden=true;$('map-area').hidden=false;$('start-screen').hidden=true;
     document.body.classList.add('game-started');
-    newGame(lead+' bắt đầu hành trình một mình tại Thanh Khâu Cổ Lâm. Bốn người còn lại chưa gia nhập; họ có cuộc sống và câu chuyện riêng ở những vùng đất phía trước.');
+    newGame(lead+' bắt đầu hành trình ['+(diffMeta?.badge||'TU HÀNH')+'] một mình tại Thanh Khâu Cổ Lâm.');
+    S.difficulty=chosenDiff;
     S.v12=v12InitialState(lead);
     S.v12.party_mode='story_recruitment';
     S.v12.recruited={[lead]:true};

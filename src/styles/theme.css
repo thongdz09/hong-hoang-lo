@@ -3544,3 +3544,105 @@ body:has(#battle:not([hidden])).v9-active.game-started .wrap{padding-top:8px!imp
   #start-screen .start-hero{padding:9px 10px!important}
   #start-screen .start-portrait{width:54px!important;height:54px!important}
 }
+
+/* ============================================================================
+ * V28 — 4-Tier Tactical Difficulty Selector (#start-difficulty)
+ * ============================================================================ */
+.start-diff-wrap {
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 178, 110, .32);
+  background: linear-gradient(165deg, rgba(20, 22, 24, .88), rgba(12, 14, 16, .92));
+}
+.start-diff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: .05em;
+  color: #f4dfb2;
+}
+.start-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.start-diff-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(200, 170, 110, .28);
+  background: rgba(18, 22, 24, .84);
+  color: #e6dac2;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease, background .14s ease;
+}
+.start-diff-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--diff-col, #f2cf7c);
+}
+.start-diff-card.selected {
+  border-color: var(--diff-col, #f2cf7c);
+  background: linear-gradient(160deg, rgba(64, 48, 22, .62), rgba(18, 20, 22, .94));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--diff-col, #f2cf7c) 38%, transparent);
+}
+.start-diff-card.is-hell.selected {
+  background: linear-gradient(160deg, rgba(112, 18, 18, .72), rgba(24, 10, 12, .96));
+  box-shadow: 0 0 18px rgba(255, 72, 72, .48);
+}
+.start-diff-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--diff-col, #fff2cc);
+}
+.start-diff-card small {
+  font-size: 10.5px;
+  color: #b8c2ba;
+  line-height: 1.25;
+}
+.start-diff-detail {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 178, 110, .3);
+  background: rgba(10, 13, 15, .72);
+}
+.start-diff-detail.is-hell {
+  background: linear-gradient(90deg, rgba(84, 16, 16, .46), rgba(18, 12, 14, .88));
+}
+.start-diff-detail p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #e9dec8;
+}
+.start-diff-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.start-diff-tags span {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 130, 110, .42);
+  background: rgba(120, 24, 24, .36);
+  color: #ffd9ce;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .start-diff-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+

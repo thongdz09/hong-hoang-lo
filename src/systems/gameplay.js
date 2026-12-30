@@ -675,15 +675,35 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
     try { enabled = localStorage.getItem(AUTO_KEY) === 'on'; } catch (e) {}
     let pendingTimer = null;
 
+    function isLockedByDifficulty() {
+      try {
+        return !!(window.HHL_CONFIG?.getDifficulty?.(typeof S !== 'undefined' ? S : null)?.lockAutoBattle);
+      } catch (_) { return false; }
+    }
+
     function syncButton() {
       const btn = document.getElementById('v20-auto-btn');
       if (!btn) return;
-      btn.classList.toggle('on', enabled);
-      btn.textContent = enabled ? '🤖 Tự đánh: BẬT (A)' : '🤖 Tự đánh: Tắt (A)';
-      btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      const locked = isLockedByDifficulty();
+      if (locked && enabled) {
+        enabled = false;
+        if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+      }
+      btn.disabled = locked;
+      btn.classList.toggle('on', !locked && enabled);
+      btn.textContent = locked ? '🔒 Tự đánh: Khóa (Vô Gian)' : (enabled ? '🤖 Tự đánh: BẬT (A)' : '🤖 Tự đánh: Tắt (A)');
+      btn.title = locked ? 'Chế độ 💀 Vô Gian Luyện Ngục khóa Tự đánh — hãy tính toán thủ công từng lượt!' : 'Bật/Tắt Tự đánh thông minh (Phím A)';
+      btn.setAttribute('aria-pressed', (!locked && enabled) ? 'true' : 'false');
     }
 
     function toggle() {
+      if (isLockedByDifficulty()) {
+        enabled = false;
+        if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+        syncButton();
+        if (typeof msg === 'function') msg('🔒 Chế độ 💀 Vô Gian Luyện Ngục khóa Tự đánh — phải tự điều khiển siêu kỹ càng!');
+        return;
+      }
       enabled = !enabled;
       try { localStorage.setItem(AUTO_KEY, enabled ? 'on' : 'off'); } catch (e) {}
       syncButton();
@@ -747,6 +767,7 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
 
     function stepAI() {
       pendingTimer = null;
+      if (isLockedByDifficulty()) { syncButton(); return; }
       if (!enabled || typeof C === 'undefined' || !C || C.over) return;
       if (typeof S === 'undefined' || !S || S.open) return;
       if (document.querySelector('dialog[open]') || document.getElementById('hhl-talk-overlay') || document.getElementById('hhl-codex-modal')) return;
@@ -793,6 +814,7 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
     }
 
     function schedule() {
+      if (isLockedByDifficulty()) { syncButton(); return; }
       if (!enabled || pendingTimer) return;
       if (typeof C === 'undefined' || !C || C.over) return;
       if (!(C.res || C.tres || C.hres)) return;
@@ -867,7 +889,7 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
       });
     }
 
-    return { installUI, injectKeycaps, installHotkeys, schedule, toggle, isEnabled: () => enabled };
+    return { installUI, injectKeycaps, installHotkeys, schedule, toggle, syncButton, isEnabled: () => enabled };
   })();
 
   /* --------------------------------------------------------------------------
@@ -1115,6 +1137,7 @@ body:has(#battle:not([hidden])) #v20-compass{display:none!important}
           Compass.render();
           renderBattleElementHints();
           AutoBattle.injectKeycaps();
+          AutoBattle.syncButton();
           AutoBattle.schedule();
           BGM.syncButtons();
         } catch (e) {

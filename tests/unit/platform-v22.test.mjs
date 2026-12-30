@@ -171,3 +171,46 @@ test('4.1 Modular ES modules (combat 6-realm curve, map BFS, UI, game-loop) work
   const order = sortTurnOrder([{ n: 'A', cur: 10, spd: 90 }, { n: 'B', cur: 0, spd: 200 }, { n: 'C', cur: 20, spd: 120 }]);
   assert.deepEqual(order.map(u => u.n), ['C', 'A']);
 });
+
+test('V28 4-tier difficulty system scales monotonically and enforces Hell tactical precision rules', () => {
+  const sb = createSandbox();
+  const cfg = sb.HHL_CONFIG;
+  assert.deepEqual(Array.from(cfg.DIFFICULTY_ORDER), ['casual', 'standard', 'hard', 'hell']);
+  const [c, s, h, hell] = cfg.DIFFICULTY_ORDER.map(id => cfg.DIFFICULTY_MODES[id]);
+
+  // Monotonic combat lethality & healing tightening
+  assert.ok(c.enemyHp < s.enemyHp && s.enemyHp < h.enemyHp && h.enemyHp < hell.enemyHp);
+  assert.ok(c.enemyAtk < s.enemyAtk && s.enemyAtk < h.enemyAtk && h.enemyAtk < hell.enemyAtk);
+  assert.ok(c.healMult > s.healMult && s.healMult > h.healMult && h.healMult > hell.healMult);
+
+  // Hell mode enforces strict tactical precision rules (not just HP sponge)
+  assert.equal(hell.lockAutoBattle, true, 'Hell locks Auto-Battle');
+  assert.equal(hell.startSp, 3, 'Hell tightens starting SP to 3');
+  assert.equal(hell.startTac, 1, 'Hell tightens starting Tactic Points to 1');
+  assert.ok(hell.toughBonus >= 2, 'Hell adds +2 Toughness layers');
+  assert.ok(hell.chargeDefPen >= 0.4 && hell.chargeShieldPen >= 0.35, 'Hell punishes unguarded charges');
+  assert.ok(hell.perfectGuardRiposteBonus >= 0.3 && hell.perfectGuardEnergy >= 10, 'Hell rewards timed Guard');
+  assert.ok(hell.resistWardPct > 0 && hell.resistDmgMult < 0.7, 'Hell enforces elemental backlash');
+  assert.ok(hell.enrageRound > 0 && hell.bossEnrageRound > 0, 'Hell enforces enrage timer');
+  assert.ok(hell.goldMult > 1.2 && hell.manualExpMult > 1.2, 'Hell rewards skilled play with higher loot/EXP');
+
+  // getDifficulty safely falls back to standard on missing/invalid state
+  assert.equal(cfg.getDifficulty(null).id, 'standard');
+  assert.equal(cfg.getDifficulty({ difficulty: 'hell' }).id, 'hell');
+  assert.equal(cfg.getDifficulty({ difficulty: 'unknown_mode' }).id, 'standard');
+
+  // validateState repairs missing/invalid difficulty cleanly
+  const st = {
+    floor: 1,
+    difficulty: 'bogus',
+    party: [{ heroId: 'Hàn Phong', n: 'Hàn Phong', cur: 100, max: 100, lv: 1, cult: { lv: 1 } }],
+    v12: { protagonist: 'Hàn Phong', fragments: [], recruited: { 'Hàn Phong': true }, recruitment: { 'Hàn Phong': 4 } },
+    g: [[0, 0, 0], [0, 1, 0], [0, 0, 0]],
+    marks: [[null, null, null], [null, null, null], [null, null, null]],
+    p: { x: 1, y: 1 }
+  };
+  const check = sb.validateState(st, { repair: true });
+  assert.equal(check.ok, true);
+  assert.equal(st.difficulty, 'standard');
+});
+

@@ -651,11 +651,13 @@
       return '<li><b>' + h.n + '</b> (' + realm + buildTag + ') — HP ' + Math.max(0, h.cur || 0) + '/' + (h.max || 0) + ' · Công ' + (h.atk || 0) + ' · Thủ ' + (h.def || 0) + '</li>';
     }).join('');
 
+    const diff = global.HHL_CONFIG?.getDifficulty?.(S) || { badge: '⚔️ TU HÀNH', color: '#f2cf7c' };
     const box = document.createElement('section');
     box.className = 'v22-run-summary';
     box.innerHTML =
       '<h4>📊 TỔNG KẾT HÀNH TRÌNH · ' + (won ? 'HOÀN THÀNH' : 'THẤT BẠI') + '</h4>' +
       '<div class="v22-rs-grid">' +
+        '<div><span>Độ khó</span><b style="color:' + (diff.color || '#f2cf7c') + '">' + diff.badge + '</b></div>' +
         '<div><span>Thời gian</span><b>' + formatDuration(totalMs) + '</b></div>' +
         '<div><span>Tầng đạt được</span><b>Tầng ' + (S.floor || 1) + ' (' + (S.zone || 'Thanh Khâu') + ')</b></div>' +
         '<div><span>Trận thắng / Boss</span><b>' + (stats.battlesWon || 0) + ' / ' + (stats.bossesDefeated || 0) + '</b></div>' +
@@ -841,9 +843,26 @@
     wrap.className = 'v22-modal-backdrop';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
+    const cfg = global.HHL_CONFIG;
+    const hasRun = typeof S !== 'undefined' && !!S && cfg?.DIFFICULTY_ORDER;
+    const curDiff = hasRun ? cfg.getDifficulty(S) : null;
+    const diffHtml = hasRun
+      ? '<div class="v22-set-row" style="margin-bottom:10px;padding:10px;border-radius:10px;border:1px solid ' + curDiff.color + '55;background:rgba(20,16,14,.75)">' +
+          '<div style="margin-bottom:6px"><b>⚔ Chế độ độ khó hiện tại: <span style="color:' + curDiff.color + '">' + curDiff.badge + '</span></b>' +
+          '<div style="font-size:11px;color:#cbbba0;margin-top:2px">' + curDiff.desc + '</div></div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            cfg.DIFFICULTY_ORDER.map(id => {
+              const d = cfg.DIFFICULTY_MODES[id];
+              const act = id === curDiff.id;
+              return '<button type="button" data-set-diff="' + id + '" style="padding:5px 9px;border-radius:7px;border:1px solid ' + (act ? d.color : 'rgba(210,180,120,.35)') + ';background:' + (act ? 'rgba(255,255,255,.12)' : 'rgba(20,22,24,.8)') + ';color:' + d.color + ';font-size:11.5px;font-weight:700;cursor:pointer">' + d.icon + ' ' + d.name + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>'
+      : '';
     wrap.innerHTML =
       '<div class="v22-modal-card v22-settings-shell">' +
         '<h3>⚙ CÀI ĐẶT & TRỢ NĂNG</h3>' +
+        diffHtml +
         buildSettingsFormHTML('') +
         '<div class="v22-modal-actions">' +
           '<button type="button" id="v22-set-close" class="primary">Đóng</button>' +
@@ -851,6 +870,20 @@
       '</div>';
     document.body.appendChild(wrap);
     bindSettingsForm(wrap);
+    wrap.querySelectorAll('[data-set-diff]').forEach(btn => {
+      btn.onclick = () => {
+        if (typeof S === 'undefined' || !S) return;
+        const id = btn.dataset.setDiff;
+        if (!cfg?.DIFFICULTY_MODES?.[id]) return;
+        S.difficulty = id;
+        global.__hhlChosenDifficulty = id;
+        try { localStorage.setItem('hhl_difficulty_choice_v28', id); } catch (_) {}
+        if (typeof msg === 'function') msg('Đã chuyển độ khó sang ' + cfg.DIFFICULTY_MODES[id].badge + ' (áp dụng đầy đủ từ trận kế tiếp).');
+        if (typeof paint === 'function') paint();
+        if (typeof v9SaveHub === 'function' && (typeof C === 'undefined' || !C)) v9SaveHub();
+        openSettingsModal();
+      };
+    });
     wrap.querySelector('#v22-set-close').onclick = () => wrap.remove();
   }
 

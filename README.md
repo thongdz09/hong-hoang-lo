@@ -81,7 +81,7 @@ Một lượt chơi vận hành theo chu trình:
 |---|---|
 | `index.html` | Khung HTML gọn nhẹ (~13 KB), chỉ nạp **2 file CSS** (`src/styles/`) và **16 script `defer`** theo đúng thứ tự phụ thuộc |
 | `src/styles/` | Toàn bộ giao diện gom gọn còn **2 file**: `core.css` (nền + UI gốc) và `theme.css` (*Hắc Sơn Mặc Ngọc*, Tiến Hóa Đạo Pháp, Đạo Tạng/Túi đồ & responsive) |
-| `src/core/` | Lõi game gọn thành **2 file**: `engine.js` (chiến đấu, bản đồ, túi đồ, tu vi) và `campaign.js` (chiến dịch V12, đội hình mở khóa dần, hoạt cảnh dự phòng & Kiếm Ý Hàn Phong) |
+| `src/core/` | Lõi game gọn thành **2 file**: `engine.js` (chiến đấu, bản đồ, túi đồ, tu vi, **4 chế độ độ khó** tới **💀 Vô Gian Luyện Ngục** với AI chiến thuật, phạt bỏ đỡ tụ lực, phản phệ Ngũ Hành & cuồng nộ) và `campaign.js` (chiến dịch V12, chọn độ khó lúc khởi hành, đội hình mở khóa dần & Kiếm Ý Hàn Phong) |
 | `src/data/` | Nguồn dữ liệu chuẩn: `story-registry.js` (7 hồi, 5 kết cục, icon/sprite/audio) và `dao-tang-data.js` (15 Đạo, 75 công pháp 4 bậc Hoàng–Huyền–Địa–Thiên, 375 điều kiện thực chiến) |
 | `src/story/` | Toàn bộ cốt truyện gom còn **2 file**: `thien-danh.js` (gộp cốt truyện nền + mở rộng 20 nhiệm vụ & 14 phân cảnh) và `narrative-ui.js` (Visual Novel + Codex + Story Rules) |
 | `src/systems/` | Các hệ thống tính năng sạch không đuôi version: `gameplay.js`, `audio.js`, `presentation.js`, `dao-evolution.js`, `cinema.js` (cutscene 3 hồi + **Đột Phá Đại Cảnh Giới**), `dao-tang-engine.js`, `dao-tang-ui.js` |

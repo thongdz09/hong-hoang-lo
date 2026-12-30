@@ -110,6 +110,10 @@ const floorInWeek=floor=>((floor-1)%WEEK_FLOORS)+1;
 const zoneAt=floor=>ZONES[Math.floor((floor-1)/WEEK_FLOORS)%ZONES.length];
 // V6.1: độ khó tăng theo tuần rõ rệt, nhưng không tăng tuyến tính đơn điệu.
 const weekGrowth=week=>{const n=Math.max(0,week-1);return{hp:1+0.25*n+0.025*n*n,atk:1+0.19*n+0.012*n*n,def:1+0.16*n+0.01*n*n};};
+function activeDifficulty(){
+  const fallback={id:'standard',name:'Tu Hành',badge:'⚔️ TU HÀNH',color:'#f2cf7c',enemyHp:1.05,enemyAtk:1.08,enemyDef:1,enemySpdBonus:0,toughBonus:0,packBonus:0,eliteBonus:0,minEliteFloor:99,soloFloor:0.52,startSp:5,startTac:2,round1Mercy:0.88,hitCapSingle:0.84,hitCapAoe:0.76,healMult:1,supplyHealMult:1,shopCostMult:1,goldMult:1,manualExpMult:1,manualDropBonus:0,smartFocus:false,chargeDefPen:0,chargeShieldPen:0,unguardedChargeBonus:0,chargeDrainEn:0,perfectGuardMult:0.42,perfectGuardRiposteBonus:0,perfectGuardEnergy:0,resistDmgMult:0.75,resistWardPct:0,shamanHealPct:0.16,shamanCleanse:false,guardianWardPct:0.16,guardianAtkBuff:0,enrageRound:0,bossEnrageRound:0,lockAutoBattle:false};
+  try{return window.HHL_CONFIG?.getDifficulty?.(typeof S!=='undefined'?S:null)||fallback;}catch(_){return fallback;}
+}
 const EV=[
  {t:'Ông lão bán bí tịch',d:'Một lão già ngồi bên đường, mời bạn mua một cuốn bí tịch cũ.',o:[
    {l:'Mua với 25 linh thạch',c:25,f:()=>{addXp(40);return 'Cả đội đọc bí tịch và nhận 40 linh thức tu vi.';}},
@@ -198,20 +202,29 @@ function advanceAction(unit,reason='Đạo thuật đẩy lượt'){
 }
 
 function planIntents(){
+  const diff=activeDifficulty();
   const targets=S.party.filter(alive);
   for(const f of C.foes.filter(alive)){
     const taunter=targets.find(h=>h.taunt>0);
     let type='strike';
-    const wounded=C.foes.filter(x=>x!==f&&alive(x)&&x.hp<x.max*.78);
+    const woundedThreshold=diff.smartFocus?.88:.78;
+    const wounded=C.foes.filter(x=>x!==f&&alive(x)&&x.hp<x.max*woundedThreshold);
+    const shamanCadence=diff.id==='hell'?1:2;
+    const guardianCadence=diff.id==='hell'?2:3;
     if(f.primed)type='aoe';
-    else if(f.doctrine==='shaman'&&wounded.length&&C.round%2===0)type='support';
-    else if(f.doctrine==='guardian'&&C.round%3===0)type='ward';
-    else if(f.doctrine==='berserker'&&!f.raged&&f.hp<f.max*.52)type='enrage';
-    else if(f.boss&&((C.round%2===0)||f.phase>=3&&C.round%2===1))type='charge';
-    else if(targets.length>1&&(f.boss||Math.random()<.28))type='sweep';
+    else if(f.doctrine==='shaman'&&wounded.length&&C.round%shamanCadence===0)type='support';
+    else if(f.doctrine==='guardian'&&C.round%guardianCadence===0)type='ward';
+    else if(f.doctrine==='berserker'&&!f.raged&&f.hp<f.max*(diff.id==='hell'?.70:.52))type='enrage';
+    else if(f.boss&&((C.round%2===0)||f.phase>=2&&diff.id==='hell'||f.phase>=3&&C.round%2===1))type='charge';
+    else if(diff.id==='hell'&&f.elite&&C.round%3===0)type='charge';
+    else if(targets.length>1&&(f.boss||Math.random()<(diff.id==='hell'?.42:diff.id==='hard'?.35:.28)))type='sweep';
     f.intent=type;
     const healer=targets.find(h=>h.r==='Y Tu');
-    f.intentTarget=f.doctrine==='assassin'&&healer?healer:(taunter||(targets.length?targets[rnd(targets.length)]:null));
+    const weakest=targets.slice().sort((a,b)=>(a.cur/Math.max(1,a.max))-(b.cur/Math.max(1,b.max)))[0]||null;
+    if(taunter)f.intentTarget=taunter;
+    else if(f.doctrine==='assassin'&&healer)f.intentTarget=healer;
+    else if(diff.smartFocus)f.intentTarget=(Math.random()<.72?(weakest||healer):targets[rnd(targets.length)])||null;
+    else f.intentTarget=targets.length?targets[rnd(targets.length)]:null;
   }
 }
 function bossPhase(f){
@@ -328,7 +341,7 @@ function loot(fs){
   for(const f of fs){
     if(f.rewarded)continue;f.rewarded=true;
     const targetSet=GEAR_SET_IDS[(Math.max(1,S.week||1)-1)%GEAR_SET_IDS.length];
-    const g=Math.round((10+rnd(8))*sc*(1+boonRank('fortune')*.10)*(f.elite?1.45:1)*(C?.mod?.id==='bloodMoon'?1.18:1));S.gold+=g;S.killCount=(S.killCount||0)+1;
+    const g=Math.round((10+rnd(8))*sc*(1+boonRank('fortune')*.10)*(f.elite?1.45:1)*(C?.mod?.id==='bloodMoon'?1.18:1)*(activeDifficulty().goldMult||1));S.gold+=g;S.killCount=(S.killCount||0)+1;
     msg(`Hạ ${f.n}${f.elite?' · Yêu Tướng':''}: nhận ${g} linh thạch.`);gainDao(f.elite?12:7,'hạ địch');
     if(Math.random()<(f.elite?.68:.38)){S.mats++;msg(`${f.n} rơi 1 vật liệu.`);}
     const dropChance=f.boss?1:Math.min(.96,.62+.014*((S.week||1)-1)+boonRank('fortune')*.03+(f.elite?.22:0));
@@ -483,7 +496,8 @@ function worldTick(){
 }
 function reveal(){for(let y=S.p.y-4;y<=S.p.y+4;y++)for(let x=S.p.x-4;x<=S.p.x+4;x++)if(x>=0&&y>=0&&x<COLS&&y<ROWS&&Math.hypot(x-S.p.x,y-S.p.y)<=4.2)S.seen[y][x]=1;}
 function newGame(note){
-  S={floor:0,week:0,zone:'',gold:0,mats:0,inv:[],party:newParty(),reserve:[],recruited:{},log:[],killCount:0,gearPity:0,runBoons:[],boonDraftFloor:0,open:false,routeActive:false,routeChoosing:false,routeReturnToChoice:false,routeChoices:null};
+  const chosenDiff=window.HHL_CONFIG?.getDifficulty?.(window.__hhlChosenDifficulty)?.id||'standard';
+  S={floor:0,week:0,zone:'',difficulty:chosenDiff,gold:0,mats:0,inv:[],party:newParty(),reserve:[],recruited:{},log:[],killCount:0,gearPity:0,runBoons:[],boonDraftFloor:0,open:false,routeActive:false,routeChoosing:false,routeReturnToChoice:false,routeChoices:null};
   // Build cards for the currently recruited party before nextFloor() paints the first map.
   // The opening roster can contain only the selected protagonist.
   if(typeof rebuildPartyCards==='function')rebuildPartyCards();
@@ -1068,29 +1082,33 @@ function startBattle(m){
     {id:'ancientArray',n:'Cổ Trận Hộ Vực',d:'Mỗi ba vòng, yêu thú còn sống được Cổ Trận cấp một lớp linh thuẫn.'}
   ];
   const mod=Math.random()<.44?battleMods[rnd(battleMods.length)]:null;
+  const diff=activeDifficulty();
   const foeStates=grp.map(o=>{
-    const f={...o,hero:false,max:o.hp,tough:o.boss?4:3,maxT:o.boss?4:3,stun:false,aura:null,burn:0,vuln:0,weak:0,phase:1,primed:false,intent:null,intentTarget:null,rewarded:false,ward:0,doctrine:'',raged:false};
+    const baseTough=(o.boss?4:3)+(diff.toughBonus||0);
+    const f={...o,hero:false,max:o.hp,tough:baseTough,maxT:baseTough,stun:false,aura:null,burn:0,vuln:0,weak:0,phase:1,primed:false,intent:null,intentTarget:null,rewarded:false,ward:0,doctrine:'',raged:false};
     if(!f.boss){const roll=Math.random();f.doctrine=roll<.22?'shaman':roll<.42?'guardian':roll<.60?'assassin':roll<.78?'berserker':'';}
     return f;
   });
   const nonBoss=foeStates.filter(f=>!f.boss);
   if(nonBoss.length>=3&&!nonBoss.some(f=>f.doctrine==='shaman'))nonBoss[rnd(nonBoss.length)].doctrine='shaman';
-  if(nonBoss.length&&Math.random()<v11EliteChance()){
+  const forceElite=nonBoss.length>0&&(S.floor||1)>=(diff.minEliteFloor||99);
+  if(nonBoss.length&&(forceElite||Math.random()<v11EliteChance())){
     const elite=nonBoss[rnd(nonBoss.length)];elite.elite=true;elite.hp=Math.round(elite.hp*1.72);elite.max=elite.hp;elite.atk=Math.round(elite.atk*1.42);elite.def=Math.round(elite.def*1.28);elite.spd+=12;
     elite.trait=['blood','swift','ward','hardened'][rnd(4)];
     if(elite.trait==='swift')elite.spd+=12;
     if(elite.trait==='ward')elite.ward=Math.round(elite.max*.18);
   }
-  C={foes:foeStates,sp:5,tac:2,dao:0,tacticUsed:false,mod,round:0,q:[],qi:0,cur:null,res:null,tres:null,tmode:false,over:false,inCombo:false,xp:Math.round(grp.reduce((sum,o)=>sum+(o.boss?(o.regionBoss?190:125):27),0)*(1+0.10*((S.week||1)-1)))};
+  C={foes:foeStates,sp:diff.startSp!=null?diff.startSp:5,tac:diff.startTac!=null?diff.startTac:2,dao:0,tacticUsed:false,mod,round:0,q:[],qi:0,cur:null,res:null,tres:null,tmode:false,over:false,inCombo:false,xp:Math.round(grp.reduce((sum,o)=>sum+(o.boss?(o.regionBoss?190:125):27),0)*(1+0.10*((S.week||1)-1)))};
   resetCultivationBattle();
   const battleZone=zoneAt(S.floor);$('battle').style.setProperty('--battle-sky',battleZone.battle[0]);$('battle').style.setProperty('--battle-mid',battleZone.battle[1]);$('battle').style.setProperty('--battle-ground',battleZone.battle[2]);$('battlefield').dataset.biome=battleZone.terrain;
-  $('battle-zone').textContent=battleZone.name.toUpperCase();$('battle-round-label').textContent=`GIAO CHIẾN · ${grp.length} ĐỐI THỦ · TUẦN ${S.week||1}`;$('battle-mod').hidden=!mod;$('battle-mod').textContent=mod?`DỊ BIẾN · ${mod.n}: ${mod.d}`:'';
+  $('battle-zone').textContent=battleZone.name.toUpperCase();$('battle-round-label').textContent=`${diff.badge} · ${grp.length} ĐỐI THỦ · TUẦN ${S.week||1}`;$('battle-mod').hidden=!mod;$('battle-mod').textContent=mod?`DỊ BIẾN · ${mod.n}: ${mod.d}`:'';
   $('arena-allies').appendChild($('party'));
   $('foes').classList.toggle('pack',grp.length>=4);
   $('foes').replaceChildren(...C.foes.map(f=>{const d=card(f,false);if(f.boss)d.classList.add('boss');d.onclick=()=>doTgt(f);return d;}));
   $('map-area').hidden=true;$('battle').hidden=false;$('tbar').hidden=false;
   sfx('alert');flash();banner(m.regionBoss?'TRÙM KHU VỰC!':m.boss?'THỦ LĨNH CANH TẦNG!':`ĐÀN YÊU THÚ · ${grp.length} ĐỐI THỦ`);
   msg(m.regionBoss?`${m.n} cùng ${grp.length-1} yêu thú hộ vệ xuất hiện!`:m.boss?`${m.n} triệu tập ${grp.length-1} yêu thú hộ vệ!`:`${grp.map(f=>f.n).join(', ')} vây công!`);
+  if(diff.id==='hell')msg('💀 Vô Gian Luyện Ngục: đầu trận chỉ có 3 SP / 1 Đạo Lệnh, Tự đánh bị khóa. Hãy đọc ý định địch & Hộ Thể/Phá Thế thật chuẩn!');
   if(mod)msg(`Dị biến bí cảnh: ${mod.n}. ${mod.d}`);
   const elite=foeStates.find(f=>f.elite);if(elite)msg(`${elite.n} hóa thành Yêu Tướng · ${({blood:'Huyết Nộ: hút sinh lực',swift:'Ảnh Bộ: tốc độ cực cao',ward:'Linh Thuẫn: có khiên mở màn',hardened:'Cổ Giáp: giảm sát thương khi máu cao'})[elite.trait]}.`);
   paint();run();
@@ -1100,6 +1118,15 @@ async function run(){
   while(C&&!C.over){
     C.round++;C.tacticUsed=false;
     onCultRoundStart();
+    const diff=activeDifficulty();
+    const hasBoss=C.foes.some(f=>f.boss&&alive(f));
+    const enrageAt=hasBoss?(diff.bossEnrageRound||0):(diff.enrageRound||0);
+    if(enrageAt>0&&C.round>=enrageAt){
+      C.foes.filter(alive).forEach(f=>{f.atk=Math.round(f.atk*1.12);f.spd=(f.spd||0)+5;});
+      banner('💀 SÁT KHÍ LUYỆN NGỤC · YÊU THÚ CUỒNG NỘ');
+      msg(`💀 Vòng ${C.round}: Sát Khí Luyện Ngục dâng trào — toàn bộ yêu thú tăng +12% Công & +5 Tốc! Hãy kết liễu nhanh!`);
+      sfx('alert');
+    }
     if(C.mod?.id==='ancientArray'&&C.round>1&&C.round%3===0){C.foes.filter(alive).forEach(f=>{const w=Math.round(f.max*.045);f.ward=(f.ward||0)+w;});msg('Cổ Trận Hộ Vực vận chuyển, yêu thú còn sống nhận linh thuẫn.');banner('CỔ TRẬN · LINH THUẪN');}
     planIntents();
     C.q=orderUnits();C.qi=0;C.q.forEach(u=>u._advanceRound=-1);
@@ -1478,22 +1505,36 @@ async function foeTurn(f){
     if(fe){fe.classList.add('charge');fxRing(ctrOf(fe),'#ff7557',150);setTimeout(()=>fe.classList.remove('charge'),750);}
     sfx('alert');paint();await sleep(520);return;
   }
+  const diff=activeDifficulty();
   if(intent==='support'){
     const ally=C.foes.filter(x=>x!==f&&alive(x)).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
-    if(ally){const amount=Math.round(ally.max*.16);ally.hp=Math.min(ally.max,ally.hp+amount);banner('YÊU TẾ · HỒI NGUYÊN');msg(`${f.n} thi triển yêu thuật, chữa ${amount} Sinh lực cho ${ally.n}. Hãy ưu tiên tiêu diệt Tế Sư!`);pop('f',C.foes.indexOf(ally),`+${amount}`,'heal');}
+    if(ally){
+      const amount=Math.round(ally.max*(diff.shamanHealPct||.16));
+      ally.hp=Math.min(ally.max,ally.hp+amount);
+      if(diff.shamanCleanse){ally.weak=0;ally.vuln=0;}
+      banner('YÊU TẾ · HỒI NGUYÊN');
+      msg(`${f.n} thi triển yêu thuật, chữa ${amount} Sinh lực${diff.shamanCleanse?' và giải toàn bộ suy yếu/sơ hở':''} cho ${ally.n}. Hãy ưu tiên tiêu diệt Tế Sư!`);
+      pop('f',C.foes.indexOf(ally),`+${amount}`,'heal');
+    }
     f.intent=null;paint();await sleep(420);return;
   }
   if(intent==='ward'){
     const ally=C.foes.filter(x=>x!==f&&alive(x)).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]||f;
-    const amount=Math.round(ally.max*.16);ally.ward=(ally.ward||0)+amount;banner('HỘ VỆ · LINH THUẪN');msg(`${f.n} dựng Linh Thuẫn ${amount} cho ${ally.n}. Có thể phá lớp khiên bằng tập trung hỏa lực.`);f.intent=null;paint();await sleep(420);return;
+    const amount=Math.round(ally.max*(diff.guardianWardPct||.16));
+    ally.ward=(ally.ward||0)+amount;
+    if(diff.guardianAtkBuff>0){ally.atk=Math.round(ally.atk*(1+diff.guardianAtkBuff));}
+    banner('HỘ VỆ · LINH THUẪN');
+    msg(`${f.n} dựng Linh Thuẫn ${amount}${diff.guardianAtkBuff>0?` & tăng +${Math.round(diff.guardianAtkBuff*100)}% Công`:''} cho ${ally.n}.`);
+    f.intent=null;paint();await sleep(420);return;
   }
   if(intent==='enrage'){
-    f.raged=true;f.atk=Math.round(f.atk*1.22);f.spd+=5;banner('CUỒNG THÚ · HUYẾT NỘ');msg(`${f.n} bước vào trạng thái Cuồng Nộ: Công và Tốc độ tăng mạnh!`);f.intent=null;paint();await sleep(420);return;
+    f.raged=true;f.atk=Math.round(f.atk*(diff.id==='hell'?1.30:1.22));f.spd+=(diff.id==='hell'?9:5);banner('CUỒNG THÚ · HUYẾT NỘ');msg(`${f.n} bước vào trạng thái Cuồng Nộ: Công và Tốc độ tăng mạnh!`);f.intent=null;paint();await sleep(420);return;
   }
   const big=intent==='aoe'||intent==='sweep';
+  const isChargedBurst=intent==='aoe'||!!f.primed;
   const preferred=f.intentTarget&&f.intentTarget.cur>0?f.intentTarget:null;
   const taunter=al.find(h=>h.taunt>0);
-  const target=preferred||taunter||al.reduce((a,b)=>a.cur/a.max<b.cur/b.max?a:b);
+  const target=taunter||preferred||al.reduce((a,b)=>a.cur/a.max<b.cur/b.max?a:b);
   const list=big?al:[target];
   const phaseAmp=f.boss?(f.phase===3?1.22:f.phase===2?1.08:1):1;
   const m=(big?(f.boss?.64:.52):1.02)*(f.weak?.72:1)*phaseAmp*(f.doctrine==='assassin'&&target.r==='Y Tu'?1.24:1);
@@ -1503,16 +1544,31 @@ async function foeTurn(f){
   for(const h of list){
     if(h.cur<=0)continue;
     const eff=BEATS[f.e]===h.el?1.5:BEATS[h.el]===f.e?.78:1;
-    const defense=Math.max(0,h.def)/(Math.max(0,h.def)+165);
+    const guarded=(h.guardTurns||0)>0;
+    const punishCharge=isChargedBurst&&!guarded&&(diff.unguardedChargeBonus>0||diff.chargeDefPen>0);
+    const effectiveDef=Math.max(0,h.def)*(punishCharge?(1-(diff.chargeDefPen||0)):1);
+    const defense=effectiveDef/(effectiveDef+165);
     const setGuard=(hasGearSet(h,'mountain')?.12:0)+(hasGearSet(h,'immortal')?.06:0);
     const passiveGuard=Math.min(.52,Math.max(0,affv(h,'guard'))+setGuard);
-    const guarded=(h.guardTurns||0)>0;
-    const opening=C.round===1?.84:1;
-    let d=Math.max(1,Math.round(f.atk*m*(.9+Math.random()*.2)*eff*(1-defense)*(1-passiveGuard)*(guarded?.42:1)*opening));
-    const hitCap=Math.max(1,Math.round(h.max*(big?(f.boss?.76:.68):.84)));
+    const opening=C.round===1?(diff.round1Mercy||.84):1;
+    const guardMult=guarded?(diff.perfectGuardMult||.42):1;
+    const chargeMult=punishCharge?(1+(diff.unguardedChargeBonus||0)):1;
+    let d=Math.max(1,Math.round(f.atk*m*chargeMult*(.9+Math.random()*.2)*eff*(1-defense)*(1-passiveGuard)*guardMult*opening));
+    const hitCap=Math.max(1,Math.round(h.max*(big?(f.boss?(diff.hitCapAoe||.76):(diff.hitCapAoe||.68)):(diff.hitCapSingle||.84))));
     d=Math.min(d,hitCap);
-    const rawDamage=d;d=cultIncomingDamage(h,f,d,guarded,big);
+    const rawDamage=d;
+    if(punishCharge&&diff.chargeShieldPen>0&&h.cult&&h.cult.shield>0){
+      const pierce=Math.round(d*diff.chargeShieldPen);
+      const normalPart=Math.max(0,d-pierce);
+      d=pierce+cultIncomingDamage(h,f,normalPart,guarded,big);
+    }else{
+      d=cultIncomingDamage(h,f,d,guarded,big);
+    }
     h.cur=Math.max(0,h.cur-d);
+    if(punishCharge&&diff.chargeDrainEn>0&&h.cur>0){
+      h.en=Math.max(0,(h.en||0)-diff.chargeDrainEn);
+      msg(`⚠️ ${h.n} không Hộ Thể trước đòn tụ lực! Bị xuyên ${Math.round((diff.chargeDefPen||0)*100)}% Thủ & mất ${diff.chargeDrainEn} Linh lực!`);
+    }
     afterCultIncoming(h,f,d,guarded,rawDamage);
     const gearState=initCult(h);
     if(hasGearSet(h,'mountain')&&gearState.gearMountainRound!==C.round&&alive(f)){
@@ -1526,8 +1582,19 @@ async function foeTurn(f){
       pop('h',S.party.indexOf(h),'+'+recovery,'heal');msg('Trường Sinh Bất Diệt hồi '+recovery+' Sinh lực.');
     }
     if((C.mod?.id==='bloodMoon'||(f.elite&&f.trait==='blood'))&&alive(f)&&d>0){const leech=Math.round(d*(C.mod?.id==='bloodMoon'?.055:.04));f.hp=Math.min(f.max,f.hp+leech);if(leech){pop('f',fi,`+${leech}`,'heal');msg(`${f.n} hút lại ${leech} Sinh lực${C.mod?.id==='bloodMoon'?' nhờ Huyết Nguyệt':' nhờ Huyết Nộ'}.`);}}
-    const i=S.party.indexOf(h);sfx(eff>1?'crit':'hit');fx('h',i,'hit');pop('h',i,'-'+d,eff>1?'crit':'');
-    if(guarded){h.guardTurns=0;const card=cardEl('h',i);if(card)card.classList.remove('guard-ready');const riposte=Math.max(1,Math.round(h.def*.85+h.atk*(h.r==='Thể Tu'&&cultTier(h)>=3?.34:.18)));if(alive(f)){dmgFoe(f,riposte,'crit');msg(`${h.n} đỡ đòn thành công và phản kích ${riposte} sát thương!`);sfx('brk');gainDao(5,'phản kích');}}
+    const i=S.party.indexOf(h);sfx(eff>1?'crit':'hit');fx('h',i,'hit');pop('h',i,'-'+d,eff>1||punishCharge?'crit':'');
+    if(guarded){
+      h.guardTurns=0;const card=cardEl('h',i);if(card)card.classList.remove('guard-ready');
+      const baseRiposte=h.def*.85+h.atk*(h.r==='Thể Tu'&&cultTier(h)>=3?.34:.18);
+      const riposte=Math.max(1,Math.round(baseRiposte*(1+(diff.perfectGuardRiposteBonus||0))));
+      if(diff.perfectGuardEnergy>0&&h.cur>0)h.en=Math.min(100,(h.en||0)+diff.perfectGuardEnergy);
+      if(alive(f)){
+        dmgFoe(f,riposte,'crit');
+        if(diff.perfectGuardRiposteBonus>0&&f.tough>0){f.tough=Math.max(0,f.tough-1);if(f.tough===0){f.stun=true;f.tough=f.maxT;msg(`✦ Phản Kích Hoàn Mỹ phá thế khiến ${f.n} choáng!`);}}
+        msg(`${h.n} ${diff.perfectGuardRiposteBonus>0?'Hộ Thể Hoàn Mỹ':'đỡ đòn thành công'} phản kích ${riposte} sát thương${diff.perfectGuardEnergy>0?` (+${diff.perfectGuardEnergy} Linh lực)`:''}!`);
+        sfx('brk');gainDao(diff.perfectGuardRiposteBonus>0?8:5,'phản kích');
+      }
+    }
     const th=Math.round(d*affv(h,'thorns'));if(th>0&&alive(f)){dmgFoe(f,th);msg(`${h.n} phản lại ${th} sát thương.`);}
     msg(`${h.n} nhận ${d} sát thương${guarded?' (Hộ Thể giảm đòn)':''}.`);
     if(h.cur<=0){sfx('death');msg(`${h.n} đã gục ngã.`);}
@@ -1689,9 +1756,11 @@ function applyGearHealEffects(h,targets){
 }
 function hitFoe(f,h,m){
   if(!alive(f))return;
+  const diff=activeDifficulty();
   const wasAlive=f.hp>0,role=h.r,tier=cultTier(h),asc=cultAsc(h);
   const state=initCult(h);
-  const eff=BEATS[h.el]===f.e?1.5:BEATS[f.e]===h.el?0.75:1;
+  const resisted=BEATS[f.e]===h.el;
+  const eff=BEATS[h.el]===f.e?1.5:resisted?(diff.resistDmgMult||0.75):1;
   const cr=Math.random()<affv(h,'crit')?1.5+affv(h,'critDmg'):1;
   let mult=1;
   if(role==='Kiếm Tu'&&h._cultAction!=='aoe'){
@@ -1714,12 +1783,17 @@ function hitFoe(f,h,m){
   if(C.mod?.id==='bloodMoon')mult*=1.03;
   const d=Math.max(1,Math.round((h.atk*m*mult*(.9+Math.random()*.2)-f.def*.5*(1-pen))*eff*(f.vuln?1.25:1)*cr));
   dmgFoe(f,d,eff>1||cr>1?'crit':'');gainDao(Math.max(2,Math.min(8,Math.round(d/95))),'gây sát thương');
+  if(resisted&&diff.resistWardPct>0&&alive(f)){
+    const bw=Math.max(1,Math.round(f.max*diff.resistWardPct));
+    f.ward=(f.ward||0)+bw;
+    msg(`⚠️ Phản Phệ Ngũ Hành: đánh ngược hệ khiến ${f.n} kết tụ +${bw} Linh Thuẫn!`);
+  }
   bossPhase(f);
   const ls=Math.round(d*affv(h,'lifesteal'));
   if(ls>0){h.cur=Math.min(h.max,h.cur+ls);pop('h',S.party.indexOf(h),'+'+ls,'heal');}
   if(eff>1&&--f.tough<=0){f.stun=true;f.tough=f.maxT;sfx('brk');msg(`${f.n} bị phá thế, mất lượt tiếp theo!`);}
   sfx(eff>1?'crit':'hit');
-  msg(`${h.n} gây ${d} sát thương lên ${f.n}${eff>1?' (khắc chế)':''}${cr>1?' (chí mạng)':''}.`);
+  msg(`${h.n} gây ${d} sát thương lên ${f.n}${eff>1?' (khắc chế)':resisted?' (bị khắc)':''}${cr>1?' (chí mạng)':''}.`);
   if(alive(f))applyEl(f,h.el);
   afterCultHit(h,f,wasAlive,d,eff,cr);
   applyGearHitEffects(h,f,d,cr);
@@ -1735,16 +1809,17 @@ function react(f,R){
   if(R.k==='burn')f.burn=3;
   else if(R.k==='steam')C.foes.filter(alive).forEach(g=>dmgFoe(g,Math.round(g.max*0.10)));
   else if(R.k==='vuln')f.vuln=3;
-  else if(R.k==='heal')S.party.forEach(h=>{if(h.cur>0){const v=Math.round(h.max*0.10);h.cur=Math.min(h.max,h.cur+v);pop('h',S.party.indexOf(h),'+'+v,'heal');}});
+  else if(R.k==='heal')S.party.forEach(h=>{if(h.cur>0){const v=Math.round(h.max*0.10*(activeDifficulty().healMult||1));h.cur=Math.min(h.max,h.cur+v);pop('h',S.party.indexOf(h),'+'+v,'heal');}});
   else if(R.k==='weak')f.weak=3;
   else if(R.k==='stun'){f.stun=true;if(f.primed){f.primed=false;f.intent='staggered';msg('Phản ứng nguyên tố phá tan thế tụ lực của địch!');}}
   paint();
 }
 function heal(t,m,source){
+  const diff=activeDifficulty();
   const healer=source||S.party.find(x=>x.r==='Y Tu');
   const tier=healer?cultTier(healer):-1,asc=healer?cultAsc(healer):0;
   const scale=healer&&tier>=1?1+Math.min(.24,.05*tier+.015*asc):1;
-  const wanted=Math.max(0,Math.round(t.max*m*scale*(1+boonRank('healer')*.07))),before=t.cur;
+  const wanted=Math.max(0,Math.round(t.max*m*scale*(1+boonRank('healer')*.07)*(diff.healMult||1))),before=t.cur;
   t.cur=Math.min(t.max,t.cur+wanted);
   const actual=t.cur-before,over=Math.max(0,wanted-actual);
   pop('h',S.party.indexOf(t),`+${actual}`,'heal');sfx('heal');msg(`${t.n} hồi ${actual} Sinh lực.`);
@@ -1870,9 +1945,11 @@ function renderLog(){
 function paint(){
   if(!S)return;
   $('floor').textContent=S.floor;$('week').textContent=S.week||1;$('gold').textContent=S.gold;$('mats').textContent=S.mats;
+  const diff=activeDifficulty();
   const zone=zoneAt(S.floor),wf=floorInWeek(S.floor),wg=weekGrowth(S.week||1);
   $('zone-name').textContent=zone.name;$('zone-desc').textContent=zone.desc;$('zone-progress').textContent=`Tuần ${S.week} · Bí cảnh ${wf}/${WEEK_FLOORS}`;
-  $('week-power').textContent=`ÁC MỘNG · Yêu thú: HP ×${wg.hp.toFixed(2)} · Công ×${wg.atk.toFixed(2)} · Thủ ×${wg.def.toFixed(2)} · Tốc +${Math.round(Math.max(0,(S.week||1)-1)*1.2)}`;
+  $('week-power').textContent=`${diff.badge} · Yêu thú: HP ×${(wg.hp*diff.enemyHp).toFixed(2)} · Công ×${(wg.atk*diff.enemyAtk).toFixed(2)} · Thủ ×${(wg.def*diff.enemyDef).toFixed(2)} · Tốc ${diff.enemySpdBonus>=0?'+':''}${Math.round(Math.max(0,(S.week||1)-1)*1.2+(diff.enemySpdBonus||0))}`;
+  $('week-power').style.color=diff.color||'';
   $('worldline').style.setProperty('--zone-color',zone.pal.f||zone.pal.b);
   S.party.forEach((h,i)=>{
     const c=$('party').children[i];
@@ -7500,7 +7577,9 @@ paint=function(){
   v9OriginalPaint();v9RenderHub();
   if(S?.v9){
     const g=weekGrowth(S.week),local=1+.10*S.v9.step;
-    $('week-power').textContent='ÁC MỘNG · Nền HP ×'+(g.hp*local*1.30).toFixed(2)+' · Công ×'+(g.atk*local*1.22).toFixed(2)+' · Thủ ×'+(g.def*1.15).toFixed(2);
+    const diff=activeDifficulty();
+    $('week-power').textContent=diff.badge+' · Yêu thú: HP ×'+(g.hp*local*diff.enemyHp).toFixed(2)+' · Công ×'+(g.atk*local*diff.enemyAtk).toFixed(2)+' · Thủ ×'+(g.def*diff.enemyDef).toFixed(2);
+    $('week-power').style.color=diff.color||'';
   }
   if(C?.res&&v9Decision)v9SaveBattle('battle-turn');
   else if(S?.v9&&!C&&!S.v9.pending&&!v9Finished&&!v9ResolvingWin)v9SaveHub();
