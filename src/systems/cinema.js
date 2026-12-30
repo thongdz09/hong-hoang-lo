@@ -1104,8 +1104,11 @@
       });
     }
 
-    const baseDur = ult ? 2950 : 1950;
-    const dur = speed >= 4 ? (ult ? 880 : 620) : Math.max(950, Math.round(baseDur / Math.max(1, speed * 0.62)));
+    // V27.1.1: Combat speed must not collapse skill/ultimate cinematics into a sub-second flash.
+    // Only the explicit reduced-motion preference uses the short 520ms presentation above.
+    const baseDur = ult ? 2850 : 1900;
+    const speedScale = Math.max(1, Math.min(1.35, speed * 0.62));
+    const dur = Math.max(ult ? 2200 : 1500, Math.round(baseDur / speedScale));
     const isSupport = heroIdx === 1 || heroIdx === 4;
 
     return runCanvasCinema(dur, (g, W, H, t, cues) => {
