@@ -255,7 +255,14 @@
     g.gold = Math.max(0, Number(g.gold) || 0);
     g.mats = Math.max(0, Number(g.mats) || 0);
 
-    // Stamp dual version markers: version=9 for legacy readers, saveVersion=22 for V22+
+    // Initialize & sanitize V24 Đạo Tạng progression cleanly for legacy saves (V9/V16/V21/V22)
+    if (global.HHL_DAOTANG && typeof global.HHL_DAOTANG.ensureState === 'function') {
+      global.HHL_DAOTANG.ensureState(g);
+    } else if (!g.daoTang || typeof g.daoTang !== 'object') {
+      g.daoTang = { version: 24, heroes: {}, history: [], practiceFloor: {}, shopFloor: -1, shopStock: [] };
+    }
+
+    // Stamp dual version markers: version=9 for legacy readers, saveVersion=24 for V24+
     d.version = CFG.LEGACY_SAVE_VERSION || 9;
     d.saveVersion = SAVE_VERSION;
     d.migratedFrom = fromVer < SAVE_VERSION ? fromVer : (d.migratedFrom || SAVE_VERSION);
@@ -400,6 +407,13 @@
         } else {
           errors.push('Lớp ký hiệu bản đồ (marks) bị lệch kích thước.');
         }
+      }
+    }
+
+    // 4. V24 Đạo Tạng invariants (sub-Dao rank <= 5, valid manual IDs)
+    if (state.daoTang && global.HHL_DAOTANG && typeof global.HHL_DAOTANG.ensureState === 'function') {
+      if (opts.repair) {
+        global.HHL_DAOTANG.ensureState(state);
       }
     }
 
@@ -1180,7 +1194,7 @@
 
     // 7h. Register Offline Service Worker (2.4) safely on https or loopback
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js?v=hhl-v23r2-20261229').catch(err => {
+      navigator.serviceWorker.register('./sw.js?v=hhl-v24-20261230').catch(err => {
         console.info('[HHL SW] Service Worker registration skipped:', err?.message || err);
       });
     }

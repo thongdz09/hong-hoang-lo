@@ -135,7 +135,7 @@ test('Legacy V9, V16, V21 (14-realm) saves migrate safely to V22 & auto-backup r
     }
   };
   const mig = sb.migrateSave(v21Old14Realm);
-  assert.equal(mig.saveVersion, 22);
+  assert.equal(mig.saveVersion, 24);
   assert.ok(mig.game.party[0].cult.lv <= 54 && mig.game.party[0].cult.lv >= 45, 'Old tier-13 cult lv scales into Đăng Thiên');
   assert.ok(mig.game.party[1].cult.lv <= 54 && mig.game.party[1].cult.lv >= 20, 'Old mid-tier cult lv scales into 6-realm bounds');
 
@@ -171,8 +171,10 @@ test('Save Code HHL22 checksum round-trip & Hồi Ức Memories + Hidden Achieve
   };
   sb.localStorage.setItem('hong-hoang-lo-v9-save', JSON.stringify(sampleSave));
   const code = sb.HHL_UX_V22.encodeSaveCode();
-  assert.ok(code.startsWith('HHL22.'), 'Save Code should start with HHL22.');
+  assert.ok(code.startsWith('HHL24.'), 'Save Code should start with HHL24.');
   assert.equal(sb.HHL_UX_V22.decodeSaveCode(code).ok, true);
+  // Legacy HHL22. Save Codes remain backward compatible
+  assert.equal(sb.HHL_UX_V22.decodeSaveCode(code.replace(/^HHL24\./, 'HHL22.')).ok, true);
   // Corrupted checksum must fail safely
   assert.equal(sb.HHL_UX_V22.decodeSaveCode(code.slice(0, -2) + 'XX').ok, false);
 

@@ -46,11 +46,14 @@
     'assets/bg/biome-void.webp'
   ]);
 
-  const SAVE_VERSION = 22;
+  const SAVE_VERSION = 24;
   const LEGACY_SAVE_VERSION = 9;
   const MAX_PARTY_SIZE = HERO_ROSTER.length;
   const MAX_REALMS = REALM_NAMES.length; // 6 Đại Cảnh Giới
   const TOTAL_EVO_LAYERS = 14;           // Nén trọn 14 tầng tiến hóa vào 6 Đại Cảnh Giới
+  const TOTAL_DAOS = 15;                 // 5 Đạo Căn Nguyên + 10 Đạo Tự Do
+  const TOTAL_MANUALS = 75;              // 15 Đạo × 5 Bộ Công Pháp
+  const MAX_SUB_DAO_RANK = 5;            // Phụ tu tối đa Đạo Giả (Cấp 5)
   const SUB_STAGES_PER_REALM = 9;
   const MAX_CULT_LEVEL = MAX_REALMS * SUB_STAGES_PER_REALM; // 54
   const MAX_FRAGMENTS = 7;
@@ -58,7 +61,7 @@
   const MAX_AUDIO_VOICES = 8;
 
   const HHL_CONFIG = Object.freeze({
-    VERSION: '22.0.0',
+    VERSION: '24.0.0',
     SAVE_VERSION,
     LEGACY_SAVE_VERSION,
     HERO_ROSTER,
@@ -71,6 +74,9 @@
     MAX_PARTY_SIZE,
     MAX_REALMS,
     TOTAL_EVO_LAYERS,
+    TOTAL_DAOS,
+    TOTAL_MANUALS,
+    MAX_SUB_DAO_RANK,
     SUB_STAGES_PER_REALM,
     MAX_CULT_LEVEL,
     MAX_FRAGMENTS,

@@ -1,16 +1,16 @@
 {
   "name": "hong-hoang-lo",
-  "version": "23.0.0",
+  "version": "24.0.0",
   "private": true,
   "type": "module",
-  "description": "Hồng Hoang Lộ · Thiên Danh Biến — Roguelike Tu Tiên 6 Đại Cảnh Giới (Nén 14 Tầng Tiến Hóa) & Visual Novel",
+  "description": "Hồng Hoang Lộ · Thiên Danh Biến — Roguelike Tu Tiên 6 Đại Cảnh Giới, 15 Đạo · 75 Công Pháp Đạo Tạng & Visual Novel",
   "scripts": {
     "dev": "vite --port 8770",
     "build": "vite build",
     "preview": "vite preview --port 8770",
     "sim:balance": "node scripts/sim-balance.mjs",
-    "lint:syntax": "node --input-type=commonjs -e \"const fs=require('fs'),vm=require('vm');['src/core/engine-core.js','src/core/campaign-v12.js','src/core/core-patches.js','src/core/han-phong-sword.js','src/core/boot-guards.js','src/data/story-registry.js','progressive-party.js','cutscene.js','hhl-config.js','hhl-hooks.js','thien-danh-v16.js','thien-danh-expanded.js','dialogue-ui.js','codex.js','story-rules.js','gameplay-update-v20.js','audio-studio-v21.js','presentation-v21.js','dao-evolution-v22.js','cinema-v22.js','hhl-platform-v22.js','hhl-ux-v22.js','hhl-memories-v23.js','sw.js'].forEach(f=>{new vm.Script(fs.readFileSync(f,'utf8'),{filename:f});console.log('OK',f);})\"",
-    "test:unit": "node --test tests/unit/platform-v22.test.mjs tests/unit/combat-balance.test.mjs",
+    "lint:syntax": "node --input-type=commonjs -e \"const fs=require('fs'),vm=require('vm');['src/core/engine-core.js','src/core/campaign-v12.js','src/core/core-patches.js','src/core/han-phong-sword.js','src/core/boot-guards.js','src/data/story-registry.js','src/data/dao-tang-data.js','progressive-party.js','cutscene.js','hhl-config.js','hhl-hooks.js','thien-danh-v16.js','thien-danh-expanded.js','dialogue-ui.js','codex.js','story-rules.js','gameplay-update-v20.js','audio-studio-v21.js','presentation-v21.js','dao-evolution-v22.js','cinema-v22.js','dao-tang-engine-v24.js','dao-tang-ui-v24.js','hhl-platform-v22.js','hhl-ux-v22.js','hhl-memories-v23.js','sw.js'].forEach(f=>{new vm.Script(fs.readFileSync(f,'utf8'),{filename:f});console.log('OK',f);})\"",
+    "test:unit": "node --test tests/unit/platform-v22.test.mjs tests/unit/combat-balance.test.mjs tests/unit/dao-tang-v24.test.mjs",
     "test:e2e": "playwright test",
     "test": "npm run lint:syntax && npm run test:unit && npm run sim:balance"
   },

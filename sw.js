@@ -1,7 +1,7 @@
 /* Hồng Hoang Lộ — Mobile-Optimized Offline Service Worker (V23).
    Precaches ONLY the lean Title Screen + Chapter 1 shell so first mobile load stays fast;
    later biome WebPs, boss battle sprites, portraits & acoustic Ogg stingers lazy-cache on demand! */
-const CACHE_NAME = 'hong-hoang-lo-v23r2-20261229';
+const CACHE_NAME = 'hong-hoang-lo-v24-20261230';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,12 +14,14 @@ const CORE_ASSETS = [
   './src/styles/ui-polish.css',
   './presentation-v21.css',
   './dao-evolution-v22.css',
+  './dao-tang-v24.css',
   './src/core/engine-core.js',
   './src/core/campaign-v12.js',
   './src/core/core-patches.js',
   './src/core/han-phong-sword.js',
   './src/core/boot-guards.js',
   './src/data/story-registry.js',
+  './src/data/dao-tang-data.js',
   './progressive-party.js',
   './cutscene.js',
   './hhl-config.js',
@@ -34,6 +36,8 @@ const CORE_ASSETS = [
   './presentation-v21.js',
   './dao-evolution-v22.js',
   './cinema-v22.js',
+  './dao-tang-engine-v24.js',
+  './dao-tang-ui-v24.js',
   './hhl-platform-v22.js',
   './hhl-ux-v22.js',
   './hhl-memories-v23.js'

@@ -93,13 +93,15 @@ Một lượt chơi vận hành theo chu trình:
 | `presentation-v21.css` / `presentation-v21.js` | Hệ thống trình bày *Hắc Sơn Mặc Ngọc*: nền 7 bí cảnh vẽ tay WebP, hạt khí quyển Canvas 2D, chân dung & sprite Boss `.webp` |
 | `audio-studio-v21.js` | *Thiên Âm Cổ Vận*: hồi âm stereo hall reverb, Cổ Cầm/Đàn Tranh Karplus-Strong, Sáo Trúc, Trống Chiến & 4 stinger `.ogg` rời |
 | `dao-evolution-v22.js` / `dao-evolution-v22.css` | Tiến Hóa Đạo Pháp: nén trọn **14 tầng tiến hóa** của 5 nhân vật vào **6 Đại Cảnh Giới** (*Luyện Khí → Đăng Thiên*, 54 tầng tu vi) |
-| `hhl-config.js` / `hhl-hooks.js` | Nguồn cấu hình duy nhất (5 nhân vật, 6 Đại Cảnh Giới / 14 tầng, `SAVE_VERSION = 22`) và State Bus `window.HHL_HOOKS` |
-| `hhl-platform-v22.js` | Save Versioning + `migrateSave`, tự động sao lưu trước khi ghi đè, `validateState`, Seed PRNG, giới hạn 8 voice, lazy-load WebP & Telemetry |
-| `hhl-ux-v22.js` | Audio Gate, Onboarding 4 bước, Gợi ý ngữ cảnh, Progressive Disclosure, Tổng kết hành trình, Đạo Căn Điện, Cài đặt (BGM/SFX/Giọng đọc), Xuất/Nhập JSON & Mã Save (`HHL22.`), Error Boundary |
+| `src/data/dao-tang-data.js` | **Bách Khoa Công Pháp V24**: dữ liệu đầy đủ **15 Đạo** (5 Đạo Căn Nguyên + 10 Đạo Tự Do), **75 bộ công pháp**, **450 mốc cấp**, **50 tổ hợp Đạo Cộng Minh** & **10 cộng hưởng đội hình** |
+| `dao-tang-engine-v24.js` / `dao-tang-ui-v24.js` / `dao-tang-v24.css` | **Hệ thống Đạo Tạng V24**: Chủ Kinh 100% + 2 Phụ Chương 35% + Đạo Phụ tối đa Đạo Giả (5/5), trần chỉ số chống cộng trùng, chống vòng lặp vô hạn, cổng đột phá Tu Vi ↔ Chủ Kinh & giao diện 4 khu vực (`Phím T`) |
+| `hhl-config.js` / `hhl-hooks.js` | Nguồn cấu hình duy nhất (5 nhân vật, 6 Đại Cảnh Giới / 14 tầng, 15 Đạo / 75 Công Pháp, `SAVE_VERSION = 24`) và State Bus `window.HHL_HOOKS` |
+| `hhl-platform-v22.js` | Save Versioning + `migrateSave` (tương thích V9/V16/V21/V22 → V24), tự động sao lưu trước khi ghi đè, `validateState`, Seed PRNG, giới hạn 8 voice, lazy-load WebP & Telemetry |
+| `hhl-ux-v22.js` | Audio Gate, Onboarding 4 bước, Gợi ý ngữ cảnh, Progressive Disclosure, Tổng kết hành trình, Đạo Căn Điện, Cài đặt (BGM/SFX/Giọng đọc), Xuất/Nhập JSON & Mã Save (`HHL24.` / `HHL22.`), Error Boundary |
 | `hhl-memories-v23.js` | **Hồi Ức Phân Cảnh** (xem lại cảnh VN đã mở), bản đồ nhánh lựa chọn & 5 kết cục thế giới, cùng **8 Thành Tựu Ẩn** thưởng Đạo Căn |
 | `sw.js` / `manifest.webmanifest` | PWA chơi Offline (chỉ precache màn hình tiêu đề + Hồi I; các biome, sprite Boss & stinger sau tải lười theo nhu cầu) |
 | `assets/` | Kho tài nguyên tối ưu: `icons/` (PWA 192/512 PNG + 15 SVG cảnh giới/kỹ năng/pháp bảo), `sprites/` (4 Boss `.webp`), `bg/` (8 nền `.webp`), `portraits/` (8 chân dung `.webp`), `audio/` (4 stinger `.ogg`) |
-| `scripts/sim-balance.mjs` & `tests/` | Mô phỏng cân bằng tự động 5 nhân vật × 6 Đại Cảnh Giới (`npm run sim:balance`), unit test (`npm test`) & Playwright E2E |
+| `scripts/sim-balance.mjs` & `tests/` | Mô phỏng cân bằng tự động 5 nhân vật × 6 Đại Cảnh Giới (`npm run sim:balance`), 16 unit test (`npm test`) & Playwright E2E |
 | `docs/POWER_CURVE.md` / `ARCHITECTURE.md` / `CONTRIBUTING.md` | Bảng cân bằng 6 Đại Cảnh Giới, kiến trúc hệ thống và hướng dẫn đóng góp |
 | `story.md` | Hồ sơ cốt truyện, thế giới, nhân vật và các kết thúc |
 
