@@ -327,3 +327,32 @@ test('V26 Legacy Save Migration (V24/V25 → V26) migrates enlightenment/mastery
   assert.equal(migrated.game.daoTang.vault.hk_khong_minh.unlocked, true);
   assert.equal(sb.validateState(migrated.game, { repair: true }).ok, true);
 });
+
+
+test('V26 onBattleEnd hook awards Combat EXP to equipped manuals after a won monster fight', () => {
+  const sb = makeSandbox();
+  const DT = sb.HHL_DAOTANG;
+  const hero = { hero: true, heroId: 'Hàn Phong', n: 'Hàn Phong', lv: 1, xp: 0, base: { atk: 100, def: 60, spd: 80, hp: 300 }, eq: {}, cur: 300, max: 300, en: 0 };
+  sb.S = { floor: 2, gold: 0, mats: 0, party: [hero], reserve: [] };
+  DT.ensureState(sb.S);
+  DT.grantManualOrShard(hero, 'tl_ban_nguyen', 2, sb.S, true);
+  assert.equal(DT.equipManual(hero, 'tl_ban_nguyen', 'main', sb.S).ok, true);
+
+  const registered = sb.HHL_HOOKS.list('onBattleEnd');
+  assert.ok(registered.some(h => h.id === 'v24-daotang-battle-progress'), 'Dao Tang battle-progress hook is registered');
+
+  const before = DT.ensureHeroDaoTang(hero, sb.S).manuals.tl_ban_nguyen.exp;
+  const foe = { n: 'Yêu Thú', hp: 0, max: 180, def: 12 };
+  const combat = { foes: [foe] };
+  sb.HHL_HOOKS.run('onBattleEnd', { won: true, state: sb.S, combat });
+  const after = DT.ensureHeroDaoTang(hero, sb.S).manuals.tl_ban_nguyen.exp;
+  assert.ok(after > before, 'Winning a monster fight increases the equipped manual Combat EXP');
+  assert.equal(after - before, 32 + 2 * 3 + 1 * 8, 'Combat EXP matches floor and enemy-count reward formula');
+});
+
+test('V26 core combat engine emits onBattleEnd for both standard and V9 battle victories', () => {
+  const source = fs.readFileSync(new URL('../../src/core/engine-core.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("emitBattleEnd(r==='win',C);"), 'Standard end() dispatches onBattleEnd');
+  assert.ok(source.includes("emitBattleEnd(resultCode==='win',C);"), 'V9 end() dispatches onBattleEnd');
+  assert.ok(source.includes("hooks.run('onBattleEnd',payload)"), 'Central dispatcher sends the event through HHL_HOOKS');
+});

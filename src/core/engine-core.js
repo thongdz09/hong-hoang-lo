@@ -1773,8 +1773,24 @@ function chooseFortune(){
     openPanel('CƠ DUYÊN BÍ CẢNH · CHỌN MỘT',nodes,btns);
   });
 }
+// Centralized battle-end notification: reward systems listen through HHL_HOOKS.
+function emitBattleEnd(won, combatSnapshot){
+  const stateSnapshot=S;
+  const hooks=window.HHL_HOOKS;
+  const registered=hooks&&typeof hooks.list==='function'
+    ? hooks.list('onBattleEnd')
+    : [];
+  const hasDaoTangHook=Array.isArray(registered)&&registered.some(h=>h.id==='v24-daotang-battle-progress');
+  const payload={won:!!won,state:stateSnapshot,combat:combatSnapshot||null};
+  if(hooks&&typeof hooks.run==='function')hooks.run('onBattleEnd',payload);
+  // Fallback if the Dao Tang module did not register its listener for any reason.
+  if(!hasDaoTangHook&&window.HHL_DAOTANG&&typeof window.HHL_DAOTANG.awardPostBattleDiscovery==='function'){
+    window.HHL_DAOTANG.awardPostBattleDiscovery(!!won,stateSnapshot,combatSnapshot||null);
+  }
+}
 async function end(r){
   C.over=true;
+  emitBattleEnd(r==='win',C);
   if(r==='win'){
     sfx('win');banner('Chiến thắng!');msg(`Thắng trận, cả đội nhận ${C.xp} linh thức tu vi.`);
     const bossWon=C.foes.some(f=>f.boss);
@@ -7236,6 +7252,7 @@ async function v9Run(resume=false){
 }
 async function v9End(resultCode){
   C.over=true;v9Decision=null;
+  emitBattleEnd(resultCode==='win',C);
   if(resultCode==='lose'){
     sfx('lose');v9FinishRun(null);return;
   }
