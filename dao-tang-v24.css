@@ -894,3 +894,154 @@
     padding-right: 12px;
   }
 }
+
+
+/* V26.1 · Đạo Tàng nằm trong Túi Đồ; chỉ phần tra cứu sâu mở ở Tàng Kinh Các. */
+.dt24-inventory-card {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid rgba(202, 173, 111, .34);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(24, 34, 31, .94), rgba(14, 20, 19, .96));
+  color: #e9e0cd;
+}
+.dt24-inv-head,
+.dt24-inv-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dt24-inv-head b { color: #f0d69c; font-size: 13px; }
+.dt24-inv-head small {
+  display: block;
+  margin-top: 2px;
+  color: #9fb3a8;
+  font-size: 10.5px;
+}
+.dt24-inv-count {
+  border: 1px solid rgba(202,173,111,.3);
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: #d7c28f;
+  font-size: 10px;
+}
+.dt24-inv-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.dt24-inv-slot {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid rgba(147,177,160,.2);
+  border-radius: 9px;
+  background: rgba(255,255,255,.025);
+}
+.dt24-inv-slot small,
+.dt24-inv-slot span {
+  display: block;
+  color: #9cb2a7;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.dt24-inv-slot b {
+  display: block;
+  margin: 4px 0;
+  color: #f0dfb9;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.dt24-inv-controls {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 7px;
+  align-items: end;
+}
+.dt24-inv-controls label { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dt24-inv-controls label span {
+  color: #b3c3b9;
+  font-size: 10px;
+}
+.dt24-inv-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid rgba(189,166,113,.32);
+  border-radius: 7px;
+  background: #151d1b;
+  color: #efe5cf;
+  font: inherit;
+  font-size: 10.5px;
+}
+.dt24-inv-controls button,
+.dt24-inv-foot button {
+  border: 1px solid rgba(203,174,110,.45);
+  border-radius: 7px;
+  padding: 7px 9px;
+  background: rgba(120,91,43,.22);
+  color: #f1d99f;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dt24-inv-controls button:disabled,
+.dt24-inv-controls select:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.dt24-inv-foot {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(147,177,160,.16);
+}
+.dt24-inv-foot span {
+  color: #91a99c;
+  font-size: 9.5px;
+}
+.dt24-inv-foot button { background: rgba(43,91,73,.28); border-color: rgba(118,187,151,.36); color: #b9e8cb; }
+.dt24-codex-build {
+  margin: 8px 0 12px;
+  padding: 9px 11px;
+  border: 1px solid rgba(145,174,156,.24);
+  border-radius: 9px;
+  background: rgba(14,25,21,.54);
+}
+.dt24-codex-build summary {
+  color: #e4d3a7;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dt24-codex-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+}
+.dt24-codex-stat {
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(255,255,255,.035);
+  color: #a9c0b3;
+  font-size: 9.5px;
+}
+.dt24-codex-stat b { color: #efd69e; }
+.dt24-codex-passives { display: grid; gap: 6px; }
+.dt24-codex-passive {
+  padding: 7px 8px;
+  border-left: 2px solid rgba(212,178,105,.6);
+  background: rgba(255,255,255,.025);
+}
+.dt24-codex-passive b { display: block; color: #b9e7ce; font-size: 10.5px; }
+.dt24-codex-passive small { display: block; margin-top: 2px; color: #91a99c; font-size: 9px; }
+.dt24-codex-passive p { margin: 4px 0 0; color: #c9d4ca; font-size: 10px; line-height: 1.45; }
+@media (max-width: 560px) {
+  .dt24-inv-slots { grid-template-columns: 1fr; }
+  .dt24-inv-controls { grid-template-columns: minmax(0,1fr) auto; }
+  .dt24-inv-controls button { padding: 7px 6px; font-size: 9.5px; }
+}
