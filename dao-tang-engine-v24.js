@@ -259,7 +259,8 @@
     }
 
     const info = cultInfo(h.lv);
-    if (info && info.stage === 9 && info.tier < 5) {
+    const isAtPendingGate = !!(info && info.stage === 9 && info.tier < 5 && Number(h.xp) >= Number(need(h.lv)));
+    if (isAtPendingGate) {
       const requiredRank = Math.min(6, info.tier + 2);
       const requiredInfo = DATA.getRankInfo(requiredRank);
       const activeMain = hd.mainManualId ? DATA.MANUAL_BY_ID[hd.mainManualId] : null;
@@ -275,7 +276,7 @@
       } else {
         h._dtBlockedRealm = null;
       }
-    } else if (h.lv < maxCult) {
+    } else {
       h._dtBlockedRealm = null;
     }
 
@@ -286,6 +287,9 @@
       recalc(h);
       if (Number.isFinite(h.max)) {
         h.cur = oldCur <= 0 ? 0 : Math.max(1, Math.min(h.max, Math.round(h.max * hpRatio)));
+      }
+      if (typeof v9SaveHub === 'function') {
+        try { v9SaveHub(); } catch (_) {}
       }
     }
     return changed;
