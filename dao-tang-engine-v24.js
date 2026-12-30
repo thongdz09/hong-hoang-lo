@@ -226,12 +226,80 @@
     return hd;
   }
 
+  function reconcileRealmGateProgress(h, hd) {
+    if (!h || !hd || typeof need !== 'function' || typeof cultInfo !== 'function') return false;
+    const maxCult = typeof MAX_CULT !== 'undefined' ? MAX_CULT : 54;
+    const levelNow = Math.max(1, Math.min(maxCult, Math.floor(Number(h.lv) || 1)));
+    const mainRank = hd.mainManualId
+      ? Math.max(0, Math.floor(Number(hd.manuals[hd.mainManualId]?.rank) || 0))
+      : 0;
+    const maxAllowedLevel = Math.max(9, Math.min(maxCult, mainRank * 9));
+
+    // Preserve already-earned legacy levels as deferred progress instead of deleting them.
+    if (levelNow > maxAllowedLevel && !hd.realmGateDebt) {
+      hd.realmGateDebt = {
+        level: levelNow,
+        xp: Math.max(0, Math.floor(Number(h.xp) || 0))
+      };
+    }
+
+    let changed = false;
+    const debt = hd.realmGateDebt;
+    if (debt && typeof debt === 'object') {
+      const targetLevel = Math.max(1, Math.min(maxCult, Math.floor(Number(debt.level) || levelNow)));
+      if (targetLevel <= maxAllowedLevel) {
+        h.lv = targetLevel;
+        h.xp = Math.max(0, Math.floor(Number(debt.xp) || 0));
+        delete hd.realmGateDebt;
+      } else {
+        h.lv = maxAllowedLevel;
+        h.xp = Math.max(0, Math.floor(Number(need(maxAllowedLevel)) || 0));
+      }
+      changed = h.lv !== levelNow;
+    }
+
+    const info = cultInfo(h.lv);
+    if (info && info.stage === 9 && info.tier < 5) {
+      const requiredRank = Math.min(6, info.tier + 2);
+      const requiredInfo = DATA.getRankInfo(requiredRank);
+      const activeMain = hd.mainManualId ? DATA.MANUAL_BY_ID[hd.mainManualId] : null;
+      if (mainRank < requiredRank) {
+        h._dtBlockedRealm = {
+          nextTier: info.tier + 1,
+          nextRealm: requiredInfo.realmName,
+          requiredRank: requiredRank,
+          requiredRankName: requiredInfo.name,
+          mainManualName: activeMain ? activeMain.name : (DATA.DAO_BY_ID[hd.rootDaoId]?.name || 'Chủ Kinh bản mệnh'),
+          noMainManual: !hd.mainManualId
+        };
+      } else {
+        h._dtBlockedRealm = null;
+      }
+    } else if (h.lv < maxCult) {
+      h._dtBlockedRealm = null;
+    }
+
+    if (changed && typeof recalc === 'function') {
+      const oldMax = Math.max(0, Number(h.max) || 0);
+      const oldCur = Math.max(0, Number(h.cur) || 0);
+      const hpRatio = oldMax > 0 ? oldCur / oldMax : 1;
+      recalc(h);
+      if (Number.isFinite(h.max)) {
+        h.cur = oldCur <= 0 ? 0 : Math.max(1, Math.min(h.max, Math.round(h.max * hpRatio)));
+      }
+    }
+    return changed;
+  }
+
   function ensureState(state) {
     const st = state || (typeof S !== 'undefined' ? S : null);
     if (!st) return null;
     ensureDaoTangRoot(st);
     for (const h of [...(st.party || []), ...(st.reserve || [])]) {
-      if (h) ensureHeroDaoTang(h, st);
+      if (h) {
+        const hd = ensureHeroDaoTang(h, st);
+        reconcileRealmGateProgress(h, hd);
+      }
     }
     ensureShopStock(st);
     return st.daoTang;
@@ -497,6 +565,7 @@
     }
 
     refreshHeroStats(h);
+    reconcileRealmGateProgress(h, hd);
     tryResolvePendingBreakthrough(h);
     const activeRes = hd.subDaoId ? DATA.getResonance(hd.rootDaoId, hd.subDaoId) : null;
     return { ok: true, dao, resonance: activeRes };
@@ -522,6 +591,7 @@
       return { ok: false, reason: 'Vị trí tháo không hợp lệ.' };
     }
     refreshHeroStats(h);
+    reconcileRealmGateProgress(h, hd);
     return { ok: true };
   }
 
@@ -816,6 +886,7 @@
 
     entry.rank = status.nextRank;
     if (!entry.trialsDone.includes(status.nextRank)) entry.trialsDone.push(status.nextRank);
+    reconcileRealmGateProgress(h, hd);
     recordMetaDiscovery(manualId, entry.rank);
     metaCodex.totalBreakthroughs++;
     saveMetaCodex();
@@ -890,38 +961,61 @@
 
   function awardPostBattleDiscovery(won, state, combat) {
     if (!won || !state || !Array.isArray(state.party)) return null;
+    if (combat && combat._dtDaoTangRewardApplied) return combat._dtDaoTangRewardResult || null;
+    if (combat) combat._dtDaoTangRewardApplied = true;
+
     ensureDaoTangRoot(state);
     const foes = Array.isArray(combat?.foes) ? combat.foes : [];
     const hadBoss = foes.some(f => f && f.boss);
     const hadElite = foes.some(f => f && f.elite);
-    const fl = state.floor || 1;
+    const fl = Math.max(1, Number(state.floor) || 1);
     const foeCount = Math.max(1, foes.length);
 
-    // 1. Grant Combat EXP exclusively to EQUIPPED manuals through real monster fights!
+    // Award EXP only to manuals equipped during this battle; KO'd allies still participated.
     const baseExp = Math.round((32 + fl * 3 + foeCount * 8) * (hadBoss ? 2.6 : hadElite ? 1.7 : 1.0));
     let totalExpGained = 0;
-
+    const gains = [];
     for (const h of state.party) {
-      if (!h || h.cur <= 0) continue;
+      if (!h) continue;
       const hd = ensureHeroDaoTang(h, state);
       if (!hd) continue;
-      if (hd.mainManualId) totalExpGained += grantManualCombatExp(h, hd.mainManualId, baseExp, state);
-      for (const sid of hd.subManualIds) totalExpGained += grantManualCombatExp(h, sid, Math.round(baseExp * 0.7), state);
-      if (hd.subDaoMainId) totalExpGained += grantManualCombatExp(h, hd.subDaoMainId, Math.round(baseExp * 0.85), state);
-      if (hd.subDaoSubId) totalExpGained += grantManualCombatExp(h, hd.subDaoSubId, Math.round(baseExp * 0.6), state);
-      if (hadBoss || hadElite) {
-        recordHeroMetric(h, 'elites_slain', hadBoss ? 2 : 1, state);
+      const equipped = new Set([
+        hd.mainManualId,
+        ...(hd.subManualIds || []),
+        hd.subDaoMainId,
+        hd.subDaoSubId
+      ].filter(Boolean));
+      for (const mid of equipped) {
+        const entry = hd.manuals[mid];
+        if (!entry || !entry.unlocked) continue;
+        const ratio = mid === hd.mainManualId ? 1
+          : mid === hd.subDaoMainId ? 0.85
+          : mid === hd.subDaoSubId ? 0.6
+          : 0.7;
+        const gained = grantManualCombatExp(h, mid, Math.round(baseExp * ratio), state);
+        if (gained > 0) {
+          totalExpGained += gained;
+          gains.push((DATA.MANUAL_BY_ID[mid]?.name || mid) + ' +' + gained);
+        }
       }
+      if (hadBoss || hadElite) recordHeroMetric(h, 'elites_slain', hadBoss ? 2 : 1, state);
     }
 
-    if (totalExpGained > 0 && typeof msg === 'function') {
-      msg('⚔ Thực chiến tích lũy Kinh nghiệm công pháp (+' + baseExp + ' EXP cho công pháp đang trang bị).');
-    }
-
-    // 2. Roll monster / elite / boss scroll drop!
+    // Keep normal/elite/boss loot independent from EXP awarding.
     const dropSource = hadBoss ? 'boss' : hadElite ? 'elite' : 'normal';
     const dropRes = rollManualDrop(dropSource, state);
-    return { baseExp, totalExpGained, dropRes };
+    const result = { baseExp, totalExpGained, gains, dropRes };
+    if (combat) combat._dtDaoTangRewardResult = result;
+
+    if (totalExpGained > 0 && typeof msg === 'function') {
+      msg('⚔ EXP công pháp sau chiến thắng: ' + gains.join(' · ') + '.');
+    } else if (typeof msg === 'function') {
+      msg('⚔ Trận thắng không có EXP công pháp: hãy kiểm tra Chủ Kinh / Phụ Chương đang lắp và cấp công pháp hiện tại.');
+    }
+    try {
+      if (typeof global.HHL_DAOTANG_UI?.refresh === 'function') global.HHL_DAOTANG_UI.refresh();
+    } catch (_) {}
+    return result;
   }
 
   /* --------------------------------------------------------------------------
@@ -930,13 +1024,24 @@
   function canBreakthroughRealm(h, nextTier, state) {
     const reqRank = Math.max(1, Math.min(6, nextTier + 1));
     const hd = ensureHeroDaoTang(h, state);
-    // If hero hasn't equipped a Bản Mệnh Chủ Kinh yet, never softlock their cultivation level!
-    if (!hd || !hd.mainManualId) return { ok: true, currentRank: 0, requiredRank: reqRank, unequipped: true };
-    const curRank = hd.manuals[hd.mainManualId]?.rank || 1;
     const reqInfo = DATA.getRankInfo(reqRank);
+    if (!hd || !hd.mainManualId) {
+      const rootDao = hd ? DATA.DAO_BY_ID[hd.rootDaoId] : null;
+      return {
+        ok: false,
+        noMainManual: true,
+        currentRank: 0,
+        requiredRank: reqRank,
+        requiredRankName: reqInfo.name,
+        mainManualName: rootDao ? rootDao.name : 'Chủ Kinh bản mệnh',
+        nextRealmName: reqInfo.realmName
+      };
+    }
+    const curRank = hd.manuals[hd.mainManualId]?.rank || 1;
     const mainM = DATA.MANUAL_BY_ID[hd.mainManualId];
     return {
       ok: curRank >= reqRank,
+      noMainManual: false,
       currentRank: curRank,
       requiredRank: reqRank,
       requiredRankName: reqInfo.name,
@@ -947,6 +1052,8 @@
 
   function tryResolvePendingBreakthrough(h) {
     if (!h || typeof need !== 'function' || typeof cultInfo !== 'function' || typeof MAX_CULT === 'undefined') return false;
+    const hd = ensureHeroDaoTang(h);
+    reconcileRealmGateProgress(h, hd);
     if (h.lv >= MAX_CULT || h.xp < need(h.lv)) return false;
     const before = cultInfo(h.lv);
     const next = cultInfo(h.lv + 1);
@@ -1335,14 +1442,18 @@
                   nextRealm: nextInfo.realm,
                   requiredRank: gate.requiredRank,
                   requiredRankName: gate.requiredRankName,
-                  mainManualName: gate.mainManualName
+                  mainManualName: gate.mainManualName,
+                  noMainManual: !!gate.noMainManual
                 };
                 if (!alreadyNotified) {
+                  const requirementText = gate.noMainManual
+                    ? ('Tìm và lắp Chủ Kinh thuộc ' + gate.mainManualName)
+                    : ('Nâng ' + gate.mainManualName + ' lên ' + gate.requiredRankName);
                   if (typeof msg === 'function') {
-                    msg('📜 ' + h.n + ' đã viên mãn ' + before.realm + '! Chiến đấu nâng ' + gate.mainManualName + ' lên ' + gate.requiredRankName + ' tại Đạo Tạng để đột phá ' + nextInfo.realm + '.');
+                    msg('📜 ' + h.n + ' đã viên mãn ' + before.realm + '! ' + requirementText + ' tại Túi Đồ / Tàng Kinh Các để đột phá ' + nextInfo.realm + '.');
                   }
                   if (global.HHLv20 && typeof global.HHLv20.showToast === 'function') {
-                    global.HHLv20.showToast('📜 CỔNG ĐỘT PHÁ ĐẠO TẠNG', h.n + ' chờ đột phá ' + nextInfo.realm, 'Cần ' + gate.mainManualName + ' đạt ' + gate.requiredRankName + ' qua thực chiến (XP đã giữ nguyên).');
+                    global.HHLv20.showToast('📜 CỔNG ĐỘT PHÁ ĐẠO TẠNG', h.n + ' chờ đột phá ' + nextInfo.realm, gate.noMainManual ? ('Cần tìm và lắp Chủ Kinh thuộc ' + gate.mainManualName + '.') : ('Cần ' + gate.mainManualName + ' đạt ' + gate.requiredRankName + ' qua thực chiến.'));
                   }
                 }
                 break;
@@ -1534,7 +1645,10 @@
 
     if (global.HHL_HOOKS && typeof global.HHL_HOOKS.register === 'function') {
       global.HHL_HOOKS.register('onBattleEnd', 'v24-daotang-battle-progress', (ctx) => {
-        awardPostBattleDiscovery(ctx.won, ctx.state, ctx.combat);
+        if (ctx && !ctx.daoTangRewardHandled) {
+          ctx.daoTangRewardResult = awardPostBattleDiscovery(ctx.won, ctx.state, ctx.combat);
+          ctx.daoTangRewardHandled = true;
+        }
       }, 45);
       global.HHL_HOOKS.register('onFloorEnter', 'v24-daotang-floor-sync', (ctx) => {
         if (ctx?.state) {
