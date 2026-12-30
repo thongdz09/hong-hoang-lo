@@ -94,16 +94,23 @@
     const subMainM = hd.subDaoMainId ? DATA.MANUAL_BY_ID[hd.subDaoMainId] : null;
     const subMainEntry = hd.subDaoMainId ? hd.manuals[hd.subDaoMainId] : null;
     const locked = !DT.canModifyLoadout();
-    const tier = Math.max(0, Math.min(5, Math.floor(((hero.lv || 1) - 1) / 9)));
+    const cultivation = typeof cultInfo === 'function'
+      ? cultInfo(hero.lv || 1)
+      : { tier: Math.max(0, Math.min(5, Math.floor(((hero.lv || 1) - 1) / 9))), stage: ((Math.max(1, hero.lv || 1) - 1) % 9) + 1, realm: 'Luyện Khí', phase: 'Sơ kỳ' };
+    const tier = cultivation.tier;
     const nextTier = Math.min(5, tier + 1);
-    const gateCheck = DT.canBreakthroughRealm(hero, nextTier, S);
+    const atRealmGate = cultivation.stage === 9 && tier < 5;
+    const gateCheck = atRealmGate ? DT.canBreakthroughRealm(hero, nextTier, S) : null;
     const actCounts = DT.getCombatActivationCounts();
 
     const ownedRootManuals = (DATA.MANUALS_BY_DAO[hd.rootDaoId] || []).filter(m => hd.manuals[m.id]?.unlocked);
     const ownedFreeManuals = DATA.MANUALS.filter(m => DATA.DAO_BY_ID[m.daoId]?.kind === 'free' && hd.manuals[m.id]?.unlocked);
 
+    const blockedRequirement = hero._dtBlockedRealm?.noMainManual
+      ? 'Hãy tìm và lắp một bí tịch Chủ Kinh thuộc ' + hero._dtBlockedRealm.mainManualName + '. Sau đó nâng bí tịch lên cấp ' + hero._dtBlockedRealm.requiredRankName + ' bằng EXP và điều kiện thực chiến.'
+      : 'Nâng ' + (hero._dtBlockedRealm?.mainManualName || 'Chủ Kinh') + ' lên cấp ' + (hero._dtBlockedRealm?.requiredRankName || 'kế tiếp') + ' bằng EXP và điều kiện thực chiến.';
     const blockedHtml = hero._dtBlockedRealm
-      ? '<div class="dt24-alert"><div><b>⚠ CỔNG ĐỘT PHÁ TU VI:</b> ' + esc(hero.n) + ' đã viên mãn cảnh giới hiện tại! Chiến đấu nâng <b>' + esc(hero._dtBlockedRealm.mainManualName) + '</b> lên cấp <b>' + esc(hero._dtBlockedRealm.requiredRankName) + '</b> để đột phá <b>' + esc(hero._dtBlockedRealm.nextRealm) + '</b> (XP được giữ nguyên).</div><button type="button" class="dt24-btn primary" data-open-detail="' + esc(hd.mainManualId) + '">📖 Xem điều kiện đột phá</button></div>'
+      ? '<div class="dt24-alert"><div><b>⚠ CỔNG ĐỘT PHÁ TU VI:</b> ' + esc(hero.n) + ' đã viên mãn ' + esc(cultivation.realm) + '! ' + esc(blockedRequirement) + ' Đạt yêu cầu để đột phá <b>' + esc(hero._dtBlockedRealm.nextRealm) + '</b>; EXP tu vi đang được giữ lại.</div>' + (hd.mainManualId ? '<button type="button" class="dt24-btn primary" data-open-detail="' + esc(hd.mainManualId) + '">📖 Xem điều kiện đột phá</button>' : '') + '</div>'
       : '';
 
     // Chủ Tu Card (requires looting a Root Dao manual!)
@@ -143,7 +150,13 @@
           '<div class="dt24-slot-top"><span>Bản Mệnh Chủ Kinh · 100% chỉ số & toàn bộ nội tại</span>' + (mainM ? ('<span style="color:' + mainQ.color + '">[' + esc(mainQ.badge) + '] Cấp ' + (mainEntry?.rank || 1) + '/6 · ' + esc(DATA.getRankInfo(mainEntry?.rank || 1).name) + '</span>') : '<span>Chưa trang bị</span>') + '</div>' +
           (mainM
             ? '<div class="dt24-slot-name">' + esc(mainM.name) + '</div>' +
-              '<div class="dt24-slot-sub">Kinh nghiệm chiến đấu: <b>' + (mainEntry.exp || 0) + ' EXP</b> · Đồng bộ Tu Vi (' + esc(gateCheck.nextRealmName || 'Trúc Cơ') + '): cần Chủ Kinh Cấp <b>' + gateCheck.requiredRank + '/6</b>.</div>' +
+              '<div class="dt24-slot-sub">Kinh nghiệm chiến đấu: <b>' + (mainEntry.exp || 0) + ' EXP</b> · ' +
+                (atRealmGate
+                  ? (gateCheck.noMainManual
+                    ? 'Cổng đột phá ' + esc(gateCheck.nextRealmName) + ': cần tìm và lắp Chủ Kinh, sau đó đạt cấp <b>' + gateCheck.requiredRank + '/6</b>.'
+                    : 'Cổng đột phá ' + esc(gateCheck.nextRealmName) + ': cần Chủ Kinh cấp <b>' + gateCheck.requiredRank + '/6</b> (hiện tại ' + (gateCheck.currentRank || 0) + '/6).')
+                  : 'Tu vi hiện tại: <b>' + esc(cultivation.realm) + ' · ' + esc(cultivation.phase) + ' · Tầng ' + cultivation.stage + '/9</b>. Yêu cầu đột phá tiếp theo chỉ hiện khi đạt tầng 9/9.') +
+              '</div>' +
               '<div class="dt24-actions"><button type="button" class="dt24-btn primary" data-open-detail="' + esc(mainM.id) + '">📖 Tiến độ & Đột Phá</button><button type="button" class="dt24-btn" ' + (locked ? 'disabled ' : '') + 'data-unequip-main="1">Tháo</button></div>'
             : '<div class="dt24-slot-name" style="color:#a7b5ae">Trống — Chưa lắp Chủ Kinh</div>' +
               '<div class="dt24-slot-sub">Mở <b>Rương kho báu (🎁 C)</b>, hạ <b>Quái / Thủ Lĩnh</b> hoặc ghé <b>Tàng Kinh Các</b> để nhặt bí tịch thuộc ' + esc(rootDao.name) + ' rồi lắp vào đây!</div>' +
@@ -370,6 +383,11 @@
     const dao = DATA.DAO_BY_ID[m.daoId];
     const q = DATA.QUALITIES[m.quality];
     const entry = hd.manuals[mid] || { unlocked: false, shards: 0, rank: 0, exp: 0, metrics: {} };
+    const equippedSlot = hd.mainManualId === mid ? 'Chủ Kinh'
+      : hd.subManualIds.includes(mid) ? 'Phụ Chương'
+      : hd.subDaoMainId === mid ? 'Đạo Phụ'
+      : hd.subDaoSubId === mid ? 'Phụ Chương Đạo Phụ'
+      : null;
     const status = DT.getBreakthroughStatus(hero, mid, S);
     const maxR = DT.maxRankForManual(hero, mid, S);
     const locked = !DT.canModifyLoadout();
@@ -409,7 +427,9 @@
             '<h3>' + esc(r.metricIcon) + ' Điều Kiện Lên Cấp Qua Thực Chiến · ' + esc(status.req.name) + ' (' + esc(status.req.stageLabel) + ')</h3>' +
             '<span class="dt24-tag">' + (status.canBreak ? '✓ SẴN SÀNG ĐỘT PHÁ' : (status.conditionMet ? '✓ Đạt điều kiện · Chờ đủ EXP' : ('Tiến độ ' + status.metricCurrent + '/' + status.metricTarget))) + '</span>' +
           '</div>' +
-          '<div style="font-size:12.5px;color:#fff0cf;margin-bottom:4px"><b>1. Kinh nghiệm chiến đấu:</b> Trang bị công pháp này rồi hạ Quái vật / Yêu Tướng / Thủ Lĩnh để tích đủ <b>' + status.expTarget + ' EXP</b> (hiện có: <b>' + status.expCurrent + '</b>).</div>' +
+          '<div style="font-size:12.5px;color:#fff0cf;margin-bottom:4px"><b>1. Kinh nghiệm chiến đấu:</b> ' + (equippedSlot
+            ? 'Công pháp đang được lắp ở ô <b>' + esc(equippedSlot) + '</b>. Hạ Quái / Yêu Tướng / Thủ Lĩnh và thắng trận để nhận EXP (cần <b>' + status.expTarget + '</b>, hiện có <b>' + status.expCurrent + '</b>).'
+            : 'Bí tịch này <b>chưa được trang bị</b>, nên không nhận EXP chiến đấu. Hãy lắp nó vào Chủ Kinh / Phụ Chương / Đạo Phụ trong Túi Đồ trước khi đánh quái.') + '</div>' +
           '<div style="font-size:12.5px;color:#fff0cf;margin-bottom:4px"><b>2. Điều kiện đặc hữu:</b> ' + esc(r.conditionTitle) + ' — <span style="color:#9ef5ca">' + esc(r.metricLabel) + ' (' + status.metricCurrent + '/' + status.metricTarget + ')</span></div>' +
           '<div class="dt24-slot-sub" style="margin-bottom:8px">Cách làm trong chiến đấu: ' + esc(r.metricHow) + ' · Nội tại sắp mở: <b style="color:#9ef5ca">' + esc(r.passiveUnlock) + '</b>.</div>' +
           '<div class="dt24-actions">' +
@@ -445,14 +465,14 @@
     }).join('');
 
     return '<section class="dt24-card" style="margin-bottom:12px">' +
-      '<div class="dt24-card-head"><h3>' + esc(dao.sigil + ' ' + m.name) + '</h3><span class="dt24-tag" style="color:' + q.color + ';border-color:' + q.color + '77">' + esc(q.badge) + ' · ' + esc(m.role) + ' · ' + (entry.unlocked ? (esc(curRankInfo.name) + ' (' + entry.rank + '/' + maxR + ')') : 'Chưa sở hữu') + '</span></div>' +
+      '<div class="dt24-card-head"><h3>' + esc(dao.sigil + ' ' + m.name) + '</h3><span class="dt24-tag" style="color:' + q.color + ';border-color:' + q.color + '77">' + esc(q.badge) + ' · ' + esc(m.role) + ' · ' + (entry.unlocked ? (esc(curRankInfo.name) + ' (' + entry.rank + '/' + maxR + ')') : 'Chưa sở hữu') + (entry.unlocked ? (' · ' + (equippedSlot ? 'ĐANG TRANG BỊ: ' + esc(equippedSlot) : 'CHƯA TRANG BỊ')) : '') + '</span></div>' +
       '<p class="dt24-slot-sub" style="margin:0 0 6px">' + esc(m.summary) + '</p>' +
       '<div class="dt24-slot-sub" style="margin-bottom:8px;color:' + q.color + '">◆ Đặc quyền <b>' + esc(q.badge) + '</b>: Hệ số chỉ số <b>×' + q.statMult.toFixed(2) + '</b> · Hiệu lực nội tại <b>×' + q.fxMult.toFixed(2) + '</b>' + (q.extraLines ? (' · Buff phụ cấp hiện tại: <b>' + esc(formatStatDelta(tierBonusNow)) + '</b>') : ' · Vẫn có thể thăng cấp trọn vẹn tới Chứng Đạo (6/6)!') + '</div>' +
       '<div class="dt24-two-col" style="margin-bottom:8px">' +
         '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>⚔ Kinh nghiệm chiến đấu</span><b>' + (entry.exp || 0) + ' / ' + (nextReq.exp || 1100) + ' EXP</b></div><div class="dt24-bar"><i style="width:' + expPct + '%"></i></div></div>' +
         '<div class="dt24-stat-cell"><div class="dt24-stat-row"><span>' + esc(status.rule ? (status.rule.metricIcon + ' Điều kiện đặc hữu') : 'Cấp hiện tại') + '</span><b>' + (status.rule ? (status.metricCurrent + ' / ' + status.metricTarget) : (entry.rank + '/' + maxR)) + '</b></div><div class="dt24-bar gold"><i style="width:' + metricPct + '%"></i></div></div>' +
       '</div>' +
-      '<div class="dt24-slot-sub">' + esc(status.reason) + '</div>' +
+      '<div class="dt24-slot-sub">' + esc(entry.unlocked && !equippedSlot ? 'Chưa trang bị · EXP chiến đấu của bí tịch này đang tạm dừng. Tiến độ và điều kiện cũ vẫn được giữ nguyên.' : status.reason) + '</div>' +
       breakHtml +
     '</section>' +
     diffHtml +
