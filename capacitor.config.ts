@@ -4,8 +4,10 @@ const config: CapacitorConfig = {
   appId: 'com.thongdz09.honghoanglo',
   appName: 'Hồng Hoang Lộ',
   webDir: 'dist',
-  bundledWebRuntime: false,
-  android: { allowMixedContent: false, captureInput: true, webContentsDebuggingEnabled: false }
+  backgroundColor: '#0b1110',
+  android: {
+    allowMixedContent: false
+  }
 };
 
 export default config;
