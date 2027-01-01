@@ -62,9 +62,7 @@ jobs:
         run: npx cap add android
 
       - name: Apply Hồng Hoang Lộ launcher icon
-        run: |
-          python -m pip install --disable-pip-version-check Pillow
-          python scripts/prepare-android-icons.py
+        run: python scripts/prepare-android-icons.py
 
       - name: Sync Capacitor web bundle
         run: npx cap sync android
