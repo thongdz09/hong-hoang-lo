@@ -50,7 +50,7 @@ jobs:
       - name: Install Android 17 SDK (API 37)
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+          sdkmanager "platform-tools" "platforms;android-37"
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
