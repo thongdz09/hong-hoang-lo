@@ -6,7 +6,7 @@
   "description": "Hồng Hoang Lộ · Thiên Danh Biến — Roguelike Tu Tiên 6 Đại Cảnh Giới, Đạo Tạng 4 Bậc (Nhặt Rương/Quái · Chiến Đấu Tăng Cấp) & Visual Novel",
   "scripts": {
     "dev": "vite --port 8770",
-    "build": "vite build",
+    "build": "vite build && node scripts/copy-static-assets.mjs",
     "preview": "vite preview --port 8770",
     "sim:balance": "node scripts/sim-balance.mjs",
     "lint:syntax": "node --input-type=commonjs -e \"const fs=require('fs'),vm=require('vm');['src/core/engine.js','src/core/campaign.js','src/platform/core.js','src/data/story-registry.js','src/data/dao-tang-data.js','src/story/thien-danh.js','src/story/narrative-ui.js','src/systems/gameplay.js','src/systems/audio.js','src/systems/presentation.js','src/systems/dao-evolution.js','src/systems/cinema.js','src/systems/dao-tang-engine.js','src/systems/dao-tang-ui.js','src/platform/storage.js','src/platform/ux.js','sw.js'].forEach(f=>{new vm.Script(fs.readFileSync(f,'utf8'),{filename:f});console.log('OK',f);})\"",
@@ -16,15 +16,18 @@
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug",
-    "android:release": "npm run android:sync && cd android && ./gradlew bundleRelease"
+    "android:release": "npm run android:sync && cd android && ./gradlew bundleRelease",
+    "android:add": "cap add android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:aab:unsigned": "npm run android:sync && cd android && ./gradlew bundleRelease"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",
     "vite": "^6.0.0",
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "9.1.1"
   },
   "dependencies": {
-    "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1"
   }
 }
