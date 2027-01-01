@@ -6,13 +6,13 @@ Bản Android đóng gói trực tiếp game Vite vào ứng dụng Capacitor; m
 
 - Tên hiển thị: `Hồng Hoang Lộ`
 - Application ID: `com.thongdz09.honghoanglo` (giữ cố định sau khi phát hành)
-- Capacitor: 9.1.1
-- Android tối thiểu: Android 8.0 / API 26
-- Compile/target: Android 17 / API 37
+- Capacitor: 8.5.2
+- Android tối thiểu: Android 7.0 / API 24
+- Compile/target: Android 16 / API 36
 
 ## Build APK thử nghiệm trên máy tính
 
-Cần Node.js 24+, Android Studio 2026.1.4+, Android SDK 37 và JDK 21.
+Cần Node.js 22+, Android Studio 2025.2.1+, Android SDK 36 và JDK 21.
 
 Lần đầu, trong thư mục repository:
 
